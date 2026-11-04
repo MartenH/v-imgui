@@ -160,12 +160,8 @@ pub fn (f &C.ImFont) render_char(draw_list &C.ImDrawList, size f32, pos Vec2, co
 		return
 	}
 	w := wchar_or_replacement(c)
-	if clip := cfg.cpu_fine_clip {
-		cc := clip.c()
-		C.ImFont_RenderChar(f, draw_list, size, pos.c(), col, w, &cc)
-	} else {
-		C.ImFont_RenderChar(f, draw_list, size, pos.c(), col, w, unsafe { nil })
-	}
+	mut clip := Vec4{} // laid out like ImVec4
+	C.ImFont_RenderChar(f, draw_list, size, pos.c(), col, w, opt_ptr(cfg.cpu_fine_clip, mut clip))
 }
 
 // FontRenderTextCfg holds the options of render_text().

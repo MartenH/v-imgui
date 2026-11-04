@@ -44,7 +44,7 @@ pub:
 // file first (when there is one), and releases the file name set_ini_filename() keeps.
 pub fn destroy_context(cfg DestroyContextCfg) {
 	ctx := if cfg.ctx == unsafe { nil } { C.igGetCurrentContext() } else { cfg.ctx }
-	C.igDestroyContext(ctx)
+	C.igDestroyContext(cfg.ctx)
 	mut keep := unsafe { ini_filenames }
 	keep.names.delete(voidptr(ctx))
 }

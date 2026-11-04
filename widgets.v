@@ -821,11 +821,7 @@ pub:
 // ListClipper.new starts clipping `count` rows (ImGuiListClipper::Begin).
 pub fn ListClipper.new(count int, cfg ListClipperNewCfg) ListClipper {
 	ptr := C.ImGuiListClipper_ImGuiListClipper()
-	C.ImGuiListClipper_Begin(ptr, i32(count), if cfg.items_height > 0 {
-		cfg.items_height
-	} else {
-		-1
-	})
+	C.ImGuiListClipper_Begin(ptr, i32(count), cfg.items_height)
 	return ListClipper{ptr}
 }
 

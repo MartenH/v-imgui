@@ -95,11 +95,8 @@ pub:
 // is_mouse_pos_valid reports whether a mouse position is a real position: false for
 // (-max_f32, -max_f32), Dear ImGui's "no mouse".
 pub fn is_mouse_pos_valid(cfg IsMousePosValidCfg) bool {
-	if p := cfg.mouse_pos {
-		cp := p.c()
-		return C.igIsMousePosValid(&cp)
-	}
-	return C.igIsMousePosValid(unsafe { nil })
+	mut pos := Vec2{} // laid out like ImVec2
+	return C.igIsMousePosValid(opt_ptr(cfg.mouse_pos, mut pos))
 }
 
 // is_any_mouse_down reports whether any mouse button is held.

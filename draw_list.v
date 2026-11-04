@@ -308,14 +308,9 @@ pub:
 // `font_size` pixels (0: the current size) (ImDrawList::AddText, the ImFont overload).
 // The text is drawn as is, never parsed as a format.
 pub fn (dl &C.ImDrawList) add_text_font(font &C.ImFont, font_size f32, pos Vec2, col u32, text string, cfg DrawListAddTextFontCfg) {
-	mut clip := C.ImVec4_c{}
-	mut clip_ptr := &C.ImVec4_c(unsafe { nil })
-	if r := cfg.cpu_fine_clip_rect {
-		clip = r.c()
-		clip_ptr = &clip
-	}
+	mut clip := Vec4{} // laid out like ImVec4
 	C.ImDrawList_AddText_FontPtr(dl, font, font_size, pos.c(), col, cstr(text), cend(text),
-		cfg.wrap_width, clip_ptr)
+		cfg.wrap_width, opt_ptr(cfg.cpu_fine_clip_rect, mut clip))
 }
 
 // DrawListAddBezierCubicCfg holds the options of add_bezier_cubic().
