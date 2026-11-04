@@ -28,16 +28,23 @@ pub fn begin_drag_drop_source(cfg BeginDragDropSourceCfg) bool {
 @[params]
 pub struct SetDragDropPayloadCfg {
 pub:
-	cond Cond // .always (none: always) copies the data every call, .once only the first time
+	// .always (none: always) copies the data every call, .once only the first time.
+	// Only .none, .always and .once: set_drag_drop_payload() panics on .first_use_ever
+	// and .appearing (Dear ImGui would abort).
+	cond Cond
 }
 
 // set_drag_drop_payload sets the payload of the current drag: `type_` (at most 32
-// bytes, see max_payload_type_len; it panics on a longer one) and a copy of `data`
-// (may be empty). Call it between begin_drag_drop_source() and end_drag_drop_source().
-// Returns true when a target accepted the payload this frame or the last one.
+// bytes, see max_payload_type_len) and a copy of `data` (may be empty). Call it between
+// begin_drag_drop_source() and end_drag_drop_source(). Returns true when a target
+// accepted the payload this frame or the last one. It panics on a longer type and on a
+// `cond` other than .none, .always and .once, which Dear ImGui would abort on.
 pub fn set_drag_drop_payload(type_ string, data []u8, cfg SetDragDropPayloadCfg) bool {
 	if type_.len > max_payload_type_len {
 		panic('imgui.set_drag_drop_payload: type `${type_}` is longer than ${max_payload_type_len} bytes')
+	}
+	if cfg.cond !in [.none, .always, .once] {
+		panic('imgui.set_drag_drop_payload: cond must be .none, .always or .once, not .${cfg.cond}')
 	}
 	if data.len == 0 {
 		return C.igSetDragDropPayload(cstr(type_), unsafe { nil }, 0, cfg.cond)

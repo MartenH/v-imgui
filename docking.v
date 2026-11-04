@@ -54,6 +54,17 @@ pub fn WindowClass.from_c(w C.ImGuiWindowClass) WindowClass {
 	}
 }
 
+// c_window_class converts an optional window class for a call (nil for none). Dear ImGui
+// copies the class during the call.
+fn c_window_class(window_class ?WindowClass) &C.ImGuiWindowClass {
+	if wc := window_class {
+		return &C.ImGuiWindowClass{
+			...wc.c()
+		}
+	}
+	return unsafe { nil }
+}
+
 @[params]
 pub struct DockSpaceCfg {
 pub:
@@ -66,11 +77,8 @@ pub:
 // the current window, and returns that id. Windows dock into it by dragging, or with
 // set_next_window_dock_id(). Submit it every frame, before the windows docked into it.
 pub fn dock_space(dockspace_id u32, cfg DockSpaceCfg) u32 {
-	if wc := cfg.window_class {
-		c := wc.c()
-		return C.igDockSpace(dockspace_id, cfg.size.c(), cfg.flags, &c)
-	}
-	return C.igDockSpace(dockspace_id, cfg.size.c(), cfg.flags, unsafe { nil })
+	c := c_window_class(cfg.window_class)
+	return C.igDockSpace(dockspace_id, cfg.size.c(), cfg.flags, c)
 }
 
 @[params]
@@ -86,11 +94,8 @@ pub:
 // space, and returns the dock space's id. Call it at the start of every frame, before
 // the windows docked into it.
 pub fn dock_space_over_viewport(cfg DockSpaceOverViewportCfg) u32 {
-	if wc := cfg.window_class {
-		c := wc.c()
-		return C.igDockSpaceOverViewport(cfg.dockspace_id, cfg.viewport, cfg.flags, &c)
-	}
-	return C.igDockSpaceOverViewport(cfg.dockspace_id, cfg.viewport, cfg.flags, unsafe { nil })
+	c := c_window_class(cfg.window_class)
+	return C.igDockSpaceOverViewport(cfg.dockspace_id, cfg.viewport, cfg.flags, c)
 }
 
 @[params]

@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
-| struct methods | 335 | 11 | 46 | 278 | 17.0% |
+| `ImGui::` functions | 413 | 181 | 14 | 218 | 47.2% |
+| struct methods | 335 | 17 | 61 | 257 | 23.3% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 173 | 60 | 518 | 31.0% |
+| **all** | 751 | 199 | 75 | 477 | 36.5% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 203, of which 203 (100.0%) are tested.
 
 ## Groups
 
@@ -38,7 +38,7 @@ than its maximum.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | core | 233 | 173 | 60 | 0 | 0 | 177 | 0 | 0 |
 | color_style | 30 | 0 | 0 | 30 | 30 | 0 | 0 | 0 |
-| dnd_docking | 41 | 0 | 0 | 41 | 41 | 0 | 0 | 0 |
+| dnd_docking | 41 | 26 | 15 | 0 | 0 | 26 | 0 | 0 |
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
@@ -50,7 +50,7 @@ than its maximum.
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 181 | 14 | 218 | 47.2% |
 | `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
 | `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
@@ -67,10 +67,10 @@ than its maximum.
 | `ImGuiInputTextCallbackData` | 8 | 0 | 0 | 8 | 0.0% |
 | `ImGuiListClipper` | 8 | 5 | 0 | 3 | 62.5% |
 | `ImGuiOnceUponAFrame` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImGuiPayload` | 6 | 0 | 0 | 6 | 0.0% |
-| `ImGuiPlatformIO` | 4 | 0 | 0 | 4 | 0.0% |
-| `ImGuiPlatformImeData` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImGuiPlatformMonitor` | 2 | 0 | 0 | 2 | 0.0% |
+| `ImGuiPayload` | 6 | 3 | 3 | 0 | 100.0% |
+| `ImGuiPlatformIO` | 4 | 0 | 4 | 0 | 100.0% |
+| `ImGuiPlatformImeData` | 2 | 0 | 2 | 0 | 100.0% |
+| `ImGuiPlatformMonitor` | 2 | 0 | 2 | 0 | 100.0% |
 | `ImGuiSelectionBasicStorage` | 9 | 0 | 0 | 9 | 0.0% |
 | `ImGuiSelectionExternalStorage` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImGuiStorage` | 15 | 0 | 0 | 15 | 0.0% |
@@ -81,8 +81,8 @@ than its maximum.
 | `ImGuiTextBuffer` | 13 | 0 | 0 | 13 | 0.0% |
 | `ImGuiTextFilter` | 7 | 0 | 0 | 7 | 0.0% |
 | `ImGuiTextRange` | 5 | 0 | 0 | 5 | 0.0% |
-| `ImGuiViewport` | 5 | 0 | 0 | 5 | 0.0% |
-| `ImGuiWindowClass` | 2 | 0 | 0 | 2 | 0.0% |
+| `ImGuiViewport` | 5 | 3 | 2 | 0 | 100.0% |
+| `ImGuiWindowClass` | 2 | 0 | 2 | 0 | 100.0% |
 | `ImTextureData` | 12 | 0 | 0 | 12 | 0.0% |
 | `ImTextureRef` | 4 | 0 | 0 | 4 | 0.0% |
 | `ImVec2` | 3 | 0 | 3 | 0 | 100.0% |
@@ -135,7 +135,7 @@ than its maximum.
 | `igGetWindowSize` | `ImGui::GetWindowSize` | imgui.h:476 | core | wrapped | `window_size` |
 | `igGetWindowWidth` | `ImGui::GetWindowWidth` | imgui.h:477 | windows_layout | **missing** |  |
 | `igGetWindowHeight` | `ImGui::GetWindowHeight` | imgui.h:478 | windows_layout | **missing** |  |
-| `igGetWindowViewport` | `ImGui::GetWindowViewport` | imgui.h:479 | dnd_docking | **missing** |  |
+| `igGetWindowViewport` | `ImGui::GetWindowViewport` | imgui.h:479 | dnd_docking | wrapped | `window_viewport` |
 | `igSetNextWindowPos` | `ImGui::SetNextWindowPos` | imgui.h:483 | core | wrapped | `set_next_window_fullscreen`, `set_next_window_pos` |
 | `igSetNextWindowSize` | `ImGui::SetNextWindowSize` | imgui.h:484 | core | wrapped | `set_next_window_fullscreen`, `set_next_window_size` |
 | `igSetNextWindowSizeConstraints` | `ImGui::SetNextWindowSizeConstraints` | imgui.h:485 | windows_layout | **missing** |  |
@@ -144,7 +144,7 @@ than its maximum.
 | `igSetNextWindowFocus` | `ImGui::SetNextWindowFocus` | imgui.h:488 | core | wrapped | `set_next_window_focus` |
 | `igSetNextWindowScroll` | `ImGui::SetNextWindowScroll` | imgui.h:489 | windows_layout | **missing** |  |
 | `igSetNextWindowBgAlpha` | `ImGui::SetNextWindowBgAlpha` | imgui.h:490 | windows_layout | **missing** |  |
-| `igSetNextWindowViewport` | `ImGui::SetNextWindowViewport` | imgui.h:491 | dnd_docking | **missing** |  |
+| `igSetNextWindowViewport` | `ImGui::SetNextWindowViewport` | imgui.h:491 | dnd_docking | wrapped | `set_next_window_viewport` |
 | `igSetWindowPos_Vec2` | `ImGui::SetWindowPos` | imgui.h:492 | windows_layout | **missing** |  |
 | `igSetWindowSize_Vec2` | `ImGui::SetWindowSize` | imgui.h:493 | windows_layout | **missing** |  |
 | `igSetWindowCollapsed_Bool` | `ImGui::SetWindowCollapsed` | imgui.h:494 | windows_layout | **missing** |  |
@@ -399,12 +399,12 @@ than its maximum.
 | `igEndTabItem` | `ImGui::EndTabItem` | imgui.h:964 | core | wrapped | `end_tab_item` |
 | `igTabItemButton` | `ImGui::TabItemButton` | imgui.h:965 | core | wrapped | `tab_item_button` |
 | `igSetTabItemClosed` | `ImGui::SetTabItemClosed` | imgui.h:966 | windows_layout | **missing** |  |
-| `igDockSpace` | `ImGui::DockSpace` | imgui.h:989 | dnd_docking | **missing** |  |
-| `igDockSpaceOverViewport` | `ImGui::DockSpaceOverViewport` | imgui.h:990 | dnd_docking | **missing** |  |
-| `igSetNextWindowDockID` | `ImGui::SetNextWindowDockID` | imgui.h:991 | dnd_docking | **missing** |  |
-| `igSetNextWindowClass` | `ImGui::SetNextWindowClass` | imgui.h:992 | dnd_docking | **missing** |  |
-| `igGetWindowDockID` | `ImGui::GetWindowDockID` | imgui.h:993 | dnd_docking | **missing** |  |
-| `igIsWindowDocked` | `ImGui::IsWindowDocked` | imgui.h:994 | dnd_docking | **missing** |  |
+| `igDockSpace` | `ImGui::DockSpace` | imgui.h:989 | dnd_docking | wrapped | `dock_space` |
+| `igDockSpaceOverViewport` | `ImGui::DockSpaceOverViewport` | imgui.h:990 | dnd_docking | wrapped | `dock_space_over_viewport` |
+| `igSetNextWindowDockID` | `ImGui::SetNextWindowDockID` | imgui.h:991 | dnd_docking | wrapped | `set_next_window_dock_id` |
+| `igSetNextWindowClass` | `ImGui::SetNextWindowClass` | imgui.h:992 | dnd_docking | wrapped | `set_next_window_class` |
+| `igGetWindowDockID` | `ImGui::GetWindowDockID` | imgui.h:993 | dnd_docking | wrapped | `window_dock_id` |
+| `igIsWindowDocked` | `ImGui::IsWindowDocked` | imgui.h:994 | dnd_docking | wrapped | `is_window_docked` |
 | `igLogToTTY` | `ImGui::LogToTTY` | imgui.h:998 | io_input | **missing** |  |
 | `igLogToFile` | `ImGui::LogToFile` | imgui.h:999 | io_input | **missing** |  |
 | `igLogToClipboard` | `ImGui::LogToClipboard` | imgui.h:1000 | io_input | **missing** |  |
@@ -412,13 +412,13 @@ than its maximum.
 | `igLogButtons` | `ImGui::LogButtons` | imgui.h:1002 | io_input | **missing** |  |
 | `igLogText` | `ImGui::LogText` | imgui.h:1003 | io_input | **missing** |  |
 | `igLogTextV` | `ImGui::LogTextV` | imgui.h:1004 | io_input | **missing** |  |
-| `igBeginDragDropSource` | `ImGui::BeginDragDropSource` | imgui.h:1011 | dnd_docking | **missing** |  |
-| `igSetDragDropPayload` | `ImGui::SetDragDropPayload` | imgui.h:1012 | dnd_docking | **missing** |  |
-| `igEndDragDropSource` | `ImGui::EndDragDropSource` | imgui.h:1013 | dnd_docking | **missing** |  |
-| `igBeginDragDropTarget` | `ImGui::BeginDragDropTarget` | imgui.h:1014 | dnd_docking | **missing** |  |
-| `igAcceptDragDropPayload` | `ImGui::AcceptDragDropPayload` | imgui.h:1015 | dnd_docking | **missing** |  |
-| `igEndDragDropTarget` | `ImGui::EndDragDropTarget` | imgui.h:1016 | dnd_docking | **missing** |  |
-| `igGetDragDropPayload` | `ImGui::GetDragDropPayload` | imgui.h:1017 | dnd_docking | **missing** |  |
+| `igBeginDragDropSource` | `ImGui::BeginDragDropSource` | imgui.h:1011 | dnd_docking | wrapped | `begin_drag_drop_source` |
+| `igSetDragDropPayload` | `ImGui::SetDragDropPayload` | imgui.h:1012 | dnd_docking | wrapped | `set_drag_drop_payload` |
+| `igEndDragDropSource` | `ImGui::EndDragDropSource` | imgui.h:1013 | dnd_docking | wrapped | `end_drag_drop_source` |
+| `igBeginDragDropTarget` | `ImGui::BeginDragDropTarget` | imgui.h:1014 | dnd_docking | wrapped | `begin_drag_drop_target` |
+| `igAcceptDragDropPayload` | `ImGui::AcceptDragDropPayload` | imgui.h:1015 | dnd_docking | wrapped | `accept_drag_drop_payload` |
+| `igEndDragDropTarget` | `ImGui::EndDragDropTarget` | imgui.h:1016 | dnd_docking | wrapped | `end_drag_drop_target` |
+| `igGetDragDropPayload` | `ImGui::GetDragDropPayload` | imgui.h:1017 | dnd_docking | wrapped | `drag_drop_payload` |
 | `igBeginDisabled` | `ImGui::BeginDisabled` | imgui.h:1024 | core | wrapped | `begin_disabled` |
 | `igEndDisabled` | `ImGui::EndDisabled` | imgui.h:1025 | core | wrapped | `end_disabled` |
 | `igPushClipRect` | `ImGui::PushClipRect` | imgui.h:1029 | drawing | **missing** |  |
@@ -504,11 +504,11 @@ than its maximum.
 | `igGetAllocatorFunctions` | `ImGui::GetAllocatorFunctions` | imgui.h:1191 | io_input | **missing** |  |
 | `igMemAlloc` | `ImGui::MemAlloc` | imgui.h:1192 | io_input | **missing** |  |
 | `igMemFree` | `ImGui::MemFree` | imgui.h:1193 | io_input | **missing** |  |
-| `igUpdatePlatformWindows` | `ImGui::UpdatePlatformWindows` | imgui.h:1198 | dnd_docking | **missing** |  |
-| `igRenderPlatformWindowsDefault` | `ImGui::RenderPlatformWindowsDefault` | imgui.h:1199 | dnd_docking | **missing** |  |
-| `igDestroyPlatformWindows` | `ImGui::DestroyPlatformWindows` | imgui.h:1200 | dnd_docking | **missing** |  |
-| `igFindViewportByID` | `ImGui::FindViewportByID` | imgui.h:1201 | dnd_docking | **missing** |  |
-| `igFindViewportByPlatformHandle` | `ImGui::FindViewportByPlatformHandle` | imgui.h:1202 | dnd_docking | **missing** |  |
+| `igUpdatePlatformWindows` | `ImGui::UpdatePlatformWindows` | imgui.h:1198 | dnd_docking | wrapped | `update_platform_windows` |
+| `igRenderPlatformWindowsDefault` | `ImGui::RenderPlatformWindowsDefault` | imgui.h:1199 | dnd_docking | wrapped | `render_platform_windows_default` |
+| `igDestroyPlatformWindows` | `ImGui::DestroyPlatformWindows` | imgui.h:1200 | dnd_docking | wrapped | `destroy_platform_windows` |
+| `igFindViewportByID` | `ImGui::FindViewportByID` | imgui.h:1201 | dnd_docking | wrapped | `find_viewport_by_id` |
+| `igFindViewportByPlatformHandle` | `ImGui::FindViewportByPlatformHandle` | imgui.h:1202 | dnd_docking | wrapped | `find_viewport_by_platform_handle` |
 
 ### `ImColor`
 
@@ -783,35 +783,35 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiPayload_ImGuiPayload` | `ImGuiPayload::ImGuiPayload` | imgui.h:2836 | dnd_docking | **missing** |  |
-| `ImGuiPayload_destroy` | `ImGuiPayload::~ImGuiPayload` | imgui.h:2836 | dnd_docking | **missing** |  |
-| `ImGuiPayload_Clear` | `ImGuiPayload::Clear` | imgui.h:2837 | dnd_docking | **missing** |  |
-| `ImGuiPayload_IsDataType` | `ImGuiPayload::IsDataType` | imgui.h:2838 | dnd_docking | **missing** |  |
-| `ImGuiPayload_IsPreview` | `ImGuiPayload::IsPreview` | imgui.h:2839 | dnd_docking | **missing** |  |
-| `ImGuiPayload_IsDelivery` | `ImGuiPayload::IsDelivery` | imgui.h:2840 | dnd_docking | **missing** |  |
+| `ImGuiPayload_ImGuiPayload` | `ImGuiPayload::ImGuiPayload` | imgui.h:2836 | dnd_docking | raw-only: owned |  |
+| `ImGuiPayload_destroy` | `ImGuiPayload::~ImGuiPayload` | imgui.h:2836 | dnd_docking | raw-only: owned |  |
+| `ImGuiPayload_Clear` | `ImGuiPayload::Clear` | imgui.h:2837 | dnd_docking | raw-only: other:resets the drag in progress (Dear ImGui calls it itself); clearing the only reachable payload, the live one, makes the next set_drag_drop_payload() abort |  |
+| `ImGuiPayload_IsDataType` | `ImGuiPayload::IsDataType` | imgui.h:2838 | dnd_docking | wrapped | `C.ImGuiPayload.is_data_type` |
+| `ImGuiPayload_IsPreview` | `ImGuiPayload::IsPreview` | imgui.h:2839 | dnd_docking | wrapped | `C.ImGuiPayload.is_preview` |
+| `ImGuiPayload_IsDelivery` | `ImGuiPayload::IsDelivery` | imgui.h:2840 | dnd_docking | wrapped | `C.ImGuiPayload.is_delivery` |
 
 ### `ImGuiPlatformIO`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiPlatformIO_ImGuiPlatformIO` | `ImGuiPlatformIO::ImGuiPlatformIO` | imgui.h:4205 | dnd_docking | **missing** |  |
-| `ImGuiPlatformIO_destroy` | `ImGuiPlatformIO::~ImGuiPlatformIO` | imgui.h:4205 | dnd_docking | **missing** |  |
-| `ImGuiPlatformIO_ClearPlatformHandlers` | `ImGuiPlatformIO::ClearPlatformHandlers` | imgui.h:4315 | dnd_docking | **missing** |  |
-| `ImGuiPlatformIO_ClearRendererHandlers` | `ImGuiPlatformIO::ClearRendererHandlers` | imgui.h:4316 | dnd_docking | **missing** |  |
+| `ImGuiPlatformIO_ImGuiPlatformIO` | `ImGuiPlatformIO::ImGuiPlatformIO` | imgui.h:4205 | dnd_docking | raw-only: owned |  |
+| `ImGuiPlatformIO_destroy` | `ImGuiPlatformIO::~ImGuiPlatformIO` | imgui.h:4205 | dnd_docking | raw-only: owned |  |
+| `ImGuiPlatformIO_ClearPlatformHandlers` | `ImGuiPlatformIO::ClearPlatformHandlers` | imgui.h:4315 | dnd_docking | raw-only: backend |  |
+| `ImGuiPlatformIO_ClearRendererHandlers` | `ImGuiPlatformIO::ClearRendererHandlers` | imgui.h:4316 | dnd_docking | raw-only: backend |  |
 
 ### `ImGuiPlatformImeData`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiPlatformImeData_ImGuiPlatformImeData` | `ImGuiPlatformImeData::ImGuiPlatformImeData` | imgui.h:4339 | dnd_docking | **missing** |  |
-| `ImGuiPlatformImeData_destroy` | `ImGuiPlatformImeData::~ImGuiPlatformImeData` | imgui.h:4339 | dnd_docking | **missing** |  |
+| `ImGuiPlatformImeData_ImGuiPlatformImeData` | `ImGuiPlatformImeData::ImGuiPlatformImeData` | imgui.h:4339 | dnd_docking | raw-only: literal |  |
+| `ImGuiPlatformImeData_destroy` | `ImGuiPlatformImeData::~ImGuiPlatformImeData` | imgui.h:4339 | dnd_docking | raw-only: literal |  |
 
 ### `ImGuiPlatformMonitor`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiPlatformMonitor_ImGuiPlatformMonitor` | `ImGuiPlatformMonitor::ImGuiPlatformMonitor` | imgui.h:4327 | dnd_docking | **missing** |  |
-| `ImGuiPlatformMonitor_destroy` | `ImGuiPlatformMonitor::~ImGuiPlatformMonitor` | imgui.h:4327 | dnd_docking | **missing** |  |
+| `ImGuiPlatformMonitor_ImGuiPlatformMonitor` | `ImGuiPlatformMonitor::ImGuiPlatformMonitor` | imgui.h:4327 | dnd_docking | raw-only: literal |  |
+| `ImGuiPlatformMonitor_destroy` | `ImGuiPlatformMonitor::~ImGuiPlatformMonitor` | imgui.h:4327 | dnd_docking | raw-only: literal |  |
 
 ### `ImGuiSelectionBasicStorage`
 
@@ -930,18 +930,18 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiViewport_ImGuiViewport` | `ImGuiViewport::ImGuiViewport` | imgui.h:4143 | dnd_docking | **missing** |  |
-| `ImGuiViewport_destroy` | `ImGuiViewport::~ImGuiViewport` | imgui.h:4144 | dnd_docking | **missing** |  |
-| `ImGuiViewport_GetCenter` | `ImGuiViewport::GetCenter` | imgui.h:4147 | dnd_docking | **missing** |  |
-| `ImGuiViewport_GetWorkCenter` | `ImGuiViewport::GetWorkCenter` | imgui.h:4148 | dnd_docking | **missing** |  |
-| `ImGuiViewport_GetDebugName` | `ImGuiViewport::GetDebugName` | imgui.h:4149 | dnd_docking | **missing** |  |
+| `ImGuiViewport_ImGuiViewport` | `ImGuiViewport::ImGuiViewport` | imgui.h:4143 | dnd_docking | raw-only: owned |  |
+| `ImGuiViewport_destroy` | `ImGuiViewport::~ImGuiViewport` | imgui.h:4144 | dnd_docking | raw-only: owned |  |
+| `ImGuiViewport_GetCenter` | `ImGuiViewport::GetCenter` | imgui.h:4147 | dnd_docking | wrapped | `C.ImGuiViewport.center` |
+| `ImGuiViewport_GetWorkCenter` | `ImGuiViewport::GetWorkCenter` | imgui.h:4148 | dnd_docking | wrapped | `C.ImGuiViewport.work_center` |
+| `ImGuiViewport_GetDebugName` | `ImGuiViewport::GetDebugName` | imgui.h:4149 | dnd_docking | wrapped | `C.ImGuiViewport.debug_name` |
 
 ### `ImGuiWindowClass`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiWindowClass_ImGuiWindowClass` | `ImGuiWindowClass::ImGuiWindowClass` | imgui.h:2818 | dnd_docking | **missing** |  |
-| `ImGuiWindowClass_destroy` | `ImGuiWindowClass::~ImGuiWindowClass` | imgui.h:2818 | dnd_docking | **missing** |  |
+| `ImGuiWindowClass_ImGuiWindowClass` | `ImGuiWindowClass::ImGuiWindowClass` | imgui.h:2818 | dnd_docking | raw-only: literal |  |
+| `ImGuiWindowClass_destroy` | `ImGuiWindowClass::~ImGuiWindowClass` | imgui.h:2818 | dnd_docking | raw-only: literal |  |
 
 ### `ImTextureData`
 
@@ -1092,13 +1092,29 @@ than its maximum.
 | `color_u32` | context.v:96 | `igGetColorU32_Col` | yes |
 | `show_demo_window` | context.v:101 | `igShowDemoWindow` | yes |
 | `show_metrics_window` | context.v:106 | `igShowMetricsWindow` | yes |
+| `dock_space` | docking.v:79 | `igDockSpace` | yes |
+| `dock_space_over_viewport` | docking.v:96 | `igDockSpaceOverViewport` | yes |
+| `set_next_window_dock_id` | docking.v:109 | `igSetNextWindowDockID` | yes |
+| `set_next_window_class` | docking.v:115 | `igSetNextWindowClass` | yes |
+| `window_dock_id` | docking.v:122 | `igGetWindowDockID` | yes |
+| `is_window_docked` | docking.v:128 | `igIsWindowDocked` | yes |
+| `begin_drag_drop_source` | drag_drop.v:24 | `igBeginDragDropSource` | yes |
+| `set_drag_drop_payload` | drag_drop.v:42 | `igSetDragDropPayload` | yes |
+| `end_drag_drop_source` | drag_drop.v:67 | `igEndDragDropSource` | yes |
+| `begin_drag_drop_target` | drag_drop.v:73 | `igBeginDragDropTarget` | yes |
+| `accept_drag_drop_payload` | drag_drop.v:87 | `igAcceptDragDropPayload` | yes |
+| `end_drag_drop_target` | drag_drop.v:97 | `igEndDragDropTarget` | yes |
+| `drag_drop_payload` | drag_drop.v:104 | `igGetDragDropPayload` | yes |
+| `C.ImGuiPayload.is_data_type` | drag_drop.v:115 | `ImGuiPayload_IsDataType` | yes |
+| `C.ImGuiPayload.is_preview` | drag_drop.v:121 | `ImGuiPayload_IsPreview` | yes |
+| `C.ImGuiPayload.is_delivery` | drag_drop.v:127 | `ImGuiPayload_IsDelivery` | yes |
 | `add_font_file` | fonts.v:60 | `ImFontAtlas_AddFontFromFileTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `add_default_font` | fonts.v:97 | `ImFontAtlas_AddFontDefault`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `use_freetype` | fonts.v:110 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
-| `App.new` | host.c.v:122 | `ImGuiStyle_ScaleAllSizes` | yes |
-| `App.begin_frame` | host.c.v:298 | `igNewFrame` | yes |
-| `App.end_frame` | host.c.v:310 | `igGetDrawData`, `igRender` | yes |
-| `App.shutdown` | host.c.v:334 | `igDestroyContext` | yes |
+| `App.new` | host.c.v:127 | `ImGuiStyle_ScaleAllSizes` | yes |
+| `App.begin_frame` | host.c.v:311 | `igNewFrame` | yes |
+| `App.end_frame` | host.c.v:323 | `igGetDrawData`, `igRender` | yes |
+| `App.shutdown` | host.c.v:355 | `igDestroyContext` | yes |
 | `input_text` | input_text.v:75 | `igInputText`, `igInputTextWithHint` | yes |
 | `input_text_multiline` | input_text.v:94 | `igInputTextMultiline` | yes |
 | `text` | text.v:8 | `igTextUnformatted` | yes |
@@ -1120,6 +1136,16 @@ than its maximum.
 | `push_font` | text.v:102 | `igPushFont` | yes |
 | `pop_font` | text.v:106 | `igPopFont` | yes |
 | `Vec4.u32` | types.v:79 | `igColorConvertFloat4ToU32` | yes |
+| `window_viewport` | viewports.v:10 | `igGetWindowViewport` | yes |
+| `set_next_window_viewport` | viewports.v:15 | `igSetNextWindowViewport` | yes |
+| `find_viewport_by_id` | viewports.v:21 | `igFindViewportByID` | yes |
+| `find_viewport_by_platform_handle` | viewports.v:32 | `igFindViewportByPlatformHandle` | yes |
+| `update_platform_windows` | viewports.v:43 | `igUpdatePlatformWindows` | yes |
+| `render_platform_windows_default` | viewports.v:58 | `igRenderPlatformWindowsDefault` | yes |
+| `destroy_platform_windows` | viewports.v:65 | `igDestroyPlatformWindows` | yes |
+| `C.ImGuiViewport.center` | viewports.v:72 | `ImGuiViewport_GetCenter` | yes |
+| `C.ImGuiViewport.work_center` | viewports.v:78 | `ImGuiViewport_GetWorkCenter` | yes |
+| `C.ImGuiViewport.debug_name` | viewports.v:84 | `ImGuiViewport_GetDebugName` | yes |
 | `begin` | widgets.v:16 | `igBegin` | yes |
 | `begin_closable` | widgets.v:21 | `igBegin` | yes |
 | `end` | widgets.v:25 | `igEnd` | yes |
