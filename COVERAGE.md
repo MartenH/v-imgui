@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
-| struct methods | 335 | 11 | 46 | 278 | 17.0% |
+| `ImGui::` functions | 413 | 230 | 16 | 167 | 59.6% |
+| struct methods | 335 | 11 | 50 | 274 | 18.2% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 173 | 60 | 518 | 31.0% |
+| **all** | 751 | 242 | 66 | 443 | 41.0% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 247, of which 247 (100.0%) are tested.
 
 ## Groups
 
@@ -36,7 +36,7 @@ than its maximum.
 
 | group | functions | wrapped | raw-only | missing | max missing | wrappers | untested | max untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| core | 233 | 173 | 60 | 0 | 0 | 177 | 0 | 0 |
+| core | 233 | 173 | 60 | 0 | 0 | 178 | 0 | 0 |
 | color_style | 30 | 0 | 0 | 30 | 30 | 0 | 0 | 0 |
 | dnd_docking | 41 | 0 | 0 | 41 | 41 | 0 | 0 | 0 |
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
@@ -44,13 +44,13 @@ than its maximum.
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
 | trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
 | values | 43 | 0 | 0 | 43 | 43 | 0 | 0 | 0 |
-| windows_layout | 75 | 0 | 0 | 75 | 75 | 0 | 0 | 0 |
+| windows_layout | 75 | 69 | 6 | 0 | 0 | 69 | 0 | 0 |
 
 ## Sections
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 230 | 16 | 167 | 59.6% |
 | `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
 | `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
@@ -76,8 +76,8 @@ than its maximum.
 | `ImGuiStorage` | 15 | 0 | 0 | 15 | 0.0% |
 | `ImGuiStoragePair` | 4 | 0 | 0 | 4 | 0.0% |
 | `ImGuiStyle` | 3 | 1 | 0 | 2 | 33.3% |
-| `ImGuiTableColumnSortSpecs` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImGuiTableSortSpecs` | 2 | 0 | 0 | 2 | 0.0% |
+| `ImGuiTableColumnSortSpecs` | 2 | 0 | 2 | 0 | 100.0% |
+| `ImGuiTableSortSpecs` | 2 | 0 | 2 | 0 | 100.0% |
 | `ImGuiTextBuffer` | 13 | 0 | 0 | 13 | 0.0% |
 | `ImGuiTextFilter` | 7 | 0 | 0 | 7 | 0.0% |
 | `ImGuiTextRange` | 5 | 0 | 0 | 5 | 0.0% |
@@ -123,46 +123,46 @@ than its maximum.
 | `igBegin` | `ImGui::Begin` | imgui.h:442 | core | wrapped | `begin`, `begin_closable` |
 | `igEnd` | `ImGui::End` | imgui.h:443 | core | wrapped | `end` |
 | `igBeginChild_Str` | `ImGui::BeginChild` | imgui.h:463 | core | wrapped | `begin_child` |
-| `igBeginChild_ID` | `ImGui::BeginChild` | imgui.h:464 | windows_layout | **missing** |  |
+| `igBeginChild_ID` | `ImGui::BeginChild` | imgui.h:464 | windows_layout | wrapped | `begin_child_id` |
 | `igEndChild` | `ImGui::EndChild` | imgui.h:465 | core | wrapped | `end_child` |
-| `igIsWindowAppearing` | `ImGui::IsWindowAppearing` | imgui.h:469 | windows_layout | **missing** |  |
-| `igIsWindowCollapsed` | `ImGui::IsWindowCollapsed` | imgui.h:470 | windows_layout | **missing** |  |
+| `igIsWindowAppearing` | `ImGui::IsWindowAppearing` | imgui.h:469 | windows_layout | wrapped | `is_window_appearing` |
+| `igIsWindowCollapsed` | `ImGui::IsWindowCollapsed` | imgui.h:470 | windows_layout | wrapped | `is_window_collapsed` |
 | `igIsWindowFocused` | `ImGui::IsWindowFocused` | imgui.h:471 | core | wrapped | `is_window_focused` |
 | `igIsWindowHovered` | `ImGui::IsWindowHovered` | imgui.h:472 | core | wrapped | `is_window_hovered` |
 | `igGetWindowDrawList` | `ImGui::GetWindowDrawList` | imgui.h:473 | drawing | **missing** |  |
-| `igGetWindowDpiScale` | `ImGui::GetWindowDpiScale` | imgui.h:474 | windows_layout | **missing** |  |
+| `igGetWindowDpiScale` | `ImGui::GetWindowDpiScale` | imgui.h:474 | windows_layout | wrapped | `window_dpi_scale` |
 | `igGetWindowPos` | `ImGui::GetWindowPos` | imgui.h:475 | core | wrapped | `window_pos` |
 | `igGetWindowSize` | `ImGui::GetWindowSize` | imgui.h:476 | core | wrapped | `window_size` |
-| `igGetWindowWidth` | `ImGui::GetWindowWidth` | imgui.h:477 | windows_layout | **missing** |  |
-| `igGetWindowHeight` | `ImGui::GetWindowHeight` | imgui.h:478 | windows_layout | **missing** |  |
+| `igGetWindowWidth` | `ImGui::GetWindowWidth` | imgui.h:477 | windows_layout | wrapped | `window_width` |
+| `igGetWindowHeight` | `ImGui::GetWindowHeight` | imgui.h:478 | windows_layout | wrapped | `window_height` |
 | `igGetWindowViewport` | `ImGui::GetWindowViewport` | imgui.h:479 | dnd_docking | **missing** |  |
 | `igSetNextWindowPos` | `ImGui::SetNextWindowPos` | imgui.h:483 | core | wrapped | `set_next_window_fullscreen`, `set_next_window_pos` |
 | `igSetNextWindowSize` | `ImGui::SetNextWindowSize` | imgui.h:484 | core | wrapped | `set_next_window_fullscreen`, `set_next_window_size` |
-| `igSetNextWindowSizeConstraints` | `ImGui::SetNextWindowSizeConstraints` | imgui.h:485 | windows_layout | **missing** |  |
-| `igSetNextWindowContentSize` | `ImGui::SetNextWindowContentSize` | imgui.h:486 | windows_layout | **missing** |  |
-| `igSetNextWindowCollapsed` | `ImGui::SetNextWindowCollapsed` | imgui.h:487 | windows_layout | **missing** |  |
+| `igSetNextWindowSizeConstraints` | `ImGui::SetNextWindowSizeConstraints` | imgui.h:485 | windows_layout | wrapped | `set_next_window_size_constraints` |
+| `igSetNextWindowContentSize` | `ImGui::SetNextWindowContentSize` | imgui.h:486 | windows_layout | wrapped | `set_next_window_content_size` |
+| `igSetNextWindowCollapsed` | `ImGui::SetNextWindowCollapsed` | imgui.h:487 | windows_layout | wrapped | `set_next_window_collapsed` |
 | `igSetNextWindowFocus` | `ImGui::SetNextWindowFocus` | imgui.h:488 | core | wrapped | `set_next_window_focus` |
-| `igSetNextWindowScroll` | `ImGui::SetNextWindowScroll` | imgui.h:489 | windows_layout | **missing** |  |
-| `igSetNextWindowBgAlpha` | `ImGui::SetNextWindowBgAlpha` | imgui.h:490 | windows_layout | **missing** |  |
+| `igSetNextWindowScroll` | `ImGui::SetNextWindowScroll` | imgui.h:489 | windows_layout | wrapped | `set_next_window_scroll` |
+| `igSetNextWindowBgAlpha` | `ImGui::SetNextWindowBgAlpha` | imgui.h:490 | windows_layout | wrapped | `set_next_window_bg_alpha` |
 | `igSetNextWindowViewport` | `ImGui::SetNextWindowViewport` | imgui.h:491 | dnd_docking | **missing** |  |
-| `igSetWindowPos_Vec2` | `ImGui::SetWindowPos` | imgui.h:492 | windows_layout | **missing** |  |
-| `igSetWindowSize_Vec2` | `ImGui::SetWindowSize` | imgui.h:493 | windows_layout | **missing** |  |
-| `igSetWindowCollapsed_Bool` | `ImGui::SetWindowCollapsed` | imgui.h:494 | windows_layout | **missing** |  |
-| `igSetWindowFocus_Nil` | `ImGui::SetWindowFocus` | imgui.h:495 | windows_layout | **missing** |  |
-| `igSetWindowPos_Str` | `ImGui::SetWindowPos` | imgui.h:496 | windows_layout | **missing** |  |
-| `igSetWindowSize_Str` | `ImGui::SetWindowSize` | imgui.h:497 | windows_layout | **missing** |  |
-| `igSetWindowCollapsed_Str` | `ImGui::SetWindowCollapsed` | imgui.h:498 | windows_layout | **missing** |  |
-| `igSetWindowFocus_Str` | `ImGui::SetWindowFocus` | imgui.h:499 | windows_layout | **missing** |  |
-| `igGetScrollX` | `ImGui::GetScrollX` | imgui.h:504 | windows_layout | **missing** |  |
+| `igSetWindowPos_Vec2` | `ImGui::SetWindowPos` | imgui.h:492 | windows_layout | wrapped | `set_window_pos` |
+| `igSetWindowSize_Vec2` | `ImGui::SetWindowSize` | imgui.h:493 | windows_layout | wrapped | `set_window_size` |
+| `igSetWindowCollapsed_Bool` | `ImGui::SetWindowCollapsed` | imgui.h:494 | windows_layout | wrapped | `set_window_collapsed` |
+| `igSetWindowFocus_Nil` | `ImGui::SetWindowFocus` | imgui.h:495 | windows_layout | wrapped | `set_window_focus` |
+| `igSetWindowPos_Str` | `ImGui::SetWindowPos` | imgui.h:496 | windows_layout | wrapped | `set_window_pos_by_name` |
+| `igSetWindowSize_Str` | `ImGui::SetWindowSize` | imgui.h:497 | windows_layout | wrapped | `set_window_size_by_name` |
+| `igSetWindowCollapsed_Str` | `ImGui::SetWindowCollapsed` | imgui.h:498 | windows_layout | wrapped | `set_window_collapsed_by_name` |
+| `igSetWindowFocus_Str` | `ImGui::SetWindowFocus` | imgui.h:499 | windows_layout | wrapped | `set_window_focus_by_name` |
+| `igGetScrollX` | `ImGui::GetScrollX` | imgui.h:504 | windows_layout | wrapped | `scroll_x` |
 | `igGetScrollY` | `ImGui::GetScrollY` | imgui.h:505 | core | wrapped | `scroll_y` |
-| `igSetScrollX_Float` | `ImGui::SetScrollX` | imgui.h:506 | windows_layout | **missing** |  |
+| `igSetScrollX_Float` | `ImGui::SetScrollX` | imgui.h:506 | windows_layout | wrapped | `set_scroll_x` |
 | `igSetScrollY_Float` | `ImGui::SetScrollY` | imgui.h:507 | core | wrapped | `set_scroll_y` |
-| `igGetScrollMaxX` | `ImGui::GetScrollMaxX` | imgui.h:508 | windows_layout | **missing** |  |
+| `igGetScrollMaxX` | `ImGui::GetScrollMaxX` | imgui.h:508 | windows_layout | wrapped | `scroll_max_x` |
 | `igGetScrollMaxY` | `ImGui::GetScrollMaxY` | imgui.h:509 | core | wrapped | `scroll_max_y` |
-| `igSetScrollHereX` | `ImGui::SetScrollHereX` | imgui.h:510 | windows_layout | **missing** |  |
+| `igSetScrollHereX` | `ImGui::SetScrollHereX` | imgui.h:510 | windows_layout | wrapped | `set_scroll_here_x` |
 | `igSetScrollHereY` | `ImGui::SetScrollHereY` | imgui.h:511 | core | wrapped | `set_scroll_here_y` |
-| `igSetScrollFromPosX_Float` | `ImGui::SetScrollFromPosX` | imgui.h:512 | windows_layout | **missing** |  |
-| `igSetScrollFromPosY_Float` | `ImGui::SetScrollFromPosY` | imgui.h:513 | windows_layout | **missing** |  |
+| `igSetScrollFromPosX_Float` | `ImGui::SetScrollFromPosX` | imgui.h:512 | windows_layout | wrapped | `set_scroll_from_pos_x` |
+| `igSetScrollFromPosY_Float` | `ImGui::SetScrollFromPosY` | imgui.h:513 | windows_layout | wrapped | `set_scroll_from_pos_y` |
 | `igPushFont` | `ImGui::PushFont` | imgui.h:531 | core | wrapped | `push_font` |
 | `igPopFont` | `ImGui::PopFont` | imgui.h:532 | core | wrapped | `pop_font` |
 | `igGetFont` | `ImGui::GetFont` | imgui.h:533 | fonts | **missing** |  |
@@ -176,12 +176,12 @@ than its maximum.
 | `igPushStyleVarX` | `ImGui::PushStyleVarX` | imgui.h:543 | color_style | **missing** |  |
 | `igPushStyleVarY` | `ImGui::PushStyleVarY` | imgui.h:544 | color_style | **missing** |  |
 | `igPopStyleVar` | `ImGui::PopStyleVar` | imgui.h:545 | core | wrapped | `pop_style_var` |
-| `igPushItemFlag` | `ImGui::PushItemFlag` | imgui.h:546 | windows_layout | **missing** |  |
-| `igPopItemFlag` | `ImGui::PopItemFlag` | imgui.h:547 | windows_layout | **missing** |  |
+| `igPushItemFlag` | `ImGui::PushItemFlag` | imgui.h:546 | windows_layout | wrapped | `push_item_flag` |
+| `igPopItemFlag` | `ImGui::PopItemFlag` | imgui.h:547 | windows_layout | wrapped | `pop_item_flag` |
 | `igPushItemWidth` | `ImGui::PushItemWidth` | imgui.h:550 | core | wrapped | `push_item_width` |
 | `igPopItemWidth` | `ImGui::PopItemWidth` | imgui.h:551 | core | wrapped | `pop_item_width` |
 | `igSetNextItemWidth` | `ImGui::SetNextItemWidth` | imgui.h:552 | core | wrapped | `set_next_item_width` |
-| `igCalcItemWidth` | `ImGui::CalcItemWidth` | imgui.h:553 | windows_layout | **missing** |  |
+| `igCalcItemWidth` | `ImGui::CalcItemWidth` | imgui.h:553 | windows_layout | wrapped | `calc_item_width` |
 | `igPushTextWrapPos` | `ImGui::PushTextWrapPos` | imgui.h:554 | core | wrapped | `push_text_wrap_pos`, `text_wrapped`, `text_wrapped_at` |
 | `igPopTextWrapPos` | `ImGui::PopTextWrapPos` | imgui.h:555 | core | wrapped | `pop_text_wrap_pos`, `text_wrapped`, `text_wrapped_at` |
 | `igGetFontTexUvWhitePixel` | `ImGui::GetFontTexUvWhitePixel` | imgui.h:559 | drawing | **missing** |  |
@@ -193,12 +193,12 @@ than its maximum.
 | `igSetCursorScreenPos` | `ImGui::SetCursorScreenPos` | imgui.h:576 | core | wrapped | `set_cursor_screen_pos` |
 | `igGetContentRegionAvail` | `ImGui::GetContentRegionAvail` | imgui.h:577 | core | wrapped | `content_region_avail` |
 | `igGetCursorPos` | `ImGui::GetCursorPos` | imgui.h:578 | core | wrapped | `cursor_pos` |
-| `igGetCursorPosX` | `ImGui::GetCursorPosX` | imgui.h:579 | windows_layout | **missing** |  |
-| `igGetCursorPosY` | `ImGui::GetCursorPosY` | imgui.h:580 | windows_layout | **missing** |  |
+| `igGetCursorPosX` | `ImGui::GetCursorPosX` | imgui.h:579 | windows_layout | wrapped | `cursor_pos_x` |
+| `igGetCursorPosY` | `ImGui::GetCursorPosY` | imgui.h:580 | windows_layout | wrapped | `cursor_pos_y` |
 | `igSetCursorPos` | `ImGui::SetCursorPos` | imgui.h:581 | core | wrapped | `set_cursor_pos` |
-| `igSetCursorPosX` | `ImGui::SetCursorPosX` | imgui.h:582 | windows_layout | **missing** |  |
-| `igSetCursorPosY` | `ImGui::SetCursorPosY` | imgui.h:583 | windows_layout | **missing** |  |
-| `igGetCursorStartPos` | `ImGui::GetCursorStartPos` | imgui.h:584 | windows_layout | **missing** |  |
+| `igSetCursorPosX` | `ImGui::SetCursorPosX` | imgui.h:582 | windows_layout | wrapped | `set_cursor_pos_x` |
+| `igSetCursorPosY` | `ImGui::SetCursorPosY` | imgui.h:583 | windows_layout | wrapped | `set_cursor_pos_y` |
+| `igGetCursorStartPos` | `ImGui::GetCursorStartPos` | imgui.h:584 | windows_layout | wrapped | `cursor_start_pos` |
 | `igSeparator` | `ImGui::Separator` | imgui.h:587 | core | wrapped | `separator` |
 | `igSameLine` | `ImGui::SameLine` | imgui.h:588 | core | wrapped | `same_line` |
 | `igNewLine` | `ImGui::NewLine` | imgui.h:589 | core | wrapped | `new_line` |
@@ -215,14 +215,14 @@ than its maximum.
 | `igGetFrameHeightWithSpacing` | `ImGui::GetFrameHeightWithSpacing` | imgui.h:600 | core | wrapped | `frame_height_with_spacing` |
 | `igPushID_Str` | `ImGui::PushID` | imgui.h:613 | core | raw-only: overload:push_id |  |
 | `igPushID_StrStr` | `ImGui::PushID` | imgui.h:614 | core | wrapped | `push_id` |
-| `igPushID_Ptr` | `ImGui::PushID` | imgui.h:615 | windows_layout | **missing** |  |
+| `igPushID_Ptr` | `ImGui::PushID` | imgui.h:615 | windows_layout | wrapped | `push_id_ptr` |
 | `igPushID_Int` | `ImGui::PushID` | imgui.h:616 | core | wrapped | `push_id_int` |
 | `igPopID` | `ImGui::PopID` | imgui.h:617 | core | wrapped | `pop_id` |
 | `igGetID_Str` | `ImGui::GetID` | imgui.h:618 | core | raw-only: overload:get_id |  |
 | `igGetID_StrStr` | `ImGui::GetID` | imgui.h:619 | core | wrapped | `get_id` |
-| `igGetID_Ptr` | `ImGui::GetID` | imgui.h:620 | windows_layout | **missing** |  |
-| `igGetID_Int` | `ImGui::GetID` | imgui.h:621 | windows_layout | **missing** |  |
-| `igTextUnformatted` | `ImGui::TextUnformatted` | imgui.h:624 | core | wrapped | `set_item_tooltip`, `text`, `text_colored`, `text_disabled`, `text_wrapped`, `text_wrapped_at` |
+| `igGetID_Ptr` | `ImGui::GetID` | imgui.h:620 | windows_layout | wrapped | `get_id_ptr` |
+| `igGetID_Int` | `ImGui::GetID` | imgui.h:621 | windows_layout | wrapped | `get_id_int` |
+| `igTextUnformatted` | `ImGui::TextUnformatted` | imgui.h:624 | core | wrapped | `set_item_tooltip`, `set_tooltip`, `text`, `text_colored`, `text_disabled`, `text_wrapped`, `text_wrapped_at` |
 | `igText` | `ImGui::Text` | imgui.h:625 | core | raw-only: printf:text |  |
 | `igTextV` | `ImGui::TextV` | imgui.h:626 | core | raw-only: va_list:text |  |
 | `igTextColored` | `ImGui::TextColored` | imgui.h:627 | core | raw-only: printf:text_colored |  |
@@ -349,9 +349,9 @@ than its maximum.
 | `igMenuItem_Bool` | `ImGui::MenuItem` | imgui.h:826 | core | wrapped | `menu_item` |
 | `igMenuItem_BoolPtr` | `ImGui::MenuItem` | imgui.h:827 | core | wrapped | `menu_item_toggle` |
 | `igBeginTooltip` | `ImGui::BeginTooltip` | imgui.h:833 | core | wrapped | `begin_tooltip` |
-| `igEndTooltip` | `ImGui::EndTooltip` | imgui.h:834 | core | wrapped | `end_tooltip`, `set_item_tooltip` |
-| `igSetTooltip` | `ImGui::SetTooltip` | imgui.h:835 | windows_layout | **missing** |  |
-| `igSetTooltipV` | `ImGui::SetTooltipV` | imgui.h:836 | windows_layout | **missing** |  |
+| `igEndTooltip` | `ImGui::EndTooltip` | imgui.h:834 | core | wrapped | `end_tooltip`, `set_item_tooltip`, `set_tooltip` |
+| `igSetTooltip` | `ImGui::SetTooltip` | imgui.h:835 | windows_layout | raw-only: printf:set_tooltip |  |
+| `igSetTooltipV` | `ImGui::SetTooltipV` | imgui.h:836 | windows_layout | raw-only: va_list:set_tooltip |  |
 | `igBeginItemTooltip` | `ImGui::BeginItemTooltip` | imgui.h:842 | core | wrapped | `begin_item_tooltip`, `set_item_tooltip` |
 | `igSetItemTooltip` | `ImGui::SetItemTooltip` | imgui.h:843 | core | raw-only: printf:set_item_tooltip |  |
 | `igSetItemTooltipV` | `ImGui::SetItemTooltipV` | imgui.h:844 | core | raw-only: va_list:set_item_tooltip |  |
@@ -359,12 +359,12 @@ than its maximum.
 | `igBeginPopupModal` | `ImGui::BeginPopupModal` | imgui.h:857 | core | wrapped | `begin_popup_modal`, `begin_popup_modal_closable` |
 | `igEndPopup` | `ImGui::EndPopup` | imgui.h:858 | core | wrapped | `end_popup` |
 | `igOpenPopup_Str` | `ImGui::OpenPopup` | imgui.h:867 | core | wrapped | `open_popup` |
-| `igOpenPopup_ID` | `ImGui::OpenPopup` | imgui.h:868 | windows_layout | **missing** |  |
-| `igOpenPopupOnItemClick` | `ImGui::OpenPopupOnItemClick` | imgui.h:869 | windows_layout | **missing** |  |
+| `igOpenPopup_ID` | `ImGui::OpenPopup` | imgui.h:868 | windows_layout | wrapped | `open_popup_id` |
+| `igOpenPopupOnItemClick` | `ImGui::OpenPopupOnItemClick` | imgui.h:869 | windows_layout | wrapped | `open_popup_on_item_click` |
 | `igCloseCurrentPopup` | `ImGui::CloseCurrentPopup` | imgui.h:870 | core | wrapped | `close_current_popup` |
 | `igBeginPopupContextItem` | `ImGui::BeginPopupContextItem` | imgui.h:881 | core | wrapped | `begin_popup_context_item` |
 | `igBeginPopupContextWindow` | `ImGui::BeginPopupContextWindow` | imgui.h:882 | core | wrapped | `begin_popup_context_window` |
-| `igBeginPopupContextVoid` | `ImGui::BeginPopupContextVoid` | imgui.h:883 | windows_layout | **missing** |  |
+| `igBeginPopupContextVoid` | `ImGui::BeginPopupContextVoid` | imgui.h:883 | windows_layout | wrapped | `begin_popup_context_void` |
 | `igIsPopupOpen_Str` | `ImGui::IsPopupOpen` | imgui.h:889 | core | wrapped | `is_popup_open` |
 | `igBeginTable` | `ImGui::BeginTable` | imgui.h:912 | core | wrapped | `begin_table` |
 | `igEndTable` | `ImGui::EndTable` | imgui.h:913 | core | wrapped | `end_table` |
@@ -373,32 +373,32 @@ than its maximum.
 | `igTableSetColumnIndex` | `ImGui::TableSetColumnIndex` | imgui.h:916 | core | wrapped | `table_set_column_index` |
 | `igTableSetupColumn` | `ImGui::TableSetupColumn` | imgui.h:926 | core | wrapped | `table_setup_column` |
 | `igTableSetupScrollFreeze` | `ImGui::TableSetupScrollFreeze` | imgui.h:927 | core | wrapped | `table_setup_scroll_freeze` |
-| `igTableHeader` | `ImGui::TableHeader` | imgui.h:928 | windows_layout | **missing** |  |
+| `igTableHeader` | `ImGui::TableHeader` | imgui.h:928 | windows_layout | wrapped | `table_header` |
 | `igTableHeadersRow` | `ImGui::TableHeadersRow` | imgui.h:929 | core | wrapped | `table_headers_row` |
-| `igTableAngledHeadersRow` | `ImGui::TableAngledHeadersRow` | imgui.h:930 | windows_layout | **missing** |  |
+| `igTableAngledHeadersRow` | `ImGui::TableAngledHeadersRow` | imgui.h:930 | windows_layout | wrapped | `table_angled_headers_row` |
 | `igTableGetSortSpecs` | `ImGui::TableGetSortSpecs` | imgui.h:938 | core | wrapped | `table_sort_specs` |
-| `igTableGetColumnCount` | `ImGui::TableGetColumnCount` | imgui.h:939 | windows_layout | **missing** |  |
-| `igTableGetColumnIndex` | `ImGui::TableGetColumnIndex` | imgui.h:940 | windows_layout | **missing** |  |
-| `igTableGetRowIndex` | `ImGui::TableGetRowIndex` | imgui.h:941 | windows_layout | **missing** |  |
-| `igTableGetColumnName_Int` | `ImGui::TableGetColumnName` | imgui.h:942 | windows_layout | **missing** |  |
-| `igTableGetColumnFlags` | `ImGui::TableGetColumnFlags` | imgui.h:943 | windows_layout | **missing** |  |
-| `igTableSetColumnEnabled` | `ImGui::TableSetColumnEnabled` | imgui.h:944 | windows_layout | **missing** |  |
-| `igTableGetHoveredColumn` | `ImGui::TableGetHoveredColumn` | imgui.h:945 | windows_layout | **missing** |  |
-| `igTableSetBgColor` | `ImGui::TableSetBgColor` | imgui.h:946 | windows_layout | **missing** |  |
-| `igColumns` | `ImGui::Columns` | imgui.h:950 | windows_layout | **missing** |  |
-| `igNextColumn` | `ImGui::NextColumn` | imgui.h:951 | windows_layout | **missing** |  |
-| `igGetColumnIndex` | `ImGui::GetColumnIndex` | imgui.h:952 | windows_layout | **missing** |  |
-| `igGetColumnWidth` | `ImGui::GetColumnWidth` | imgui.h:953 | windows_layout | **missing** |  |
-| `igSetColumnWidth` | `ImGui::SetColumnWidth` | imgui.h:954 | windows_layout | **missing** |  |
-| `igGetColumnOffset` | `ImGui::GetColumnOffset` | imgui.h:955 | windows_layout | **missing** |  |
-| `igSetColumnOffset` | `ImGui::SetColumnOffset` | imgui.h:956 | windows_layout | **missing** |  |
-| `igGetColumnsCount` | `ImGui::GetColumnsCount` | imgui.h:957 | windows_layout | **missing** |  |
+| `igTableGetColumnCount` | `ImGui::TableGetColumnCount` | imgui.h:939 | windows_layout | wrapped | `table_column_count` |
+| `igTableGetColumnIndex` | `ImGui::TableGetColumnIndex` | imgui.h:940 | windows_layout | wrapped | `table_column_index` |
+| `igTableGetRowIndex` | `ImGui::TableGetRowIndex` | imgui.h:941 | windows_layout | wrapped | `table_row_index` |
+| `igTableGetColumnName_Int` | `ImGui::TableGetColumnName` | imgui.h:942 | windows_layout | wrapped | `table_column_name` |
+| `igTableGetColumnFlags` | `ImGui::TableGetColumnFlags` | imgui.h:943 | windows_layout | wrapped | `table_column_flags` |
+| `igTableSetColumnEnabled` | `ImGui::TableSetColumnEnabled` | imgui.h:944 | windows_layout | wrapped | `table_set_column_enabled` |
+| `igTableGetHoveredColumn` | `ImGui::TableGetHoveredColumn` | imgui.h:945 | windows_layout | wrapped | `table_hovered_column` |
+| `igTableSetBgColor` | `ImGui::TableSetBgColor` | imgui.h:946 | windows_layout | wrapped | `table_set_bg_color` |
+| `igColumns` | `ImGui::Columns` | imgui.h:950 | windows_layout | wrapped | `columns` |
+| `igNextColumn` | `ImGui::NextColumn` | imgui.h:951 | windows_layout | wrapped | `next_column` |
+| `igGetColumnIndex` | `ImGui::GetColumnIndex` | imgui.h:952 | windows_layout | wrapped | `column_index` |
+| `igGetColumnWidth` | `ImGui::GetColumnWidth` | imgui.h:953 | windows_layout | wrapped | `column_width` |
+| `igSetColumnWidth` | `ImGui::SetColumnWidth` | imgui.h:954 | windows_layout | wrapped | `set_column_width` |
+| `igGetColumnOffset` | `ImGui::GetColumnOffset` | imgui.h:955 | windows_layout | wrapped | `column_offset` |
+| `igSetColumnOffset` | `ImGui::SetColumnOffset` | imgui.h:956 | windows_layout | wrapped | `set_column_offset` |
+| `igGetColumnsCount` | `ImGui::GetColumnsCount` | imgui.h:957 | windows_layout | wrapped | `columns_count` |
 | `igBeginTabBar` | `ImGui::BeginTabBar` | imgui.h:961 | core | wrapped | `begin_tab_bar` |
 | `igEndTabBar` | `ImGui::EndTabBar` | imgui.h:962 | core | wrapped | `end_tab_bar` |
 | `igBeginTabItem` | `ImGui::BeginTabItem` | imgui.h:963 | core | wrapped | `begin_tab_item`, `begin_tab_item_closable` |
 | `igEndTabItem` | `ImGui::EndTabItem` | imgui.h:964 | core | wrapped | `end_tab_item` |
 | `igTabItemButton` | `ImGui::TabItemButton` | imgui.h:965 | core | wrapped | `tab_item_button` |
-| `igSetTabItemClosed` | `ImGui::SetTabItemClosed` | imgui.h:966 | windows_layout | **missing** |  |
+| `igSetTabItemClosed` | `ImGui::SetTabItemClosed` | imgui.h:966 | windows_layout | wrapped | `set_tab_item_closed` |
 | `igDockSpace` | `ImGui::DockSpace` | imgui.h:989 | dnd_docking | **missing** |  |
 | `igDockSpaceOverViewport` | `ImGui::DockSpaceOverViewport` | imgui.h:990 | dnd_docking | **missing** |  |
 | `igSetNextWindowDockID` | `ImGui::SetNextWindowDockID` | imgui.h:991 | dnd_docking | **missing** |  |
@@ -426,30 +426,30 @@ than its maximum.
 | `igSetItemDefaultFocus` | `ImGui::SetItemDefaultFocus` | imgui.h:1033 | core | wrapped | `combo`, `set_item_default_focus` |
 | `igSetKeyboardFocusHere` | `ImGui::SetKeyboardFocusHere` | imgui.h:1034 | core | wrapped | `set_keyboard_focus_here` |
 | `igSetNavCursorVisible` | `ImGui::SetNavCursorVisible` | imgui.h:1037 | io_input | **missing** |  |
-| `igSetNextItemAllowOverlap` | `ImGui::SetNextItemAllowOverlap` | imgui.h:1040 | windows_layout | **missing** |  |
+| `igSetNextItemAllowOverlap` | `ImGui::SetNextItemAllowOverlap` | imgui.h:1040 | windows_layout | wrapped | `set_next_item_allow_overlap` |
 | `igIsItemHovered` | `ImGui::IsItemHovered` | imgui.h:1045 | core | wrapped | `is_item_hovered` |
 | `igIsItemActive` | `ImGui::IsItemActive` | imgui.h:1046 | core | wrapped | `is_item_active` |
 | `igIsItemFocused` | `ImGui::IsItemFocused` | imgui.h:1047 | core | wrapped | `is_item_focused` |
 | `igIsItemClicked` | `ImGui::IsItemClicked` | imgui.h:1048 | core | wrapped | `is_item_clicked` |
 | `igIsItemVisible` | `ImGui::IsItemVisible` | imgui.h:1049 | core | wrapped | `is_item_visible` |
 | `igIsItemEdited` | `ImGui::IsItemEdited` | imgui.h:1050 | core | wrapped | `is_item_edited` |
-| `igIsItemActivated` | `ImGui::IsItemActivated` | imgui.h:1051 | windows_layout | **missing** |  |
-| `igIsItemDeactivated` | `ImGui::IsItemDeactivated` | imgui.h:1052 | windows_layout | **missing** |  |
+| `igIsItemActivated` | `ImGui::IsItemActivated` | imgui.h:1051 | windows_layout | wrapped | `is_item_activated` |
+| `igIsItemDeactivated` | `ImGui::IsItemDeactivated` | imgui.h:1052 | windows_layout | wrapped | `is_item_deactivated` |
 | `igIsItemDeactivatedAfterEdit` | `ImGui::IsItemDeactivatedAfterEdit` | imgui.h:1053 | core | wrapped | `is_item_deactivated_after_edit` |
 | `igIsItemToggledOpen` | `ImGui::IsItemToggledOpen` | imgui.h:1054 | trees_lists | **missing** |  |
-| `igIsAnyItemHovered` | `ImGui::IsAnyItemHovered` | imgui.h:1055 | windows_layout | **missing** |  |
-| `igIsAnyItemActive` | `ImGui::IsAnyItemActive` | imgui.h:1056 | windows_layout | **missing** |  |
-| `igIsAnyItemFocused` | `ImGui::IsAnyItemFocused` | imgui.h:1057 | windows_layout | **missing** |  |
-| `igGetItemID` | `ImGui::GetItemID` | imgui.h:1058 | windows_layout | **missing** |  |
+| `igIsAnyItemHovered` | `ImGui::IsAnyItemHovered` | imgui.h:1055 | windows_layout | wrapped | `is_any_item_hovered` |
+| `igIsAnyItemActive` | `ImGui::IsAnyItemActive` | imgui.h:1056 | windows_layout | wrapped | `is_any_item_active` |
+| `igIsAnyItemFocused` | `ImGui::IsAnyItemFocused` | imgui.h:1057 | windows_layout | wrapped | `is_any_item_focused` |
+| `igGetItemID` | `ImGui::GetItemID` | imgui.h:1058 | windows_layout | wrapped | `item_id` |
 | `igGetItemRectMin` | `ImGui::GetItemRectMin` | imgui.h:1059 | core | wrapped | `item_rect_min` |
 | `igGetItemRectMax` | `ImGui::GetItemRectMax` | imgui.h:1060 | core | wrapped | `item_rect_max` |
 | `igGetItemRectSize` | `ImGui::GetItemRectSize` | imgui.h:1061 | core | wrapped | `item_rect_size` |
-| `igGetItemFlags` | `ImGui::GetItemFlags` | imgui.h:1062 | windows_layout | **missing** |  |
+| `igGetItemFlags` | `ImGui::GetItemFlags` | imgui.h:1062 | windows_layout | wrapped | `item_flags` |
 | `igGetMainViewport` | `ImGui::GetMainViewport` | imgui.h:1068 | core | wrapped | `set_next_window_fullscreen` |
 | `igGetBackgroundDrawList` | `ImGui::GetBackgroundDrawList` | imgui.h:1071 | drawing | **missing** |  |
 | `igGetForegroundDrawList_ViewportPtr` | `ImGui::GetForegroundDrawList` | imgui.h:1072 | drawing | **missing** |  |
-| `igIsRectVisible_Nil` | `ImGui::IsRectVisible` | imgui.h:1075 | windows_layout | **missing** |  |
-| `igIsRectVisible_Vec2` | `ImGui::IsRectVisible` | imgui.h:1076 | windows_layout | **missing** |  |
+| `igIsRectVisible_Nil` | `ImGui::IsRectVisible` | imgui.h:1075 | windows_layout | wrapped | `is_rect_visible` |
+| `igIsRectVisible_Vec2` | `ImGui::IsRectVisible` | imgui.h:1076 | windows_layout | wrapped | `is_rect_visible_rect` |
 | `igGetTime` | `ImGui::GetTime` | imgui.h:1077 | core | wrapped | `time` |
 | `igGetFrameCount` | `ImGui::GetFrameCount` | imgui.h:1078 | core | wrapped | `frame_count` |
 | `igGetDrawListSharedData` | `ImGui::GetDrawListSharedData` | imgui.h:1079 | drawing | **missing** |  |
@@ -469,7 +469,7 @@ than its maximum.
 | `igGetKeyName` | `ImGui::GetKeyName` | imgui.h:1102 | io_input | **missing** |  |
 | `igSetNextFrameWantCaptureKeyboard` | `ImGui::SetNextFrameWantCaptureKeyboard` | imgui.h:1103 | io_input | **missing** |  |
 | `igShortcut_Nil` | `ImGui::Shortcut` | imgui.h:1125 | core | wrapped | `shortcut` |
-| `igSetNextItemShortcut` | `ImGui::SetNextItemShortcut` | imgui.h:1126 | windows_layout | **missing** |  |
+| `igSetNextItemShortcut` | `ImGui::SetNextItemShortcut` | imgui.h:1126 | windows_layout | wrapped | `set_next_item_shortcut` |
 | `igSetItemKeyOwner_Nil` | `ImGui::SetItemKeyOwner` | imgui.h:1135 | io_input | **missing** |  |
 | `igIsMouseDown_Nil` | `ImGui::IsMouseDown` | imgui.h:1141 | io_input | **missing** |  |
 | `igIsMouseClicked_Bool` | `ImGui::IsMouseClicked` | imgui.h:1142 | core | wrapped | `is_mouse_clicked` |
@@ -876,15 +876,15 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiTableColumnSortSpecs_ImGuiTableColumnSortSpecs` | `ImGuiTableColumnSortSpecs::ImGuiTableColumnSortSpecs` | imgui.h:2252 | windows_layout | **missing** |  |
-| `ImGuiTableColumnSortSpecs_destroy` | `ImGuiTableColumnSortSpecs::~ImGuiTableColumnSortSpecs` | imgui.h:2252 | windows_layout | **missing** |  |
+| `ImGuiTableColumnSortSpecs_ImGuiTableColumnSortSpecs` | `ImGuiTableColumnSortSpecs::ImGuiTableColumnSortSpecs` | imgui.h:2252 | windows_layout | raw-only: owned |  |
+| `ImGuiTableColumnSortSpecs_destroy` | `ImGuiTableColumnSortSpecs::~ImGuiTableColumnSortSpecs` | imgui.h:2252 | windows_layout | raw-only: owned |  |
 
 ### `ImGuiTableSortSpecs`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiTableSortSpecs_ImGuiTableSortSpecs` | `ImGuiTableSortSpecs::ImGuiTableSortSpecs` | imgui.h:2241 | windows_layout | **missing** |  |
-| `ImGuiTableSortSpecs_destroy` | `ImGuiTableSortSpecs::~ImGuiTableSortSpecs` | imgui.h:2241 | windows_layout | **missing** |  |
+| `ImGuiTableSortSpecs_ImGuiTableSortSpecs` | `ImGuiTableSortSpecs::ImGuiTableSortSpecs` | imgui.h:2241 | windows_layout | raw-only: owned |  |
+| `ImGuiTableSortSpecs_destroy` | `ImGuiTableSortSpecs::~ImGuiTableSortSpecs` | imgui.h:2241 | windows_layout | raw-only: owned |  |
 
 ### `ImGuiTextBuffer`
 
@@ -1042,6 +1042,14 @@ than its maximum.
 
 | pub fn | file | wraps | tested |
 |---|---|---|---|
+| `columns` | columns.v:15 | `igColumns` | yes |
+| `next_column` | columns.v:20 | `igNextColumn` | yes |
+| `column_index` | columns.v:25 | `igGetColumnIndex` | yes |
+| `columns_count` | columns.v:30 | `igGetColumnsCount` | yes |
+| `column_width` | columns.v:42 | `igGetColumnWidth` | yes |
+| `set_column_width` | columns.v:47 | `igSetColumnWidth` | yes |
+| `column_offset` | columns.v:54 | `igGetColumnOffset` | yes |
+| `set_column_offset` | columns.v:60 | `igSetColumnOffset` | yes |
 | `begin_table` | containers.v:17 | `igBeginTable` | yes |
 | `end_table` | containers.v:21 | `igEndTable` | yes |
 | `table_setup_column` | containers.v:33 | `igTableSetupColumn` | yes |
@@ -1101,6 +1109,48 @@ than its maximum.
 | `App.shutdown` | host.c.v:334 | `igDestroyContext` | yes |
 | `input_text` | input_text.v:75 | `igInputText`, `igInputTextWithHint` | yes |
 | `input_text_multiline` | input_text.v:94 | `igInputTextMultiline` | yes |
+| `set_next_item_allow_overlap` | items.v:8 | `igSetNextItemAllowOverlap` | yes |
+| `set_next_item_shortcut` | items.v:14 | `igSetNextItemShortcut` | yes |
+| `is_item_activated` | items.v:20 | `igIsItemActivated` | yes |
+| `is_item_deactivated` | items.v:26 | `igIsItemDeactivated` | yes |
+| `is_any_item_hovered` | items.v:31 | `igIsAnyItemHovered` | yes |
+| `is_any_item_active` | items.v:37 | `igIsAnyItemActive` | yes |
+| `is_any_item_focused` | items.v:42 | `igIsAnyItemFocused` | yes |
+| `item_id` | items.v:47 | `igGetItemID` | yes |
+| `item_flags` | items.v:52 | `igGetItemFlags` | yes |
+| `is_rect_visible` | items.v:58 | `igIsRectVisible_Nil` | yes |
+| `is_rect_visible_rect` | items.v:64 | `igIsRectVisible_Vec2` | yes |
+| `cursor_pos_x` | layout.v:14 | `igGetCursorPosX` | yes |
+| `cursor_pos_y` | layout.v:19 | `igGetCursorPosY` | yes |
+| `set_cursor_pos_x` | layout.v:24 | `igSetCursorPosX` | yes |
+| `set_cursor_pos_y` | layout.v:29 | `igSetCursorPosY` | yes |
+| `cursor_start_pos` | layout.v:36 | `igGetCursorStartPos` | yes |
+| `scroll_x` | layout.v:43 | `igGetScrollX` | yes |
+| `scroll_max_x` | layout.v:48 | `igGetScrollMaxX` | yes |
+| `set_scroll_x` | layout.v:53 | `igSetScrollX_Float` | yes |
+| `set_scroll_here_x` | layout.v:64 | `igSetScrollHereX` | yes |
+| `set_scroll_from_pos_x` | layout.v:76 | `igSetScrollFromPosX_Float` | yes |
+| `set_scroll_from_pos_y` | layout.v:88 | `igSetScrollFromPosY_Float` | yes |
+| `push_item_flag` | layout.v:96 | `igPushItemFlag` | yes |
+| `pop_item_flag` | layout.v:101 | `igPopItemFlag` | yes |
+| `calc_item_width` | layout.v:107 | `igCalcItemWidth` | yes |
+| `push_id_ptr` | layout.v:115 | `igPushID_Ptr` | yes |
+| `get_id_ptr` | layout.v:120 | `igGetID_Ptr` | yes |
+| `get_id_int` | layout.v:125 | `igGetID_Int` | yes |
+| `open_popup_id` | popups.v:8 | `igOpenPopup_ID` | yes |
+| `open_popup_on_item_click` | popups.v:25 | `igOpenPopupOnItemClick` | yes |
+| `begin_popup_context_void` | popups.v:31 | `igBeginPopupContextVoid` | yes |
+| `table_header` | tables.v:7 | `igTableHeader` | yes |
+| `table_angled_headers_row` | tables.v:13 | `igTableAngledHeadersRow` | yes |
+| `table_column_count` | tables.v:18 | `igTableGetColumnCount` | yes |
+| `table_column_index` | tables.v:23 | `igTableGetColumnIndex` | yes |
+| `table_row_index` | tables.v:29 | `igTableGetRowIndex` | yes |
+| `table_column_name` | tables.v:42 | `igTableGetColumnName_Int` | yes |
+| `table_column_flags` | tables.v:48 | `igTableGetColumnFlags` | yes |
+| `table_set_column_enabled` | tables.v:54 | `igTableSetColumnEnabled` | yes |
+| `table_hovered_column` | tables.v:61 | `igTableGetHoveredColumn` | yes |
+| `table_set_bg_color` | tables.v:67 | `igTableSetBgColor` | yes |
+| `set_tab_item_closed` | tables.v:74 | `igSetTabItemClosed` | yes |
 | `text` | text.v:8 | `igTextUnformatted` | yes |
 | `text_wrapped` | text.v:13 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
 | `text_wrapped_at` | text.v:20 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
@@ -1119,6 +1169,7 @@ than its maximum.
 | `font_size` | text.v:96 | `igGetFontSize` | yes |
 | `push_font` | text.v:102 | `igPushFont` | yes |
 | `pop_font` | text.v:106 | `igPopFont` | yes |
+| `set_tooltip` | tooltips.v:10 | `igEndTooltip`, `igTextUnformatted` | yes |
 | `Vec4.u32` | types.v:79 | `igColorConvertFloat4ToU32` | yes |
 | `begin` | widgets.v:16 | `igBegin` | yes |
 | `begin_closable` | widgets.v:21 | `igBegin` | yes |
@@ -1219,3 +1270,22 @@ than its maximum.
 | `ListClipper.new` | widgets.v:587 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
 | `ListClipper.step` | widgets.v:598 | `ImGuiListClipper_Step` | yes |
 | `ListClipper.free` | widgets.v:611 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
+| `begin_child_id` | windows.v:9 | `igBeginChild_ID` | yes |
+| `is_window_appearing` | windows.v:15 | `igIsWindowAppearing` | yes |
+| `is_window_collapsed` | windows.v:20 | `igIsWindowCollapsed` | yes |
+| `window_dpi_scale` | windows.v:25 | `igGetWindowDpiScale` | yes |
+| `window_width` | windows.v:30 | `igGetWindowWidth` | yes |
+| `window_height` | windows.v:35 | `igGetWindowHeight` | yes |
+| `set_next_window_size_constraints` | windows.v:55 | `igSetNextWindowSizeConstraints` | yes |
+| `set_next_window_content_size` | windows.v:62 | `igSetNextWindowContentSize` | yes |
+| `set_next_window_collapsed` | windows.v:73 | `igSetNextWindowCollapsed` | yes |
+| `set_next_window_scroll` | windows.v:79 | `igSetNextWindowScroll` | yes |
+| `set_next_window_bg_alpha` | windows.v:85 | `igSetNextWindowBgAlpha` | yes |
+| `set_window_pos` | windows.v:98 | `igSetWindowPos_Vec2` | yes |
+| `set_window_size` | windows.v:104 | `igSetWindowSize_Vec2` | yes |
+| `set_window_collapsed` | windows.v:110 | `igSetWindowCollapsed_Bool` | yes |
+| `set_window_focus` | windows.v:116 | `igSetWindowFocus_Nil` | yes |
+| `set_window_pos_by_name` | windows.v:121 | `igSetWindowPos_Str` | yes |
+| `set_window_size_by_name` | windows.v:126 | `igSetWindowSize_Str` | yes |
+| `set_window_collapsed_by_name` | windows.v:131 | `igSetWindowCollapsed_Str` | yes |
+| `set_window_focus_by_name` | windows.v:137 | `igSetWindowFocus_Str` | yes |
