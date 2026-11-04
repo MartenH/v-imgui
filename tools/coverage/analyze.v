@@ -9,6 +9,10 @@ struct Inputs {
 	module_files map[string]string
 	// hand-written files of module imgui.plot (plot/, not gen_*), path -> source
 	plot_files map[string]string
+	// the generated declarations of C structs and functions (gen_structs.c.v,
+	// gen_funcs.c.v and those of plot/), for the types of C struct fields and of what C
+	// functions return: path -> source
+	struct_files map[string]string
 	// tests/*.v that are not generated, path -> source
 	test_files map[string]string
 	// testing/*.v (module imgui.testing, the test harness), path -> source
@@ -118,7 +122,7 @@ fn analyze(inp Inputs) Analysis {
 	}
 
 	// 2. Which pub fns the tests call (directly or through imgui.testing).
-	a.exercised, a.plot_exercised = exercised_fns(mx, px, inp.test_files, inp.harness_files)
+	a.exercised, a.plot_exercised = exercised_fns(mx, px, inp)
 	for mut w in a.wrapper {
 		w = Wrapper{
 			...w
@@ -361,8 +365,8 @@ fn callees(x FnIndex, r Ref, qualified_only bool) []int {
 	return out
 }
 
-// module_refs resolves a reference made from outside the module (`imgui.x(`,
-// `imgui.T.x(`, or `.x(` on a value of a module type) into module functions.
+// module_refs resolves a qualified reference made from outside the module (`imgui.x(`,
+// `imgui.T.x(`) into module functions.
 fn module_refs(x FnIndex, mod string, r Ref) []int {
 	if r.parts[0] == mod && !r.after_dot {
 		if r.parts.len == 2 {
@@ -371,61 +375,128 @@ fn module_refs(x FnIndex, mod string, r Ref) []int {
 		if r.parts.len == 3 && is_type_name(r.parts[1]) {
 			return x.static['${r.parts[1]}.${r.parts[2]}'] or { []int{} }
 		}
-		return []
-	}
-	if r.called && (r.parts.len > 1 || r.after_dot) && r.parts[0] !in ['C', 'imgui', 'plot', 'testing'] {
-		return x.methods[r.parts.last()] or { []int{} }
 	}
 	return []
 }
 
-// exercised_fns returns the names of the imgui and the imgui.plot pub fns that the
-// tests call: every function of a test file is a root, and calls into imgui.testing
-// are followed.
-fn exercised_fns(mx FnIndex, px FnIndex, test_files map[string]string, harness_files map[string]string) (map[string]bool, map[string]bool) {
-	hx := FnIndex.new(parse_files(harness_files))
-	mut out := map[string]bool{}
-	mut pout := map[string]bool{}
-	mut seen := map[int]bool{}
-	mut todo := []int{} // harness functions still to scan
-	mut roots := []string{}
-	for path in sorted_keys(test_files) {
-		for f in parse_fns(path, test_files[path]) {
-			roots << f.body
-		}
-	}
-	for body in roots {
-		scan_test_body(mx, px, hx, body, false, mut out, mut pout, mut seen, mut todo)
-	}
-	for todo.len > 0 {
-		j := todo.pop()
-		scan_test_body(mx, px, hx, hx.fns[j].body, true, mut out, mut pout, mut seen, mut
-			todo)
-	}
-	return out, pout
+// is_method_call reports whether `r` calls a method of a value (`x.f(`, `f().g(`), not
+// a function of a module.
+fn is_method_call(r Ref) bool {
+	return r.called && (r.parts.len > 1 || r.after_dot) && (r.after_dot
+		|| r.parts[0] !in ['C', 'imgui', 'plot', 'testing'])
 }
 
-fn scan_test_body(mx FnIndex, px FnIndex, hx FnIndex, body string, in_harness bool, mut out map[string]bool, mut pout map[string]bool, mut seen map[int]bool, mut todo []int) {
-	for r in refs(body) {
-		for j in module_refs(mx, 'imgui', r) {
-			if mx.fns[j].is_pub {
-				out[mx.fns[j].name] = true
+// exercised_fns returns the names of the imgui and the imgui.plot pub fns that the
+// tests call: every function of a test file is a root, and calls into imgui.testing
+// are followed. Method calls are resolved by their receiver's type (types.v).
+fn exercised_fns(mx FnIndex, px FnIndex, inp Inputs) (map[string]bool, map[string]bool) {
+	hx := FnIndex.new(parse_files(inp.harness_files))
+	tx := FnIndex.new(parse_files(inp.test_files))
+	mut srcs := map[string][]string{}
+	for path, src in inp.module_files {
+		srcs[path] = ['imgui', src]
+	}
+	for path, src in inp.plot_files {
+		srcs[path] = ['plot', src]
+	}
+	for path, src in inp.harness_files {
+		srcs[path] = ['testing', src]
+	}
+	for path, src in inp.test_files {
+		srcs[path] = [test_mod(path), src]
+	}
+	for path, src in inp.struct_files {
+		srcs[path] = [if path.starts_with('plot/') { 'plot' } else { 'imgui' }, src]
+	}
+	typer := Typer.new({
+		'imgui':   mx
+		'plot':    px
+		'testing': hx
+		'main':    tx
+	}, srcs)
+	mut ctx := ScanCtx{
+		mx:    mx
+		px:    px
+		hx:    hx
+		typer: typer
+	}
+	for f in tx.fns {
+		ctx.scan(f, test_mod(f.file), false)
+	}
+	for ctx.todo.len > 0 {
+		j := ctx.todo.pop()
+		ctx.scan(hx.fns[j], 'testing', true)
+	}
+	return ctx.out, ctx.pout
+}
+
+// test_mod is the module name of the types and functions of test file `path`: each
+// file is a program of its own (`struct Probe` differs between them).
+fn test_mod(path string) string {
+	return 'main:${path}'
+}
+
+struct ScanCtx {
+	mx    FnIndex
+	px    FnIndex
+	hx    FnIndex
+	typer Typer
+mut:
+	out  map[string]bool // imgui pub fns called
+	pout map[string]bool // imgui.plot pub fns called
+	seen map[int]bool    // harness functions queued
+	todo []int           // harness functions still to scan
+}
+
+// scan records what function `f` (of a test file, or of imgui.testing when
+// `in_harness`) calls.
+fn (mut c ScanCtx) scan(f VFn, mod string, in_harness bool) {
+	decls := c.typer.declarations(f, mod)
+	for r in refs(f.body) {
+		for j in module_refs(c.mx, 'imgui', r) {
+			if c.mx.fns[j].is_pub {
+				c.out[c.mx.fns[j].name] = true
 			}
 		}
-		for j in module_refs(px, 'plot', r) {
-			if px.fns[j].is_pub {
-				pout[px.fns[j].name] = true
+		for j in module_refs(c.px, 'plot', r) {
+			if c.px.fns[j].is_pub {
+				c.pout[c.px.fns[j].name] = true
 			}
 		}
-		mut hs := module_refs(hx, 'testing', r)
+		mut hs := module_refs(c.hx, 'testing', r)
 		if in_harness {
 			// inside imgui.testing its own functions are called by plain name
-			hs << callees(hx, r, false)
+			hs << callees(c.hx, r, false)
+		}
+		if is_method_call(r) {
+			targets := c.typer.method_targets(f, mod, decls, r)
+			for t in targets {
+				match t.mod {
+					'imgui' {
+						if c.mx.fns[t.idx].is_pub {
+							c.out[c.mx.fns[t.idx].name] = true
+						}
+					}
+					'plot' {
+						if c.px.fns[t.idx].is_pub {
+							c.pout[c.px.fns[t.idx].name] = true
+						}
+					}
+					else {
+						hs << t.idx
+					}
+				}
+			}
+			if targets.len == 0 {
+				// a harness method whose receiver is not known: follow every one of that
+				// name (this only adds functions to scan)
+				hs << c.hx.methods[r.parts.last()] or { []int{} }
+			}
 		}
 		for j in hs {
-			if !seen[j] {
-				seen[j] = true
-				todo << j
+			if !c.seen[j] {
+				c.seen[j] = true
+				c.todo << j
 			}
 		}
 	}

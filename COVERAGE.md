@@ -25,10 +25,10 @@ ImPlot (module `imgui.plot`) is counted the same way, separately: see
 |---|---:|---:|---:|---:|---:|
 | `ImGui::` functions | 413 | 390 | 23 | 0 | 100.0% |
 | struct methods | 335 | 225 | 110 | 0 | 100.0% |
-| `ImGuiFreeType::` functions | 3 | 2 | 1 | 0 | 100.0% |
-| **all** | 751 | 617 | 134 | 0 | 100.0% |
+| `ImGuiFreeType::` functions | 3 | 3 | 0 | 0 | 100.0% |
+| **all** | 751 | 618 | 133 | 0 | 100.0% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 631, of which 631 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 636, of which 636 (100.0%) are tested.
 
 ## Groups
 
@@ -39,13 +39,13 @@ more missing functions or untested wrappers than its maximum.
 
 | group | functions | wrapped | raw-only | missing | max missing | wrappers | untested | max untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| core | 233 | 173 | 60 | 0 | 0 | 187 | 0 | 0 |
+| core | 233 | 173 | 60 | 0 | 0 | 190 | 0 | 0 |
 | color_style | 30 | 24 | 6 | 0 | 0 | 27 | 0 | 0 |
 | dnd_docking | 41 | 26 | 15 | 0 | 0 | 26 | 0 | 0 |
 | drawing | 115 | 99 | 16 | 0 | 0 | 98 | 0 | 0 |
-| fonts | 56 | 47 | 9 | 0 | 0 | 47 | 0 | 0 |
-| io_input | 74 | 66 | 8 | 0 | 0 | 66 | 0 | 0 |
-| plot | 435 | 412 | 23 | 0 | 0 | 170 | 0 | 0 |
+| fonts | 56 | 48 | 8 | 0 | 0 | 48 | 0 | 0 |
+| io_input | 74 | 66 | 8 | 0 | 0 | 68 | 0 | 0 |
+| plot | 435 | 412 | 23 | 0 | 0 | 171 | 0 | 0 |
 | trees_lists | 84 | 70 | 14 | 0 | 0 | 74 | 0 | 0 |
 | values | 43 | 43 | 0 | 0 | 0 | 43 | 0 | 0 |
 | windows_layout | 75 | 69 | 6 | 0 | 0 | 69 | 0 | 0 |
@@ -92,7 +92,7 @@ more missing functions or untested wrappers than its maximum.
 | `ImVec2` | 3 | 0 | 3 | 0 | 100.0% |
 | `ImVec4` | 3 | 0 | 3 | 0 | 100.0% |
 | `ImVector` | 40 | 0 | 40 | 0 | 100.0% |
-| `ImGuiFreeType::` functions | 3 | 2 | 1 | 0 | 100.0% |
+| `ImGuiFreeType::` functions | 3 | 3 | 0 | 0 | 100.0% |
 
 ## Functions
 
@@ -101,8 +101,8 @@ more missing functions or untested wrappers than its maximum.
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
 | `igCreateContext` | `ImGui::CreateContext` | imgui.h:399 | core | wrapped | `create_context` |
-| `igDestroyContext` | `ImGui::DestroyContext` | imgui.h:400 | core | wrapped | `App.shutdown`, `destroy_context` |
-| `igGetCurrentContext` | `ImGui::GetCurrentContext` | imgui.h:401 | io_input | wrapped | `current_context` |
+| `igDestroyContext` | `ImGui::DestroyContext` | imgui.h:400 | core | wrapped | `destroy_context` |
+| `igGetCurrentContext` | `ImGui::GetCurrentContext` | imgui.h:401 | io_input | wrapped | `current_context`, `destroy_context`, `set_ini_filename` |
 | `igSetCurrentContext` | `ImGui::SetCurrentContext` | imgui.h:402 | io_input | wrapped | `set_current_context` |
 | `igGetIO_Nil` | `ImGui::GetIO` | imgui.h:405 | core | wrapped | `io` |
 | `igGetPlatformIO_Nil` | `ImGui::GetPlatformIO` | imgui.h:406 | core | wrapped | `platform_io` |
@@ -111,8 +111,8 @@ more missing functions or untested wrappers than its maximum.
 | `igEndFrame` | `ImGui::EndFrame` | imgui.h:409 | core | wrapped | `end_frame` |
 | `igRender` | `ImGui::Render` | imgui.h:410 | core | wrapped | `App.end_frame`, `render` |
 | `igGetDrawData` | `ImGui::GetDrawData` | imgui.h:411 | core | wrapped | `App.end_frame`, `draw_data` |
-| `igShowDemoWindow` | `ImGui::ShowDemoWindow` | imgui.h:414 | core | wrapped | `show_demo_window` |
-| `igShowMetricsWindow` | `ImGui::ShowMetricsWindow` | imgui.h:415 | core | wrapped | `show_metrics_window` |
+| `igShowDemoWindow` | `ImGui::ShowDemoWindow` | imgui.h:414 | core | wrapped | `show_demo_window`, `show_demo_window_closable` |
+| `igShowMetricsWindow` | `ImGui::ShowMetricsWindow` | imgui.h:415 | core | wrapped | `show_metrics_window`, `show_metrics_window_closable` |
 | `igShowDebugLogWindow` | `ImGui::ShowDebugLogWindow` | imgui.h:416 | color_style | wrapped | `show_debug_log_window`, `show_debug_log_window_closable` |
 | `igShowIDStackToolWindow` | `ImGui::ShowIDStackToolWindow` | imgui.h:417 | color_style | wrapped | `show_id_stack_tool_window`, `show_id_stack_tool_window_closable` |
 | `igShowAboutWindow` | `ImGui::ShowAboutWindow` | imgui.h:418 | color_style | wrapped | `show_about_window`, `show_about_window_closable` |
@@ -121,9 +121,9 @@ more missing functions or untested wrappers than its maximum.
 | `igShowFontSelector` | `ImGui::ShowFontSelector` | imgui.h:421 | fonts | wrapped | `show_font_selector` |
 | `igShowUserGuide` | `ImGui::ShowUserGuide` | imgui.h:422 | color_style | wrapped | `show_user_guide` |
 | `igGetVersion` | `ImGui::GetVersion` | imgui.h:423 | core | wrapped | `check_version`, `version` |
-| `igStyleColorsDark` | `ImGui::StyleColorsDark` | imgui.h:426 | core | wrapped | `set_theme` |
-| `igStyleColorsLight` | `ImGui::StyleColorsLight` | imgui.h:427 | core | wrapped | `set_theme` |
-| `igStyleColorsClassic` | `ImGui::StyleColorsClassic` | imgui.h:428 | core | wrapped | `set_theme` |
+| `igStyleColorsDark` | `ImGui::StyleColorsDark` | imgui.h:426 | core | wrapped | `style_colors_dark` |
+| `igStyleColorsLight` | `ImGui::StyleColorsLight` | imgui.h:427 | core | wrapped | `style_colors_light` |
+| `igStyleColorsClassic` | `ImGui::StyleColorsClassic` | imgui.h:428 | core | wrapped | `style_colors_classic` |
 | `igBegin` | `ImGui::Begin` | imgui.h:442 | core | wrapped | `begin`, `begin_closable` |
 | `igEnd` | `ImGui::End` | imgui.h:443 | core | wrapped | `end` |
 | `igBeginChild_Str` | `ImGui::BeginChild` | imgui.h:463 | core | wrapped | `begin_child` |
@@ -661,10 +661,10 @@ more missing functions or untested wrappers than its maximum.
 | `ImFontAtlas_ImFontAtlas` | `ImFontAtlas::ImFontAtlas` | imgui.h:3816 | fonts | wrapped | `FontAtlas.new` |
 | `ImFontAtlas_destroy` | `ImFontAtlas::~ImFontAtlas` | imgui.h:3817 | fonts | wrapped | `FontAtlas.free` |
 | `ImFontAtlas_AddFont` | `ImFontAtlas::AddFont` | imgui.h:3818 | fonts | wrapped | `C.ImFontAtlas.add_font` |
-| `ImFontAtlas_AddFontDefault` | `ImFontAtlas::AddFontDefault` | imgui.h:3819 | core | wrapped | `add_default_font` |
+| `ImFontAtlas_AddFontDefault` | `ImFontAtlas::AddFontDefault` | imgui.h:3819 | core | wrapped | `C.ImFontAtlas.add_font_default` |
 | `ImFontAtlas_AddFontDefaultVector` | `ImFontAtlas::AddFontDefaultVector` | imgui.h:3820 | fonts | wrapped | `C.ImFontAtlas.add_font_default_vector` |
 | `ImFontAtlas_AddFontDefaultBitmap` | `ImFontAtlas::AddFontDefaultBitmap` | imgui.h:3821 | fonts | wrapped | `C.ImFontAtlas.add_font_default_bitmap` |
-| `ImFontAtlas_AddFontFromFileTTF` | `ImFontAtlas::AddFontFromFileTTF` | imgui.h:3822 | core | wrapped | `add_font_file` |
+| `ImFontAtlas_AddFontFromFileTTF` | `ImFontAtlas::AddFontFromFileTTF` | imgui.h:3822 | core | wrapped | `C.ImFontAtlas.add_font_from_file_ttf` |
 | `ImFontAtlas_AddFontFromMemoryTTF` | `ImFontAtlas::AddFontFromMemoryTTF` | imgui.h:3823 | fonts | wrapped | `C.ImFontAtlas.add_font_from_memory_ttf` |
 | `ImFontAtlas_AddFontFromMemoryCompressedTTF` | `ImFontAtlas::AddFontFromMemoryCompressedTTF` | imgui.h:3824 | fonts | wrapped | `C.ImFontAtlas.add_font_from_memory_compressed_ttf` |
 | `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF` | `ImFontAtlas::AddFontFromMemoryCompressedBase85TTF` | imgui.h:3825 | fonts | wrapped | `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` |
@@ -703,8 +703,8 @@ more missing functions or untested wrappers than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontConfig_ImFontConfig` | `ImFontConfig::ImFontConfig` | imgui.h:3734 | core | wrapped | `C.ImFontAtlas.add_font`, `C.ImFontAtlas.add_font_default_bitmap`, `C.ImFontAtlas.add_font_default_vector`, `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_ttf`, `C.ImFontAtlas.add_font_from_memory_ttf`, `add_default_font`, `add_font_file` |
-| `ImFontConfig_destroy` | `ImFontConfig::~ImFontConfig` | imgui.h:3734 | core | wrapped | `App.load_texture`, `App.load_texture_from_memory`, `C.ImFontAtlas.add_font`, `C.ImFontAtlas.add_font_default_bitmap`, `C.ImFontAtlas.add_font_default_vector`, `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_ttf`, `C.ImFontAtlas.add_font_from_memory_ttf`, `add_default_font`, `add_font_file` |
+| `ImFontConfig_ImFontConfig` | `ImFontConfig::ImFontConfig` | imgui.h:3734 | core | wrapped | `C.ImFontAtlas.add_font`, `C.ImFontAtlas.add_font_default`, `C.ImFontAtlas.add_font_default_bitmap`, `C.ImFontAtlas.add_font_default_vector`, `C.ImFontAtlas.add_font_from_file_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_ttf`, `C.ImFontAtlas.add_font_from_memory_ttf` |
+| `ImFontConfig_destroy` | `ImFontConfig::~ImFontConfig` | imgui.h:3734 | core | wrapped | `App.load_texture`, `App.load_texture_from_memory`, `C.ImFontAtlas.add_font`, `C.ImFontAtlas.add_font_default`, `C.ImFontAtlas.add_font_default_bitmap`, `C.ImFontAtlas.add_font_default_vector`, `C.ImFontAtlas.add_font_from_file_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_ttf`, `C.ImFontAtlas.add_font_from_memory_ttf` |
 
 ### `ImFontGlyph`
 
@@ -1039,7 +1039,7 @@ more missing functions or untested wrappers than its maximum.
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
 | `ImGuiFreeType_GetFontLoader` | `ImGuiFreeType::GetFontLoader` | imgui_freetype.h:67 | core | wrapped | `use_freetype` |
-| `ImGuiFreeType_SetAllocatorFunctions` | `ImGuiFreeType::SetAllocatorFunctions` | imgui_freetype.h:71 | fonts | raw-only: allocator |  |
+| `ImGuiFreeType_SetAllocatorFunctions` | `ImGuiFreeType::SetAllocatorFunctions` | imgui_freetype.h:71 | fonts | wrapped | `set_freetype_allocator_functions` |
 | `ImGuiFreeType_DebugEditFontLoaderFlags` | `ImGuiFreeType::DebugEditFontLoaderFlags` | imgui_freetype.h:74 | fonts | wrapped | `debug_edit_font_loader_flags` |
 
 ## Wrappers
@@ -1059,89 +1059,94 @@ more missing functions or untested wrappers than its maximum.
 | `color_convert_hsv_to_rgb` | color.v:96 | `igColorConvertHSVtoRGB` | yes |
 | `hsv` | color.v:112 | `ImColor_HSV` | yes |
 | `Vec4.set_hsv` | color.v:117 | `ImColor_SetHSV` | yes |
-| `columns` | columns.v:15 | `igColumns` | yes |
-| `next_column` | columns.v:20 | `igNextColumn` | yes |
-| `column_index` | columns.v:25 | `igGetColumnIndex` | yes |
-| `columns_count` | columns.v:30 | `igGetColumnsCount` | yes |
-| `column_width` | columns.v:42 | `igGetColumnWidth` | yes |
-| `set_column_width` | columns.v:47 | `igSetColumnWidth` | yes |
-| `column_offset` | columns.v:54 | `igGetColumnOffset` | yes |
-| `set_column_offset` | columns.v:60 | `igSetColumnOffset` | yes |
+| `columns` | columns.v:16 | `igColumns` | yes |
+| `next_column` | columns.v:21 | `igNextColumn` | yes |
+| `column_index` | columns.v:26 | `igGetColumnIndex` | yes |
+| `columns_count` | columns.v:31 | `igGetColumnsCount` | yes |
+| `column_width` | columns.v:43 | `igGetColumnWidth` | yes |
+| `set_column_width` | columns.v:48 | `igSetColumnWidth` | yes |
+| `column_offset` | columns.v:55 | `igGetColumnOffset` | yes |
+| `set_column_offset` | columns.v:61 | `igSetColumnOffset` | yes |
 | `combo_getter` | combo_list.v:36 | `igCombo_FnStrPtr` | yes |
 | `list_box` | combo_list.v:57 | `igListBox_Str_arr` | yes |
 | `list_box_getter` | combo_list.v:69 | `igListBox_FnStrPtr` | yes |
 | `begin_list_box` | combo_list.v:92 | `igBeginListBox` | yes |
 | `end_list_box` | combo_list.v:97 | `igEndListBox` | yes |
-| `begin_table` | containers.v:17 | `igBeginTable` | yes |
-| `end_table` | containers.v:22 | `igEndTable` | yes |
-| `table_setup_column` | containers.v:36 | `igTableSetupColumn` | yes |
-| `table_setup_scroll_freeze` | containers.v:41 | `igTableSetupScrollFreeze` | yes |
-| `table_headers_row` | containers.v:46 | `igTableHeadersRow` | yes |
-| `table_next_row` | containers.v:58 | `igTableNextRow` | yes |
-| `table_next_column` | containers.v:63 | `igTableNextColumn` | yes |
-| `table_set_column_index` | containers.v:69 | `igTableSetColumnIndex` | yes |
-| `table_sort_specs` | containers.v:82 | `igTableGetSortSpecs` | yes |
-| `begin_tab_bar` | containers.v:116 | `igBeginTabBar` | yes |
-| `end_tab_bar` | containers.v:121 | `igEndTabBar` | yes |
-| `begin_tab_item` | containers.v:132 | `igBeginTabItem` | yes |
-| `begin_tab_item_closable` | containers.v:137 | `igBeginTabItem` | yes |
-| `end_tab_item` | containers.v:143 | `igEndTabItem` | yes |
-| `tab_item_button` | containers.v:149 | `igTabItemButton` | yes |
-| `open_popup` | containers.v:164 | `igOpenPopup_Str` | yes |
-| `begin_popup` | containers.v:169 | `igBeginPopup` | yes |
-| `begin_popup_modal` | containers.v:174 | `igBeginPopupModal` | yes |
-| `begin_popup_modal_closable` | containers.v:180 | `igBeginPopupModal` | yes |
-| `begin_popup_context_item` | containers.v:186 | `igBeginPopupContextItem` | yes |
-| `begin_popup_context_window` | containers.v:193 | `igBeginPopupContextWindow` | yes |
-| `end_popup` | containers.v:198 | `igEndPopup` | yes |
-| `close_current_popup` | containers.v:204 | `igCloseCurrentPopup` | yes |
-| `is_popup_open` | containers.v:211 | `igIsPopupOpen_Str` | yes |
-| `begin_main_menu_bar` | containers.v:219 | `igBeginMainMenuBar` | yes |
-| `end_main_menu_bar` | containers.v:225 | `igEndMainMenuBar` | yes |
-| `begin_menu_bar` | containers.v:230 | `igBeginMenuBar` | yes |
-| `end_menu_bar` | containers.v:236 | `igEndMenuBar` | yes |
-| `begin_menu` | containers.v:242 | `igBeginMenu` | yes |
-| `end_menu` | containers.v:247 | `igEndMenu` | yes |
-| `menu_item` | containers.v:260 | `igMenuItem_Bool` | yes |
-| `menu_item_toggle` | containers.v:265 | `igMenuItem_BoolPtr` | yes |
+| `begin_table` | containers.v:18 | `igBeginTable` | yes |
+| `end_table` | containers.v:23 | `igEndTable` | yes |
+| `table_setup_column` | containers.v:38 | `igTableSetupColumn` | yes |
+| `table_setup_scroll_freeze` | containers.v:43 | `igTableSetupScrollFreeze` | yes |
+| `table_headers_row` | containers.v:48 | `igTableHeadersRow` | yes |
+| `table_next_row` | containers.v:61 | `igTableNextRow` | yes |
+| `table_next_column` | containers.v:66 | `igTableNextColumn` | yes |
+| `table_set_column_index` | containers.v:72 | `igTableSetColumnIndex` | yes |
+| `table_sort_specs` | containers.v:87 | `igTableGetSortSpecs` | yes |
+| `begin_tab_bar` | containers.v:122 | `igBeginTabBar` | yes |
+| `end_tab_bar` | containers.v:127 | `igEndTabBar` | yes |
+| `begin_tab_item` | containers.v:140 | `igBeginTabItem` | yes |
+| `begin_tab_item_closable` | containers.v:145 | `igBeginTabItem` | yes |
+| `end_tab_item` | containers.v:151 | `igEndTabItem` | yes |
+| `tab_item_button` | containers.v:157 | `igTabItemButton` | yes |
+| `open_popup` | containers.v:172 | `igOpenPopup_Str` | yes |
+| `begin_popup` | containers.v:177 | `igBeginPopup` | yes |
+| `begin_popup_modal` | containers.v:182 | `igBeginPopupModal` | yes |
+| `begin_popup_modal_closable` | containers.v:188 | `igBeginPopupModal` | yes |
+| `begin_popup_context_item` | containers.v:195 | `igBeginPopupContextItem` | yes |
+| `begin_popup_context_window` | containers.v:203 | `igBeginPopupContextWindow` | yes |
+| `end_popup` | containers.v:208 | `igEndPopup` | yes |
+| `close_current_popup` | containers.v:214 | `igCloseCurrentPopup` | yes |
+| `is_popup_open` | containers.v:221 | `igIsPopupOpen_Str` | yes |
+| `begin_main_menu_bar` | containers.v:229 | `igBeginMainMenuBar` | yes |
+| `end_main_menu_bar` | containers.v:235 | `igEndMainMenuBar` | yes |
+| `begin_menu_bar` | containers.v:240 | `igBeginMenuBar` | yes |
+| `end_menu_bar` | containers.v:246 | `igEndMenuBar` | yes |
+| `begin_menu` | containers.v:259 | `igBeginMenu` | yes |
+| `end_menu` | containers.v:264 | `igEndMenu` | yes |
+| `menu_item` | containers.v:278 | `igMenuItem_Bool` | yes |
+| `menu_item_toggle` | containers.v:283 | `igMenuItem_BoolPtr` | yes |
 | `version` | context.v:7 | `igGetVersion` | yes |
 | `check_version` | context.v:14 | `igDebugCheckVersionAndDataLayout`, `igGetVersion` | yes |
-| `create_context` | context.v:30 | `igCreateContext` | yes |
-| `destroy_context` | context.v:36 | `igDestroyContext` | yes |
-| `io` | context.v:41 | `igGetIO_Nil` | yes |
-| `platform_io` | context.v:46 | `igGetPlatformIO_Nil` | yes |
-| `style` | context.v:51 | `igGetStyle` | yes |
-| `new_frame` | context.v:56 | `igNewFrame` | yes |
-| `end_frame` | context.v:61 | `igEndFrame` | yes |
-| `render` | context.v:66 | `igRender` | yes |
-| `draw_data` | context.v:71 | `igGetDrawData` | yes |
-| `frame_count` | context.v:76 | `igGetFrameCount` | yes |
-| `time` | context.v:81 | `igGetTime` | yes |
-| `set_theme` | context.v:92 | `igStyleColorsClassic`, `igStyleColorsDark`, `igStyleColorsLight` | yes |
-| `style_color` | context.v:101 | `igGetStyleColorVec4` | yes |
-| `color_u32` | context.v:106 | `igGetColorU32_Col` | yes |
-| `show_demo_window` | context.v:111 | `igShowDemoWindow` | yes |
-| `show_metrics_window` | context.v:116 | `igShowMetricsWindow` | yes |
+| `create_context` | context.v:31 | `igCreateContext` | yes |
+| `destroy_context` | context.v:45 | `igDestroyContext`, `igGetCurrentContext` | yes |
+| `io` | context.v:53 | `igGetIO_Nil` | yes |
+| `platform_io` | context.v:58 | `igGetPlatformIO_Nil` | yes |
+| `style` | context.v:63 | `igGetStyle` | yes |
+| `new_frame` | context.v:68 | `igNewFrame` | yes |
+| `end_frame` | context.v:73 | `igEndFrame` | yes |
+| `render` | context.v:78 | `igRender` | yes |
+| `draw_data` | context.v:83 | `igGetDrawData` | yes |
+| `frame_count` | context.v:88 | `igGetFrameCount` | yes |
+| `time` | context.v:93 | `igGetTime` | yes |
+| `style_colors_dark` | context.v:114 | `igStyleColorsDark` | yes |
+| `style_colors_light` | context.v:119 | `igStyleColorsLight` | yes |
+| `style_colors_classic` | context.v:124 | `igStyleColorsClassic` | yes |
+| `style_color` | context.v:139 | `igGetStyleColorVec4` | yes |
+| `color_u32` | context.v:145 | `igGetColorU32_Col` | yes |
+| `show_demo_window` | context.v:150 | `igShowDemoWindow` | yes |
+| `show_demo_window_closable` | context.v:156 | `igShowDemoWindow` | yes |
+| `show_metrics_window` | context.v:161 | `igShowMetricsWindow` | yes |
+| `show_metrics_window_closable` | context.v:167 | `igShowMetricsWindow` | yes |
+| `set_ini_filename` | context.v:185 | `igGetCurrentContext` | yes |
 | `debug_log` | debug_tools.v:9 | `igDebugLog` | yes |
 | `debug_start_item_picker` | debug_tools.v:16 | `igDebugStartItemPicker` | yes |
 | `debug_flash_style_color` | debug_tools.v:22 | `igDebugFlashStyleColor` | yes |
 | `debug_text_encoding` | debug_tools.v:28 | `igDebugTextEncoding` | yes |
-| `dock_space` | docking.v:79 | `igDockSpace` | yes |
-| `dock_space_over_viewport` | docking.v:96 | `igDockSpaceOverViewport` | yes |
-| `set_next_window_dock_id` | docking.v:109 | `igSetNextWindowDockID` | yes |
-| `set_next_window_class` | docking.v:115 | `igSetNextWindowClass` | yes |
-| `window_dock_id` | docking.v:122 | `igGetWindowDockID` | yes |
-| `is_window_docked` | docking.v:128 | `igIsWindowDocked` | yes |
-| `begin_drag_drop_source` | drag_drop.v:24 | `igBeginDragDropSource` | yes |
-| `set_drag_drop_payload` | drag_drop.v:42 | `igSetDragDropPayload` | yes |
-| `end_drag_drop_source` | drag_drop.v:67 | `igEndDragDropSource` | yes |
-| `begin_drag_drop_target` | drag_drop.v:73 | `igBeginDragDropTarget` | yes |
-| `accept_drag_drop_payload` | drag_drop.v:87 | `igAcceptDragDropPayload` | yes |
-| `end_drag_drop_target` | drag_drop.v:97 | `igEndDragDropTarget` | yes |
-| `drag_drop_payload` | drag_drop.v:104 | `igGetDragDropPayload` | yes |
-| `C.ImGuiPayload.is_data_type` | drag_drop.v:115 | `ImGuiPayload_IsDataType` | yes |
-| `C.ImGuiPayload.is_preview` | drag_drop.v:121 | `ImGuiPayload_IsPreview` | yes |
-| `C.ImGuiPayload.is_delivery` | drag_drop.v:127 | `ImGuiPayload_IsDelivery` | yes |
+| `dock_space` | docking.v:80 | `igDockSpace` | yes |
+| `dock_space_over_viewport` | docking.v:98 | `igDockSpaceOverViewport` | yes |
+| `set_next_window_dock_id` | docking.v:112 | `igSetNextWindowDockID` | yes |
+| `set_next_window_class` | docking.v:118 | `igSetNextWindowClass` | yes |
+| `window_dock_id` | docking.v:125 | `igGetWindowDockID` | yes |
+| `is_window_docked` | docking.v:131 | `igIsWindowDocked` | yes |
+| `begin_drag_drop_source` | drag_drop.v:25 | `igBeginDragDropSource` | yes |
+| `set_drag_drop_payload` | drag_drop.v:45 | `igSetDragDropPayload` | yes |
+| `end_drag_drop_source` | drag_drop.v:70 | `igEndDragDropSource` | yes |
+| `begin_drag_drop_target` | drag_drop.v:76 | `igBeginDragDropTarget` | yes |
+| `accept_drag_drop_payload` | drag_drop.v:91 | `igAcceptDragDropPayload` | yes |
+| `end_drag_drop_target` | drag_drop.v:101 | `igEndDragDropTarget` | yes |
+| `drag_drop_payload` | drag_drop.v:108 | `igGetDragDropPayload` | yes |
+| `C.ImGuiPayload.is_data_type` | drag_drop.v:119 | `ImGuiPayload_IsDataType` | yes |
+| `C.ImGuiPayload.is_preview` | drag_drop.v:125 | `ImGuiPayload_IsPreview` | yes |
+| `C.ImGuiPayload.is_delivery` | drag_drop.v:131 | `ImGuiPayload_IsDelivery` | yes |
 | `C.ImDrawData.clear` | draw_data.v:19 | `ImDrawData_Clear` | yes |
 | `C.ImDrawData.add_draw_list` | draw_data.v:25 | `ImDrawData_AddDrawList` | yes |
 | `C.ImDrawData.de_index_all_buffers` | draw_data.v:32 | `ImDrawData_DeIndexAllBuffers` | yes |
@@ -1155,114 +1160,116 @@ more missing functions or untested wrappers than its maximum.
 | `DrawListSplitter.set_current_channel` | draw_data.v:113 | `ImDrawListSplitter_SetCurrentChannel` | yes |
 | `DrawListSplitter.free` | draw_data.v:118 | `ImDrawListSplitter_destroy` | yes |
 | `window_draw_list` | draw_list.v:26 | `igGetWindowDrawList` | yes |
-| `background_draw_list` | draw_list.v:38 | `igGetBackgroundDrawList` | yes |
-| `foreground_draw_list` | draw_list.v:50 | `igGetForegroundDrawList_ViewportPtr` | yes |
-| `draw_list_shared_data` | draw_list.v:56 | `igGetDrawListSharedData` | yes |
-| `font_tex_uv_white_pixel` | draw_list.v:62 | `igGetFontTexUvWhitePixel` | yes |
-| `push_clip_rect` | draw_list.v:70 | `igPushClipRect` | yes |
-| `pop_clip_rect` | draw_list.v:75 | `igPopClipRect` | yes |
-| `C.ImDrawList.push_clip_rect` | draw_list.v:91 | `ImDrawList_PushClipRect` | yes |
-| `C.ImDrawList.push_clip_rect_full_screen` | draw_list.v:96 | `ImDrawList_PushClipRectFullScreen` | yes |
-| `C.ImDrawList.pop_clip_rect` | draw_list.v:101 | `ImDrawList_PopClipRect` | yes |
-| `C.ImDrawList.push_texture` | draw_list.v:107 | `ImDrawList_PushTexture` | yes |
-| `C.ImDrawList.pop_texture` | draw_list.v:112 | `ImDrawList_PopTexture` | yes |
-| `C.ImDrawList.clip_rect_min` | draw_list.v:117 | `ImDrawList_GetClipRectMin` | yes |
-| `C.ImDrawList.clip_rect_max` | draw_list.v:122 | `ImDrawList_GetClipRectMax` | yes |
-| `C.ImDrawList.add_line` | draw_list.v:135 | `ImDrawList_AddLine` | yes |
-| `C.ImDrawList.add_line_h` | draw_list.v:140 | `ImDrawList_AddLineH` | yes |
-| `C.ImDrawList.add_line_v` | draw_list.v:145 | `ImDrawList_AddLineV` | yes |
-| `C.ImDrawList.add_rect` | draw_list.v:159 | `ImDrawList_AddRect` | yes |
-| `C.ImDrawList.add_rect_filled` | draw_list.v:171 | `ImDrawList_AddRectFilled` | yes |
-| `C.ImDrawList.add_rect_filled_multi_color` | draw_list.v:177 | `ImDrawList_AddRectFilledMultiColor` | yes |
-| `C.ImDrawList.add_quad` | draw_list.v:189 | `ImDrawList_AddQuad` | yes |
-| `C.ImDrawList.add_quad_filled` | draw_list.v:194 | `ImDrawList_AddQuadFilled` | yes |
-| `C.ImDrawList.add_triangle` | draw_list.v:205 | `ImDrawList_AddTriangle` | yes |
-| `C.ImDrawList.add_triangle_filled` | draw_list.v:210 | `ImDrawList_AddTriangleFilled` | yes |
-| `C.ImDrawList.add_circle` | draw_list.v:222 | `ImDrawList_AddCircle` | yes |
-| `C.ImDrawList.add_circle_filled` | draw_list.v:233 | `ImDrawList_AddCircleFilled` | yes |
-| `C.ImDrawList.add_ngon` | draw_list.v:244 | `ImDrawList_AddNgon` | yes |
-| `C.ImDrawList.add_ngon_filled` | draw_list.v:249 | `ImDrawList_AddNgonFilled` | yes |
-| `C.ImDrawList.add_ellipse` | draw_list.v:262 | `ImDrawList_AddEllipse` | yes |
-| `C.ImDrawList.add_ellipse_filled` | draw_list.v:275 | `ImDrawList_AddEllipseFilled` | yes |
-| `C.ImDrawList.add_text` | draw_list.v:282 | `ImDrawList_AddText_Vec2` | yes |
-| `C.ImDrawList.add_text_font` | draw_list.v:296 | `ImDrawList_AddText_FontPtr` | yes |
-| `C.ImDrawList.add_bezier_cubic` | draw_list.v:315 | `ImDrawList_AddBezierCubic` | yes |
-| `C.ImDrawList.add_bezier_quadratic` | draw_list.v:327 | `ImDrawList_AddBezierQuadratic` | yes |
-| `C.ImDrawList.add_polyline` | draw_list.v:346 | `ImDrawList_AddPolyline` | yes |
-| `C.ImDrawList.add_convex_poly_filled` | draw_list.v:351 | `ImDrawList_AddConvexPolyFilled` | yes |
-| `C.ImDrawList.add_concave_poly_filled` | draw_list.v:358 | `ImDrawList_AddConcavePolyFilled` | yes |
-| `C.ImDrawList.add_image` | draw_list.v:373 | `ImDrawList_AddImage` | yes |
-| `C.ImDrawList.add_image_quad` | draw_list.v:389 | `ImDrawList_AddImageQuad` | yes |
-| `C.ImDrawList.add_image_rounded` | draw_list.v:402 | `ImDrawList_AddImageRounded` | yes |
-| `C.ImDrawList.path_clear` | draw_list.v:410 | `ImDrawList_PathClear` | yes |
-| `C.ImDrawList.path_line_to` | draw_list.v:415 | `ImDrawList_PathLineTo` | yes |
-| `C.ImDrawList.path_line_to_merge_duplicate` | draw_list.v:420 | `ImDrawList_PathLineToMergeDuplicate` | yes |
-| `C.ImDrawList.path_fill_convex` | draw_list.v:425 | `ImDrawList_PathFillConvex` | yes |
-| `C.ImDrawList.path_fill_concave` | draw_list.v:430 | `ImDrawList_PathFillConcave` | yes |
-| `C.ImDrawList.path_stroke` | draw_list.v:442 | `ImDrawList_PathStroke` | yes |
-| `C.ImDrawList.path_arc_to` | draw_list.v:454 | `ImDrawList_PathArcTo` | yes |
-| `C.ImDrawList.path_arc_to_fast` | draw_list.v:460 | `ImDrawList_PathArcToFast` | yes |
-| `C.ImDrawList.path_elliptical_arc_to` | draw_list.v:472 | `ImDrawList_PathEllipticalArcTo` | yes |
-| `C.ImDrawList.path_bezier_cubic_curve_to` | draw_list.v:484 | `ImDrawList_PathBezierCubicCurveTo` | yes |
-| `C.ImDrawList.path_bezier_quadratic_curve_to` | draw_list.v:496 | `ImDrawList_PathBezierQuadraticCurveTo` | yes |
-| `C.ImDrawList.path_rect` | draw_list.v:508 | `ImDrawList_PathRect` | yes |
-| `C.ImDrawList.add_callback` | draw_list.v:538 | `ImDrawList_AddCallback` | yes |
-| `C.ImDrawList.add_draw_cmd` | draw_list.v:546 | `ImDrawList_AddDrawCmd` | yes |
-| `C.ImDrawList.clone_output` | draw_list.v:559 | `ImDrawList_CloneOutput`, `ImDrawList__SetDrawListSharedData` | yes |
-| `C.ImDrawList.calc_circle_auto_segment_count` | draw_list.v:567 | `ImDrawList__CalcCircleAutoSegmentCount` | yes |
-| `C.ImDrawList.channels_split` | draw_list.v:575 | `ImDrawList_ChannelsSplit` | yes |
-| `C.ImDrawList.channels_merge` | draw_list.v:580 | `ImDrawList_ChannelsMerge` | yes |
-| `C.ImDrawList.channels_set_current` | draw_list.v:585 | `ImDrawList_ChannelsSetCurrent` | yes |
-| `C.ImDrawList.prim_reserve` | draw_list.v:597 | `ImDrawList_PrimReserve` | yes |
-| `C.ImDrawList.prim_unreserve` | draw_list.v:602 | `ImDrawList_PrimUnreserve` | yes |
-| `C.ImDrawList.prim_rect` | draw_list.v:608 | `ImDrawList_PrimRect` | yes |
-| `C.ImDrawList.prim_rect_uv` | draw_list.v:613 | `ImDrawList_PrimRectUV` | yes |
-| `C.ImDrawList.prim_quad_uv` | draw_list.v:618 | `ImDrawList_PrimQuadUV` | yes |
-| `C.ImDrawList.prim_write_vtx` | draw_list.v:624 | `ImDrawList_PrimWriteVtx` | yes |
-| `C.ImDrawList.prim_write_idx` | draw_list.v:630 | `ImDrawList_PrimWriteIdx` | yes |
-| `C.ImDrawList.prim_vtx` | draw_list.v:635 | `ImDrawList_PrimVtx` | yes |
-| `DrawList.new` | draw_list.v:660 | `ImDrawList_ImDrawList`, `ImDrawList__ResetForNewFrame` | yes |
-| `DrawList.reset_for_new_frame` | draw_list.v:678 | `ImDrawList__ResetForNewFrame` | yes |
-| `DrawList.clear_free_memory` | draw_list.v:687 | `ImDrawList__ClearFreeMemory` | yes |
-| `DrawList.pop_unused_draw_cmd` | draw_list.v:693 | `ImDrawList__PopUnusedDrawCmd` | yes |
-| `DrawList.free` | draw_list.v:698 | `ImDrawList_destroy` | yes |
+| `background_draw_list` | draw_list.v:39 | `igGetBackgroundDrawList` | yes |
+| `foreground_draw_list` | draw_list.v:52 | `igGetForegroundDrawList_ViewportPtr` | yes |
+| `draw_list_shared_data` | draw_list.v:58 | `igGetDrawListSharedData` | yes |
+| `font_tex_uv_white_pixel` | draw_list.v:64 | `igGetFontTexUvWhitePixel` | yes |
+| `push_clip_rect` | draw_list.v:72 | `igPushClipRect` | yes |
+| `pop_clip_rect` | draw_list.v:77 | `igPopClipRect` | yes |
+| `C.ImDrawList.push_clip_rect` | draw_list.v:94 | `ImDrawList_PushClipRect` | yes |
+| `C.ImDrawList.push_clip_rect_full_screen` | draw_list.v:99 | `ImDrawList_PushClipRectFullScreen` | yes |
+| `C.ImDrawList.pop_clip_rect` | draw_list.v:104 | `ImDrawList_PopClipRect` | yes |
+| `C.ImDrawList.push_texture` | draw_list.v:110 | `ImDrawList_PushTexture` | yes |
+| `C.ImDrawList.pop_texture` | draw_list.v:115 | `ImDrawList_PopTexture` | yes |
+| `C.ImDrawList.clip_rect_min` | draw_list.v:120 | `ImDrawList_GetClipRectMin` | yes |
+| `C.ImDrawList.clip_rect_max` | draw_list.v:125 | `ImDrawList_GetClipRectMax` | yes |
+| `C.ImDrawList.add_line` | draw_list.v:139 | `ImDrawList_AddLine` | yes |
+| `C.ImDrawList.add_line_h` | draw_list.v:144 | `ImDrawList_AddLineH` | yes |
+| `C.ImDrawList.add_line_v` | draw_list.v:149 | `ImDrawList_AddLineV` | yes |
+| `C.ImDrawList.add_rect` | draw_list.v:164 | `ImDrawList_AddRect` | yes |
+| `C.ImDrawList.add_rect_filled` | draw_list.v:177 | `ImDrawList_AddRectFilled` | yes |
+| `C.ImDrawList.add_rect_filled_multi_color` | draw_list.v:183 | `ImDrawList_AddRectFilledMultiColor` | yes |
+| `C.ImDrawList.add_quad` | draw_list.v:196 | `ImDrawList_AddQuad` | yes |
+| `C.ImDrawList.add_quad_filled` | draw_list.v:201 | `ImDrawList_AddQuadFilled` | yes |
+| `C.ImDrawList.add_triangle` | draw_list.v:213 | `ImDrawList_AddTriangle` | yes |
+| `C.ImDrawList.add_triangle_filled` | draw_list.v:218 | `ImDrawList_AddTriangleFilled` | yes |
+| `C.ImDrawList.add_circle` | draw_list.v:231 | `ImDrawList_AddCircle` | yes |
+| `C.ImDrawList.add_circle_filled` | draw_list.v:243 | `ImDrawList_AddCircleFilled` | yes |
+| `C.ImDrawList.add_ngon` | draw_list.v:255 | `ImDrawList_AddNgon` | yes |
+| `C.ImDrawList.add_ngon_filled` | draw_list.v:260 | `ImDrawList_AddNgonFilled` | yes |
+| `C.ImDrawList.add_ellipse` | draw_list.v:274 | `ImDrawList_AddEllipse` | yes |
+| `C.ImDrawList.add_ellipse_filled` | draw_list.v:288 | `ImDrawList_AddEllipseFilled` | yes |
+| `C.ImDrawList.add_text` | draw_list.v:295 | `ImDrawList_AddText_Vec2` | yes |
+| `C.ImDrawList.add_text_font` | draw_list.v:310 | `ImDrawList_AddText_FontPtr` | yes |
+| `C.ImDrawList.add_bezier_cubic` | draw_list.v:330 | `ImDrawList_AddBezierCubic` | yes |
+| `C.ImDrawList.add_bezier_quadratic` | draw_list.v:343 | `ImDrawList_AddBezierQuadratic` | yes |
+| `C.ImDrawList.add_polyline` | draw_list.v:363 | `ImDrawList_AddPolyline` | yes |
+| `C.ImDrawList.add_convex_poly_filled` | draw_list.v:368 | `ImDrawList_AddConvexPolyFilled` | yes |
+| `C.ImDrawList.add_concave_poly_filled` | draw_list.v:375 | `ImDrawList_AddConcavePolyFilled` | yes |
+| `C.ImDrawList.add_image` | draw_list.v:391 | `ImDrawList_AddImage` | yes |
+| `C.ImDrawList.add_image_quad` | draw_list.v:408 | `ImDrawList_AddImageQuad` | yes |
+| `C.ImDrawList.add_image_rounded` | draw_list.v:422 | `ImDrawList_AddImageRounded` | yes |
+| `C.ImDrawList.path_clear` | draw_list.v:430 | `ImDrawList_PathClear` | yes |
+| `C.ImDrawList.path_line_to` | draw_list.v:435 | `ImDrawList_PathLineTo` | yes |
+| `C.ImDrawList.path_line_to_merge_duplicate` | draw_list.v:440 | `ImDrawList_PathLineToMergeDuplicate` | yes |
+| `C.ImDrawList.path_fill_convex` | draw_list.v:445 | `ImDrawList_PathFillConvex` | yes |
+| `C.ImDrawList.path_fill_concave` | draw_list.v:450 | `ImDrawList_PathFillConcave` | yes |
+| `C.ImDrawList.path_stroke` | draw_list.v:463 | `ImDrawList_PathStroke` | yes |
+| `C.ImDrawList.path_arc_to` | draw_list.v:476 | `ImDrawList_PathArcTo` | yes |
+| `C.ImDrawList.path_arc_to_fast` | draw_list.v:482 | `ImDrawList_PathArcToFast` | yes |
+| `C.ImDrawList.path_elliptical_arc_to` | draw_list.v:495 | `ImDrawList_PathEllipticalArcTo` | yes |
+| `C.ImDrawList.path_bezier_cubic_curve_to` | draw_list.v:508 | `ImDrawList_PathBezierCubicCurveTo` | yes |
+| `C.ImDrawList.path_bezier_quadratic_curve_to` | draw_list.v:522 | `ImDrawList_PathBezierQuadraticCurveTo` | yes |
+| `C.ImDrawList.path_rect` | draw_list.v:535 | `ImDrawList_PathRect` | yes |
+| `C.ImDrawList.add_callback` | draw_list.v:566 | `ImDrawList_AddCallback` | yes |
+| `C.ImDrawList.add_draw_cmd` | draw_list.v:574 | `ImDrawList_AddDrawCmd` | yes |
+| `C.ImDrawList.clone_output` | draw_list.v:587 | `ImDrawList_CloneOutput`, `ImDrawList__SetDrawListSharedData` | yes |
+| `C.ImDrawList.calc_circle_auto_segment_count` | draw_list.v:595 | `ImDrawList__CalcCircleAutoSegmentCount` | yes |
+| `C.ImDrawList.channels_split` | draw_list.v:603 | `ImDrawList_ChannelsSplit` | yes |
+| `C.ImDrawList.channels_merge` | draw_list.v:608 | `ImDrawList_ChannelsMerge` | yes |
+| `C.ImDrawList.channels_set_current` | draw_list.v:613 | `ImDrawList_ChannelsSetCurrent` | yes |
+| `C.ImDrawList.prim_reserve` | draw_list.v:656 | `ImDrawList_PrimReserve` | yes |
+| `C.ImDrawList.prim_unreserve` | draw_list.v:669 | `ImDrawList_PrimUnreserve` | yes |
+| `C.ImDrawList.prim_rect` | draw_list.v:684 | `ImDrawList_PrimRect` | yes |
+| `C.ImDrawList.prim_rect_uv` | draw_list.v:690 | `ImDrawList_PrimRectUV` | yes |
+| `C.ImDrawList.prim_quad_uv` | draw_list.v:696 | `ImDrawList_PrimQuadUV` | yes |
+| `C.ImDrawList.prim_write_vtx` | draw_list.v:703 | `ImDrawList_PrimWriteVtx` | yes |
+| `C.ImDrawList.prim_write_idx` | draw_list.v:711 | `ImDrawList_PrimWriteIdx` | yes |
+| `C.ImDrawList.prim_vtx` | draw_list.v:720 | `ImDrawList_PrimVtx` | yes |
+| `DrawList.new` | draw_list.v:746 | `ImDrawList_ImDrawList`, `ImDrawList__ResetForNewFrame` | yes |
+| `DrawList.reset_for_new_frame` | draw_list.v:764 | `ImDrawList__ResetForNewFrame` | yes |
+| `DrawList.clear_free_memory` | draw_list.v:773 | `ImDrawList__ClearFreeMemory` | yes |
+| `DrawList.pop_unused_draw_cmd` | draw_list.v:779 | `ImDrawList__PopUnusedDrawCmd` | yes |
+| `DrawList.free` | draw_list.v:784 | `ImDrawList_destroy` | yes |
 | `font` | font.v:13 | `igGetFont` | yes |
 | `font_baked` | font.v:19 | `igGetFontBaked` | yes |
 | `show_font_selector` | font.v:25 | `igShowFontSelector` | yes |
 | `C.ImFont.is_glyph_in_font` | font.v:33 | `ImFont_IsGlyphInFont` | yes |
 | `C.ImFont.is_loaded` | font.v:40 | `ImFont_IsLoaded` | yes |
 | `C.ImFont.debug_name` | font.v:46 | `ImFont_GetDebugName` | yes |
-| `C.ImFont.font_baked` | font.v:103 | `ImFont_GetFontBaked` | yes |
-| `C.ImFont.calc_text_size_a` | font.v:120 | `ImFont_CalcTextSizeA` | yes |
-| `C.ImFont.calc_word_wrap_position` | font.v:138 | `ImFont_CalcWordWrapPosition` | yes |
-| `C.ImFont.render_char` | font.v:156 | `ImFont_RenderChar` | yes |
-| `C.ImFont.render_text` | font.v:180 | `ImFont_RenderText` | yes |
-| `C.ImFont.clear_output_data` | font.v:190 | `ImFont_ClearOutputData` | yes |
-| `C.ImFont.add_remap_char` | font.v:197 | `ImFont_AddRemapChar` | yes |
-| `C.ImFont.is_glyph_range_unused` | font.v:205 | `ImFont_IsGlyphRangeUnused` | yes |
-| `C.ImFontBaked.clear_output_data` | font.v:214 | `ImFontBaked_ClearOutputData` | yes |
-| `C.ImFontBaked.find_glyph` | font.v:220 | `ImFontBaked_FindGlyph` | yes |
-| `C.ImFontBaked.find_glyph_no_fallback` | font.v:226 | `ImFontBaked_FindGlyphNoFallback` | yes |
-| `C.ImFontBaked.char_advance` | font.v:237 | `ImFontBaked_GetCharAdvance` | yes |
-| `C.ImFontBaked.is_glyph_loaded` | font.v:243 | `ImFontBaked_IsGlyphLoaded` | yes |
+| `C.ImFont.font_baked` | font.v:104 | `ImFont_GetFontBaked` | yes |
+| `C.ImFont.calc_text_size_a` | font.v:121 | `ImFont_CalcTextSizeA` | yes |
+| `C.ImFont.calc_word_wrap_position` | font.v:139 | `ImFont_CalcWordWrapPosition` | yes |
+| `C.ImFont.render_char` | font.v:158 | `ImFont_RenderChar` | yes |
+| `C.ImFont.render_text` | font.v:183 | `ImFont_RenderText` | yes |
+| `C.ImFont.clear_output_data` | font.v:193 | `ImFont_ClearOutputData` | yes |
+| `C.ImFont.add_remap_char` | font.v:200 | `ImFont_AddRemapChar` | yes |
+| `C.ImFont.is_glyph_range_unused` | font.v:208 | `ImFont_IsGlyphRangeUnused` | yes |
+| `C.ImFontBaked.clear_output_data` | font.v:217 | `ImFontBaked_ClearOutputData` | yes |
+| `C.ImFontBaked.find_glyph` | font.v:223 | `ImFontBaked_FindGlyph` | yes |
+| `C.ImFontBaked.find_glyph_no_fallback` | font.v:229 | `ImFontBaked_FindGlyphNoFallback` | yes |
+| `C.ImFontBaked.char_advance` | font.v:240 | `ImFontBaked_GetCharAdvance` | yes |
+| `C.ImFontBaked.is_glyph_loaded` | font.v:246 | `ImFontBaked_IsGlyphLoaded` | yes |
 | `FontAtlas.new` | font_atlas.v:33 | `ImFontAtlas_ImFontAtlas` | yes |
 | `FontAtlas.free` | font_atlas.v:57 | `ImFontAtlas_destroy` | yes |
-| `C.ImFontAtlas.add_font` | font_atlas.v:233 | `ImFontAtlas_AddFont`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `C.ImFontAtlas.add_font_default_vector` | font_atlas.v:261 | `ImFontAtlas_AddFontDefaultVector`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `C.ImFontAtlas.add_font_default_bitmap` | font_atlas.v:275 | `ImFontAtlas_AddFontDefaultBitmap`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `C.ImFontAtlas.add_font_from_memory_ttf` | font_atlas.v:288 | `ImFontAtlas_AddFontFromMemoryTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `C.ImFontAtlas.add_font_from_memory_compressed_ttf` | font_atlas.v:437 | `ImFontAtlas_AddFontFromMemoryCompressedTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` | font_atlas.v:489 | `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `C.ImFontAtlas.remove_font` | font_atlas.v:510 | `ImFontAtlas_RemoveFont` | yes |
-| `C.ImFontAtlas.clear` | font_atlas.v:521 | `ImFontAtlas_Clear` | yes |
-| `C.ImFontAtlas.clear_fonts` | font_atlas.v:533 | `ImFontAtlas_ClearFonts` | yes |
-| `C.ImFontAtlas.compact_cache` | font_atlas.v:543 | `ImFontAtlas_CompactCache` | yes |
-| `C.ImFontAtlas.clear_input_data` | font_atlas.v:551 | `ImFontAtlas_ClearInputData` | yes |
-| `C.ImFontAtlas.clear_tex_data` | font_atlas.v:564 | `ImFontAtlas_ClearTexData` | yes |
-| `C.ImFontAtlas.glyph_ranges_default` | font_atlas.v:574 | `ImFontAtlas_GetGlyphRangesDefault` | yes |
-| `C.ImFontAtlas.add_custom_rect` | font_atlas.v:607 | `ImFontAtlas_AddCustomRect` | yes |
-| `C.ImFontAtlas.remove_custom_rect` | font_atlas.v:621 | `ImFontAtlas_RemoveCustomRect` | yes |
-| `C.ImFontAtlas.custom_rect` | font_atlas.v:627 | `ImFontAtlas_GetCustomRect` | yes |
+| `C.ImFontAtlas.add_font` | font_atlas.v:234 | `ImFontAtlas_AddFont`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_file_ttf` | font_atlas.v:257 | `ImFontAtlas_AddFontFromFileTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_default` | font_atlas.v:283 | `ImFontAtlas_AddFontDefault`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_default_vector` | font_atlas.v:297 | `ImFontAtlas_AddFontDefaultVector`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_default_bitmap` | font_atlas.v:311 | `ImFontAtlas_AddFontDefaultBitmap`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_memory_ttf` | font_atlas.v:324 | `ImFontAtlas_AddFontFromMemoryTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_memory_compressed_ttf` | font_atlas.v:473 | `ImFontAtlas_AddFontFromMemoryCompressedTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` | font_atlas.v:525 | `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.remove_font` | font_atlas.v:557 | `ImFontAtlas_RemoveFont` | yes |
+| `C.ImFontAtlas.clear` | font_atlas.v:568 | `ImFontAtlas_Clear` | yes |
+| `C.ImFontAtlas.clear_fonts` | font_atlas.v:580 | `ImFontAtlas_ClearFonts` | yes |
+| `C.ImFontAtlas.compact_cache` | font_atlas.v:590 | `ImFontAtlas_CompactCache` | yes |
+| `C.ImFontAtlas.clear_input_data` | font_atlas.v:598 | `ImFontAtlas_ClearInputData` | yes |
+| `C.ImFontAtlas.clear_tex_data` | font_atlas.v:611 | `ImFontAtlas_ClearTexData` | yes |
+| `C.ImFontAtlas.glyph_ranges_default` | font_atlas.v:621 | `ImFontAtlas_GetGlyphRangesDefault` | yes |
+| `C.ImFontAtlas.add_custom_rect` | font_atlas.v:654 | `ImFontAtlas_AddCustomRect` | yes |
+| `C.ImFontAtlas.remove_custom_rect` | font_atlas.v:668 | `ImFontAtlas_RemoveCustomRect` | yes |
+| `C.ImFontAtlas.custom_rect` | font_atlas.v:674 | `ImFontAtlas_GetCustomRect` | yes |
 | `FontGlyphRangesBuilder.new` | font_glyphs.v:95 | `ImFontGlyphRangesBuilder_ImFontGlyphRangesBuilder` | yes |
 | `FontGlyphRangesBuilder.free` | font_glyphs.v:107 | `ImFontGlyphRangesBuilder_destroy` | yes |
 | `FontGlyphRangesBuilder.clear` | font_glyphs.v:115 | `ImFontGlyphRangesBuilder_Clear` | yes |
@@ -1272,30 +1279,28 @@ more missing functions or untested wrappers than its maximum.
 | `FontGlyphRangesBuilder.add_text` | font_glyphs.v:146 | `ImFontGlyphRangesBuilder_AddText` | yes |
 | `FontGlyphRangesBuilder.add_ranges` | font_glyphs.v:153 | `ImFontGlyphRangesBuilder_AddRanges`, `ImFontGlyphRangesBuilder_SetBit` | yes |
 | `FontGlyphRangesBuilder.build_ranges` | font_glyphs.v:165 | `ImFontGlyphRangesBuilder_BuildRanges` | yes |
-| `add_font_file` | fonts.v:63 | `ImFontAtlas_AddFontFromFileTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `add_default_font` | fonts.v:110 | `ImFontAtlas_AddFontDefault`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
-| `use_freetype` | fonts.v:126 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
-| `debug_edit_font_loader_flags` | fonts.v:140 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
-| `App.new` | host.c.v:128 | `ImGuiStyle_ScaleAllSizes` | yes |
-| `App.begin_frame` | host.c.v:312 | `igNewFrame` | yes |
-| `App.end_frame` | host.c.v:324 | `igGetDrawData`, `igRender` | yes |
-| `App.shutdown` | host.c.v:356 | `igDestroyContext` | yes |
-| `App.load_texture` | host_textures.c.v:151 | `ImFontConfig_destroy` | yes |
-| `App.load_texture_from_memory` | host_textures.c.v:162 | `ImFontConfig_destroy` | yes |
+| `set_freetype_allocator_functions` | fonts.v:92 | `ImGuiFreeType_SetAllocatorFunctions` | yes |
+| `use_freetype` | fonts.v:98 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
+| `debug_edit_font_loader_flags` | fonts.v:112 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
+| `App.new` | host.c.v:129 | `ImGuiStyle_ScaleAllSizes` | yes |
+| `App.begin_frame` | host.c.v:315 | `igNewFrame` | yes |
+| `App.end_frame` | host.c.v:327 | `igGetDrawData`, `igRender` | yes |
+| `App.load_texture` | host_textures.c.v:153 | `ImFontConfig_destroy` | yes |
+| `App.load_texture_from_memory` | host_textures.c.v:164 | `ImFontConfig_destroy` | yes |
 | `TextureRef.tex_id` | images.v:42 | `ImTextureRef_GetTexID` | yes |
-| `image` | images.v:57 | `igImage` | yes |
-| `image_with_bg` | images.v:72 | `igImageWithBg` | yes |
-| `image_button` | images.v:88 | `igImageButton` | yes |
-| `C.ImTextureData.create` | images.v:97 | `ImTextureData_Create` | yes |
-| `C.ImTextureData.destroy_pixels` | images.v:102 | `ImTextureData_DestroyPixels` | yes |
-| `C.ImTextureData.pixels` | images.v:108 | `ImTextureData_GetPixels` | yes |
-| `C.ImTextureData.pixels_at` | images.v:113 | `ImTextureData_GetPixelsAt` | yes |
-| `C.ImTextureData.size_in_bytes` | images.v:118 | `ImTextureData_GetSizeInBytes` | yes |
-| `C.ImTextureData.pitch` | images.v:123 | `ImTextureData_GetPitch` | yes |
-| `C.ImTextureData.tex_ref` | images.v:128 | `ImTextureData_GetTexRef` | yes |
-| `C.ImTextureData.tex_id` | images.v:133 | `ImTextureData_GetTexID` | yes |
-| `C.ImTextureData.set_tex_id` | images.v:139 | `ImTextureData_SetTexID` | yes |
-| `C.ImTextureData.set_status` | images.v:145 | `ImTextureData_SetStatus` | yes |
+| `image` | images.v:58 | `igImage` | yes |
+| `image_with_bg` | images.v:74 | `igImageWithBg` | yes |
+| `image_button` | images.v:91 | `igImageButton` | yes |
+| `C.ImTextureData.create` | images.v:100 | `ImTextureData_Create` | yes |
+| `C.ImTextureData.destroy_pixels` | images.v:105 | `ImTextureData_DestroyPixels` | yes |
+| `C.ImTextureData.pixels` | images.v:111 | `ImTextureData_GetPixels` | yes |
+| `C.ImTextureData.pixels_at` | images.v:116 | `ImTextureData_GetPixelsAt` | yes |
+| `C.ImTextureData.size_in_bytes` | images.v:121 | `ImTextureData_GetSizeInBytes` | yes |
+| `C.ImTextureData.pitch` | images.v:126 | `ImTextureData_GetPitch` | yes |
+| `C.ImTextureData.tex_ref` | images.v:131 | `ImTextureData_GetTexRef` | yes |
+| `C.ImTextureData.tex_id` | images.v:136 | `ImTextureData_GetTexID` | yes |
+| `C.ImTextureData.set_tex_id` | images.v:142 | `ImTextureData_SetTexID` | yes |
+| `C.ImTextureData.set_status` | images.v:148 | `ImTextureData_SetStatus` | yes |
 | `is_key_released` | input.v:10 | `igIsKeyReleased_Nil` | yes |
 | `is_key_chord_pressed` | input.v:17 | `igIsKeyChordPressed_Nil` | yes |
 | `key_pressed_amount` | input.v:24 | `igGetKeyPressedAmount` | yes |
@@ -1306,23 +1311,23 @@ more missing functions or untested wrappers than its maximum.
 | `is_mouse_released` | input.v:55 | `igIsMouseReleased_Nil` | yes |
 | `is_mouse_released_with_delay` | input.v:65 | `igIsMouseReleasedWithDelay` | yes |
 | `mouse_clicked_count` | input.v:71 | `igGetMouseClickedCount` | yes |
-| `is_mouse_hovering_rect` | input.v:83 | `igIsMouseHoveringRect` | yes |
-| `is_mouse_pos_valid` | input.v:95 | `igIsMousePosValid` | yes |
-| `is_any_mouse_down` | input.v:104 | `igIsAnyMouseDown` | yes |
-| `mouse_pos_on_opening_current_popup` | input.v:110 | `igGetMousePosOnOpeningCurrentPopup` | yes |
-| `is_mouse_dragging` | input.v:122 | `igIsMouseDragging` | yes |
-| `mouse_drag_delta` | input.v:136 | `igGetMouseDragDelta` | yes |
-| `reset_mouse_drag_delta` | input.v:148 | `igResetMouseDragDelta` | yes |
-| `mouse_cursor` | input.v:156 | `igGetMouseCursor` | yes |
-| `set_mouse_cursor` | input.v:161 | `igSetMouseCursor` | yes |
-| `input_text` | input_text.v:79 | `igInputText`, `igInputTextWithHint` | yes |
-| `input_text_multiline` | input_text.v:102 | `igInputTextMultiline` | yes |
-| `C.ImGuiInputTextCallbackData.delete_chars` | input_text_callback.v:77 | `ImGuiInputTextCallbackData_DeleteChars` | yes |
-| `C.ImGuiInputTextCallbackData.insert_chars` | input_text_callback.v:83 | `ImGuiInputTextCallbackData_InsertChars` | yes |
-| `C.ImGuiInputTextCallbackData.select_all` | input_text_callback.v:88 | `ImGuiInputTextCallbackData_SelectAll` | yes |
-| `C.ImGuiInputTextCallbackData.set_selection` | input_text_callback.v:94 | `ImGuiInputTextCallbackData_SetSelection` | yes |
-| `C.ImGuiInputTextCallbackData.clear_selection` | input_text_callback.v:100 | `ImGuiInputTextCallbackData_ClearSelection` | yes |
-| `C.ImGuiInputTextCallbackData.has_selection` | input_text_callback.v:106 | `ImGuiInputTextCallbackData_HasSelection` | yes |
+| `is_mouse_hovering_rect` | input.v:84 | `igIsMouseHoveringRect` | yes |
+| `is_mouse_pos_valid` | input.v:97 | `igIsMousePosValid` | yes |
+| `is_any_mouse_down` | input.v:106 | `igIsAnyMouseDown` | yes |
+| `mouse_pos_on_opening_current_popup` | input.v:112 | `igGetMousePosOnOpeningCurrentPopup` | yes |
+| `is_mouse_dragging` | input.v:125 | `igIsMouseDragging` | yes |
+| `mouse_drag_delta` | input.v:140 | `igGetMouseDragDelta` | yes |
+| `reset_mouse_drag_delta` | input.v:153 | `igResetMouseDragDelta` | yes |
+| `mouse_cursor` | input.v:161 | `igGetMouseCursor` | yes |
+| `set_mouse_cursor` | input.v:166 | `igSetMouseCursor` | yes |
+| `input_text` | input_text.v:80 | `igInputText`, `igInputTextWithHint` | yes |
+| `input_text_multiline` | input_text.v:104 | `igInputTextMultiline` | yes |
+| `C.ImGuiInputTextCallbackData.delete_chars` | input_text_callback.v:79 | `ImGuiInputTextCallbackData_DeleteChars` | yes |
+| `C.ImGuiInputTextCallbackData.insert_chars` | input_text_callback.v:90 | `ImGuiInputTextCallbackData_InsertChars` | yes |
+| `C.ImGuiInputTextCallbackData.select_all` | input_text_callback.v:98 | `ImGuiInputTextCallbackData_SelectAll` | yes |
+| `C.ImGuiInputTextCallbackData.set_selection` | input_text_callback.v:104 | `ImGuiInputTextCallbackData_SetSelection` | yes |
+| `C.ImGuiInputTextCallbackData.clear_selection` | input_text_callback.v:110 | `ImGuiInputTextCallbackData_ClearSelection` | yes |
+| `C.ImGuiInputTextCallbackData.has_selection` | input_text_callback.v:116 | `ImGuiInputTextCallbackData_HasSelection` | yes |
 | `C.ImGuiIO.add_key_event` | io.v:17 | `ImGuiIO_AddKeyEvent` | yes |
 | `C.ImGuiIO.add_key_analog_event` | io.v:23 | `ImGuiIO_AddKeyAnalogEvent` | yes |
 | `C.ImGuiIO.add_mouse_pos_event` | io.v:29 | `ImGuiIO_AddMousePosEvent` | yes |
@@ -1334,13 +1339,13 @@ more missing functions or untested wrappers than its maximum.
 | `C.ImGuiIO.add_input_character` | io.v:68 | `ImGuiIO_AddInputCharacter` | yes |
 | `C.ImGuiIO.add_input_character_utf16` | io.v:74 | `ImGuiIO_AddInputCharacterUTF16` | yes |
 | `C.ImGuiIO.add_input_characters_utf8` | io.v:81 | `ImGuiIO_AddInputCharactersUTF8` | yes |
-| `C.ImGuiIO.set_key_event_native_data` | io.v:95 | `ImGuiIO_SetKeyEventNativeData` | yes |
-| `C.ImGuiIO.set_app_accepting_events` | io.v:103 | `ImGuiIO_SetAppAcceptingEvents` | yes |
-| `C.ImGuiIO.clear_events_queue` | io.v:109 | `ImGuiIO_ClearEventsQueue` | yes |
-| `C.ImGuiIO.clear_input_keys` | io.v:115 | `ImGuiIO_ClearInputKeys` | yes |
-| `C.ImGuiIO.clear_input_mouse` | io.v:121 | `ImGuiIO_ClearInputMouse` | yes |
-| `set_next_frame_want_capture_keyboard` | io.v:127 | `igSetNextFrameWantCaptureKeyboard` | yes |
-| `set_next_frame_want_capture_mouse` | io.v:133 | `igSetNextFrameWantCaptureMouse` | yes |
+| `C.ImGuiIO.set_key_event_native_data` | io.v:96 | `ImGuiIO_SetKeyEventNativeData` | yes |
+| `C.ImGuiIO.set_app_accepting_events` | io.v:104 | `ImGuiIO_SetAppAcceptingEvents` | yes |
+| `C.ImGuiIO.clear_events_queue` | io.v:110 | `ImGuiIO_ClearEventsQueue` | yes |
+| `C.ImGuiIO.clear_input_keys` | io.v:116 | `ImGuiIO_ClearInputKeys` | yes |
+| `C.ImGuiIO.clear_input_mouse` | io.v:122 | `ImGuiIO_ClearInputMouse` | yes |
+| `set_next_frame_want_capture_keyboard` | io.v:128 | `igSetNextFrameWantCaptureKeyboard` | yes |
+| `set_next_frame_want_capture_mouse` | io.v:134 | `igSetNextFrameWantCaptureMouse` | yes |
 | `set_next_item_allow_overlap` | items.v:8 | `igSetNextItemAllowOverlap` | yes |
 | `set_next_item_shortcut` | items.v:14 | `igSetNextItemShortcut` | yes |
 | `is_item_activated` | items.v:20 | `igIsItemActivated` | yes |
@@ -1360,27 +1365,27 @@ more missing functions or untested wrappers than its maximum.
 | `scroll_x` | layout.v:43 | `igGetScrollX` | yes |
 | `scroll_max_x` | layout.v:48 | `igGetScrollMaxX` | yes |
 | `set_scroll_x` | layout.v:53 | `igSetScrollX_Float` | yes |
-| `set_scroll_here_x` | layout.v:64 | `igSetScrollHereX` | yes |
-| `set_scroll_from_pos_x` | layout.v:76 | `igSetScrollFromPosX_Float` | yes |
-| `set_scroll_from_pos_y` | layout.v:88 | `igSetScrollFromPosY_Float` | yes |
-| `push_item_flag` | layout.v:96 | `igPushItemFlag` | yes |
-| `pop_item_flag` | layout.v:101 | `igPopItemFlag` | yes |
-| `calc_item_width` | layout.v:107 | `igCalcItemWidth` | yes |
-| `push_id_ptr` | layout.v:115 | `igPushID_Ptr` | yes |
-| `get_id_ptr` | layout.v:120 | `igGetID_Ptr` | yes |
-| `get_id_int` | layout.v:125 | `igGetID_Int` | yes |
-| `log_to_tty` | logging.v:15 | `igLogToTTY` | yes |
-| `log_to_file` | logging.v:28 | `igLogToFile` | yes |
-| `log_to_clipboard` | logging.v:34 | `igLogToClipboard` | yes |
-| `log_finish` | logging.v:39 | `igLogFinish` | yes |
-| `log_buttons` | logging.v:45 | `igLogButtons` | yes |
-| `log_text` | logging.v:51 | `igLogText` | yes |
+| `set_scroll_here_x` | layout.v:65 | `igSetScrollHereX` | yes |
+| `set_scroll_from_pos_x` | layout.v:78 | `igSetScrollFromPosX_Float` | yes |
+| `set_scroll_from_pos_y` | layout.v:91 | `igSetScrollFromPosY_Float` | yes |
+| `push_item_flag` | layout.v:99 | `igPushItemFlag` | yes |
+| `pop_item_flag` | layout.v:104 | `igPopItemFlag` | yes |
+| `calc_item_width` | layout.v:110 | `igCalcItemWidth` | yes |
+| `push_id_ptr` | layout.v:118 | `igPushID_Ptr` | yes |
+| `get_id_ptr` | layout.v:123 | `igGetID_Ptr` | yes |
+| `get_id_int` | layout.v:128 | `igGetID_Int` | yes |
+| `log_to_tty` | logging.v:16 | `igLogToTTY` | yes |
+| `log_to_file` | logging.v:30 | `igLogToFile` | yes |
+| `log_to_clipboard` | logging.v:36 | `igLogToClipboard` | yes |
+| `log_finish` | logging.v:41 | `igLogFinish` | yes |
+| `log_buttons` | logging.v:47 | `igLogButtons` | yes |
+| `log_text` | logging.v:53 | `igLogText` | yes |
 | `current_context` | memory.v:6 | `igGetCurrentContext` | yes |
 | `set_current_context` | memory.v:12 | `igSetCurrentContext` | yes |
-| `set_allocator_functions` | memory.v:34 | `igSetAllocatorFunctions` | yes |
-| `allocator_functions` | memory.v:40 | `igGetAllocatorFunctions` | yes |
-| `mem_alloc` | memory.v:51 | `igMemAlloc` | yes |
-| `mem_free` | memory.v:56 | `igMemFree` | yes |
+| `set_allocator_functions` | memory.v:35 | `igSetAllocatorFunctions` | yes |
+| `allocator_functions` | memory.v:41 | `igGetAllocatorFunctions` | yes |
+| `mem_alloc` | memory.v:52 | `igMemAlloc` | yes |
+| `mem_free` | memory.v:57 | `igMemFree` | yes |
 | `begin_multi_select` | multi_select.v:30 | `igBeginMultiSelect` | yes |
 | `end_multi_select` | multi_select.v:37 | `igEndMultiSelect` | yes |
 | `set_next_item_selection_user_data` | multi_select.v:43 | `igSetNextItemSelectionUserData` | yes |
@@ -1455,15 +1460,15 @@ more missing functions or untested wrappers than its maximum.
 | `bullet_text` | text.v:46 | `igBulletText` | yes |
 | `separator_text` | text.v:51 | `igSeparatorText` | yes |
 | `text_link` | text.v:56 | `igTextLink` | yes |
-| `text_link_open_url` | text.v:62 | `igTextLinkOpenURL` | yes |
-| `push_text_wrap_pos` | text.v:68 | `igPushTextWrapPos` | yes |
-| `pop_text_wrap_pos` | text.v:73 | `igPopTextWrapPos` | yes |
-| `calc_text_size` | text.v:78 | `igCalcTextSize` | yes |
-| `text_line_height` | text.v:87 | `igGetTextLineHeight` | yes |
-| `text_line_height_with_spacing` | text.v:92 | `igGetTextLineHeightWithSpacing` | yes |
-| `font_size` | text.v:97 | `igGetFontSize` | yes |
-| `push_font` | text.v:103 | `igPushFont` | yes |
-| `pop_font` | text.v:108 | `igPopFont` | yes |
+| `text_link_open_url` | text.v:69 | `igTextLinkOpenURL` | yes |
+| `push_text_wrap_pos` | text.v:82 | `igPushTextWrapPos` | yes |
+| `pop_text_wrap_pos` | text.v:87 | `igPopTextWrapPos` | yes |
+| `calc_text_size` | text.v:100 | `igCalcTextSize` | yes |
+| `text_line_height` | text.v:106 | `igGetTextLineHeight` | yes |
+| `text_line_height_with_spacing` | text.v:111 | `igGetTextLineHeightWithSpacing` | yes |
+| `font_size` | text.v:116 | `igGetFontSize` | yes |
+| `push_font` | text.v:122 | `igPushFont` | yes |
+| `pop_font` | text.v:127 | `igPopFont` | yes |
 | `TextFilter.new` | text_filter.v:31 | `ImGuiTextFilter_ImGuiTextFilter` | yes |
 | `TextFilter.free` | text_filter.v:41 | `ImGuiTextFilter_destroy` | yes |
 | `TextFilter.draw` | text_filter.v:57 | `ImGuiTextFilter_Draw` | yes |
@@ -1481,11 +1486,11 @@ more missing functions or untested wrappers than its maximum.
 | `GuiTextBuffer.size` | text_filter.v:178 | `ImGuiTextBuffer_size` | yes |
 | `GuiTextBuffer.empty` | text_filter.v:183 | `ImGuiTextBuffer_empty` | yes |
 | `GuiTextBuffer.clear` | text_filter.v:188 | `ImGuiTextBuffer_clear` | yes |
-| `GuiTextBuffer.resize` | text_filter.v:194 | `ImGuiTextBuffer_resize` | yes |
-| `GuiTextBuffer.reserve` | text_filter.v:199 | `ImGuiTextBuffer_reserve` | yes |
-| `GuiTextBuffer.c_str` | text_filter.v:205 | `ImGuiTextBuffer_c_str` | yes |
-| `GuiTextBuffer.append` | text_filter.v:210 | `ImGuiTextBuffer_append` | yes |
-| `GuiTextBuffer.str` | text_filter.v:215 | `ImGuiTextBuffer_begin`, `ImGuiTextBuffer_size` | yes |
+| `GuiTextBuffer.resize` | text_filter.v:195 | `ImGuiTextBuffer_resize` | yes |
+| `GuiTextBuffer.reserve` | text_filter.v:204 | `ImGuiTextBuffer_reserve` | yes |
+| `GuiTextBuffer.c_str` | text_filter.v:213 | `ImGuiTextBuffer_c_str` | yes |
+| `GuiTextBuffer.append` | text_filter.v:218 | `ImGuiTextBuffer_append` | yes |
+| `GuiTextBuffer.str` | text_filter.v:223 | `ImGuiTextBuffer_begin`, `ImGuiTextBuffer_size` | yes |
 | `show_about_window` | tool_window.v:10 | `igShowAboutWindow` | yes |
 | `show_about_window_closable` | tool_window.v:16 | `igShowAboutWindow` | yes |
 | `show_debug_log_window` | tool_window.v:22 | `igShowDebugLogWindow` | yes |
@@ -1511,172 +1516,172 @@ more missing functions or untested wrappers than its maximum.
 | `find_viewport_by_id` | viewports.v:21 | `igFindViewportByID` | yes |
 | `find_viewport_by_platform_handle` | viewports.v:32 | `igFindViewportByPlatformHandle` | yes |
 | `update_platform_windows` | viewports.v:43 | `igUpdatePlatformWindows` | yes |
-| `render_platform_windows_default` | viewports.v:58 | `igRenderPlatformWindowsDefault` | yes |
-| `destroy_platform_windows` | viewports.v:65 | `igDestroyPlatformWindows` | yes |
-| `C.ImGuiViewport.center` | viewports.v:72 | `ImGuiViewport_GetCenter` | yes |
-| `C.ImGuiViewport.work_center` | viewports.v:78 | `ImGuiViewport_GetWorkCenter` | yes |
-| `C.ImGuiViewport.debug_name` | viewports.v:84 | `ImGuiViewport_GetDebugName` | yes |
-| `begin` | widgets.v:16 | `igBegin` | yes |
-| `begin_closable` | widgets.v:21 | `igBegin` | yes |
-| `end` | widgets.v:27 | `igEnd` | yes |
-| `begin_child` | widgets.v:40 | `igBeginChild_Str` | yes |
-| `end_child` | widgets.v:46 | `igEndChild` | yes |
-| `set_next_window_pos` | widgets.v:51 | `igSetNextWindowPos` | yes |
-| `set_next_window_size` | widgets.v:57 | `igSetNextWindowSize` | yes |
-| `set_next_window_focus` | widgets.v:62 | `igSetNextWindowFocus` | yes |
-| `set_next_window_fullscreen` | widgets.v:68 | `igGetMainViewport`, `igSetNextWindowPos`, `igSetNextWindowSize` | yes |
-| `window_size` | widgets.v:78 | `igGetWindowSize` | yes |
-| `window_pos` | widgets.v:83 | `igGetWindowPos` | yes |
-| `is_window_focused` | widgets.v:101 | `igIsWindowFocused` | yes |
-| `is_window_hovered` | widgets.v:107 | `igIsWindowHovered` | yes |
-| `same_line` | widgets.v:121 | `igSameLine` | yes |
-| `new_line` | widgets.v:126 | `igNewLine` | yes |
-| `separator` | widgets.v:131 | `igSeparator` | yes |
-| `spacing` | widgets.v:136 | `igSpacing` | yes |
-| `dummy` | widgets.v:141 | `igDummy` | yes |
-| `indent` | widgets.v:146 | `igIndent` | yes |
-| `unindent` | widgets.v:152 | `igUnindent` | yes |
-| `begin_group` | widgets.v:158 | `igBeginGroup` | yes |
-| `end_group` | widgets.v:163 | `igEndGroup` | yes |
-| `align_text_to_frame_padding` | widgets.v:168 | `igAlignTextToFramePadding` | yes |
-| `push_item_width` | widgets.v:174 | `igPushItemWidth` | yes |
-| `pop_item_width` | widgets.v:179 | `igPopItemWidth` | yes |
-| `set_next_item_width` | widgets.v:185 | `igSetNextItemWidth` | yes |
-| `content_region_avail` | widgets.v:190 | `igGetContentRegionAvail` | yes |
-| `cursor_pos` | widgets.v:196 | `igGetCursorPos` | yes |
-| `set_cursor_pos` | widgets.v:201 | `igSetCursorPos` | yes |
-| `cursor_screen_pos` | widgets.v:206 | `igGetCursorScreenPos` | yes |
-| `set_cursor_screen_pos` | widgets.v:211 | `igSetCursorScreenPos` | yes |
-| `frame_height` | widgets.v:217 | `igGetFrameHeight` | yes |
-| `frame_height_with_spacing` | widgets.v:223 | `igGetFrameHeightWithSpacing` | yes |
-| `push_id` | widgets.v:228 | `igPushID_StrStr` | yes |
-| `push_id_int` | widgets.v:234 | `igPushID_Int` | yes |
-| `pop_id` | widgets.v:239 | `igPopID` | yes |
-| `get_id` | widgets.v:245 | `igGetID_StrStr` | yes |
-| `push_style_color` | widgets.v:252 | `igPushStyleColor_Vec4` | yes |
-| `pop_style_color` | widgets.v:257 | `igPopStyleColor` | yes |
-| `push_style_var` | widgets.v:263 | `igPushStyleVar_Float` | yes |
-| `push_style_var_vec2` | widgets.v:269 | `igPushStyleVar_Vec2` | yes |
-| `pop_style_var` | widgets.v:274 | `igPopStyleVar` | yes |
-| `begin_disabled` | widgets.v:279 | `igBeginDisabled` | yes |
-| `end_disabled` | widgets.v:284 | `igEndDisabled` | yes |
-| `button` | widgets.v:297 | `igButton` | yes |
-| `small_button` | widgets.v:303 | `igSmallButton` | yes |
-| `invisible_button` | widgets.v:316 | `igInvisibleButton` | yes |
-| `arrow_button` | widgets.v:322 | `igArrowButton` | yes |
-| `checkbox` | widgets.v:327 | `igCheckbox` | yes |
-| `radio_button` | widgets.v:333 | `igRadioButton_Bool` | yes |
-| `selectable` | widgets.v:345 | `igSelectable_Bool` | yes |
-| `selectable_toggle` | widgets.v:350 | `igSelectable_BoolPtr` | yes |
-| `progress_bar` | widgets.v:355 | `igProgressBar` | yes |
-| `bullet` | widgets.v:360 | `igBullet` | yes |
-| `slider_float` | widgets.v:374 | `igSliderFloat` | yes |
-| `slider_int` | widgets.v:385 | `igSliderInt` | yes |
-| `drag_float` | widgets.v:401 | `igDragFloat` | yes |
-| `input_int` | widgets.v:419 | `igInputInt` | yes |
-| `input_float` | widgets.v:442 | `igInputFloat` | yes |
-| `color_edit4` | widgets.v:448 | `igColorEdit4` | yes |
-| `begin_combo` | widgets.v:462 | `igBeginCombo` | yes |
-| `end_combo` | widgets.v:467 | `igEndCombo` | yes |
-| `combo` | widgets.v:473 | `igCombo_Str_arr` | yes |
-| `tree_node` | widgets.v:487 | `igTreeNode_Str` | yes |
-| `tree_node_ex` | widgets.v:499 | `igTreeNodeEx_Str` | yes |
-| `tree_pop` | widgets.v:504 | `igTreePop` | yes |
-| `collapsing_header` | widgets.v:510 | `igCollapsingHeader_TreeNodeFlags` | yes |
-| `set_next_item_open` | widgets.v:516 | `igSetNextItemOpen` | yes |
-| `set_item_tooltip` | widgets.v:523 | `igBeginItemTooltip`, `igEndTooltip`, `igTextUnformatted` | yes |
-| `begin_tooltip` | widgets.v:531 | `igBeginTooltip` | yes |
-| `begin_item_tooltip` | widgets.v:537 | `igBeginItemTooltip` | yes |
-| `end_tooltip` | widgets.v:542 | `igEndTooltip` | yes |
-| `is_item_hovered` | widgets.v:550 | `igIsItemHovered` | yes |
-| `is_item_clicked` | widgets.v:556 | `igIsItemClicked` | yes |
-| `is_item_active` | widgets.v:562 | `igIsItemActive` | yes |
-| `is_item_focused` | widgets.v:567 | `igIsItemFocused` | yes |
-| `is_item_visible` | widgets.v:573 | `igIsItemVisible` | yes |
-| `is_item_edited` | widgets.v:578 | `igIsItemEdited` | yes |
-| `is_item_deactivated_after_edit` | widgets.v:584 | `igIsItemDeactivatedAfterEdit` | yes |
-| `item_rect_min` | widgets.v:589 | `igGetItemRectMin` | yes |
-| `item_rect_max` | widgets.v:594 | `igGetItemRectMax` | yes |
-| `item_rect_size` | widgets.v:599 | `igGetItemRectSize` | yes |
-| `set_item_default_focus` | widgets.v:605 | `igSetItemDefaultFocus` | yes |
-| `set_keyboard_focus_here` | widgets.v:610 | `igSetKeyboardFocusHere` | yes |
-| `is_mouse_clicked` | widgets.v:616 | `igIsMouseClicked_Bool` | yes |
-| `is_mouse_double_clicked` | widgets.v:621 | `igIsMouseDoubleClicked_Nil` | yes |
-| `mouse_pos` | widgets.v:626 | `igGetMousePos` | yes |
-| `is_key_pressed` | widgets.v:643 | `igIsKeyPressed_Bool` | yes |
-| `is_key_down` | widgets.v:648 | `igIsKeyDown_Nil` | yes |
-| `shortcut` | widgets.v:660 | `igShortcut_Nil` | yes |
-| `scroll_y` | widgets.v:667 | `igGetScrollY` | yes |
-| `scroll_max_y` | widgets.v:673 | `igGetScrollMaxY` | yes |
-| `set_scroll_y` | widgets.v:678 | `igSetScrollY_Float` | yes |
-| `set_scroll_here_y` | widgets.v:683 | `igSetScrollHereY` | yes |
-| `set_clipboard_text` | widgets.v:690 | `igSetClipboardText` | yes |
-| `clipboard_text` | widgets.v:695 | `igGetClipboardText` | yes |
-| `ListClipper.new` | widgets.v:715 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
-| `ListClipper.step` | widgets.v:728 | `ImGuiListClipper_Step` | yes |
-| `ListClipper.free` | widgets.v:743 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
-| `drag_float2` | widgets_drag.v:24 | `igDragFloat2` | yes |
-| `drag_float3` | widgets_drag.v:30 | `igDragFloat3` | yes |
-| `drag_float4` | widgets_drag.v:36 | `igDragFloat4` | yes |
-| `drag_float_range2` | widgets_drag.v:54 | `igDragFloatRange2` | yes |
-| `drag_int` | widgets_drag.v:73 | `igDragInt` | yes |
-| `drag_int2` | widgets_drag.v:82 | `igDragInt2` | yes |
-| `drag_int3` | widgets_drag.v:92 | `igDragInt3` | yes |
-| `drag_int4` | widgets_drag.v:102 | `igDragInt4` | yes |
-| `drag_int_range2` | widgets_drag.v:124 | `igDragIntRange2` | yes |
-| `drag_scalar` | widgets_drag.v:148 | `igDragScalar` | yes |
-| `drag_scalar_n` | widgets_drag.v:157 | `igDragScalarN` | yes |
-| `input_float2` | widgets_input.v:20 | `igInputFloat2` | yes |
-| `input_float3` | widgets_input.v:25 | `igInputFloat3` | yes |
-| `input_float4` | widgets_input.v:30 | `igInputFloat4` | yes |
-| `input_int2` | widgets_input.v:43 | `igInputInt2` | yes |
-| `input_int3` | widgets_input.v:52 | `igInputInt3` | yes |
-| `input_int4` | widgets_input.v:61 | `igInputInt4` | yes |
-| `input_double` | widgets_input.v:81 | `igInputDouble` | yes |
-| `input_scalar` | widgets_input.v:99 | `igInputScalar` | yes |
-| `input_scalar_n` | widgets_input.v:108 | `igInputScalarN` | yes |
-| `slider_float2` | widgets_slider.v:20 | `igSliderFloat2` | yes |
-| `slider_float3` | widgets_slider.v:26 | `igSliderFloat3` | yes |
-| `slider_float4` | widgets_slider.v:32 | `igSliderFloat4` | yes |
-| `slider_angle` | widgets_slider.v:48 | `igSliderAngle` | yes |
-| `slider_int2` | widgets_slider.v:63 | `igSliderInt2` | yes |
-| `slider_int3` | widgets_slider.v:73 | `igSliderInt3` | yes |
-| `slider_int4` | widgets_slider.v:83 | `igSliderInt4` | yes |
-| `slider_scalar` | widgets_slider.v:103 | `igSliderScalar` | yes |
-| `slider_scalar_n` | widgets_slider.v:112 | `igSliderScalarN` | yes |
-| `v_slider_float` | widgets_slider.v:133 | `igVSliderFloat` | yes |
-| `v_slider_int` | widgets_slider.v:146 | `igVSliderInt` | yes |
-| `v_slider_scalar` | widgets_slider.v:156 | `igVSliderScalar` | yes |
+| `render_platform_windows_default` | viewports.v:59 | `igRenderPlatformWindowsDefault` | yes |
+| `destroy_platform_windows` | viewports.v:66 | `igDestroyPlatformWindows` | yes |
+| `C.ImGuiViewport.center` | viewports.v:73 | `ImGuiViewport_GetCenter` | yes |
+| `C.ImGuiViewport.work_center` | viewports.v:79 | `ImGuiViewport_GetWorkCenter` | yes |
+| `C.ImGuiViewport.debug_name` | viewports.v:85 | `ImGuiViewport_GetDebugName` | yes |
+| `begin` | widgets.v:18 | `igBegin` | yes |
+| `begin_closable` | widgets.v:23 | `igBegin` | yes |
+| `end` | widgets.v:29 | `igEnd` | yes |
+| `begin_child` | widgets.v:43 | `igBeginChild_Str` | yes |
+| `end_child` | widgets.v:49 | `igEndChild` | yes |
+| `set_next_window_pos` | widgets.v:62 | `igSetNextWindowPos` | yes |
+| `set_next_window_size` | widgets.v:75 | `igSetNextWindowSize` | yes |
+| `set_next_window_focus` | widgets.v:80 | `igSetNextWindowFocus` | yes |
+| `set_next_window_fullscreen` | widgets.v:86 | `igGetMainViewport`, `igSetNextWindowPos`, `igSetNextWindowSize` | yes |
+| `window_size` | widgets.v:96 | `igGetWindowSize` | yes |
+| `window_pos` | widgets.v:101 | `igGetWindowPos` | yes |
+| `is_window_focused` | widgets.v:121 | `igIsWindowFocused` | yes |
+| `is_window_hovered` | widgets.v:127 | `igIsWindowHovered` | yes |
+| `same_line` | widgets.v:142 | `igSameLine` | yes |
+| `new_line` | widgets.v:147 | `igNewLine` | yes |
+| `separator` | widgets.v:152 | `igSeparator` | yes |
+| `spacing` | widgets.v:157 | `igSpacing` | yes |
+| `dummy` | widgets.v:162 | `igDummy` | yes |
+| `indent` | widgets.v:175 | `igIndent` | yes |
+| `unindent` | widgets.v:181 | `igUnindent` | yes |
+| `begin_group` | widgets.v:187 | `igBeginGroup` | yes |
+| `end_group` | widgets.v:192 | `igEndGroup` | yes |
+| `align_text_to_frame_padding` | widgets.v:197 | `igAlignTextToFramePadding` | yes |
+| `push_item_width` | widgets.v:203 | `igPushItemWidth` | yes |
+| `pop_item_width` | widgets.v:208 | `igPopItemWidth` | yes |
+| `set_next_item_width` | widgets.v:214 | `igSetNextItemWidth` | yes |
+| `content_region_avail` | widgets.v:219 | `igGetContentRegionAvail` | yes |
+| `cursor_pos` | widgets.v:225 | `igGetCursorPos` | yes |
+| `set_cursor_pos` | widgets.v:230 | `igSetCursorPos` | yes |
+| `cursor_screen_pos` | widgets.v:235 | `igGetCursorScreenPos` | yes |
+| `set_cursor_screen_pos` | widgets.v:240 | `igSetCursorScreenPos` | yes |
+| `frame_height` | widgets.v:246 | `igGetFrameHeight` | yes |
+| `frame_height_with_spacing` | widgets.v:252 | `igGetFrameHeightWithSpacing` | yes |
+| `push_id` | widgets.v:257 | `igPushID_StrStr` | yes |
+| `push_id_int` | widgets.v:263 | `igPushID_Int` | yes |
+| `pop_id` | widgets.v:268 | `igPopID` | yes |
+| `get_id` | widgets.v:274 | `igGetID_StrStr` | yes |
+| `push_style_color` | widgets.v:281 | `igPushStyleColor_Vec4` | yes |
+| `pop_style_color` | widgets.v:293 | `igPopStyleColor` | yes |
+| `push_style_var` | widgets.v:299 | `igPushStyleVar_Float` | yes |
+| `push_style_var_vec2` | widgets.v:305 | `igPushStyleVar_Vec2` | yes |
+| `pop_style_var` | widgets.v:310 | `igPopStyleVar` | yes |
+| `begin_disabled` | widgets.v:323 | `igBeginDisabled` | yes |
+| `end_disabled` | widgets.v:328 | `igEndDisabled` | yes |
+| `button` | widgets.v:342 | `igButton` | yes |
+| `small_button` | widgets.v:348 | `igSmallButton` | yes |
+| `invisible_button` | widgets.v:362 | `igInvisibleButton` | yes |
+| `arrow_button` | widgets.v:368 | `igArrowButton` | yes |
+| `checkbox` | widgets.v:373 | `igCheckbox` | yes |
+| `radio_button` | widgets.v:379 | `igRadioButton_Bool` | yes |
+| `selectable` | widgets.v:394 | `igSelectable_Bool` | yes |
+| `selectable_toggle` | widgets.v:407 | `igSelectable_BoolPtr` | yes |
+| `progress_bar` | widgets.v:426 | `igProgressBar` | yes |
+| `bullet` | widgets.v:431 | `igBullet` | yes |
+| `slider_float` | widgets.v:437 | `igSliderFloat` | yes |
+| `slider_int` | widgets.v:444 | `igSliderInt` | yes |
+| `drag_float` | widgets.v:456 | `igDragFloat` | yes |
+| `input_int` | widgets.v:472 | `igInputInt` | yes |
+| `input_float` | widgets.v:496 | `igInputFloat` | yes |
+| `color_edit4` | widgets.v:502 | `igColorEdit4` | yes |
+| `begin_combo` | widgets.v:517 | `igBeginCombo` | yes |
+| `end_combo` | widgets.v:522 | `igEndCombo` | yes |
+| `combo` | widgets.v:528 | `igCombo_Str_arr` | yes |
+| `tree_node` | widgets.v:542 | `igTreeNode_Str` | yes |
+| `tree_node_ex` | widgets.v:556 | `igTreeNodeEx_Str` | yes |
+| `tree_pop` | widgets.v:561 | `igTreePop` | yes |
+| `collapsing_header` | widgets.v:567 | `igCollapsingHeader_TreeNodeFlags` | yes |
+| `set_next_item_open` | widgets.v:579 | `igSetNextItemOpen` | yes |
+| `set_item_tooltip` | widgets.v:586 | `igBeginItemTooltip`, `igEndTooltip`, `igTextUnformatted` | yes |
+| `begin_tooltip` | widgets.v:594 | `igBeginTooltip` | yes |
+| `begin_item_tooltip` | widgets.v:600 | `igBeginItemTooltip` | yes |
+| `end_tooltip` | widgets.v:605 | `igEndTooltip` | yes |
+| `is_item_hovered` | widgets.v:613 | `igIsItemHovered` | yes |
+| `is_item_clicked` | widgets.v:626 | `igIsItemClicked` | yes |
+| `is_item_active` | widgets.v:632 | `igIsItemActive` | yes |
+| `is_item_focused` | widgets.v:637 | `igIsItemFocused` | yes |
+| `is_item_visible` | widgets.v:643 | `igIsItemVisible` | yes |
+| `is_item_edited` | widgets.v:648 | `igIsItemEdited` | yes |
+| `is_item_deactivated_after_edit` | widgets.v:654 | `igIsItemDeactivatedAfterEdit` | yes |
+| `item_rect_min` | widgets.v:659 | `igGetItemRectMin` | yes |
+| `item_rect_max` | widgets.v:664 | `igGetItemRectMax` | yes |
+| `item_rect_size` | widgets.v:669 | `igGetItemRectSize` | yes |
+| `set_item_default_focus` | widgets.v:675 | `igSetItemDefaultFocus` | yes |
+| `set_keyboard_focus_here` | widgets.v:688 | `igSetKeyboardFocusHere` | yes |
+| `is_mouse_clicked` | widgets.v:701 | `igIsMouseClicked_Bool` | yes |
+| `is_mouse_double_clicked` | widgets.v:706 | `igIsMouseDoubleClicked_Nil` | yes |
+| `mouse_pos` | widgets.v:711 | `igGetMousePos` | yes |
+| `is_key_pressed` | widgets.v:735 | `igIsKeyPressed_Bool` | yes |
+| `is_key_down` | widgets.v:740 | `igIsKeyDown_Nil` | yes |
+| `shortcut` | widgets.v:753 | `igShortcut_Nil` | yes |
+| `scroll_y` | widgets.v:760 | `igGetScrollY` | yes |
+| `scroll_max_y` | widgets.v:766 | `igGetScrollMaxY` | yes |
+| `set_scroll_y` | widgets.v:771 | `igSetScrollY_Float` | yes |
+| `set_scroll_here_y` | widgets.v:784 | `igSetScrollHereY` | yes |
+| `set_clipboard_text` | widgets.v:791 | `igSetClipboardText` | yes |
+| `clipboard_text` | widgets.v:796 | `igGetClipboardText` | yes |
+| `ListClipper.new` | widgets.v:822 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
+| `ListClipper.step` | widgets.v:839 | `ImGuiListClipper_Step` | yes |
+| `ListClipper.free` | widgets.v:854 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
+| `drag_float2` | widgets_drag.v:25 | `igDragFloat2` | yes |
+| `drag_float3` | widgets_drag.v:31 | `igDragFloat3` | yes |
+| `drag_float4` | widgets_drag.v:37 | `igDragFloat4` | yes |
+| `drag_float_range2` | widgets_drag.v:56 | `igDragFloatRange2` | yes |
+| `drag_int` | widgets_drag.v:76 | `igDragInt` | yes |
+| `drag_int2` | widgets_drag.v:85 | `igDragInt2` | yes |
+| `drag_int3` | widgets_drag.v:95 | `igDragInt3` | yes |
+| `drag_int4` | widgets_drag.v:105 | `igDragInt4` | yes |
+| `drag_int_range2` | widgets_drag.v:128 | `igDragIntRange2` | yes |
+| `drag_scalar` | widgets_drag.v:153 | `igDragScalar` | yes |
+| `drag_scalar_n` | widgets_drag.v:162 | `igDragScalarN` | yes |
+| `input_float2` | widgets_input.v:21 | `igInputFloat2` | yes |
+| `input_float3` | widgets_input.v:26 | `igInputFloat3` | yes |
+| `input_float4` | widgets_input.v:31 | `igInputFloat4` | yes |
+| `input_int2` | widgets_input.v:45 | `igInputInt2` | yes |
+| `input_int3` | widgets_input.v:54 | `igInputInt3` | yes |
+| `input_int4` | widgets_input.v:63 | `igInputInt4` | yes |
+| `input_double` | widgets_input.v:84 | `igInputDouble` | yes |
+| `input_scalar` | widgets_input.v:103 | `igInputScalar` | yes |
+| `input_scalar_n` | widgets_input.v:112 | `igInputScalarN` | yes |
+| `slider_float2` | widgets_slider.v:21 | `igSliderFloat2` | yes |
+| `slider_float3` | widgets_slider.v:27 | `igSliderFloat3` | yes |
+| `slider_float4` | widgets_slider.v:33 | `igSliderFloat4` | yes |
+| `slider_angle` | widgets_slider.v:50 | `igSliderAngle` | yes |
+| `slider_int2` | widgets_slider.v:66 | `igSliderInt2` | yes |
+| `slider_int3` | widgets_slider.v:76 | `igSliderInt3` | yes |
+| `slider_int4` | widgets_slider.v:86 | `igSliderInt4` | yes |
+| `slider_scalar` | widgets_slider.v:108 | `igSliderScalar` | yes |
+| `slider_scalar_n` | widgets_slider.v:117 | `igSliderScalarN` | yes |
+| `v_slider_float` | widgets_slider.v:139 | `igVSliderFloat` | yes |
+| `v_slider_int` | widgets_slider.v:153 | `igVSliderInt` | yes |
+| `v_slider_scalar` | widgets_slider.v:163 | `igVSliderScalar` | yes |
 | `checkbox_flags` | widgets_value.v:13 | `igCheckboxFlags_IntPtr` | yes |
 | `checkbox_flags_u32` | widgets_value.v:25 | `igCheckboxFlags_UintPtr` | yes |
 | `radio_button_int` | widgets_value.v:31 | `igRadioButton_IntPtr` | yes |
 | `value_bool` | widgets_value.v:41 | `igValue_Bool` | yes |
 | `value_int` | widgets_value.v:46 | `igValue_Int` | yes |
 | `value_u32` | widgets_value.v:52 | `igValue_Uint` | yes |
-| `value_f32` | widgets_value.v:63 | `igValue_Float` | yes |
-| `plot_lines` | widgets_value.v:137 | `igPlotLines_FloatPtr` | yes |
-| `plot_lines_getter` | widgets_value.v:146 | `igPlotLines_FnFloatPtr` | yes |
-| `plot_histogram` | widgets_value.v:154 | `igPlotHistogram_FloatPtr` | yes |
-| `plot_histogram_getter` | widgets_value.v:163 | `igPlotHistogram_FnFloatPtr` | yes |
+| `value_f32` | widgets_value.v:64 | `igValue_Float` | yes |
+| `plot_lines` | widgets_value.v:140 | `igPlotLines_FloatPtr` | yes |
+| `plot_lines_getter` | widgets_value.v:149 | `igPlotLines_FnFloatPtr` | yes |
+| `plot_histogram` | widgets_value.v:157 | `igPlotHistogram_FloatPtr` | yes |
+| `plot_histogram_getter` | widgets_value.v:166 | `igPlotHistogram_FnFloatPtr` | yes |
 | `begin_child_id` | windows.v:9 | `igBeginChild_ID` | yes |
 | `is_window_appearing` | windows.v:15 | `igIsWindowAppearing` | yes |
 | `is_window_collapsed` | windows.v:20 | `igIsWindowCollapsed` | yes |
 | `window_dpi_scale` | windows.v:25 | `igGetWindowDpiScale` | yes |
 | `window_width` | windows.v:30 | `igGetWindowWidth` | yes |
 | `window_height` | windows.v:35 | `igGetWindowHeight` | yes |
-| `set_next_window_size_constraints` | windows.v:55 | `igSetNextWindowSizeConstraints` | yes |
-| `set_next_window_content_size` | windows.v:62 | `igSetNextWindowContentSize` | yes |
-| `set_next_window_collapsed` | windows.v:73 | `igSetNextWindowCollapsed` | yes |
-| `set_next_window_scroll` | windows.v:79 | `igSetNextWindowScroll` | yes |
-| `set_next_window_bg_alpha` | windows.v:85 | `igSetNextWindowBgAlpha` | yes |
-| `set_window_pos` | windows.v:98 | `igSetWindowPos_Vec2` | yes |
-| `set_window_size` | windows.v:104 | `igSetWindowSize_Vec2` | yes |
-| `set_window_collapsed` | windows.v:110 | `igSetWindowCollapsed_Bool` | yes |
-| `set_window_focus` | windows.v:116 | `igSetWindowFocus_Nil` | yes |
-| `set_window_pos_by_name` | windows.v:121 | `igSetWindowPos_Str` | yes |
-| `set_window_size_by_name` | windows.v:126 | `igSetWindowSize_Str` | yes |
-| `set_window_collapsed_by_name` | windows.v:131 | `igSetWindowCollapsed_Str` | yes |
-| `set_window_focus_by_name` | windows.v:137 | `igSetWindowFocus_Str` | yes |
+| `set_next_window_size_constraints` | windows.v:57 | `igSetNextWindowSizeConstraints` | yes |
+| `set_next_window_content_size` | windows.v:64 | `igSetNextWindowContentSize` | yes |
+| `set_next_window_collapsed` | windows.v:76 | `igSetNextWindowCollapsed` | yes |
+| `set_next_window_scroll` | windows.v:82 | `igSetNextWindowScroll` | yes |
+| `set_next_window_bg_alpha` | windows.v:88 | `igSetNextWindowBgAlpha` | yes |
+| `set_window_pos` | windows.v:101 | `igSetWindowPos_Vec2` | yes |
+| `set_window_size` | windows.v:107 | `igSetWindowSize_Vec2` | yes |
+| `set_window_collapsed` | windows.v:113 | `igSetWindowCollapsed_Bool` | yes |
+| `set_window_focus` | windows.v:119 | `igSetWindowFocus_Nil` | yes |
+| `set_window_pos_by_name` | windows.v:124 | `igSetWindowPos_Str` | yes |
+| `set_window_size_by_name` | windows.v:129 | `igSetWindowSize_Str` | yes |
+| `set_window_collapsed_by_name` | windows.v:134 | `igSetWindowCollapsed_Str` | yes |
+| `set_window_focus_by_name` | windows.v:140 | `igSetWindowFocus_Str` | yes |
 
 ## ImPlot
 
@@ -1694,7 +1699,7 @@ when a test calls that (`plot.name(...)`).
 | struct methods | 39 | 25 | 14 | 0 | 100.0% |
 | **all** | 435 | 412 | 23 | 0 | 100.0% |
 
-Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170, of which 170 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 171, of which 171 (100.0%) are tested.
 
 ### ImPlot sections
 
@@ -1721,7 +1726,7 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170,
 | `ImPlot_SetImGuiContext` | `ImPlot::SetImGuiContext` | implot.h:745 | plot | wrapped | `set_imgui_context` |
 | `ImPlot_BeginPlot` | `ImPlot::BeginPlot` | implot.h:767 | plot | wrapped | `begin_plot` |
 | `ImPlot_EndPlot` | `ImPlot::EndPlot` | implot.h:771 | plot | wrapped | `end_plot` |
-| `ImPlot_BeginSubplots` | `ImPlot::BeginSubplots` | implot.h:823 | plot | wrapped | `begin_subplots` |
+| `ImPlot_BeginSubplots` | `ImPlot::BeginSubplots` | implot.h:823 | plot | wrapped | `begin_subplots`, `begin_subplots_ratios` |
 | `ImPlot_EndSubplots` | `ImPlot::EndSubplots` | implot.h:833 | plot | wrapped | `end_subplots` |
 | `ImPlot_SetupAxis` | `ImPlot::SetupAxis` | implot.h:865 | plot | wrapped | `setup_axis` |
 | `ImPlot_SetupAxisLimits` | `ImPlot::SetupAxisLimits` | implot.h:867 | plot | wrapped | `setup_axis_limits` |
@@ -2184,17 +2189,18 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170,
 
 | pub fn | file | wraps | tested |
 |---|---|---|---|
-| `begin_plot` | plot/begin.v:19 | `ImPlot_BeginPlot` | yes |
-| `end_plot` | plot/begin.v:24 | `ImPlot_EndPlot` | yes |
-| `begin_subplots` | plot/begin.v:43 | `ImPlot_BeginSubplots` | yes |
-| `end_subplots` | plot/begin.v:64 | `ImPlot_EndSubplots` | yes |
-| `begin_aligned_plots` | plot/begin.v:77 | `ImPlot_BeginAlignedPlots` | yes |
-| `end_aligned_plots` | plot/begin.v:82 | `ImPlot_EndAlignedPlots` | yes |
+| `begin_plot` | plot/begin.v:20 | `ImPlot_BeginPlot` | yes |
+| `end_plot` | plot/begin.v:25 | `ImPlot_EndPlot` | yes |
+| `begin_subplots` | plot/begin.v:40 | `ImPlot_BeginSubplots` | yes |
+| `begin_subplots_ratios` | plot/begin.v:51 | `ImPlot_BeginSubplots` | yes |
+| `end_subplots` | plot/begin.v:75 | `ImPlot_EndSubplots` | yes |
+| `begin_aligned_plots` | plot/begin.v:89 | `ImPlot_BeginAlignedPlots` | yes |
+| `end_aligned_plots` | plot/begin.v:94 | `ImPlot_EndAlignedPlots` | yes |
 | `create_context` | plot/context.v:8 | `ImPlot_CreateContext` | yes |
-| `destroy_context` | plot/context.v:13 | `ImPlot_DestroyContext` | yes |
-| `current_context` | plot/context.v:18 | `ImPlot_GetCurrentContext` | yes |
-| `set_current_context` | plot/context.v:23 | `ImPlot_SetCurrentContext` | yes |
-| `set_imgui_context` | plot/context.v:30 | `ImPlot_SetImGuiContext` | yes |
+| `destroy_context` | plot/context.v:20 | `ImPlot_DestroyContext` | yes |
+| `current_context` | plot/context.v:25 | `ImPlot_GetCurrentContext` | yes |
+| `set_current_context` | plot/context.v:30 | `ImPlot_SetCurrentContext` | yes |
+| `set_imgui_context` | plot/context.v:37 | `ImPlot_SetImGuiContext` | yes |
 | `plot_line` | plot/items.v:53 | `ImPlot_PlotLine_FloatPtrInt`, `ImPlot_PlotLine_S16PtrInt`, `ImPlot_PlotLine_S32PtrInt`, `ImPlot_PlotLine_S64PtrInt`, `ImPlot_PlotLine_S8PtrInt`, `ImPlot_PlotLine_U16PtrInt`, `ImPlot_PlotLine_U32PtrInt`, `ImPlot_PlotLine_U64PtrInt`, `ImPlot_PlotLine_U8PtrInt`, `ImPlot_PlotLine_doublePtrInt` | yes |
 | `plot_line_xy` | plot/items.v:83 | `ImPlot_PlotLine_FloatPtrFloatPtr`, `ImPlot_PlotLine_S16PtrS16Ptr`, `ImPlot_PlotLine_S32PtrS32Ptr`, `ImPlot_PlotLine_S64PtrS64Ptr`, `ImPlot_PlotLine_S8PtrS8Ptr`, `ImPlot_PlotLine_U16PtrU16Ptr`, `ImPlot_PlotLine_U32PtrU32Ptr`, `ImPlot_PlotLine_U64PtrU64Ptr`, `ImPlot_PlotLine_U8PtrU8Ptr`, `ImPlot_PlotLine_doublePtrdoublePtr` | yes |
 | `plot_scatter` | plot/items.v:113 | `ImPlot_PlotScatter_FloatPtrInt`, `ImPlot_PlotScatter_S16PtrInt`, `ImPlot_PlotScatter_S32PtrInt`, `ImPlot_PlotScatter_S64PtrInt`, `ImPlot_PlotScatter_S8PtrInt`, `ImPlot_PlotScatter_U16PtrInt`, `ImPlot_PlotScatter_U32PtrInt`, `ImPlot_PlotScatter_U64PtrInt`, `ImPlot_PlotScatter_U8PtrInt`, `ImPlot_PlotScatter_doublePtrInt` | yes |
@@ -2221,36 +2227,36 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170,
 | `plot_histogram` | plot/items.v:773 | `ImPlot_PlotHistogram_FloatPtr`, `ImPlot_PlotHistogram_S16Ptr`, `ImPlot_PlotHistogram_S32Ptr`, `ImPlot_PlotHistogram_S64Ptr`, `ImPlot_PlotHistogram_S8Ptr`, `ImPlot_PlotHistogram_U16Ptr`, `ImPlot_PlotHistogram_U32Ptr`, `ImPlot_PlotHistogram_U64Ptr`, `ImPlot_PlotHistogram_U8Ptr`, `ImPlot_PlotHistogram_doublePtr` | yes |
 | `plot_histogram_2d` | plot/items.v:815 | `ImPlot_PlotHistogram2D_FloatPtr`, `ImPlot_PlotHistogram2D_S16Ptr`, `ImPlot_PlotHistogram2D_S32Ptr`, `ImPlot_PlotHistogram2D_S64Ptr`, `ImPlot_PlotHistogram2D_S8Ptr`, `ImPlot_PlotHistogram2D_U16Ptr`, `ImPlot_PlotHistogram2D_U32Ptr`, `ImPlot_PlotHistogram2D_U64Ptr`, `ImPlot_PlotHistogram2D_U8Ptr`, `ImPlot_PlotHistogram2D_doublePtr` | yes |
 | `plot_digital` | plot/items.v:851 | `ImPlot_PlotDigital_FloatPtr`, `ImPlot_PlotDigital_S16Ptr`, `ImPlot_PlotDigital_S32Ptr`, `ImPlot_PlotDigital_S64Ptr`, `ImPlot_PlotDigital_S8Ptr`, `ImPlot_PlotDigital_U16Ptr`, `ImPlot_PlotDigital_U32Ptr`, `ImPlot_PlotDigital_U64Ptr`, `ImPlot_PlotDigital_U8Ptr`, `ImPlot_PlotDigital_doublePtr` | yes |
-| `plot_line_g` | plot/items_g.v:11 | `ImPlot_PlotLineG` | yes |
-| `plot_scatter_g` | plot/items_g.v:17 | `ImPlot_PlotScatterG` | yes |
-| `plot_stairs_g` | plot/items_g.v:23 | `ImPlot_PlotStairsG` | yes |
-| `plot_shaded_g` | plot/items_g.v:30 | `ImPlot_PlotShadedG` | yes |
-| `plot_bars_g` | plot/items_g.v:37 | `ImPlot_PlotBarsG` | yes |
-| `plot_digital_g` | plot/items_g.v:43 | `ImPlot_PlotDigitalG` | yes |
-| `plot_image` | plot/items_g.v:50 | `ImPlot_PlotImage` | yes |
-| `plot_text` | plot/items_g.v:62 | `ImPlot_PlotText` | yes |
-| `plot_dummy` | plot/items_g.v:67 | `ImPlot_PlotDummy` | yes |
-| `setup_axis` | plot/setup.v:16 | `ImPlot_SetupAxis` | yes |
-| `setup_axis_limits` | plot/setup.v:27 | `ImPlot_SetupAxisLimits` | yes |
-| `setup_axis_links` | plot/setup.v:34 | `ImPlot_SetupAxisLinks` | yes |
-| `setup_axis_format` | plot/setup.v:40 | `ImPlot_SetupAxisFormat_Str` | yes |
-| `setup_axis_format_formatter` | plot/setup.v:52 | `ImPlot_SetupAxisFormat_PlotFormatter` | yes |
-| `setup_axis_ticks` | plot/setup.v:64 | `ImPlot_SetupAxisTicks_doublePtr` | yes |
-| `setup_axis_ticks_range` | plot/setup.v:70 | `ImPlot_SetupAxisTicks_double` | yes |
-| `setup_axis_scale` | plot/setup.v:88 | `ImPlot_SetupAxisScale_PlotScale` | yes |
-| `setup_axis_scale_transform` | plot/setup.v:101 | `ImPlot_SetupAxisScale_PlotTransform` | yes |
-| `setup_axis_limits_constraints` | plot/setup.v:106 | `ImPlot_SetupAxisLimitsConstraints` | yes |
-| `setup_axis_zoom_constraints` | plot/setup.v:111 | `ImPlot_SetupAxisZoomConstraints` | yes |
-| `setup_axes` | plot/setup.v:123 | `ImPlot_SetupAxes` | yes |
-| `setup_axes_limits` | plot/setup.v:128 | `ImPlot_SetupAxesLimits` | yes |
-| `setup_legend` | plot/setup.v:140 | `ImPlot_SetupLegend` | yes |
-| `setup_mouse_text` | plot/setup.v:151 | `ImPlot_SetupMouseText` | yes |
-| `setup_finish` | plot/setup.v:157 | `ImPlot_SetupFinish` | yes |
-| `set_next_axis_limits` | plot/setup.v:162 | `ImPlot_SetNextAxisLimits` | yes |
-| `set_next_axis_links` | plot/setup.v:168 | `ImPlot_SetNextAxisLinks` | yes |
-| `set_next_axis_to_fit` | plot/setup.v:173 | `ImPlot_SetNextAxisToFit` | yes |
-| `set_next_axes_limits` | plot/setup.v:178 | `ImPlot_SetNextAxesLimits` | yes |
-| `set_next_axes_to_fit` | plot/setup.v:183 | `ImPlot_SetNextAxesToFit` | yes |
+| `plot_line_g` | plot/items_g.v:13 | `ImPlot_PlotLineG` | yes |
+| `plot_scatter_g` | plot/items_g.v:19 | `ImPlot_PlotScatterG` | yes |
+| `plot_stairs_g` | plot/items_g.v:25 | `ImPlot_PlotStairsG` | yes |
+| `plot_shaded_g` | plot/items_g.v:32 | `ImPlot_PlotShadedG` | yes |
+| `plot_bars_g` | plot/items_g.v:39 | `ImPlot_PlotBarsG` | yes |
+| `plot_digital_g` | plot/items_g.v:45 | `ImPlot_PlotDigitalG` | yes |
+| `plot_image` | plot/items_g.v:53 | `ImPlot_PlotImage` | yes |
+| `plot_text` | plot/items_g.v:61 | `ImPlot_PlotText` | yes |
+| `plot_dummy` | plot/items_g.v:66 | `ImPlot_PlotDummy` | yes |
+| `setup_axis` | plot/setup.v:17 | `ImPlot_SetupAxis` | yes |
+| `setup_axis_limits` | plot/setup.v:30 | `ImPlot_SetupAxisLimits` | yes |
+| `setup_axis_links` | plot/setup.v:37 | `ImPlot_SetupAxisLinks` | yes |
+| `setup_axis_format` | plot/setup.v:43 | `ImPlot_SetupAxisFormat_Str` | yes |
+| `setup_axis_format_formatter` | plot/setup.v:56 | `ImPlot_SetupAxisFormat_PlotFormatter` | yes |
+| `setup_axis_ticks` | plot/setup.v:69 | `ImPlot_SetupAxisTicks_doublePtr` | yes |
+| `setup_axis_ticks_range` | plot/setup.v:75 | `ImPlot_SetupAxisTicks_double` | yes |
+| `setup_axis_scale` | plot/setup.v:93 | `ImPlot_SetupAxisScale_PlotScale` | yes |
+| `setup_axis_scale_transform` | plot/setup.v:107 | `ImPlot_SetupAxisScale_PlotTransform` | yes |
+| `setup_axis_limits_constraints` | plot/setup.v:112 | `ImPlot_SetupAxisLimitsConstraints` | yes |
+| `setup_axis_zoom_constraints` | plot/setup.v:117 | `ImPlot_SetupAxisZoomConstraints` | yes |
+| `setup_axes` | plot/setup.v:130 | `ImPlot_SetupAxes` | yes |
+| `setup_axes_limits` | plot/setup.v:135 | `ImPlot_SetupAxesLimits` | yes |
+| `setup_legend` | plot/setup.v:148 | `ImPlot_SetupLegend` | yes |
+| `setup_mouse_text` | plot/setup.v:160 | `ImPlot_SetupMouseText` | yes |
+| `setup_finish` | plot/setup.v:166 | `ImPlot_SetupFinish` | yes |
+| `set_next_axis_limits` | plot/setup.v:171 | `ImPlot_SetNextAxisLimits` | yes |
+| `set_next_axis_links` | plot/setup.v:177 | `ImPlot_SetNextAxisLinks` | yes |
+| `set_next_axis_to_fit` | plot/setup.v:182 | `ImPlot_SetNextAxisToFit` | yes |
+| `set_next_axes_limits` | plot/setup.v:187 | `ImPlot_SetNextAxesLimits` | yes |
+| `set_next_axes_to_fit` | plot/setup.v:192 | `ImPlot_SetNextAxesToFit` | yes |
 | `style` | plot/style.v:9 | `ImPlot_GetStyle` | yes |
 | `default_style` | plot/style.v:23 | `ImPlotStyle_ImPlotStyle`, `ImPlotStyle_destroy` | yes |
 | `style_colors_auto` | plot/style.v:31 | `ImPlot_StyleColorsAuto` | yes |
@@ -2280,38 +2286,38 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170,
 | `colormap_size` | plot/style.v:202 | `ImPlot_GetColormapSize` | yes |
 | `colormap_color` | plot/style.v:207 | `ImPlot_GetColormapColor` | yes |
 | `sample_colormap` | plot/style.v:212 | `ImPlot_SampleColormap` | yes |
-| `colormap_scale` | plot/style.v:228 | `ImPlot_ColormapScale` | yes |
-| `colormap_slider` | plot/style.v:244 | `ImPlot_ColormapSlider` | yes |
-| `colormap_button` | plot/style.v:258 | `ImPlot_ColormapButton` | yes |
-| `bust_color_cache` | plot/style.v:270 | `ImPlot_BustColorCache` | yes |
-| `input_map` | plot/style.v:278 | `ImPlot_GetInputMap` | yes |
-| `map_input_default` | plot/style.v:291 | `ImPlot_MapInputDefault` | yes |
-| `map_input_reverse` | plot/style.v:297 | `ImPlot_MapInputReverse` | yes |
-| `item_icon` | plot/style.v:304 | `ImPlot_ItemIcon_Vec4` | yes |
-| `item_icon_u32` | plot/style.v:309 | `ImPlot_ItemIcon_U32` | yes |
-| `colormap_icon` | plot/style.v:314 | `ImPlot_ColormapIcon` | yes |
-| `plot_draw_list` | plot/style.v:320 | `ImPlot_GetPlotDrawList` | yes |
-| `push_plot_clip_rect` | plot/style.v:331 | `ImPlot_PushPlotClipRect` | yes |
-| `pop_plot_clip_rect` | plot/style.v:336 | `ImPlot_PopPlotClipRect` | yes |
-| `show_style_selector` | plot/style.v:342 | `ImPlot_ShowStyleSelector` | yes |
-| `show_colormap_selector` | plot/style.v:348 | `ImPlot_ShowColormapSelector` | yes |
-| `show_input_map_selector` | plot/style.v:354 | `ImPlot_ShowInputMapSelector` | yes |
-| `show_style_editor` | plot/style.v:367 | `ImPlot_ShowStyleEditor` | yes |
-| `show_user_guide` | plot/style.v:372 | `ImPlot_ShowUserGuide` | yes |
-| `show_metrics_window` | plot/style.v:377 | `ImPlot_ShowMetricsWindow` | yes |
-| `show_metrics_window_closable` | plot/style.v:383 | `ImPlot_ShowMetricsWindow` | yes |
-| `show_demo_window` | plot/style.v:388 | `ImPlot_ShowDemoWindow` | yes |
-| `show_demo_window_closable` | plot/style.v:394 | `ImPlot_ShowDemoWindow` | yes |
-| `drag_point` | plot/tools.v:27 | `ImPlot_DragPoint` | yes |
-| `drag_line_x` | plot/tools.v:43 | `ImPlot_DragLineX` | yes |
-| `drag_line_y` | plot/tools.v:51 | `ImPlot_DragLineY` | yes |
-| `drag_rect` | plot/tools.v:66 | `ImPlot_DragRect` | yes |
-| `annotation` | plot/tools.v:83 | `ImPlot_Annotation_Bool` | yes |
-| `annotation_text` | plot/tools.v:90 | `ImPlot_Annotation_Str` | yes |
-| `tag_x` | plot/tools.v:97 | `ImPlot_TagX_Bool` | yes |
-| `tag_x_text` | plot/tools.v:103 | `ImPlot_TagX_Str` | yes |
-| `tag_y` | plot/tools.v:109 | `ImPlot_TagY_Bool` | yes |
-| `tag_y_text` | plot/tools.v:115 | `ImPlot_TagY_Str` | yes |
+| `colormap_scale` | plot/style.v:229 | `ImPlot_ColormapScale` | yes |
+| `colormap_slider` | plot/style.v:246 | `ImPlot_ColormapSlider` | yes |
+| `colormap_button` | plot/style.v:261 | `ImPlot_ColormapButton` | yes |
+| `bust_color_cache` | plot/style.v:274 | `ImPlot_BustColorCache` | yes |
+| `input_map` | plot/style.v:282 | `ImPlot_GetInputMap` | yes |
+| `map_input_default` | plot/style.v:295 | `ImPlot_MapInputDefault` | yes |
+| `map_input_reverse` | plot/style.v:301 | `ImPlot_MapInputReverse` | yes |
+| `item_icon` | plot/style.v:308 | `ImPlot_ItemIcon_Vec4` | yes |
+| `item_icon_u32` | plot/style.v:313 | `ImPlot_ItemIcon_U32` | yes |
+| `colormap_icon` | plot/style.v:318 | `ImPlot_ColormapIcon` | yes |
+| `plot_draw_list` | plot/style.v:324 | `ImPlot_GetPlotDrawList` | yes |
+| `push_plot_clip_rect` | plot/style.v:336 | `ImPlot_PushPlotClipRect` | yes |
+| `pop_plot_clip_rect` | plot/style.v:341 | `ImPlot_PopPlotClipRect` | yes |
+| `show_style_selector` | plot/style.v:347 | `ImPlot_ShowStyleSelector` | yes |
+| `show_colormap_selector` | plot/style.v:353 | `ImPlot_ShowColormapSelector` | yes |
+| `show_input_map_selector` | plot/style.v:359 | `ImPlot_ShowInputMapSelector` | yes |
+| `show_style_editor` | plot/style.v:373 | `ImPlot_ShowStyleEditor` | yes |
+| `show_user_guide` | plot/style.v:378 | `ImPlot_ShowUserGuide` | yes |
+| `show_metrics_window` | plot/style.v:383 | `ImPlot_ShowMetricsWindow` | yes |
+| `show_metrics_window_closable` | plot/style.v:389 | `ImPlot_ShowMetricsWindow` | yes |
+| `show_demo_window` | plot/style.v:394 | `ImPlot_ShowDemoWindow` | yes |
+| `show_demo_window_closable` | plot/style.v:400 | `ImPlot_ShowDemoWindow` | yes |
+| `drag_point` | plot/tools.v:28 | `ImPlot_DragPoint` | yes |
+| `drag_line_x` | plot/tools.v:44 | `ImPlot_DragLineX` | yes |
+| `drag_line_y` | plot/tools.v:52 | `ImPlot_DragLineY` | yes |
+| `drag_rect` | plot/tools.v:68 | `ImPlot_DragRect` | yes |
+| `annotation` | plot/tools.v:85 | `ImPlot_Annotation_Bool` | yes |
+| `annotation_text` | plot/tools.v:92 | `ImPlot_Annotation_Str` | yes |
+| `tag_x` | plot/tools.v:99 | `ImPlot_TagX_Bool` | yes |
+| `tag_x_text` | plot/tools.v:105 | `ImPlot_TagX_Str` | yes |
+| `tag_y` | plot/tools.v:111 | `ImPlot_TagY_Bool` | yes |
+| `tag_y_text` | plot/tools.v:117 | `ImPlot_TagY_Str` | yes |
 | `Range.contains` | plot/types.v:75 | `ImPlotRange_Contains` | yes |
 | `Range.size` | plot/types.v:81 | `ImPlotRange_Size` | yes |
 | `Range.clamp` | plot/types.v:87 | `ImPlotRange_Clamp` | yes |
@@ -2342,15 +2348,15 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170,
 | `is_plot_selected` | plot/utils.v:85 | `ImPlot_IsPlotSelected` | yes |
 | `plot_selection` | plot/utils.v:91 | `ImPlot_GetPlotSelection` | yes |
 | `cancel_plot_selection` | plot/utils.v:96 | `ImPlot_CancelPlotSelection` | yes |
-| `hide_next_item` | plot/utils.v:108 | `ImPlot_HideNextItem` | yes |
-| `begin_legend_popup` | plot/utils.v:123 | `ImPlot_BeginLegendPopup` | yes |
-| `end_legend_popup` | plot/utils.v:128 | `ImPlot_EndLegendPopup` | yes |
-| `is_legend_entry_hovered` | plot/utils.v:134 | `ImPlot_IsLegendEntryHovered` | yes |
-| `begin_drag_drop_target_plot` | plot/utils.v:143 | `ImPlot_BeginDragDropTargetPlot` | yes |
-| `begin_drag_drop_target_axis` | plot/utils.v:149 | `ImPlot_BeginDragDropTargetAxis` | yes |
-| `begin_drag_drop_target_legend` | plot/utils.v:155 | `ImPlot_BeginDragDropTargetLegend` | yes |
-| `end_drag_drop_target` | plot/utils.v:160 | `ImPlot_EndDragDropTarget` | yes |
-| `begin_drag_drop_source_plot` | plot/utils.v:174 | `ImPlot_BeginDragDropSourcePlot` | yes |
-| `begin_drag_drop_source_axis` | plot/utils.v:180 | `ImPlot_BeginDragDropSourceAxis` | yes |
-| `begin_drag_drop_source_item` | plot/utils.v:186 | `ImPlot_BeginDragDropSourceItem` | yes |
-| `end_drag_drop_source` | plot/utils.v:191 | `ImPlot_EndDragDropSource` | yes |
+| `hide_next_item` | plot/utils.v:109 | `ImPlot_HideNextItem` | yes |
+| `begin_legend_popup` | plot/utils.v:125 | `ImPlot_BeginLegendPopup` | yes |
+| `end_legend_popup` | plot/utils.v:130 | `ImPlot_EndLegendPopup` | yes |
+| `is_legend_entry_hovered` | plot/utils.v:136 | `ImPlot_IsLegendEntryHovered` | yes |
+| `begin_drag_drop_target_plot` | plot/utils.v:145 | `ImPlot_BeginDragDropTargetPlot` | yes |
+| `begin_drag_drop_target_axis` | plot/utils.v:151 | `ImPlot_BeginDragDropTargetAxis` | yes |
+| `begin_drag_drop_target_legend` | plot/utils.v:157 | `ImPlot_BeginDragDropTargetLegend` | yes |
+| `end_drag_drop_target` | plot/utils.v:162 | `ImPlot_EndDragDropTarget` | yes |
+| `begin_drag_drop_source_plot` | plot/utils.v:176 | `ImPlot_BeginDragDropSourcePlot` | yes |
+| `begin_drag_drop_source_axis` | plot/utils.v:182 | `ImPlot_BeginDragDropSourceAxis` | yes |
+| `begin_drag_drop_source_item` | plot/utils.v:188 | `ImPlot_BeginDragDropSourceItem` | yes |
+| `end_drag_drop_source` | plot/utils.v:193 | `ImPlot_EndDragDropSource` | yes |

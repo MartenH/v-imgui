@@ -54,8 +54,8 @@ fn test_window_queries_and_child_id() {
 	}
 	mut p := &P{}
 	ui := fn [mut p] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(10, 20), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(300, 200), .always)
+		imgui.set_next_window_pos(imgui.vec2(10, 20), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(300, 200), cond: .always)
 		imgui.begin('w')
 		p.b['appearing${p.frame}'] = imgui.is_window_appearing()
 		p.b['collapsed'] = imgui.is_window_collapsed()
@@ -115,8 +115,8 @@ fn test_set_next_window_collapsed_scroll_content_and_bg_alpha() {
 
 	// Content size gives the scrollbars their range; set_next_window_scroll scrolls.
 	ui := fn [mut p] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(200, 200), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(200, 200), cond: .always)
 		imgui.set_next_window_content_size(imgui.vec2(1000, 2000))
 		if p.frame == 1 {
 			imgui.set_next_window_scroll(imgui.vec2(30, 70))
@@ -169,12 +169,12 @@ fn test_set_next_window_size_constraints() {
 	mut p := &P{}
 	mut sp := &SizeProbe{}
 	ui := fn [mut p, mut sp] (mut h testing.Harness) {
-		imgui.set_next_window_size(imgui.vec2(500, 50), .always)
+		imgui.set_next_window_size(imgui.vec2(500, 50), cond: .always)
 		imgui.set_next_window_size_constraints(imgui.vec2(100, 100), imgui.vec2(300, 400))
 		imgui.begin('limited')
 		p.v['limited'] = imgui.window_size()
 		imgui.end()
-		imgui.set_next_window_size(imgui.vec2(250, 50), .always)
+		imgui.set_next_window_size(imgui.vec2(250, 50), cond: .always)
 		imgui.set_next_window_size_constraints(imgui.vec2(0, 0), imgui.vec2(1000, 1000),
 			custom_callback:      square
 			custom_callback_data: sp
@@ -365,8 +365,8 @@ fn test_scroll_x_and_scroll_from_pos() {
 	}
 	mut p := &P{}
 	ui := fn [mut p] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(200, 200), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(200, 200), cond: .always)
 		imgui.begin('s', flags: .horizontal_scrollbar | .no_title_bar)
 		p.v['view'] = imgui.content_region_avail()
 		// The start position is in window coordinates: it moves with the scroll.
@@ -588,7 +588,7 @@ fn test_set_next_item_allow_overlap() {
 			if allow {
 				imgui.set_next_item_allow_overlap()
 			}
-			p.count('row', imgui.selectable('row', false, size: imgui.vec2(0, 40)))
+			p.count('row', imgui.selectable('row', size: imgui.vec2(0, 40)))
 			imgui.set_cursor_pos(start + imgui.vec2(10, 5))
 			p.count('button', imgui.button('x', size: imgui.vec2(30, 30)))
 			h.record('button')
@@ -718,7 +718,7 @@ fn test_open_popup_id_and_on_item_click() {
 		h.record('ctx')
 		imgui.open_popup_on_item_click(flags: imgui.popup_flags_mouse_button_left)
 		p.b['ctx_open'] = C.igIsPopupOpen_ID(imgui.item_id(), unsafe { imgui.PopupFlags(0) })
-		p.b['ctx'] = imgui.begin_popup_context_item('')
+		p.b['ctx'] = imgui.begin_popup_context_item()
 		if p.b['ctx'] {
 			imgui.end_popup()
 		}
@@ -788,8 +788,8 @@ fn test_begin_popup_context_void() {
 	}
 	mut p := &P{}
 	ui := fn [mut p] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(200, 200), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(200, 200), cond: .always)
 		imgui.begin('w')
 		imgui.end()
 		p.b['void'] = imgui.begin_popup_context_void()
@@ -830,7 +830,7 @@ fn test_set_tooltip_is_not_a_format() {
 	mut p := &P{}
 	h.run(2, fn [mut p, s] (mut h testing.Harness) {
 		imgui.set_tooltip(s)
-		p.f['width'] = imgui.calc_text_size(s, -1).x
+		p.f['width'] = imgui.calc_text_size(s).x
 	})
 	tip := C.igFindWindowByName(c'##Tooltip_00')
 	assert tip != unsafe { nil }
@@ -845,7 +845,7 @@ fn test_set_tooltip_is_not_a_format() {
 	tip1 := C.igFindWindowByName(c'##Tooltip_01')
 	assert tip1 != unsafe { nil }
 	assert tip1.Active && !tip1.Hidden
-	assert tip1.ContentSize.x == imgui.calc_text_size('%s', -1).x
+	assert tip1.ContentSize.x == imgui.calc_text_size('%s').x
 	assert tip.Hidden
 }
 

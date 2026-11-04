@@ -82,6 +82,7 @@ pub fn (io &C.ImGuiIO) add_input_characters_utf8(s string) {
 	C.ImGuiIO_AddInputCharactersUTF8(io, cstr(s))
 }
 
+// IOSetKeyEventNativeDataCfg holds the options of set_key_event_native_data().
 @[params]
 pub struct IOSetKeyEventNativeDataCfg {
 pub:

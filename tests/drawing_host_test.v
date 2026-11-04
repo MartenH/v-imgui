@@ -131,8 +131,8 @@ fn test_host_textures_and_draw_callbacks() {
 		log.frames++
 		// a window with an explicit size is drawn from its first frame (an auto-sized
 		// one is hidden in it)
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(300, 220), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(300, 220), cond: .always)
 		if imgui.begin('textures') {
 			for t in textures {
 				imgui.image(t.ref(), t.size() + imgui.vec2(30, 30))

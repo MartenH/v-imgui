@@ -1072,11 +1072,11 @@ fn test_plot_values() {
 		mut from := dl.VtxBuffer.Size
 		imgui.plot_histogram('##scale', values, scale_min: 0, scale_max: 100, graph_size: size)
 		h.record('scale')
-		p.hist_top = top_of(from, imgui.color_u32(.plot_histogram, 1))
+		p.hist_top = top_of(from, imgui.color_u32(.plot_histogram))
 		from = dl.VtxBuffer.Size
 		imgui.plot_lines('##lscale', values, scale_min: 0, scale_max: 64, graph_size: size)
 		h.record('lscale')
-		p.lines_top = top_of(from, imgui.color_u32(.plot_lines, 1))
+		p.lines_top = top_of(from, imgui.color_u32(.plot_lines))
 	}
 	h.frame(ui)
 	assert h.overlaps() == []

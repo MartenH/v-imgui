@@ -244,8 +244,11 @@ fn errors_of(raw string) []string {
 fn test_raw_only_rejects_bad_entries() {
 	assert errors_of('igNope template') == ['igNope is not a public function']
 	assert errors_of('igFoo other:x') == ['igFoo is raw-only but wrapped by foo']
-	assert errors_of('igBar') == ['igBar has no reason (one of: printf, va_list, overload, template, owned, literal, allocator, backend, deprecated, other)']
-	assert errors_of('igBar because') == ['igBar: unknown reason `because` (one of: printf, va_list, overload, template, owned, literal, allocator, backend, deprecated, other)']
+	assert errors_of('igBar') == ['igBar has no reason (one of: printf, va_list, overload, template, owned, literal, backend, deprecated, other)']
+	assert errors_of('igBar because') == ['igBar: unknown reason `because` (one of: printf, va_list, overload, template, owned, literal, backend, deprecated, other)']
+	// the allocator hooks are wrapped (set_allocator_functions,
+	// set_freetype_allocator_functions): there is no raw-only reason for them
+	assert errors_of('igBar allocator') == ['igBar: unknown reason `allocator` (one of: printf, va_list, overload, template, owned, literal, backend, deprecated, other)']
 	assert errors_of('igBar printf:text') == ['igBar: not variadic (`printf` is for format-string functions)']
 	assert errors_of('igText printf:nothing') == ['igText: `nothing` is not a hand-written pub fn that calls the public API']
 	assert errors_of('igText printf:calls_pub') == ['igText: `calls_pub` is not a hand-written pub fn that calls the public API']
@@ -445,4 +448,111 @@ fn test_plot_group_file_is_required_and_holds_only_thresholds() {
 	assert a.errors[0] == 'coverage/groups/plot.txt: missing (it holds the thresholds of the plot group)'
 	b := analyze(plot_inputs(plot_src, '', 'max_missing 0\nmax_unexercised 9\nImPlot_BeginPlot\n'))
 	assert b.errors[0] == 'coverage/groups/plot.txt:3: plot owns every function no other group lists; do not list ImPlot_BeginPlot'
+}
+
+// Two types with a method `clear`, as Dear ImGui's TextFilter and DrawListSplitter have.
+const typed_src = 'module imgui
+
+pub struct Filter {
+	ptr voidptr
+}
+
+pub struct Splitter {
+	ptr voidptr
+}
+
+pub fn make_splitter() Splitter {
+	return Splitter{}
+}
+
+pub fn splitters() []Splitter {
+	return []
+}
+
+pub fn (mut f Filter) clear() {
+	C.igFoo()
+}
+
+pub fn (mut s Splitter) clear() {
+	C.igBar()
+}
+
+pub fn (f &Filter) only_here() {
+	C.ImThing_Step(f.ptr)
+}
+
+pub fn (f &Filter) str() string {
+	C.igText(c"x")
+	return ""
+}
+'
+
+// typed_exercised returns the wrappers of typed_src that the test function `body`
+// calls.
+fn typed_exercised(body string) []string {
+	tests := 'struct Probe {
+mut:
+	list []int
+	f    imgui.Filter
+	fs   map[string]imgui.Filter
+}
+
+fn test_x() {
+${body}
+}
+'
+	a := analyze(Inputs{
+		api:           api_fixture()
+		module_files:  {
+			'a.v': typed_src
+		}
+		struct_files:  {
+			'gen_funcs.c.v': 'fn C.igMakeSplitter() Splitter\n'
+		}
+		test_files:    {
+			'tests/a_test.v': tests
+		}
+		harness_files: {}
+		groups:        {
+			'core': 'max_missing 100\nmax_unexercised 100\n'
+		}
+		pin:           'test'
+	})
+	return a.wrapper.filter(it.exercised).map(it.name)
+}
+
+// test_method_calls_are_resolved_by_the_receiver_type: a call `.clear(` counts for the
+// `clear` of the receiver's type only, and for none when the type is not known and
+// the name is not unique (the review's case: V's array clear() made TextFilter.clear
+// count as tested).
+fn test_method_calls_are_resolved_by_the_receiver_type() {
+	// a V array's clear()
+	assert typed_exercised('\tmut p := &Probe{}\n\tp.list.clear()') == []
+	// a struct field of a module type
+	assert typed_exercised('\tmut p := &Probe{}\n\tp.f.clear()') == ['Filter.clear']
+	// a map of them
+	assert typed_exercised("\tmut p := &Probe{}\n\tp.fs['a'].clear()") == ['Filter.clear']
+	// the return type of a module function, also in a chain
+	assert typed_exercised('\tmut s := imgui.make_splitter()\n\ts.clear()') == ['Splitter.clear']
+	assert typed_exercised('\timgui.make_splitter().clear()') == ['Splitter.clear']
+	// the element type of an array
+	assert typed_exercised('\tfor mut g in imgui.splitters() {\n\t\tg.clear()\n\t}') == [
+		'Splitter.clear',
+	]
+	// a parameter of a closure
+	assert typed_exercised('\tf := fn (mut x imgui.Filter) {\n\t\tx.clear()\n\t}\n\t_ = f') == [
+		'Filter.clear',
+	]
+	// a function of the raw binding
+	assert typed_exercised('\tmut s := C.igMakeSplitter()\n\ts.clear()') == ['Splitter.clear']
+	// a later declaration of the same name does not change an earlier call
+	assert typed_exercised('\tmut x := imgui.make_splitter()\n\tx.clear()\n\tmut x2 := &Probe{}\n\tx2.f.clear()') == [
+		'Filter.clear',
+		'Splitter.clear',
+	]
+	// unknown receivers: only a unique name counts, and not one of V's builtin methods
+	assert typed_exercised('\tmut x := unknown()\n\tx.clear()') == []
+	assert typed_exercised('\tmut x := unknown()\n\tx.only_here()') == ['Filter.only_here']
+	assert typed_exercised('\tmut x := unknown()\n\t_ = x.str()') == []
+	assert typed_exercised('\tmut p := &Probe{}\n\t_ = p.f.str()') == ['Filter.str']
 }

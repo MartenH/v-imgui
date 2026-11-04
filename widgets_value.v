@@ -53,6 +53,7 @@ pub fn value_u32(prefix string, v u32) {
 	C.igValue_Uint(cstr(prefix), v)
 }
 
+// ValueF32Cfg holds the options of value_f32().
 @[params]
 pub struct ValueF32Cfg {
 pub:
@@ -80,6 +81,7 @@ pub const max_plot_count = int(max_i32 / 2)
 // function (not a closure) and must not panic.
 pub type PlotGetter = fn (data voidptr, idx i32) f32
 
+// PlotCfg holds the options of plot_lines() and plot_histogram().
 @[params]
 pub struct PlotCfg {
 pub:
@@ -91,6 +93,7 @@ pub:
 	stride        int = 4 // bytes from one value to the next: 4 * n plots every n-th value
 }
 
+// PlotGetterCfg holds the options of plot_lines_getter() and plot_histogram_getter().
 @[params]
 pub struct PlotGetterCfg {
 pub:

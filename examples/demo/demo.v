@@ -51,7 +51,7 @@ const lorem = 'Dear ImGui wraps long text at the window edge. Resize the window 
 
 fn (mut d Demo) menu_bar(mut app imgui.App) {
 	if imgui.begin_menu_bar() {
-		if imgui.begin_menu('File', true) {
+		if imgui.begin_menu('File') {
 			if imgui.menu_item('Refresh', shortcut: 'F5') {
 				d.status = 'refreshed'
 			}
@@ -61,7 +61,7 @@ fn (mut d Demo) menu_bar(mut app imgui.App) {
 			}
 			imgui.end_menu()
 		}
-		if imgui.begin_menu('View', true) {
+		if imgui.begin_menu('View') {
 			imgui.menu_item_toggle('Dear ImGui demo', &d.show_demo)
 			if imgui.menu_item_toggle('Dark theme', &d.dark) {
 				imgui.set_theme(if d.dark { imgui.Theme.dark } else { imgui.Theme.light })
@@ -104,10 +104,13 @@ fn (mut d Demo) issue_table() {
 			}
 			imgui.table_next_row()
 			imgui.table_next_column()
-			if imgui.selectable('#${issue.number}', d.selected == i, flags: .span_all_columns) {
+			if imgui.selectable('#${issue.number}',
+				selected: d.selected == i
+				flags:    .span_all_columns
+			) {
 				d.selected = i
 			}
-			if imgui.begin_popup_context_item('') {
+			if imgui.begin_popup_context_item() {
 				if imgui.menu_item('Copy title') {
 					imgui.set_clipboard_text(issue.title)
 				}
@@ -215,7 +218,7 @@ fn (mut d Demo) frame(mut app imgui.App) {
 		d.dock_windows()
 	}
 	if d.show_demo {
-		imgui.show_demo_window(&d.show_demo)
+		imgui.show_demo_window_closable(&d.show_demo)
 	}
 }
 
@@ -265,7 +268,7 @@ fn main() {
 	d.results.close()
 	app.destroy_texture(mut d.tex)
 	d.w.free()
-	plot.destroy_context(plot_ctx)
+	plot.destroy_context(ctx: plot_ctx)
 	app.shutdown()
 	println('demo: rendered ${app.frames} frames')
 }

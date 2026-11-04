@@ -374,16 +374,16 @@ fn test_push_style_variants_and_color_u32() {
 		p.pad_x = imgui.Vec2.from_c(imgui.style().FramePadding)
 		imgui.button('b')
 		p.w1 = imgui.item_rect_size().x
-		imgui.pop_style_var(1)
+		imgui.pop_style_var()
 		imgui.push_style_var_y(.frame_padding, 9)
 		p.pad_y = imgui.Vec2.from_c(imgui.style().FramePadding)
 		imgui.button('b')
 		p.h1 = imgui.item_rect_size().y
-		imgui.pop_style_var(1)
+		imgui.pop_style_var()
 
 		imgui.push_style_color_u32(.button, 0xFF00FF00)
 		p.button = imgui.style_color(.button)
-		imgui.pop_style_color(1)
+		imgui.pop_style_color()
 
 		red := imgui.Vec4{1, 0, 0, 1}
 		p.opaque = imgui.color_u32_vec4(red)
@@ -392,7 +392,7 @@ fn test_push_style_variants_and_color_u32() {
 		imgui.push_style_var(.alpha, 0.5)
 		p.half = imgui.color_u32_vec4(red)
 		p.u32_a = imgui.color_u32_u32(0xFF0000FF)
-		imgui.pop_style_var(1)
+		imgui.pop_style_var()
 	})
 	// FramePadding is (4, 3) by default: only the pushed component changes
 	assert p.pad_x == imgui.vec2(11, 3)
@@ -552,7 +552,8 @@ mut:
 }
 
 fn check_tool_window(title string, plain fn (), closable fn (open &bool)) {
-	mut h := testing.Harness.new()
+	// wide enough for the demo window, which opens at x = 650 with a width of 550
+	mut h := testing.Harness.new(display_size: imgui.vec2(1400, 900))
 	defer {
 		h.free()
 	}
@@ -590,6 +591,22 @@ fn check_tool_window(title string, plain fn (), closable fn (open &bool)) {
 	assert !p.open, title
 	h.frame(ui)
 	assert !C.igFindWindowByName(&char(title.str)).Active, title
+}
+
+fn test_show_demo_window() {
+	check_tool_window('Dear ImGui Demo', fn () {
+		imgui.show_demo_window()
+	}, fn (open &bool) {
+		imgui.show_demo_window_closable(open)
+	})
+}
+
+fn test_show_metrics_window() {
+	check_tool_window('Dear ImGui Metrics/Debugger', fn () {
+		imgui.show_metrics_window()
+	}, fn (open &bool) {
+		imgui.show_metrics_window_closable(open)
+	})
 }
 
 fn test_show_about_window() {

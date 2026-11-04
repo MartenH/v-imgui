@@ -89,28 +89,28 @@ pub fn (s &DrawListSplitter) raw() &C.ImDrawListSplitter {
 }
 
 // clear resets the splitter to one channel and keeps its memory for the next split.
-pub fn (s &DrawListSplitter) clear() {
+pub fn (mut s DrawListSplitter) clear() {
 	C.ImDrawListSplitter_Clear(s.ptr)
 }
 
 // clear_free_memory frees the channels' memory.
-pub fn (s &DrawListSplitter) clear_free_memory() {
+pub fn (mut s DrawListSplitter) clear_free_memory() {
 	C.ImDrawListSplitter_ClearFreeMemory(s.ptr)
 }
 
 // split splits `draw_list` into `count` channels and draws into channel 0.
-pub fn (s &DrawListSplitter) split(draw_list &C.ImDrawList, count int) {
+pub fn (mut s DrawListSplitter) split(draw_list &C.ImDrawList, count int) {
 	C.ImDrawListSplitter_Split(s.ptr, draw_list, i32(count))
 }
 
 // merge merges the channels back into `draw_list`, channel 0 first.
-pub fn (s &DrawListSplitter) merge(draw_list &C.ImDrawList) {
+pub fn (mut s DrawListSplitter) merge(draw_list &C.ImDrawList) {
 	C.ImDrawListSplitter_Merge(s.ptr, draw_list)
 }
 
 // set_current_channel makes the following primitives of `draw_list` go to channel
 // `channel_idx`.
-pub fn (s &DrawListSplitter) set_current_channel(draw_list &C.ImDrawList, channel_idx int) {
+pub fn (mut s DrawListSplitter) set_current_channel(draw_list &C.ImDrawList, channel_idx int) {
 	C.ImDrawListSplitter_SetCurrentChannel(s.ptr, draw_list, i32(channel_idx))
 }
 

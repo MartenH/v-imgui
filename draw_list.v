@@ -27,6 +27,7 @@ pub fn window_draw_list() &C.ImDrawList {
 	return C.igGetWindowDrawList()
 }
 
+// BackgroundDrawListCfg holds the options of background_draw_list().
 @[params]
 pub struct BackgroundDrawListCfg {
 pub:
@@ -39,6 +40,7 @@ pub fn background_draw_list(cfg BackgroundDrawListCfg) &C.ImDrawList {
 	return C.igGetBackgroundDrawList(cfg.viewport)
 }
 
+// ForegroundDrawListCfg holds the options of foreground_draw_list().
 @[params]
 pub struct ForegroundDrawListCfg {
 pub:
@@ -78,6 +80,7 @@ pub fn pop_clip_rect() {
 
 // ---- clip rectangles and textures
 
+// DrawListPushClipRectCfg holds the options of push_clip_rect().
 @[params]
 pub struct DrawListPushClipRectCfg {
 pub:
@@ -125,6 +128,7 @@ pub fn (dl &C.ImDrawList) clip_rect_max() Vec2 {
 
 // ---- primitives
 
+// DrawListAddLineCfg holds the options of add_line(), add_line_h() and add_line_v().
 @[params]
 pub struct DrawListAddLineCfg {
 pub:
@@ -146,6 +150,7 @@ pub fn (dl &C.ImDrawList) add_line_v(x f32, min_y f32, max_y f32, col u32, cfg D
 	C.ImDrawList_AddLineV(dl, x, min_y, max_y, col, cfg.thickness)
 }
 
+// DrawListAddRectCfg holds the options of add_rect().
 @[params]
 pub struct DrawListAddRectCfg {
 pub:
@@ -160,6 +165,7 @@ pub fn (dl &C.ImDrawList) add_rect(p_min Vec2, p_max Vec2, col u32, cfg DrawList
 	C.ImDrawList_AddRect(dl, p_min.c(), p_max.c(), col, cfg.rounding, cfg.thickness, cfg.flags)
 }
 
+// DrawListAddRectFilledCfg holds the options of add_rect_filled().
 @[params]
 pub struct DrawListAddRectFilledCfg {
 pub:
@@ -179,6 +185,7 @@ pub fn (dl &C.ImDrawList) add_rect_filled_multi_color(p_min Vec2, p_max Vec2, co
 		col_bot_right, col_bot_left)
 }
 
+// DrawListAddQuadCfg holds the options of add_quad().
 @[params]
 pub struct DrawListAddQuadCfg {
 pub:
@@ -195,6 +202,7 @@ pub fn (dl &C.ImDrawList) add_quad_filled(p1 Vec2, p2 Vec2, p3 Vec2, p4 Vec2, co
 	C.ImDrawList_AddQuadFilled(dl, p1.c(), p2.c(), p3.c(), p4.c(), col)
 }
 
+// DrawListAddTriangleCfg holds the options of add_triangle().
 @[params]
 pub struct DrawListAddTriangleCfg {
 pub:
@@ -211,6 +219,7 @@ pub fn (dl &C.ImDrawList) add_triangle_filled(p1 Vec2, p2 Vec2, p3 Vec2, col u32
 	C.ImDrawList_AddTriangleFilled(dl, p1.c(), p2.c(), p3.c(), col)
 }
 
+// DrawListAddCircleCfg holds the options of add_circle().
 @[params]
 pub struct DrawListAddCircleCfg {
 pub:
@@ -223,6 +232,7 @@ pub fn (dl &C.ImDrawList) add_circle(center Vec2, radius f32, col u32, cfg DrawL
 	C.ImDrawList_AddCircle(dl, center.c(), radius, col, i32(cfg.num_segments), cfg.thickness)
 }
 
+// DrawListAddCircleFilledCfg holds the options of add_circle_filled().
 @[params]
 pub struct DrawListAddCircleFilledCfg {
 pub:
@@ -234,6 +244,7 @@ pub fn (dl &C.ImDrawList) add_circle_filled(center Vec2, radius f32, col u32, cf
 	C.ImDrawList_AddCircleFilled(dl, center.c(), radius, col, i32(cfg.num_segments))
 }
 
+// DrawListAddNgonCfg holds the options of add_ngon().
 @[params]
 pub struct DrawListAddNgonCfg {
 pub:
@@ -250,6 +261,7 @@ pub fn (dl &C.ImDrawList) add_ngon_filled(center Vec2, radius f32, col u32, num_
 	C.ImDrawList_AddNgonFilled(dl, center.c(), radius, col, i32(num_segments))
 }
 
+// DrawListAddEllipseCfg holds the options of add_ellipse().
 @[params]
 pub struct DrawListAddEllipseCfg {
 pub:
@@ -264,6 +276,7 @@ pub fn (dl &C.ImDrawList) add_ellipse(center Vec2, radius Vec2, col u32, cfg Dra
 		cfg.thickness)
 }
 
+// DrawListAddEllipseFilledCfg holds the options of add_ellipse_filled().
 @[params]
 pub struct DrawListAddEllipseFilledCfg {
 pub:
@@ -283,6 +296,7 @@ pub fn (dl &C.ImDrawList) add_text(pos Vec2, col u32, text string) {
 	C.ImDrawList_AddText_Vec2(dl, pos.c(), col, cstr(text), cend(text))
 }
 
+// DrawListAddTextFontCfg holds the options of add_text_font().
 @[params]
 pub struct DrawListAddTextFontCfg {
 pub:
@@ -304,6 +318,7 @@ pub fn (dl &C.ImDrawList) add_text_font(font &C.ImFont, font_size f32, pos Vec2,
 		cfg.wrap_width, clip_ptr)
 }
 
+// DrawListAddBezierCubicCfg holds the options of add_bezier_cubic().
 @[params]
 pub struct DrawListAddBezierCubicCfg {
 pub:
@@ -316,6 +331,7 @@ pub fn (dl &C.ImDrawList) add_bezier_cubic(p1 Vec2, p2 Vec2, p3 Vec2, p4 Vec2, c
 	C.ImDrawList_AddBezierCubic(dl, p1.c(), p2.c(), p3.c(), p4.c(), col, thickness, i32(cfg.num_segments))
 }
 
+// DrawListAddBezierQuadraticCfg holds the options of add_bezier_quadratic().
 @[params]
 pub struct DrawListAddBezierQuadraticCfg {
 pub:
@@ -336,6 +352,7 @@ fn vec2_ptr(points []Vec2) &C.ImVec2_c {
 	return unsafe { &C.ImVec2_c(points.data) }
 }
 
+// DrawListAddPolylineCfg holds the options of add_polyline().
 @[params]
 pub struct DrawListAddPolylineCfg {
 pub:
@@ -361,6 +378,7 @@ pub fn (dl &C.ImDrawList) add_concave_poly_filled(points []Vec2, col u32) {
 
 // ---- images
 
+// DrawListAddImageCfg holds the options of add_image().
 @[params]
 pub struct DrawListAddImageCfg {
 pub:
@@ -375,6 +393,7 @@ pub fn (dl &C.ImDrawList) add_image(tex TextureRef, p_min Vec2, p_max Vec2, cfg 
 		cfg.col)
 }
 
+// DrawListAddImageQuadCfg holds the options of add_image_quad().
 @[params]
 pub struct DrawListAddImageQuadCfg {
 pub:
@@ -391,6 +410,7 @@ pub fn (dl &C.ImDrawList) add_image_quad(tex TextureRef, p1 Vec2, p2 Vec2, p3 Ve
 		cfg.uv2.c(), cfg.uv3.c(), cfg.uv4.c(), cfg.col)
 }
 
+// DrawListAddImageRoundedCfg holds the options of add_image_rounded().
 @[params]
 pub struct DrawListAddImageRoundedCfg {
 pub:
@@ -431,6 +451,7 @@ pub fn (dl &C.ImDrawList) path_fill_concave(col u32) {
 	C.ImDrawList_PathFillConcave(dl, col)
 }
 
+// DrawListPathStrokeCfg holds the options of path_stroke().
 @[params]
 pub struct DrawListPathStrokeCfg {
 pub:
@@ -443,6 +464,7 @@ pub fn (dl &C.ImDrawList) path_stroke(col u32, cfg DrawListPathStrokeCfg) {
 	C.ImDrawList_PathStroke(dl, col, cfg.thickness, cfg.flags)
 }
 
+// DrawListPathArcToCfg holds the options of path_arc_to().
 @[params]
 pub struct DrawListPathArcToCfg {
 pub:
@@ -461,6 +483,7 @@ pub fn (dl &C.ImDrawList) path_arc_to_fast(center Vec2, radius f32, a_min_of_12 
 	C.ImDrawList_PathArcToFast(dl, center.c(), radius, i32(a_min_of_12), i32(a_max_of_12))
 }
 
+// DrawListPathEllipticalArcToCfg holds the options of path_elliptical_arc_to().
 @[params]
 pub struct DrawListPathEllipticalArcToCfg {
 pub:
@@ -473,6 +496,7 @@ pub fn (dl &C.ImDrawList) path_elliptical_arc_to(center Vec2, radius Vec2, rot f
 	C.ImDrawList_PathEllipticalArcTo(dl, center.c(), radius.c(), rot, a_min, a_max, i32(cfg.num_segments))
 }
 
+// DrawListPathBezierCubicCurveToCfg holds the options of path_bezier_cubic_curve_to().
 @[params]
 pub struct DrawListPathBezierCubicCurveToCfg {
 pub:
@@ -485,6 +509,8 @@ pub fn (dl &C.ImDrawList) path_bezier_cubic_curve_to(p2 Vec2, p3 Vec2, p4 Vec2, 
 	C.ImDrawList_PathBezierCubicCurveTo(dl, p2.c(), p3.c(), p4.c(), i32(cfg.num_segments))
 }
 
+// DrawListPathBezierQuadraticCurveToCfg holds the options of
+// path_bezier_quadratic_curve_to().
 @[params]
 pub struct DrawListPathBezierQuadraticCurveToCfg {
 pub:
@@ -497,6 +523,7 @@ pub fn (dl &C.ImDrawList) path_bezier_quadratic_curve_to(p2 Vec2, p3 Vec2, cfg D
 	C.ImDrawList_PathBezierQuadraticCurveTo(dl, p2.c(), p3.c(), i32(cfg.num_segments))
 }
 
+// DrawListPathRectCfg holds the options of path_rect().
 @[params]
 pub struct DrawListPathRectCfg {
 pub:
@@ -511,6 +538,7 @@ pub fn (dl &C.ImDrawList) path_rect(rect_min Vec2, rect_max Vec2, cfg DrawListPa
 
 // ---- callbacks and commands
 
+// DrawListAddCallbackCfg holds the options of add_callback().
 @[params]
 pub struct DrawListAddCallbackCfg {
 pub:
@@ -589,50 +617,108 @@ pub fn (dl &C.ImDrawList) channels_set_current(n int) {
 // ---- primitive allocation: raw triangles
 //
 // prim_reserve() reserves space for indices and vertices; the other prim_* methods
-// write exactly that many, and must not write more (they write through the reserved
-// pointers without bounds checks). Each vertex has a position, a UV in the current
-// texture (font_tex_uv_white_pixel() for solid colour) and a colour.
+// write into that space, one index or vertex at a time. Dear ImGui does not check the
+// space, so these methods do: each panics when the reserved space left is too small
+// for what it writes, or for an index that refers to no vertex of the current command.
+// Each vertex has a position, a UV in the current texture (font_tex_uv_white_pixel()
+// for solid colour) and a colour.
 
-// prim_reserve reserves `idx_count` indices and `vtx_count` vertices.
+// prim_vtx_left is the number of reserved vertices not written yet.
+fn (dl &C.ImDrawList) prim_vtx_left() i64 {
+	if dl.VtxBuffer.Data == unsafe { nil } || dl._VtxWritePtr == unsafe { nil } {
+		return 0
+	}
+	buf_end := u64(voidptr(dl.VtxBuffer.Data)) + u64(dl.VtxBuffer.Size) * sizeof(C.ImDrawVert)
+	return (i64(buf_end) - i64(u64(voidptr(dl._VtxWritePtr)))) / i64(sizeof(C.ImDrawVert))
+}
+
+// prim_idx_left is the number of reserved indices not written yet.
+fn (dl &C.ImDrawList) prim_idx_left() i64 {
+	if dl.IdxBuffer.Data == unsafe { nil } || dl._IdxWritePtr == unsafe { nil } {
+		return 0
+	}
+	buf_end := u64(voidptr(dl.IdxBuffer.Data)) + u64(dl.IdxBuffer.Size) * sizeof(u16)
+	return (i64(buf_end) - i64(u64(voidptr(dl._IdxWritePtr)))) / i64(sizeof(u16))
+}
+
+// prim_check panics unless `idx_count` indices and `vtx_count` vertices are reserved and
+// not written yet.
+fn (dl &C.ImDrawList) prim_check(name string, idx_count int, vtx_count int) {
+	vtx_left := dl.prim_vtx_left()
+	idx_left := dl.prim_idx_left()
+	if vtx_left < vtx_count || idx_left < idx_count {
+		panic('imgui.DrawList.${name}: needs ${idx_count} indices and ${vtx_count} vertices of the reservation, but only ${idx_left} and ${vtx_left} are reserved and not written yet (call prim_reserve first)')
+	}
+}
+
+// prim_reserve reserves `idx_count` indices and `vtx_count` vertices (both >= 0; it
+// panics otherwise) for the prim_* methods to write.
 pub fn (dl &C.ImDrawList) prim_reserve(idx_count int, vtx_count int) {
+	if idx_count < 0 || vtx_count < 0 || i64(dl.IdxBuffer.Size) + idx_count > max_i32
+		|| i64(dl.VtxBuffer.Size) + vtx_count > max_i32 {
+		panic('imgui.DrawList.prim_reserve: bad counts ${idx_count} indices, ${vtx_count} vertices')
+	}
+	if dl.CmdBuffer.Size == 0 {
+		panic('imgui.DrawList.prim_reserve: the draw list has no command (reset_for_new_frame it first)')
+	}
 	C.ImDrawList_PrimReserve(dl, i32(idx_count), i32(vtx_count))
 }
 
-// prim_unreserve releases reserved indices and vertices that were not written.
+// prim_unreserve releases reserved indices and vertices that were not written. It
+// panics for a negative count or more than were reserved and not written.
 pub fn (dl &C.ImDrawList) prim_unreserve(idx_count int, vtx_count int) {
+	if idx_count < 0 || vtx_count < 0 {
+		panic('imgui.DrawList.prim_unreserve: bad counts ${idx_count} indices, ${vtx_count} vertices')
+	}
+	dl.prim_check('prim_unreserve', idx_count, vtx_count)
+	// PrimUnreserve takes the indices off the last command.
+	if dl.CmdBuffer.Size == 0
+		|| u64(idx_count) > u64(unsafe { dl.CmdBuffer.Data[dl.CmdBuffer.Size - 1].ElemCount }) {
+		panic('imgui.DrawList.prim_unreserve: the last command has fewer than ${idx_count} indices')
+	}
 	C.ImDrawList_PrimUnreserve(dl, i32(idx_count), i32(vtx_count))
 }
 
 // prim_rect writes the axis-aligned rectangle `a` (top-left) .. `b` (bottom-right)
 // (6 indices, 4 vertices).
 pub fn (dl &C.ImDrawList) prim_rect(a Vec2, b Vec2, col u32) {
+	dl.prim_check('prim_rect', 6, 4)
 	C.ImDrawList_PrimRect(dl, a.c(), b.c(), col)
 }
 
 // prim_rect_uv writes a textured axis-aligned rectangle (6 indices, 4 vertices).
 pub fn (dl &C.ImDrawList) prim_rect_uv(a Vec2, b Vec2, uv_a Vec2, uv_b Vec2, col u32) {
+	dl.prim_check('prim_rect_uv', 6, 4)
 	C.ImDrawList_PrimRectUV(dl, a.c(), b.c(), uv_a.c(), uv_b.c(), col)
 }
 
 // prim_quad_uv writes a textured quadrilateral (6 indices, 4 vertices).
 pub fn (dl &C.ImDrawList) prim_quad_uv(a Vec2, b Vec2, c Vec2, d Vec2, uv_a Vec2, uv_b Vec2, uv_c Vec2, uv_d Vec2, col u32) {
+	dl.prim_check('prim_quad_uv', 6, 4)
 	C.ImDrawList_PrimQuadUV(dl, a.c(), b.c(), c.c(), d.c(), uv_a.c(), uv_b.c(), uv_c.c(),
 		uv_d.c(), col)
 }
 
 // prim_write_vtx writes one vertex (no index).
 pub fn (dl &C.ImDrawList) prim_write_vtx(pos Vec2, uv Vec2, col u32) {
+	dl.prim_check('prim_write_vtx', 0, 1)
 	C.ImDrawList_PrimWriteVtx(dl, pos.c(), uv.c(), col)
 }
 
 // prim_write_idx writes one index; `idx` is relative to the command's vertex offset
-// (use the list's _VtxCurrentIdx for the next vertex).
+// (use the list's _VtxCurrentIdx for the next vertex) and must refer to a vertex that
+// is written or reserved (it panics otherwise).
 pub fn (dl &C.ImDrawList) prim_write_idx(idx u16) {
+	dl.prim_check('prim_write_idx', 1, 0)
+	if u64(idx) + u64(dl._CmdHeader.VtxOffset) >= u64(dl.VtxBuffer.Size) {
+		panic("imgui.DrawList.prim_write_idx: index ${idx} refers to no vertex (${u64(dl.VtxBuffer.Size) - u64(dl._CmdHeader.VtxOffset)} from the command's vertex offset)")
+	}
 	C.ImDrawList_PrimWriteIdx(dl, idx)
 }
 
-// prim_vtx writes one vertex and an index to it.
+// prim_vtx writes one vertex and an index to it (1 index, 1 vertex).
 pub fn (dl &C.ImDrawList) prim_vtx(pos Vec2, uv Vec2, col u32) {
+	dl.prim_check('prim_vtx', 1, 1)
 	C.ImDrawList_PrimVtx(dl, pos.c(), uv.c(), col)
 }
 
@@ -675,7 +761,7 @@ pub fn (d &DrawList) raw() &C.ImDrawList {
 // texture stacks, so the list can be drawn again (ImDrawList::_ResetForNewFrame).
 // It panics for a list without shared data (only a clone of a list made in C can be
 // one).
-pub fn (d &DrawList) reset_for_new_frame() {
+pub fn (mut d DrawList) reset_for_new_frame() {
 	if d.ptr._Data == unsafe { nil } {
 		panic('imgui.DrawList.reset_for_new_frame: the draw list has no shared data')
 	}
@@ -684,13 +770,13 @@ pub fn (d &DrawList) reset_for_new_frame() {
 
 // clear_free_memory drops everything like reset_for_new_frame and also frees the
 // buffers (ImDrawList::_ClearFreeMemory). Call reset_for_new_frame before drawing again.
-pub fn (d &DrawList) clear_free_memory() {
+pub fn (mut d DrawList) clear_free_memory() {
 	C.ImDrawList__ClearFreeMemory(d.ptr)
 }
 
 // pop_unused_draw_cmd removes trailing commands that draw nothing, as Dear ImGui does
 // before rendering its own lists (ImDrawList::_PopUnusedDrawCmd).
-pub fn (d &DrawList) pop_unused_draw_cmd() {
+pub fn (mut d DrawList) pop_unused_draw_cmd() {
 	C.ImDrawList__PopUnusedDrawCmd(d.ptr)
 }
 

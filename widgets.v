@@ -5,6 +5,8 @@ module imgui
 
 // ---- windows
 
+// WindowCfg holds the options of the functions that begin a window: begin(),
+// begin_closable(), begin_popup(), begin_popup_modal() and begin_popup_modal_closable().
 @[params]
 pub struct WindowCfg {
 pub:
@@ -28,6 +30,7 @@ pub fn end() {
 	C.igEnd()
 }
 
+// ChildCfg holds the options of begin_child() and begin_child_id().
 @[params]
 pub struct ChildCfg {
 pub:
@@ -47,15 +50,30 @@ pub fn end_child() {
 	C.igEndChild()
 }
 
-// set_next_window_pos places the next window; `pivot` (0,0)=top-left .. (1,1)=bottom-right.
-pub fn set_next_window_pos(pos Vec2, cond Cond, pivot Vec2) {
-	C.igSetNextWindowPos(pos.c(), cond, pivot.c())
+// SetNextWindowPosCfg holds the options of set_next_window_pos().
+@[params]
+pub struct SetNextWindowPosCfg {
+pub:
+	cond  Cond // when to apply it; .none is .always
+	pivot Vec2 // the point of the window placed at `pos`: (0,0) top-left .. (1,1) bottom-right
+}
+
+// set_next_window_pos places the next window at `pos` (screen coordinates).
+pub fn set_next_window_pos(pos Vec2, cfg SetNextWindowPosCfg) {
+	C.igSetNextWindowPos(pos.c(), cfg.cond, cfg.pivot.c())
+}
+
+// SetNextWindowSizeCfg holds the options of set_next_window_size().
+@[params]
+pub struct SetNextWindowSizeCfg {
+pub:
+	cond Cond // when to apply it; .none is .always
 }
 
 // set_next_window_size sets the size of the next window (0 on an axis: fit the contents
-// on that axis) when `cond` applies.
-pub fn set_next_window_size(size Vec2, cond Cond) {
-	C.igSetNextWindowSize(size.c(), cond)
+// on that axis).
+pub fn set_next_window_size(size Vec2, cfg SetNextWindowSizeCfg) {
+	C.igSetNextWindowSize(size.c(), cfg.cond)
 }
 
 // set_next_window_focus brings the next window to the front and focuses it.
@@ -84,12 +102,14 @@ pub fn window_pos() Vec2 {
 	return Vec2.from_c(C.igGetWindowPos())
 }
 
+// FocusedCfg holds the options of is_window_focused().
 @[params]
 pub struct FocusedCfg {
 pub:
 	flags FocusedFlags
 }
 
+// HoveredCfg holds the options of is_window_hovered() and is_item_hovered().
 @[params]
 pub struct HoveredCfg {
 pub:
@@ -110,6 +130,7 @@ pub fn is_window_hovered(cfg HoveredCfg) bool {
 
 // ---- layout
 
+// SameLineCfg holds the options of same_line().
 @[params]
 pub struct SameLineCfg {
 pub:
@@ -142,15 +163,23 @@ pub fn dummy(size Vec2) {
 	C.igDummy(size.c())
 }
 
-// indent moves following items right by `w` (0: the style's indent spacing).
-pub fn indent(w f32) {
-	C.igIndent(w)
+// IndentCfg holds the options of indent() and unindent().
+@[params]
+pub struct IndentCfg {
+pub:
+	indent_w f32 // the distance in pixels; 0: the style's indent spacing
 }
 
-// unindent moves following items left by `w` (0: the style's indent spacing); undoes
-// indent().
-pub fn unindent(w f32) {
-	C.igUnindent(w)
+// indent moves following items right by cfg.indent_w (default: the style's indent
+// spacing).
+pub fn indent(cfg IndentCfg) {
+	C.igIndent(cfg.indent_w)
+}
+
+// unindent moves following items left by cfg.indent_w (default: the style's indent
+// spacing); undoes indent().
+pub fn unindent(cfg IndentCfg) {
+	C.igUnindent(cfg.indent_w)
 }
 
 // begin_group starts a group: the items until end_group() are laid out and queried
@@ -253,9 +282,16 @@ pub fn push_style_color(idx Col, col Vec4) {
 	C.igPushStyleColor_Vec4(idx, col.c())
 }
 
-// pop_style_color undoes the last `count` push_style_color*() calls.
-pub fn pop_style_color(count int) {
-	C.igPopStyleColor(i32(count))
+// PopCfg holds the options of pop_style_color() and pop_style_var().
+@[params]
+pub struct PopCfg {
+pub:
+	count int = 1 // how many pushes to undo
+}
+
+// pop_style_color undoes the last cfg.count (default 1) push_style_color*() calls.
+pub fn pop_style_color(cfg PopCfg) {
+	C.igPopStyleColor(i32(cfg.count))
 }
 
 // push_style_var changes the float style variable `idx` until pop_style_var(); Dear
@@ -270,14 +306,22 @@ pub fn push_style_var_vec2(idx StyleVar, v Vec2) {
 	C.igPushStyleVar_Vec2(idx, v.c())
 }
 
-// pop_style_var undoes the last `count` push_style_var*() calls.
-pub fn pop_style_var(count int) {
-	C.igPopStyleVar(i32(count))
+// pop_style_var undoes the last cfg.count (default 1) push_style_var*() calls.
+pub fn pop_style_var(cfg PopCfg) {
+	C.igPopStyleVar(i32(cfg.count))
 }
 
-// begin_disabled greys out and disables following widgets when `disabled`.
-pub fn begin_disabled(disabled bool) {
-	C.igBeginDisabled(disabled)
+// BeginDisabledCfg holds the options of begin_disabled().
+@[params]
+pub struct BeginDisabledCfg {
+pub:
+	disabled bool = true // false: the block is enabled (it still needs end_disabled())
+}
+
+// begin_disabled greys out and disables following widgets until end_disabled() (when
+// cfg.disabled, the default).
+pub fn begin_disabled(cfg BeginDisabledCfg) {
+	C.igBeginDisabled(cfg.disabled)
 }
 
 // end_disabled ends the block started by begin_disabled().
@@ -287,6 +331,7 @@ pub fn end_disabled() {
 
 // ---- widgets
 
+// ButtonCfg holds the options of button().
 @[params]
 pub struct ButtonCfg {
 pub:
@@ -304,6 +349,7 @@ pub fn small_button(label string) bool {
 	return C.igSmallButton(cstr(label))
 }
 
+// InvisibleButtonCfg holds the options of invisible_button().
 @[params]
 pub struct InvisibleButtonCfg {
 pub:
@@ -334,26 +380,51 @@ pub fn radio_button(label string, active bool) bool {
 	return C.igRadioButton_Bool(cstr(label), active)
 }
 
+// SelectableCfg holds the options of selectable().
 @[params]
 pub struct SelectableCfg {
 pub:
+	selected bool // drawn highlighted
+	flags    SelectableFlags
+	size     Vec2 // 0 on an axis: the remaining width, or the label's height
+}
+
+// selectable draws a selectable row, highlighted when cfg.selected; returns true when
+// clicked.
+pub fn selectable(label string, cfg SelectableCfg) bool {
+	return C.igSelectable_Bool(cstr(label), cfg.selected, cfg.flags, cfg.size.c())
+}
+
+// SelectableToggleCfg holds the options of selectable_toggle().
+@[params]
+pub struct SelectableToggleCfg {
+pub:
 	flags SelectableFlags
-	size  Vec2
+	size  Vec2 // 0 on an axis: the remaining width, or the label's height
 }
 
-// selectable draws a selectable row; returns true when clicked.
-pub fn selectable(label string, selected bool, cfg SelectableCfg) bool {
-	return C.igSelectable_Bool(cstr(label), selected, cfg.flags, cfg.size.c())
-}
-
-// selectable_toggle flips `selected` when clicked.
-pub fn selectable_toggle(label string, selected &bool, cfg SelectableCfg) bool {
+// selectable_toggle flips `selected` when clicked, and returns true then.
+pub fn selectable_toggle(label string, selected &bool, cfg SelectableToggleCfg) bool {
 	return C.igSelectable_BoolPtr(cstr(label), selected, cfg.flags, cfg.size.c())
 }
 
-// progress_bar draws a bar filled to `fraction` (0..1) with an optional overlay text.
-pub fn progress_bar(fraction f32, size Vec2, overlay string) {
-	C.igProgressBar(fraction, size.c(), opt_cstr(overlay))
+// flt_min is C's FLT_MIN, the smallest normal f32: Dear ImGui's default widths use
+// -FLT_MIN for "up to the right edge".
+const flt_min = f32(1.17549435082228750796873653722224568e-38)
+
+// ProgressBarCfg holds the options of progress_bar().
+@[params]
+pub struct ProgressBarCfg {
+pub:
+	size    Vec2 = Vec2{-flt_min, 0} // x < 0: up to that far from the right edge; 0: the default
+	overlay string // the text in the bar; '': the percentage
+}
+
+// progress_bar draws a bar filled to `fraction` (0..1), by default as wide as the
+// window, with cfg.overlay or the percentage in it. A negative fraction animates it as
+// "busy" (indeterminate).
+pub fn progress_bar(fraction f32, cfg ProgressBarCfg) {
+	C.igProgressBar(fraction, cfg.size.c(), opt_cstr(cfg.overlay))
 }
 
 // bullet draws a bullet point and keeps the cursor on the same line.
@@ -361,51 +432,33 @@ pub fn bullet() {
 	C.igBullet()
 }
 
-@[params]
-pub struct SliderCfg {
-pub:
-	format string
-	flags  SliderFlags
-}
-
 // slider_float edits `v` with a slider between `min` and `max`; returns true when it
-// changed. cfg.format is a printf format for one number (default '%.3f'; never from
-// untrusted input).
-pub fn slider_float(label string, v &f32, min f32, max f32, cfg SliderCfg) bool {
-	return C.igSliderFloat(cstr(label), v, min, max, if cfg.format == '' {
-		c'%.3f'
-	} else {
-		cstr(cfg.format)
-	}, cfg.flags)
+// changed. cfg.format is a printf format for one number (never from untrusted input).
+pub fn slider_float(label string, v &f32, min f32, max f32, cfg SliderFloatCfg) bool {
+	return C.igSliderFloat(cstr(label), v, min, max, cstr(cfg.format), cfg.flags)
 }
 
 // slider_int edits `v` with a slider between `min` and `max` (C ints); returns true
-// when it changed. cfg.format is a printf format for one number (default '%d'; never
-// from untrusted input).
-pub fn slider_int(label string, v &int, min int, max int, cfg SliderCfg) bool {
+// when it changed. cfg.format is a printf format for one number (never from untrusted
+// input).
+pub fn slider_int(label string, v &int, min int, max int, cfg SliderIntCfg) bool {
 	mut x := i32(*v)
-	changed := C.igSliderInt(cstr(label), &x, i32(min), i32(max), if cfg.format == '' {
-		c'%d'
-	} else {
-		cstr(cfg.format)
-	}, cfg.flags)
+	changed := C.igSliderInt(cstr(label), &x, i32(min), i32(max), cstr(cfg.format), cfg.flags)
 	unsafe {
 		*v = int(x)
 	}
 	return changed
 }
 
-// drag_float edits `v` by dragging (`speed` per pixel) within `min`..`max` (both 0: no
-// limit); returns true when it changed. cfg.format is a printf format for one number
-// (default '%.3f'; never from untrusted input).
-pub fn drag_float(label string, v &f32, speed f32, min f32, max f32, cfg SliderCfg) bool {
-	return C.igDragFloat(cstr(label), v, speed, min, max, if cfg.format == '' {
-		c'%.3f'
-	} else {
-		cstr(cfg.format)
-	}, cfg.flags)
+// drag_float edits `v` by dragging (cfg.speed per pixel) within cfg.min..cfg.max (min
+// >= max: no limit); returns true when it changed. cfg.format is a printf format for
+// one number (never from untrusted input).
+pub fn drag_float(label string, v &f32, cfg DragFloatCfg) bool {
+	return C.igDragFloat(cstr(label), v, cfg.speed, cfg.min, cfg.max, cstr(cfg.format),
+		cfg.flags)
 }
 
+// InputIntCfg holds the options of input_int().
 @[params]
 pub struct InputIntCfg {
 pub:
@@ -427,6 +480,7 @@ pub fn input_int(label string, v &int, cfg InputIntCfg) bool {
 	return changed
 }
 
+// InputFloatCfg holds the options of input_float().
 @[params]
 pub struct InputFloatCfg {
 pub:
@@ -451,6 +505,7 @@ pub fn color_edit4(label string, col &Vec4, cfg ColorEditNCfg) bool {
 
 // ---- combo
 
+// ComboCfg holds the options of begin_combo().
 @[params]
 pub struct ComboCfg {
 pub:
@@ -488,6 +543,8 @@ pub fn tree_node(label string) bool {
 	return C.igTreeNode_Str(cstr(label))
 }
 
+// TreeCfg holds the options of tree_node_ex(), tree_node_ex_id(), tree_node_ex_ptr(),
+// collapsing_header() and collapsing_header_closable().
 @[params]
 pub struct TreeCfg {
 pub:
@@ -511,10 +568,16 @@ pub fn collapsing_header(label string, cfg TreeCfg) bool {
 	return C.igCollapsingHeader_TreeNodeFlags(cstr(label), cfg.flags)
 }
 
-// set_next_item_open opens or closes the next tree node or collapsing header when
-// `cond` applies.
-pub fn set_next_item_open(open bool, cond Cond) {
-	C.igSetNextItemOpen(open, cond)
+// SetNextItemOpenCfg holds the options of set_next_item_open().
+@[params]
+pub struct SetNextItemOpenCfg {
+pub:
+	cond Cond // when to apply it; .none is .always
+}
+
+// set_next_item_open opens or closes the next tree node or collapsing header.
+pub fn set_next_item_open(open bool, cfg SetNextItemOpenCfg) {
+	C.igSetNextItemOpen(open, cfg.cond)
 }
 
 // ---- tooltips
@@ -551,10 +614,17 @@ pub fn is_item_hovered(cfg HoveredCfg) bool {
 	return C.igIsItemHovered(cfg.flags)
 }
 
-// is_item_clicked reports whether the last item was hovered and `button` was clicked on
-// this frame.
-pub fn is_item_clicked(button MouseButton) bool {
-	return C.igIsItemClicked(button)
+// IsItemClickedCfg holds the options of is_item_clicked().
+@[params]
+pub struct IsItemClickedCfg {
+pub:
+	mouse_button MouseButton // .left by default
+}
+
+// is_item_clicked reports whether the last item was hovered and cfg.mouse_button (the
+// left one by default) was clicked on this frame.
+pub fn is_item_clicked(cfg IsItemClickedCfg) bool {
+	return C.igIsItemClicked(cfg.mouse_button)
 }
 
 // is_item_active reports whether the last item is active (a button held down, a field
@@ -606,15 +676,30 @@ pub fn set_item_default_focus() {
 	C.igSetItemDefaultFocus()
 }
 
-// set_keyboard_focus_here focuses the next widget (offset 0) or a later one.
-pub fn set_keyboard_focus_here(offset int) {
-	C.igSetKeyboardFocusHere(i32(offset))
+// SetKeyboardFocusHereCfg holds the options of set_keyboard_focus_here().
+@[params]
+pub struct SetKeyboardFocusHereCfg {
+pub:
+	offset int // 0: the next widget, 1: the one after it, ...; -1: the previous widget
 }
 
-// is_mouse_clicked reports whether `button` was pressed on this frame (anywhere;
-// without repeat).
-pub fn is_mouse_clicked(button MouseButton) bool {
-	return C.igIsMouseClicked_Bool(button, false)
+// set_keyboard_focus_here focuses the next widget (or the one cfg.offset widgets
+// later).
+pub fn set_keyboard_focus_here(cfg SetKeyboardFocusHereCfg) {
+	C.igSetKeyboardFocusHere(i32(cfg.offset))
+}
+
+// IsMouseClickedCfg holds the options of is_mouse_clicked().
+@[params]
+pub struct IsMouseClickedCfg {
+pub:
+	repeat bool // also true at the key-repeat rate while the button is held
+}
+
+// is_mouse_clicked reports whether `button` was pressed on this frame (anywhere), or
+// with cfg.repeat also repeated while held.
+pub fn is_mouse_clicked(button MouseButton, cfg IsMouseClickedCfg) bool {
+	return C.igIsMouseClicked_Bool(button, cfg.repeat)
 }
 
 // is_mouse_double_clicked reports whether `button` was double-clicked on this frame.
@@ -638,10 +723,17 @@ pub fn chord(keys ...Key) i32 {
 	return c
 }
 
-// is_key_pressed reports whether `key` was pressed on this frame, or repeated while
-// held.
-pub fn is_key_pressed(key Key) bool {
-	return C.igIsKeyPressed_Bool(key, true)
+// IsKeyPressedCfg holds the options of is_key_pressed().
+@[params]
+pub struct IsKeyPressedCfg {
+pub:
+	repeat bool = true // also true at the key-repeat rate while the key is held
+}
+
+// is_key_pressed reports whether `key` was pressed on this frame, or (unless
+// cfg.repeat is false) repeated while held.
+pub fn is_key_pressed(key Key, cfg IsKeyPressedCfg) bool {
+	return C.igIsKeyPressed_Bool(key, cfg.repeat)
 }
 
 // is_key_down reports whether `key` is held down.
@@ -649,6 +741,7 @@ pub fn is_key_down(key Key) bool {
 	return C.igIsKeyDown_Nil(key)
 }
 
+// ShortcutCfg holds the options of shortcut() and set_next_item_shortcut().
 @[params]
 pub struct ShortcutCfg {
 pub:
@@ -679,9 +772,17 @@ pub fn set_scroll_y(y f32) {
 	C.igSetScrollY_Float(y)
 }
 
-// set_scroll_here_y scrolls so the cursor is at `ratio` of the view (0 top, 1 bottom).
-pub fn set_scroll_here_y(ratio f32) {
-	C.igSetScrollHereY(ratio)
+// SetScrollHereYCfg holds the options of set_scroll_here_y().
+@[params]
+pub struct SetScrollHereYCfg {
+pub:
+	center_y_ratio f32 = 0.5 // 0: the cursor at the top of the view, 0.5: centered, 1: at the bottom
+}
+
+// set_scroll_here_y scrolls vertically so the cursor is at cfg.center_y_ratio of the
+// view.
+pub fn set_scroll_here_y(cfg SetScrollHereYCfg) {
+	C.igSetScrollHereY(cfg.center_y_ratio)
 }
 
 // ---- clipboard
@@ -710,11 +811,21 @@ mut:
 	ptr &C.ImGuiListClipper
 }
 
-// ListClipper.new starts clipping `count` rows of height `row_height` (<=0: measured
-// from the first row).
-pub fn ListClipper.new(count int, row_height f32) ListClipper {
+// ListClipperNewCfg holds the options of ListClipper.new().
+@[params]
+pub struct ListClipperNewCfg {
+pub:
+	items_height f32 = -1 // the height of a row; <= 0: measured from the first row
+}
+
+// ListClipper.new starts clipping `count` rows (ImGuiListClipper::Begin).
+pub fn ListClipper.new(count int, cfg ListClipperNewCfg) ListClipper {
 	ptr := C.ImGuiListClipper_ImGuiListClipper()
-	C.ImGuiListClipper_Begin(ptr, i32(count), if row_height > 0 { row_height } else { -1 })
+	C.ImGuiListClipper_Begin(ptr, i32(count), if cfg.items_height > 0 {
+		cfg.items_height
+	} else {
+		-1
+	})
 	return ListClipper{ptr}
 }
 

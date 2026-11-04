@@ -728,7 +728,7 @@ fn test_list_clipper_include_and_seek() {
 	h.frame(fn [mut p] (mut h testing.Harness) {
 		imgui.begin_child('rows', size: imgui.vec2(300, 100))
 		y0 := imgui.cursor_screen_pos().y
-		mut clip := imgui.ListClipper.new(1000, 0)
+		mut clip := imgui.ListClipper.new(1000)
 		clip.include_item_by_index(500)
 		clip.include_items_by_index(700, 703)
 		for clip.step() {
@@ -754,7 +754,7 @@ fn test_list_clipper_include_and_seek() {
 // ---- ini settings
 
 fn settings_ui(mut _ testing.Harness) {
-	imgui.set_next_window_pos(imgui.vec2(33, 44), .first_use_ever, imgui.vec2(0, 0))
+	imgui.set_next_window_pos(imgui.vec2(33, 44), cond: .first_use_ever)
 	imgui.begin('Saved')
 	imgui.text('settings')
 	imgui.end()
@@ -807,6 +807,58 @@ fn test_ini_settings() {
 		h.free()
 	}
 	os.rm(path) or {}
+}
+
+// set_computed_ini_filename sets an ini file name built at run time, which nothing else
+// refers to once it returns.
+@[noinline]
+fn set_computed_ini_filename(dir string, n int) {
+	imgui.set_ini_filename(os.join_path(dir, 'layout-${n}.ini'))
+}
+
+// churn_gc runs V's garbage collector and makes it reuse the memory it freed.
+fn churn_gc() {
+	for _ in 0 .. 3 {
+		gc_collect()
+		mut junk := []string{cap: 20000}
+		for i in 0 .. 20000 {
+			junk << 'garbage ${i} '.repeat(3)
+		}
+		assert junk.len == 20000
+	}
+}
+
+// test_set_ini_filename_keeps_its_own_copy: Dear ImGui keeps the IniFilename pointer in
+// memory V's garbage collector does not scan, so the wrapper must hold the string.
+fn test_set_ini_filename_keeps_its_own_copy() {
+	dir := os.dir(tmp_path('ini'))
+	want := os.join_path(dir, 'layout-42.ini')
+	os.rm(want) or {}
+	mut h := testing.Harness.new(window: false)
+	set_computed_ini_filename(dir, 42)
+	churn_gc()
+	assert imgui.ini_filename() == want
+	assert unsafe { cstring_to_vstring(imgui.io().IniFilename) } == want
+	h.run(2, settings_ui)
+	churn_gc()
+	assert imgui.ini_filename() == want
+	// destroying the context saves the settings to that file
+	h.free()
+	assert os.read_file(want)!.contains('[Window][Saved]')
+	os.rm(want) or {}
+	// replaced, then cleared: no file
+	mut h2 := testing.Harness.new(window: false)
+	set_computed_ini_filename(dir, 1)
+	set_computed_ini_filename(dir, 2)
+	churn_gc()
+	assert imgui.ini_filename() == os.join_path(dir, 'layout-2.ini')
+	h2.run(2, settings_ui)
+	imgui.set_ini_filename('')
+	assert imgui.io().IniFilename == unsafe { nil }
+	assert imgui.ini_filename() == ''
+	h2.free()
+	assert !os.exists(os.join_path(dir, 'layout-1.ini'))
+	assert !os.exists(os.join_path(dir, 'layout-2.ini'))
 }
 
 // ---- logging

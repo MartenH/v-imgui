@@ -13,6 +13,7 @@ module imgui
 // max_payload_type_len is the longest payload type Dear ImGui accepts, in bytes.
 pub const max_payload_type_len = 32
 
+// BeginDragDropSourceCfg holds the options of begin_drag_drop_source().
 @[params]
 pub struct BeginDragDropSourceCfg {
 pub:
@@ -25,6 +26,8 @@ pub fn begin_drag_drop_source(cfg BeginDragDropSourceCfg) bool {
 	return C.igBeginDragDropSource(cfg.flags)
 }
 
+// SetDragDropPayloadCfg holds the options of set_drag_drop_payload() and
+// set_drag_drop_payload_value().
 @[params]
 pub struct SetDragDropPayloadCfg {
 pub:
@@ -74,6 +77,7 @@ pub fn begin_drag_drop_target() bool {
 	return C.igBeginDragDropTarget()
 }
 
+// AcceptDragDropPayloadCfg holds the options of accept_drag_drop_payload().
 @[params]
 pub struct AcceptDragDropPayloadCfg {
 pub:

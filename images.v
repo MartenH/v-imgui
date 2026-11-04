@@ -46,6 +46,7 @@ pub fn (t TextureRef) tex_id() u64 {
 
 // ---- image widgets
 
+// ImageCfg holds the options of image().
 @[params]
 pub struct ImageCfg {
 pub:
@@ -58,6 +59,7 @@ pub fn image(tex TextureRef, image_size Vec2, cfg ImageCfg) {
 	C.igImage(tex.c(), image_size.c(), cfg.uv0.c(), cfg.uv1.c())
 }
 
+// ImageWithBgCfg holds the options of image_with_bg().
 @[params]
 pub struct ImageWithBgCfg {
 pub:
@@ -74,6 +76,7 @@ pub fn image_with_bg(tex TextureRef, image_size Vec2, cfg ImageWithBgCfg) {
 		cfg.tint_col.c())
 }
 
+// ImageButtonCfg holds the options of image_button().
 @[params]
 pub struct ImageButtonCfg {
 pub:

@@ -4,6 +4,7 @@ module plot
 // before plotting; the first plot_* call (or setup_finish()) locks the setup. The
 // set_next_* functions configure the next plot from outside begin_plot/end_plot.
 
+// SetupAxisCfg holds the options of setup_axis().
 @[params]
 pub struct SetupAxisCfg {
 pub:
@@ -17,6 +18,8 @@ pub fn setup_axis(axis Axis, cfg SetupAxisCfg) {
 	C.ImPlot_SetupAxis(axis, opt_cstr(cfg.label), cfg.flags)
 }
 
+// AxisLimitsCfg holds the options of setup_axis_limits(), setup_axes_limits(),
+// set_next_axis_limits() and set_next_axes_limits().
 @[params]
 pub struct AxisLimitsCfg {
 pub:
@@ -41,6 +44,7 @@ pub fn setup_axis_format(axis Axis, fmt string) {
 	C.ImPlot_SetupAxisFormat_Str(axis, cstr(fmt))
 }
 
+// SetupAxisFormatFormatterCfg holds the options of setup_axis_format_formatter().
 @[params]
 pub struct SetupAxisFormatFormatterCfg {
 pub:
@@ -53,6 +57,7 @@ pub fn setup_axis_format_formatter(axis Axis, formatter Formatter, cfg SetupAxis
 	C.ImPlot_SetupAxisFormat_PlotFormatter(axis, fn_ptr(formatter), cfg.data)
 }
 
+// SetupAxisTicksCfg holds the options of setup_axis_ticks() and setup_axis_ticks_range().
 @[params]
 pub struct SetupAxisTicksCfg {
 pub:
@@ -89,6 +94,7 @@ pub fn setup_axis_scale(axis Axis, scale Scale) {
 	C.ImPlot_SetupAxisScale_PlotScale(axis, scale)
 }
 
+// SetupAxisScaleTransformCfg holds the options of setup_axis_scale_transform().
 @[params]
 pub struct SetupAxisScaleTransformCfg {
 pub:
@@ -112,6 +118,7 @@ pub fn setup_axis_zoom_constraints(axis Axis, z_min f64, z_max f64) {
 	C.ImPlot_SetupAxisZoomConstraints(axis, z_min, z_max)
 }
 
+// SetupAxesCfg holds the options of setup_axes().
 @[params]
 pub struct SetupAxesCfg {
 pub:
@@ -129,6 +136,7 @@ pub fn setup_axes_limits(x_min f64, x_max f64, y_min f64, y_max f64, cfg AxisLim
 	C.ImPlot_SetupAxesLimits(x_min, x_max, y_min, y_max, cfg.cond)
 }
 
+// SetupLegendCfg holds the options of setup_legend().
 @[params]
 pub struct SetupLegendCfg {
 pub:
@@ -141,6 +149,7 @@ pub fn setup_legend(location Location, cfg SetupLegendCfg) {
 	C.ImPlot_SetupLegend(location, cfg.flags)
 }
 
+// SetupMouseTextCfg holds the options of setup_mouse_text().
 @[params]
 pub struct SetupMouseTextCfg {
 pub:

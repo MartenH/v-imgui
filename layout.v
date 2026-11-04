@@ -54,6 +54,7 @@ pub fn set_scroll_x(scroll_x f32) {
 	C.igSetScrollX_Float(scroll_x)
 }
 
+// SetScrollHereXCfg holds the options of set_scroll_here_x().
 @[params]
 pub struct SetScrollHereXCfg {
 pub:
@@ -65,6 +66,7 @@ pub fn set_scroll_here_x(cfg SetScrollHereXCfg) {
 	C.igSetScrollHereX(cfg.center_x_ratio)
 }
 
+// SetScrollFromPosXCfg holds the options of set_scroll_from_pos_x().
 @[params]
 pub struct SetScrollFromPosXCfg {
 pub:
@@ -77,6 +79,7 @@ pub fn set_scroll_from_pos_x(local_x f32, cfg SetScrollFromPosXCfg) {
 	C.igSetScrollFromPosX_Float(local_x, cfg.center_x_ratio)
 }
 
+// SetScrollFromPosYCfg holds the options of set_scroll_from_pos_y().
 @[params]
 pub struct SetScrollFromPosYCfg {
 pub:

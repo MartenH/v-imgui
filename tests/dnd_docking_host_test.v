@@ -69,8 +69,9 @@ fn test_multi_viewport_platform_windows() {
 		imgui.end()
 		// To the right of the main window, on the desktop.
 		imgui.set_next_window_pos(main_vp.pos() + imgui.vec2(main_vp.size().x + 40, 0),
-			.always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(200, 120), .always)
+			cond: .always
+		)
+		imgui.set_next_window_size(imgui.vec2(200, 120), cond: .always)
 		if imgui.begin('outside') {
 			imgui.text('own platform window')
 		}

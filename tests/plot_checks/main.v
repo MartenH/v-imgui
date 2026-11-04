@@ -40,17 +40,48 @@ fn draw(kind string) {
 	}
 }
 
+// subplots begins and ends a grid of subplots (outside begin_plot).
+fn subplots(kind string) {
+	mut one := [f32(1)]
+	mut two := [f32(1), 2]
+	mut none_ := []f32{}
+	began := match kind {
+		'subplots_ok' {
+			plot.begin_subplots_ratios('g', 2, 2, imgui.vec2(300, 200), mut two, mut none_)
+		}
+		'subplots_short_rows' {
+			plot.begin_subplots_ratios('g', 2, 2, imgui.vec2(300, 200), mut one, mut two)
+		}
+		'subplots_short_cols' {
+			plot.begin_subplots_ratios('g', 2, 2, imgui.vec2(300, 200), mut none_, mut one)
+		}
+		'subplots_no_rows' {
+			plot.begin_subplots('g', 0, 2, imgui.vec2(300, 200))
+		}
+		else {
+			panic('unknown case ${kind}')
+		}
+	}
+	if began {
+		plot.end_subplots()
+	}
+}
+
 fn main() {
 	kind := os.args[1]
 	mut h := testing.Harness.new(display_size: imgui.vec2(400, 300))
 	ctx := plot.create_context()
 	h.frame(fn [kind] (mut h testing.Harness) {
+		if kind.starts_with('subplots_') {
+			subplots(kind)
+			return
+		}
 		if plot.begin_plot('p') {
 			draw(kind)
 			plot.end_plot()
 		}
 	})
-	plot.destroy_context(ctx)
+	plot.destroy_context(ctx: ctx)
 	h.free()
 	println('ok ${kind}')
 }

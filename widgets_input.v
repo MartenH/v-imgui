@@ -9,6 +9,7 @@ module imgui
 
 // ---- float
 
+// InputFloatNCfg holds the options of input_float2(), input_float3() and input_float4().
 @[params]
 pub struct InputFloatNCfg {
 pub:
@@ -33,6 +34,7 @@ pub fn input_float4(label string, v &[4]f32, cfg InputFloatNCfg) bool {
 
 // ---- int
 
+// InputIntNCfg holds the options of input_int2(), input_int3() and input_int4().
 @[params]
 pub struct InputIntNCfg {
 pub:
@@ -68,6 +70,7 @@ pub fn input_int4(label string, v &[4]int, cfg InputIntNCfg) bool {
 
 // ---- double
 
+// InputDoubleCfg holds the options of input_double().
 @[params]
 pub struct InputDoubleCfg {
 pub:
@@ -85,6 +88,7 @@ pub fn input_double(label string, v &f64, cfg InputDoubleCfg) bool {
 
 // ---- any number type
 
+// InputScalarCfg holds the options of input_scalar() and input_scalar_n().
 @[params]
 pub struct InputScalarCfg[T] {
 pub:

@@ -9,8 +9,8 @@ pub fn open_popup_id(id u32, cfg PopupCfg) {
 	C.igOpenPopup_ID(id, cfg.flags)
 }
 
-// PopupContextCfg are the options of open_popup_on_item_click() and
-// begin_popup_context_void().
+// PopupContextCfg holds the options of begin_popup_context_item(),
+// begin_popup_context_window(), begin_popup_context_void() and open_popup_on_item_click().
 @[params]
 pub struct PopupContextCfg {
 pub:

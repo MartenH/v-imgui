@@ -50,14 +50,28 @@ fn pie_label(value f64, buff &char, size i32, user_data voidptr) i32 {
 	return plot.format_into(buff, size, 'v=${int(value)}')
 }
 
-// draw_items draws every item kind for element type T, one per subplot cell.
-fn draw_items[T](mut p ItemsProbe) {
-	values := [T(1), 2, 3, 4]
-	xs := [T(2), 3, 4, 5]
-	ys := [T(6), 7, 8, 9]
-	ys2 := [T(10), 11, 12, 13]
-	ones := [T(1), 1, 1, 1]
-	grid := [T(1), 2, 3, 4, 5, 6]
+// data returns `base` as element type T, with its first element replaced by `skew`
+// unless that is 0.
+fn data[T](base []f64, skew f64) []T {
+	mut out := []T{cap: base.len}
+	for v in base {
+		out << T(v)
+	}
+	if skew != 0 {
+		out[0] = T(skew)
+	}
+	return out
+}
+
+// draw_items draws every item kind for element type T, one per subplot cell. With a
+// `skew`, the first element of every array is that number instead.
+fn draw_items[T](mut p ItemsProbe, skew f64) {
+	values := data[T]([1.0, 2, 3, 4], skew)
+	xs := data[T]([2.0, 3, 4, 5], skew)
+	ys := data[T]([6.0, 7, 8, 9], skew)
+	ys2 := data[T]([10.0, 11, 12, 13], skew)
+	ones := data[T]([1.0, 1, 1, 1], skew)
+	grid := data[T]([1.0, 2, 3, 4, 5, 6], skew)
 	if !plot.begin_subplots('##items', 5, 6, imgui.vec2(1180, 880)) {
 		return
 	}
@@ -153,12 +167,13 @@ fn draw_items[T](mut p ItemsProbe) {
 				)
 			}
 			'histogram' {
-				p.hist_max = plot.plot_histogram(kind, [T(1), 2, 2, 3, 3, 3], bins: 3)
+				p.hist_max = plot.plot_histogram(kind, data[T]([1.0, 2, 2, 3, 3, 3], skew), bins: 3)
 			}
 			'histogram_stride' {
 				// every second value (1, 2, 2, 3, 3, 3; the 100s are skipped), starting at
 				// the second of them; bars half as wide as the bins
-				plot.plot_histogram(kind, [T(1), 100, 2, 100, 2, 100, 3, 100, 3, 100, 3, 100],
+				plot.plot_histogram(kind, data[T]([1.0, 100, 2, 100, 2, 100, 3, 100, 3, 100, 3,
+					100], skew),
 					bins:      3
 					bar_scale: 0.5
 					stride:    2 * int(sizeof(T))
@@ -166,13 +181,18 @@ fn draw_items[T](mut p ItemsProbe) {
 				)
 			}
 			'histogram_2d' {
-				p.hist2d_max = plot.plot_histogram_2d(kind, [T(1), 2, 2, 3], [T(10), 20, 20, 40],
+				p.hist2d_max = plot.plot_histogram_2d(kind, data[T]([1.0, 2, 2, 3], skew), data[T]([
+					10.0,
+					20,
+					20,
+					40,
+				], skew),
 					x_bins: 2
 					y_bins: 2
 				)
 			}
 			'digital' {
-				plot.plot_digital(kind, xs, [T(0), 1, 0, 1])
+				plot.plot_digital(kind, xs, data[T]([0.0, 1, 0, 1], skew))
 			}
 			else {}
 		}
@@ -185,18 +205,23 @@ fn draw_items[T](mut p ItemsProbe) {
 }
 
 fn run_items[T]() &ItemsProbe {
+	return run_skewed_items[T](0)
+}
+
+// run_skewed_items is run_items with `skew` as the first element of every array.
+fn run_skewed_items[T](skew f64) &ItemsProbe {
 	mut h := testing.Harness.new(display_size: imgui.vec2(1200, 900))
 	defer {
 		h.free()
 	}
 	ctx := plot.create_context()
 	defer {
-		plot.destroy_context(ctx)
+		plot.destroy_context(ctx: ctx)
 	}
 	mut p := &ItemsProbe{}
 	// The first frame fits the axes to the data; the second one reports the fit.
-	h.run(2, fn [mut p] (mut h testing.Harness) {
-		draw_items[T](mut p)
+	h.run(2, fn [mut p, skew] (mut h testing.Harness) {
+		draw_items[T](mut p, skew)
 	})
 	return p
 }
@@ -302,4 +327,88 @@ fn test_items_of_every_type_match_f64() {
 	check_same_as_f64[i64](reference)
 	check_same_as_f64[u64](reference)
 	check_same_as_f64[int](reference)
+}
+
+// The values above are small and positive: they read the same whether a branch of the
+// dispatch in plot/items.v passes them to the instance of the right type or to the one
+// of the same size with the other signedness. These are not: negative for the signed
+// types, above the signed maximum for the unsigned ones (and beyond 32 bits for the
+// 64-bit types), with `misread` the value the other instance would see.
+struct Skew {
+	value   f64
+	misread f64
+}
+
+// check_skewed draws every item with `s.value` first in every array, as T and as f64,
+// and checks that both give the same picture, and that a misread value would not.
+fn check_skewed[T](s Skew) {
+	name := typeof(T{}).name
+	p := run_skewed_items[T](s.value)
+	reference := run_skewed_items[f64](s.value)
+	misread := run_skewed_items[f64](s.misread)
+	mut told := 0 // kinds that tell the value from the misread one
+	for kind in kinds {
+		assert same_rect(p.limits[kind], reference.limits[kind]), '${name} ${kind}'
+		assert p.colors[kind] == reference.colors[kind], '${name} ${kind}'
+		assert p.verts[kind] == reference.verts[kind], '${name} ${kind}'
+		if !same_rect(misread.limits[kind], reference.limits[kind])
+			|| misread.verts[kind] != reference.verts[kind] {
+			told++
+		}
+	}
+	assert p.hist_max == reference.hist_max, name
+	assert p.hist2d_max == reference.hist2d_max, name
+	assert p.formatted == reference.formatted, name
+	// every item function sees the value (the limits of the pie charts and of
+	// inf_lines do not depend on it, but what they draw does)
+	assert told == kinds.len, '${name}: ${told} of ${kinds.len}'
+}
+
+fn test_items_tell_signed_from_unsigned() {
+	check_skewed[i8](Skew{-100, 156})
+	check_skewed[u8](Skew{200, -56})
+	check_skewed[i16](Skew{-30000, 35536})
+	check_skewed[u16](Skew{40000, -25536})
+	check_skewed[i32](Skew{-2_000_000_000, 2_294_967_296})
+	check_skewed[u32](Skew{3_000_000_000, -1_294_967_296})
+	check_skewed[i64](Skew{-f64(u64(1) << 40), f64(u64(0) - (u64(1) << 40))})
+	check_skewed[u64](Skew{f64((u64(1) << 63) + (u64(1) << 40)), -f64((u64(1) << 63) - (u64(1) << 40))})
+	// V's int is 64 bits: an instance for 32-bit ints would see the low 32 bits (0)
+	check_skewed[int](Skew{-f64(u64(1) << 40), 0})
+	check_skewed[f32](Skew{-100.5, 100.5})
+}
+
+@[heap]
+struct BinsProbe {
+mut:
+	max map[string]f64
+}
+
+// test_histogram_default_bins: without `bins` the bin count is Sturges' (ceil(log2(n)) +
+// 1: 8 bins for 100 values), not the square root or Rice rule (10 bins).
+fn test_histogram_default_bins() {
+	mut h := testing.Harness.new(display_size: imgui.vec2(800, 600))
+	defer {
+		h.free()
+	}
+	ctx := plot.create_context()
+	defer {
+		plot.destroy_context(ctx: ctx)
+	}
+	mut p := &BinsProbe{}
+	values := []f64{len: 100, init: f64(index)}
+	h.frame(fn [mut p, values] (mut h testing.Harness) {
+		if plot.begin_plot('bins') {
+			p.max['default'] = plot.plot_histogram('default', values)
+			p.max['sturges'] = plot.plot_histogram('sturges', values, bins: int(plot.Bin.sturges))
+			p.max['sqrt'] = plot.plot_histogram('sqrt', values, bins: int(plot.Bin.sqrt))
+			p.max['rice'] = plot.plot_histogram('rice', values, bins: int(plot.Bin.rice))
+			p.max['8'] = plot.plot_histogram('8', values, bins: 8)
+			plot.end_plot()
+		}
+	})
+	// 8 bins of 99/8: at most 13 values each; 10 bins: at most 10
+	assert p.max['default'] == 13, '${p.max}'
+	assert p.max['default'] == p.max['sturges'] && p.max['default'] == p.max['8']
+	assert p.max['sqrt'] == 10 && p.max['rice'] == 10, '${p.max}'
 }

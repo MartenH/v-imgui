@@ -9,6 +9,7 @@ import os
 #include <GLFW/glfw3.h>
 #include "vimgui_host.h"
 
+// GLFWvidmode is GLFW's video mode of a monitor (only used through pointers).
 @[typedef]
 pub struct C.GLFWvidmode {}
 
@@ -179,7 +180,7 @@ pub fn App.new(cfg AppConfig) !&App {
 	if cfg.viewports {
 		gio.ConfigFlags.set(.viewports_enable)
 	}
-	gio.IniFilename = opt_cstr(app.ini_path)
+	set_ini_filename(app.ini_path)
 	set_theme(cfg.theme)
 	mut st := style()
 	C.ImGuiStyle_ScaleAllSizes(st, app.scale)
@@ -213,11 +214,11 @@ fn (mut app App) load_fonts() {
 	} else {
 		find_font(app.cfg.font_family)
 	}
-	if f := add_font_file(main_path, size: size) {
+	if f := add_font_file(main_path, size_pixels: size) {
 		app.font = f
 		for m in app.cfg.merge_fonts {
 			p := find_font(m)
-			if p == '' || add_font_file(p, size: size, merge: true) == none {
+			if p == '' || add_font_file(p, size_pixels: size, merge_mode: true) == none {
 				eprintln('v-imgui: font `${m}` not found, not merged')
 			}
 		}
@@ -227,11 +228,13 @@ fn (mut app App) load_fonts() {
 		} else {
 			eprintln('v-imgui: font `${app.cfg.font_family}` not found, using the built-in font')
 		}
-		app.font = add_default_font(size)
+		app.font = add_default_font(size_pixels: size) or {
+			panic('v-imgui: cannot add the built-in font')
+		}
 	}
 	app.mono_font = app.font
 	if app.cfg.mono_family != '' {
-		if f := add_font(app.cfg.mono_family, size: size) {
+		if f := add_font_family(app.cfg.mono_family, size_pixels: size) {
 			app.mono_font = f
 		}
 	}
@@ -371,7 +374,7 @@ pub fn (mut app App) shutdown() {
 		if app.glfw_ready {
 			C.ImGui_ImplGlfw_Shutdown()
 		}
-		C.igDestroyContext(app.ctx)
+		destroy_context(ctx: app.ctx)
 		app.ctx = unsafe { nil }
 	}
 	if app.window != unsafe { nil } {

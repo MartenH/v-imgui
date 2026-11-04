@@ -15,6 +15,7 @@ pub:
 	held    bool
 }
 
+// DragPointCfg holds the options of drag_point().
 @[params]
 pub struct DragPointCfg {
 pub:
@@ -55,6 +56,7 @@ pub fn drag_line_y(id int, y &f64, col imgui.Vec4, cfg DragLineCfg) DragToolResu
 	return DragToolResult{changed, clicked, hovered, held}
 }
 
+// DragRectCfg holds the options of drag_rect().
 @[params]
 pub struct DragRectCfg {
 pub:

@@ -62,16 +62,17 @@ pub fn (mut a FontAtlas) free() {
 	a.ptr = unsafe { nil }
 }
 
-// FontConfig is ImFontConfig: the settings of a font source, for the FontAtlas add_*
-// methods. The zero value (with the defaults below) is ImFontConfig().
+// FontConfig is ImFontConfig: the settings of a font source, for every function that
+// loads a font (the add_* methods of &C.ImFontAtlas, add_font_file, add_font_family and
+// add_default_font). The zero value (with the defaults below) is ImFontConfig().
 @[params]
 pub struct FontConfig {
 pub:
 	// name is shown by show_font_selector() and debug_name() (at most 39 bytes are
 	// kept); '' uses the file name or the built-in font's name.
 	name string
-	// data is the TTF/OTF data for add_font(); the add_font_from_memory_* methods take
-	// it as an argument instead and ignore this field.
+	// data is the TTF/OTF data for add_font(); the functions that load a file or take
+	// the data as an argument ignore this field.
 	data         []u8
 	font_no      u32  // index of the font in a TTF/OTF collection
 	size_pixels  f32  // reference size in pixels; 0: the size of the font merged into, or 13 for the built-in fonts
@@ -246,6 +247,25 @@ pub fn (atlas &C.ImFontAtlas) add_font(cfg FontConfig) ?&C.ImFont {
 	return font_or_none(C.ImFontAtlas_AddFont(atlas, c.ptr))
 }
 
+// add_font_from_file_ttf loads the TTF/OTF file `path` (ImFontAtlas::AddFontFromFileTTF).
+// It returns the new font, or with `merge_mode` the font it was merged into; none when
+// the file cannot be read or is not a font (e.g. an empty file), and where Dear ImGui
+// would abort: when the atlas is locked (during a frame of a renderer without
+// BackendFlags.renderer_has_textures), or when `cfg` is not valid (merge_mode without a
+// font, or into a font with an implicit reference size such as the built-in fonts
+// added without size_pixels; glyph offsets without size_pixels; ...).
+pub fn (atlas &C.ImFontAtlas) add_font_from_file_ttf(path string, cfg FontConfig) ?&C.ImFont {
+	if !is_font_file(path) || !cfg.valid(atlas, true) {
+		return none
+	}
+	mut c := cfg.new_c()
+	defer {
+		c.free()
+	}
+	return font_or_none(C.ImFontAtlas_AddFontFromFileTTF(atlas, cstr(path), cfg.size_pixels,
+		c.ptr, unsafe { nil }))
+}
+
 // default_font_template is the ImFontConfig template of the built-in fonts: nil (Dear
 // ImGui's defaults, which include PixelSnapH) when `cfg` is the default FontConfig.
 fn (cfg &FontConfig) default_font_template() CFontConfig {
@@ -253,6 +273,22 @@ fn (cfg &FontConfig) default_font_template() CFontConfig {
 		return CFontConfig{}
 	}
 	return cfg.new_c()
+}
+
+// add_font_default adds one of Dear ImGui's built-in fonts (ImFontAtlas::AddFontDefault):
+// add_font_default_vector when the context's expected font size (style FontSizeBase,
+// FontScaleMain and FontScaleDpi) is 15 pixels or more, or the atlas has no context yet;
+// otherwise add_font_default_bitmap. With the default `cfg` it uses Dear ImGui's
+// defaults. none when the atlas is locked or `cfg` is not valid.
+pub fn (atlas &C.ImFontAtlas) add_font_default(cfg FontConfig) ?&C.ImFont {
+	if !cfg.valid(atlas, false) {
+		return none
+	}
+	mut c := cfg.default_font_template()
+	defer {
+		c.free()
+	}
+	return font_or_none(C.ImFontAtlas_AddFontDefault(atlas, c.ptr))
 }
 
 // add_font_default_vector adds Dear ImGui's built-in scalable font (ProggyForever),
@@ -500,6 +536,17 @@ pub fn (atlas &C.ImFontAtlas) add_font_from_memory_compressed_base85_ttf(data st
 	}
 	return font_or_none(C.ImFontAtlas_AddFontFromMemoryCompressedBase85TTF(atlas, cstr(data),
 		cfg.size_pixels, c.ptr, unsafe { nil }))
+}
+
+// fonts returns the fonts of the atlas in the order they were added (ImFontAtlas::Fonts;
+// a merged source adds no font). The fonts belong to the atlas: the pointers are valid
+// until the font is removed or the atlas is cleared.
+pub fn (atlas &C.ImFontAtlas) fonts() []&C.ImFont {
+	mut out := []&C.ImFont{cap: int(atlas.Fonts.Size)}
+	for i in 0 .. int(atlas.Fonts.Size) {
+		out << unsafe { atlas.Fonts.Data[i] }
+	}
+	return out
 }
 
 // remove_font removes `font` from the atlas and frees it (and its data). Do not remove

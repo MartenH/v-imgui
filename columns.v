@@ -3,6 +3,7 @@ module imgui
 // The legacy columns API (prefer begin_table()). Columns are laid out side by side in
 // the current window; next_column() moves to the next one.
 
+// ColumnsCfg holds the options of columns().
 @[params]
 pub struct ColumnsCfg {
 pub:

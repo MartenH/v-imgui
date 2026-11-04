@@ -10,8 +10,9 @@ module imgui
 
 // ---- float
 
+// DragFloatCfg holds the options of drag_float() and drag_float2/3/4().
 @[params]
-pub struct DragFloatNCfg {
+pub struct DragFloatCfg {
 pub:
 	speed  f32 = 1 // change per pixel of mouse movement
 	min    f32
@@ -21,23 +22,24 @@ pub:
 }
 
 // drag_float2 edits two floats by dragging; returns true when a value changed.
-pub fn drag_float2(label string, v &[2]f32, cfg DragFloatNCfg) bool {
+pub fn drag_float2(label string, v &[2]f32, cfg DragFloatCfg) bool {
 	return C.igDragFloat2(cstr(label), unsafe { &f32(v) }, cfg.speed, cfg.min, cfg.max,
 		cstr(cfg.format), cfg.flags)
 }
 
 // drag_float3 edits three floats by dragging; returns true when a value changed.
-pub fn drag_float3(label string, v &[3]f32, cfg DragFloatNCfg) bool {
+pub fn drag_float3(label string, v &[3]f32, cfg DragFloatCfg) bool {
 	return C.igDragFloat3(cstr(label), unsafe { &f32(v) }, cfg.speed, cfg.min, cfg.max,
 		cstr(cfg.format), cfg.flags)
 }
 
 // drag_float4 edits four floats by dragging; returns true when a value changed.
-pub fn drag_float4(label string, v &[4]f32, cfg DragFloatNCfg) bool {
+pub fn drag_float4(label string, v &[4]f32, cfg DragFloatCfg) bool {
 	return C.igDragFloat4(cstr(label), unsafe { &f32(v) }, cfg.speed, cfg.min, cfg.max,
 		cstr(cfg.format), cfg.flags)
 }
 
+// DragFloatRange2Cfg holds the options of drag_float_range2().
 @[params]
 pub struct DragFloatRange2Cfg {
 pub:
@@ -58,6 +60,7 @@ pub fn drag_float_range2(label string, current_min &f32, current_max &f32, cfg D
 
 // ---- int
 
+// DragIntCfg holds the options of drag_int(), drag_int2(), drag_int3() and drag_int4().
 @[params]
 pub struct DragIntCfg {
 pub:
@@ -108,6 +111,7 @@ pub fn drag_int4(label string, v &[4]int, cfg DragIntCfg) bool {
 	return changed
 }
 
+// DragIntRange2Cfg holds the options of drag_int_range2().
 @[params]
 pub struct DragIntRange2Cfg {
 pub:
@@ -133,6 +137,7 @@ pub fn drag_int_range2(label string, current_min &int, current_max &int, cfg Dra
 
 // ---- any number type
 
+// DragScalarCfg holds the options of drag_scalar() and drag_scalar_n().
 @[params]
 pub struct DragScalarCfg[T] {
 pub:

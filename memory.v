@@ -21,6 +21,7 @@ pub type MemAllocFunc = fn (sz uint, user_data voidptr) voidptr
 // (ImGuiMemFreeFunc). It must be a top-level function, not a closure.
 pub type MemFreeFunc = fn (ptr voidptr, user_data voidptr)
 
+// SetAllocatorFunctionsCfg holds the options of set_allocator_functions().
 @[params]
 pub struct SetAllocatorFunctionsCfg {
 pub:

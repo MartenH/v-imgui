@@ -9,9 +9,16 @@ pub fn create_context() &C.ImPlotContext {
 	return C.ImPlot_CreateContext()
 }
 
-// destroy_context destroys `ctx` (nil: the current context).
-pub fn destroy_context(ctx &C.ImPlotContext) {
-	C.ImPlot_DestroyContext(ctx)
+// DestroyContextCfg holds the options of destroy_context().
+@[params]
+pub struct DestroyContextCfg {
+pub:
+	ctx &C.ImPlotContext = unsafe { nil } // the context to destroy; nil: the current one
+}
+
+// destroy_context destroys cfg.ctx, by default the current ImPlot context.
+pub fn destroy_context(cfg DestroyContextCfg) {
+	C.ImPlot_DestroyContext(cfg.ctx)
 }
 
 // current_context returns the current ImPlot context (nil when there is none).

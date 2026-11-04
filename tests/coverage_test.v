@@ -1,6 +1,6 @@
 // The coverage report (tools/coverage) of the committed tree: COVERAGE.md is current,
 // every coverage/ input is valid, and every group is within its thresholds (Dear ImGui's
-// and ImPlot's). Needs the cimgui checkout (`make fetch`); skipped without it.
+// and ImPlot's). Needs the cimgui checkout (`make fetch`); fails without it.
 module main
 
 import os
@@ -38,11 +38,11 @@ fn run_coverage() Run {
 	}
 }
 
+// skip is never true: the report needs the cimgui checkout, which the other tests need
+// too (`make test` fetches it). Without it the test fails instead of passing silently.
 fn skip() bool {
-	if !have_cimgui {
-		eprintln('skip: no cimgui checkout (run `make fetch`)')
-	}
-	return !have_cimgui
+	assert have_cimgui, 'no cimgui checkout: run `make fetch`'
+	return false
 }
 
 fn test_coverage_md_is_current() {

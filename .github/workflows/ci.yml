@@ -22,7 +22,10 @@ concurrency:
 jobs:
   test:
     name: Linux, V ${{ matrix.v }}
-    runs-on: ubuntu-latest
+    # Pinned to the image the README names and every local check used (gcc 13, GLFW
+    # 3.3, Mesa 25): a new ubuntu-latest image must not change the reference job
+    # without a commit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -37,6 +40,9 @@ jobs:
       # The host tests (a real GLFW window with OpenGL 3) must run: without a display
       # they fail instead of being skipped (imgui.testing.skip_host_test).
       VIMGUI_REQUIRE_HOST_TEST: '1'
+      # The tests that need a system font (fonts-dejavu below) must run too
+      # (imgui.testing.system_font); VIMGUI_REQUIRE_HOST_TEST implies it.
+      VIMGUI_REQUIRE_FONTS: '1'
       # No GPU: Mesa's llvmpipe renders OpenGL in software.
       LIBGL_ALWAYS_SOFTWARE: '1'
       # Where V is built (and cached), outside the checkout.

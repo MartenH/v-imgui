@@ -28,7 +28,7 @@ fn test_context_version_and_frames() {
 			imgui.text('x')
 		}
 		imgui.end()
-		imgui.show_metrics_window(unsafe { nil })
+		imgui.show_metrics_window()
 		// render() would call it; called early here, render() then skips it
 		imgui.end_frame()
 	})
@@ -52,19 +52,19 @@ fn test_themes_and_colors() {
 	assert imgui.style_color(.window_bg) != dark
 	// ImU32 is 0xAABBGGRR
 	assert red.u32() == u32(0xFF0000FF)
-	assert imgui.color_u32(.text, 1) == imgui.style_color(.text).u32()
-	assert imgui.color_u32(.text, 0) & 0xFF000000 == 0
+	assert imgui.color_u32(.text) == imgui.style_color(.text).u32()
+	assert imgui.color_u32(.text, alpha_mul: 0) & 0xFF000000 == 0
 	mut seen := &Seq{}
 	h.frame(fn [mut seen] (mut h testing.Harness) {
 		imgui.push_style_color(.button, red)
 		seen.c << imgui.style_color(.button)
-		imgui.pop_style_color(1)
+		imgui.pop_style_color()
 		seen.c << imgui.style_color(.button)
 		imgui.push_style_var(.alpha, 0.5)
 		seen.c << imgui.vec4(imgui.style().Alpha, 0, 0, 0)
 		imgui.push_style_var_vec2(.item_spacing, imgui.vec2(11, 12))
 		seen.c << imgui.vec4(imgui.style().ItemSpacing.x, imgui.style().ItemSpacing.y, 0, 0)
-		imgui.pop_style_var(2)
+		imgui.pop_style_var(count: 2)
 		seen.c << imgui.vec4(imgui.style().Alpha, 0, 0, 0)
 	})
 	assert seen.c[0] == red
@@ -79,7 +79,7 @@ fn test_default_font() {
 	defer {
 		h.free()
 	}
-	font := imgui.add_default_font(20)
+	font := imgui.add_default_font(size_pixels: 20) or { panic('no default font') }
 	assert font != unsafe { nil }
 	mut size := &Seq{}
 	h.frame(fn [mut size, font] (mut h testing.Harness) {
@@ -116,9 +116,9 @@ fn test_layout() {
 		imgui.new_line()
 		imgui.separator()
 		imgui.spacing()
-		imgui.indent(25)
+		imgui.indent(indent_w: 25)
 		l.v['indented'] = imgui.cursor_pos()
-		imgui.unindent(25)
+		imgui.unindent(indent_w: 25)
 		imgui.begin_group()
 		imgui.button('g1')
 		imgui.button('g2')
@@ -193,7 +193,7 @@ fn test_text_functions() {
 	ui := fn [mut l] (mut h testing.Harness) {
 		imgui.text_wrapped_at('wrapped at 100 pixels '.repeat(5), 100)
 		h.record('wrapped')
-		imgui.push_text_wrap_pos(150)
+		imgui.push_text_wrap_pos(wrap_local_pos_x: 150)
 		imgui.text('pushed wrap '.repeat(5))
 		h.record('pushed')
 		imgui.pop_text_wrap_pos()
@@ -203,7 +203,7 @@ fn test_text_functions() {
 			l.b['link'] = true
 		}
 		h.record('link')
-		imgui.text_link_open_url('v-imgui', 'https://example.invalid/')
+		imgui.text_link_open_url('v-imgui', url: 'https://example.invalid/')
 		h.record('url')
 	}
 	h.frame(ui)
@@ -247,19 +247,19 @@ fn test_buttons_and_toggles() {
 			c.radio = 1
 		}
 		h.record('radio')
-		if imgui.selectable('selectable', false) {
+		if imgui.selectable('selectable') {
 			c.n['selectable']++
 		}
 		h.record('selectable')
 		imgui.selectable_toggle('toggle', &c.sel)
 		h.record('toggle')
-		imgui.begin_disabled(true)
+		imgui.begin_disabled()
 		if imgui.button('disabled') {
 			c.n['disabled']++
 		}
 		h.record('disabled')
 		imgui.end_disabled()
-		imgui.progress_bar(0.5, imgui.vec2(200, 10), '50 %')
+		imgui.progress_bar(0.5, size: imgui.vec2(200, 10), overlay: '50 %')
 		h.record('progress')
 		imgui.bullet()
 		h.record('bullet')
@@ -387,7 +387,7 @@ fn test_combo() {
 		}
 		if imgui.begin_combo('manual', p.manual) {
 			for it in ['a', 'b', 'c'] {
-				if imgui.selectable(it, it == p.manual) {
+				if imgui.selectable(it, selected: it == p.manual) {
 					p.manual = it
 				}
 				h.record('manual ${it}')
@@ -428,7 +428,7 @@ fn test_trees_and_headers() {
 		if p.open['closed'] {
 			imgui.tree_pop()
 		}
-		imgui.set_next_item_open(true, .always)
+		imgui.set_next_item_open(true, cond: .always)
 		p.open['forced'] = imgui.tree_node_ex('forced', flags: .framed)
 		if p.open['forced'] {
 			imgui.text('child')
@@ -469,7 +469,7 @@ fn test_item_and_window_queries() {
 		p.add('hovered', imgui.is_item_hovered())
 		p.add('active', imgui.is_item_active())
 		p.add('focused', imgui.is_item_focused())
-		p.add('clicked', imgui.is_item_clicked(.left))
+		p.add('clicked', imgui.is_item_clicked())
 		p.add('visible', imgui.is_item_visible())
 		p.add('edited', imgui.is_item_edited())
 		p.add('after_edit', imgui.is_item_deactivated_after_edit())
@@ -540,7 +540,7 @@ fn test_scrolling() {
 			for i in 0 .. 100 {
 				imgui.text('line ${i}')
 				if i == 80 && imgui.frame_count() == 3 {
-					imgui.set_scroll_here_y(0)
+					imgui.set_scroll_here_y(center_y_ratio: 0)
 				}
 			}
 			p.y << imgui.scroll_y()
@@ -621,7 +621,7 @@ fn test_popups_modals_and_menus() {
 			imgui.end_main_menu_bar()
 		}
 		if imgui.begin_menu_bar() {
-			if imgui.begin_menu('File', true) {
+			if imgui.begin_menu('File') {
 				s.menu_frames++
 				imgui.menu_item_toggle('Wrap', &s.toggled)
 				h.record('wrap')
@@ -651,7 +651,7 @@ fn test_popups_modals_and_menus() {
 			s.closable << true
 			imgui.end_popup()
 		}
-		if imgui.begin_popup_context_window('window ctx') {
+		if imgui.begin_popup_context_window(id: 'window ctx') {
 			s.context << true
 			imgui.end_popup()
 		}

@@ -29,7 +29,7 @@ fn new_env() Env {
 }
 
 fn (mut e Env) free() {
-	plot.destroy_context(e.ctx)
+	plot.destroy_context(ctx: e.ctx)
 	e.h.free()
 }
 
@@ -128,7 +128,7 @@ fn test_contexts() {
 	assert plot.current_context() == ctx
 	plot.set_current_context(other)
 	assert plot.current_context() == other
-	plot.destroy_context(unsafe { nil }) // the current one
+	plot.destroy_context() // the current one
 	assert plot.current_context() == unsafe { nil }
 	plot.set_current_context(ctx)
 	plot.set_imgui_context(C.igGetCurrentContext())
@@ -140,7 +140,7 @@ fn test_contexts() {
 		}
 	})
 	assert began.n == 1
-	plot.destroy_context(ctx)
+	plot.destroy_context(ctx: ctx)
 	assert plot.current_context() == unsafe { nil }
 }
 
@@ -500,17 +500,19 @@ fn test_subplots() {
 	mut p := &GridProbe{}
 	ui := fn [mut p] (mut h testing.Harness) {
 		p.sizes.clear()
-		if plot.begin_subplots('grid', 2, 2, imgui.vec2(600, 400),
-			flags:      .share_items
-			row_ratios: p.row_ratios
-			col_ratios: p.col_ratios
-		) {
+		p.poss.clear()
+		if plot.begin_subplots_ratios('grid', 2, 2, imgui.vec2(600, 400), mut p.row_ratios,
+			mut p.col_ratios,
+			flags: .share_items
+		)
+		{
 			p.began++
 			plot.setup_legend(.north)
 			for i in 0 .. 4 {
 				if plot.begin_plot('') {
 					plot.plot_line('shared', [f64(i), 1])
 					p.sizes << plot.plot_size()
+					p.poss << plot.plot_pos()
 					plot.end_plot()
 				}
 			}
@@ -529,6 +531,37 @@ fn test_subplots() {
 	e.h.frame(ui)
 	e.h.frame(ui)
 	assert p.hovered
+	assert p.row_ratios == [f32(1), 3] && p.col_ratios == [f32(1), 1]
+	// Dragging the splitter between the rows down: ImPlot writes the new ratios back
+	// into the arrays (scaled to the same sum). The splitter (8 pixels high) lies in the
+	// PlotPadding above row 2's plot area.
+	pad := plot.style().PlotPadding.y
+	from := imgui.vec2(p.poss[2].x + 50, p.poss[2].y - pad / 2)
+	e.h.drag(from, from + imgui.vec2(0, 40), ui)
+	assert p.row_ratios[0] > 1.2 && p.row_ratios[0] < 2, '${p.row_ratios}'
+	assert close(p.row_ratios[0] + p.row_ratios[1], 4, 0.01), '${p.row_ratios}'
+	assert p.col_ratios == [f32(1), 1]
+	// the next frame starts from the arrays
+	e.h.frame(ui)
+	assert p.sizes[0].y > p.sizes[2].y / 2, '${p.sizes}'
+	// an empty array leaves the axis to ImPlot
+	mut rows := []f32{}
+	mut cols := [f32(3), 1]
+	mut q := &GridProbe{}
+	e.h.frame(fn [mut q, mut rows, mut cols] (mut h testing.Harness) {
+		if plot.begin_subplots_ratios('grid2', 2, 2, imgui.vec2(600, 400), mut rows, mut cols) {
+			for _ in 0 .. 4 {
+				if plot.begin_plot('') {
+					q.sizes << plot.plot_size()
+					plot.end_plot()
+				}
+			}
+			plot.end_subplots()
+		}
+	})
+	assert rows.len == 0 && cols == [f32(3), 1]
+	assert q.sizes.len == 4 && q.sizes[0].x > 2 * q.sizes[1].x, '${q.sizes}'
+	assert close(q.sizes[0].y, q.sizes[2].y, 2), '${q.sizes}'
 }
 
 fn test_aligned_plots() {
@@ -575,6 +608,9 @@ mut:
 	present map[string]bool
 	color   imgui.Vec4
 	pie     []f64 // the values the pie chart formatter got, in order
+	// the texture references of the window's draw commands after the image plots
+	tex_ids   []u64
+	tex_datas []voidptr
 }
 
 // record_value is a Formatter that records the values of the slices it labels.
@@ -590,9 +626,15 @@ fn test_getter_items_and_others() {
 		e.free()
 	}
 	mut p := &ItemProbe{}
-	kinds := ['line_g', 'scatter_g', 'stairs_g', 'shaded_g', 'bars_g', 'digital_g', 'image', 'text',
-		'dummy']
-	e.h.run(2, fn [mut p, kinds] (mut h testing.Harness) {
+	kinds := ['line_g', 'scatter_g', 'stairs_g', 'shaded_g', 'bars_g', 'digital_g', 'image',
+		'image_data', 'text', 'dummy']
+	// A texture Dear ImGui would manage (ImTextureData), which a plain texture id cannot
+	// name: plot_image takes an imgui.TextureRef, like imgui.image().
+	td := C.ImTextureData_ImTextureData()
+	defer {
+		C.ImTextureData_destroy(td)
+	}
+	e.h.run(2, fn [mut p, kinds, td] (mut h testing.Harness) {
 		for i, kind in kinds {
 			if i % 4 != 0 {
 				imgui.same_line()
@@ -610,7 +652,14 @@ fn test_getter_items_and_others() {
 				'bars_g' { plot.plot_bars_g(kind, square, unsafe { nil }, 4, 0.5) }
 				'digital_g' { plot.plot_digital_g(kind, square, unsafe { nil }, 4) }
 				'image' {
-					plot.plot_image(kind, 1, plot.point(1, 2), plot.point(3, 4), tint_col: red)
+					plot.plot_image(kind, imgui.texture_ref(77), plot.point(1, 2), plot.point(3,
+						4),
+						tint_col: red
+					)
+				}
+				'image_data' {
+					plot.plot_image(kind, imgui.TextureRef{ tex_data: td }, plot.point(5, 6),
+						plot.point(7, 8))
 				}
 				'text' { plot.plot_text('100% %s', 5, 6, pix_offset: imgui.vec2(10, 0)) }
 				'dummy' { plot.plot_dummy(kind, line_color: blue) }
@@ -623,7 +672,16 @@ fn test_getter_items_and_others() {
 			}
 			plot.end_plot()
 		}
+		p.tex_ids = []
+		p.tex_datas = []
+		for cmd in imgui.window_draw_list().commands() {
+			p.tex_ids << cmd.TexRef._TexID
+			p.tex_datas << voidptr(cmd.TexRef._TexData)
+		}
 	})
+	assert u64(77) in p.tex_ids
+	assert voidptr(td) in p.tex_datas
+	assert p.limits['image_data'] == plot.rect(5, 7, 6, 8)
 	for kind in ['line_g', 'scatter_g', 'stairs_g', 'shaded_g'] {
 		assert p.limits[kind] == plot.rect(0, 3, 0, 9), kind
 		assert p.present[kind], kind

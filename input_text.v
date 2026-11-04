@@ -63,6 +63,7 @@ fn input_text_resize(mut data C.ImGuiInputTextCallbackData) i32 {
 	return 0
 }
 
+// InputTextCfg holds the options of input_text().
 @[params]
 pub struct InputTextCfg {
 pub:
@@ -87,6 +88,7 @@ pub fn input_text(label string, mut buf TextBuffer, cfg InputTextCfg) bool {
 	return C.igInputText(cstr(label), &char(buf.buf.data), uint(buf.buf.len), flags, cb, ud)
 }
 
+// InputMultilineCfg holds the options of input_text_multiline().
 @[params]
 pub struct InputMultilineCfg {
 pub:

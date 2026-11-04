@@ -2,12 +2,11 @@
 
 v-imgui is a general-purpose Dear ImGui module for V. These rules make wrappers written
 by different people (or agents working in parallel) add up to one consistent API. They
-are derived from the idiomatic layer as it is (`widgets.v`, `containers.v`, `text.v`,
-`input_text.v`, `fonts.v`, `context.v`, `types.v`). Where an existing core wrapper
-deviates from a rule below (a required argument that has a C++ default, such as
-`pop_style_color(count)` or `set_next_window_size(size, cond)`), it keeps its signature
-so that existing code still compiles; options that were missing were added as
-trailing option structs (`input_int(label, v, step: 5)`). New code follows the rules.
+are derived from the idiomatic layer (`widgets.v`, `containers.v`, `text.v`,
+`input_text.v`, `fonts.v`, `context.v`, `types.v`), and every wrapper, the core ones
+included, follows them: a C++ parameter with a default is an option
+(`pop_style_color(count: 2)`, `set_next_window_pos(pos, cond: .once, pivot: p)`,
+`drag_float(label, v, speed: 0.1)`).
 
 See [PLAN.md](PLAN.md) for the milestones and [COVERAGE.md](COVERAGE.md) for what is
 wrapped.
@@ -53,7 +52,14 @@ A wrapper is **tested** when a function in `tests/*.v` (not the generated
 `tests/gen_*` ones) calls it, directly or through `imgui.testing`. The scanner reads
 the source, it does not type-check, so call wrappers as `imgui.name(...)`,
 `imgui.Type.name(...)` or `value.method(...)`; `import imgui { name }` is not seen.
-Comments and string literals are ignored.
+Comments and string literals are ignored. A method call `value.method(...)` counts for
+the method of `value`'s type, which the scanner finds from a declaration
+(`f := imgui.TextFilter.new()`, `for f in atlas.fonts()`), a parameter (`dl
+&C.ImDrawList`), a struct field or the return type of a call
+(`imgui.window_draw_list().add_line(...)`). When it cannot find the type, the call
+counts only for a method whose name no other method of imgui, imgui.plot or
+imgui.testing has, and that is not a method of V's builtin types: `p.list.clear()` does
+not test `TextFilter.clear`. Declare such values with their type in view.
 
 ## Where code goes
 
@@ -164,9 +170,10 @@ The public overloads, all named (existing names in **bold**):
   return a plain integer for an enum or flag type.
 - Option structs: `<PascalCase of the V function>Cfg` (`DragFloat2Cfg`); for methods
   `<V type><Method>Cfg` (`DrawListAddRectCfg`). A family whose functions have the same
-  defaulted parameters shares one struct named after the family (`DragFloatNCfg` for
-  `drag_float2/3/4`). Reuse an existing struct (`WindowCfg`, `TreeCfg`, `PopupCfg`,
-  `HoveredCfg`, `ComboCfg`, `SelectableCfg`, ...) only when its fields are exactly the
+  defaulted parameters shares one struct named after the family (`DragFloatCfg` for
+  `drag_float` and `drag_float2/3/4`, `PopCfg` for `pop_style_color` and
+  `pop_style_var`). Reuse an existing struct (`WindowCfg`, `TreeCfg`, `PopupCfg`,
+  `PopupContextCfg`, `HoveredCfg`, `ComboCfg`, ...) only when its fields are exactly the
   defaulted parameters, with the same defaults.
 
 ## Parameters
@@ -179,7 +186,10 @@ The public overloads, all named (existing names in **bold**):
   Field names are the snake_case C++ parameter names without `p_`/`out_` and
   without a redundant type prefix (`v_speed` → `speed`, `v_min` → `min`). Exception:
   a `bool* p_open` that may be NULL becomes a separate `_closable` function rather
-  than an option.
+  than an option (`show_demo_window()` and `show_demo_window_closable(open)`). Never
+  pass a constant for a defaulted parameter: `IsKeyPressed(key, repeat = true)` is
+  `is_key_pressed(key, cfg IsKeyPressedCfg{repeat bool = true})`, not a call with
+  `true`.
 - **Numbers**: C `int` is `int` in V signatures (V's `int` is 64-bit here; convert with
   `i32()`, and for `int*` copy through an `i32` temporary, as `slider_int` does),
   `unsigned int` is `u32`, `float` `f32`, `double` `f64`, `ImU32` colours `u32`,
@@ -206,8 +216,9 @@ The public overloads, all named (existing names in **bold**):
   - **lifetime**: if Dear ImGui keeps the pointer after the call (ini file name, log
     file name, font names, payload type, ...), the wrapper must keep it valid: keep the
     V string referenced from V memory (Dear ImGui's heap is not scanned by V's garbage
-    collector) or copy it into Dear ImGui's heap (`C.igMemAlloc`) and free it when it
-    is replaced, and say so in the doc comment.
+    collector; `set_ini_filename` keeps a copy in a module-level map per context) or
+    copy it into Dear ImGui's heap (`C.igMemAlloc`) and free it when it is replaced,
+    and say so in the doc comment. Never leave it to the caller.
 - **Never pass a V string as a printf format.** For a printf-style function, wrap it
   with the constant format `c'%.*s'` (then the function itself is wrapped, like
   `label_text`), or wrap its unformatted equivalent and list the printf and `va_list`
@@ -249,6 +260,9 @@ Three patterns, chosen by who creates and frees the C++ object:
    `free()` (the destructor; safe to call twice), with `raw()` for raw calls. This is
    `ListClipper`:
 
+   A method that changes the object takes a `mut` receiver, one that only reads it a
+   `&T` receiver, so that an immutable value cannot be changed through it:
+
    ```v
    pub struct TextFilter {
    mut:
@@ -267,11 +281,14 @@ Three patterns, chosen by who creates and frees the C++ object:
 
 ## Doc comments
 
-Every `pub fn` has a doc comment that starts with its name and says what it does, the
-units and ranges that are not obvious, and what the return value means:
-`// drag_float2 edits two floats by dragging; returns true when a value changed.`
-Mention the Dear ImGui function when the V name is not its snake_case. Option struct
-fields have a trailing comment when the name is not enough.
+Every public declaration (`pub fn`, `pub struct`, `pub enum`, `pub type`, `pub const`)
+has a doc comment that starts with its name; `tests/repo_test.v` checks it. A function's
+says what it does, the units and ranges that are not obvious, and what the return value
+means: `// drag_float2 edits two floats by dragging; returns true when a value changed.`
+Mention the Dear ImGui function when the V name is not its snake_case. An option
+struct's says whose options it holds: `// DragFloatCfg holds the options of
+drag_float() and drag_float2/3/4().` Option struct fields have a trailing comment when
+the name is not enough.
 
 ## Raw-only functions
 
@@ -286,7 +303,6 @@ A public function may stay without a wrapper only for one of these reasons, give
 | `template` | a C++ template (`ImVector<T>`) that cimgui does not instantiate in C |
 | `owned` | constructor or destructor of a struct that only Dear ImGui creates and frees |
 | `literal` | constructor or destructor of a value type V creates as a struct literal |
-| `allocator` | replaces or calls Dear ImGui's allocator; only for C/C++ hosts |
 | `backend` | only for platform or renderer backends, which the host or C++ code provides |
 | `deprecated` | kept by Dear ImGui for old code only |
 | `other:<text>` | anything else, explained in `<text>` |
@@ -312,8 +328,18 @@ for functions that cannot or should not be called from V code.
   where its signature allows, and panics with a message otherwise. A test process
   cannot survive a panic: run the misuse in a copy of the test binary, selected by an
   environment variable that `testsuite_begin()` checks, and assert its exit code and
-  message (`tests/drawing_panics_test.v`, `tests/core_options_test.v`; for
-  `imgui.plot`, see below).
+  message (`tests/drawing_panics_test.v`, `tests/io_input_panics_test.v`,
+  `tests/trees_lists_panics_test.v`; for `imgui.plot`, see below).
+- A wrapper whose C++ function writes through a position, count or size it does not
+  check (`ImDrawList::PrimWriteVtx`, `ImGuiInputTextCallbackData::InsertChars`,
+  `ImGuiTextBuffer::resize`) checks it, so that safe V code cannot write outside a
+  buffer.
+- A string that Dear ImGui keeps after the call (see Strings) gets a test that runs
+  `gc_collect()` and allocates before it reads the string back
+  (`test_set_ini_filename_keeps_its_own_copy`).
+- Tests that need a system font get it from `testing.system_font()`, which fails
+  instead of skipping when `VIMGUI_REQUIRE_FONTS=1` (CI); prefer Dear ImGui's own fonts
+  in `build/cimgui/imgui/misc/fonts`.
 
 ## ImPlot (`imgui.plot`)
 

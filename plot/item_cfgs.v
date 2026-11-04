@@ -6,6 +6,7 @@ import imgui
 // item_flags) and adds the function's own defaulted parameters and its flags, which
 // are combined with Spec.item_flags.
 
+// PlotLineCfg holds the options of plot_line().
 @[params]
 pub struct PlotLineCfg {
 	Spec
@@ -23,6 +24,7 @@ pub:
 	flags LineFlags
 }
 
+// PlotScatterCfg holds the options of plot_scatter().
 @[params]
 pub struct PlotScatterCfg {
 	Spec
@@ -40,6 +42,7 @@ pub:
 	flags ScatterFlags
 }
 
+// PlotBubblesCfg holds the options of plot_bubbles().
 @[params]
 pub struct PlotBubblesCfg {
 	Spec
@@ -49,6 +52,7 @@ pub:
 	flags  BubblesFlags
 }
 
+// PlotBubblesXyCfg holds the options of plot_bubbles_xy().
 @[params]
 pub struct PlotBubblesXyCfg {
 	Spec
@@ -56,6 +60,7 @@ pub:
 	flags BubblesFlags
 }
 
+// PlotPolygonCfg holds the options of plot_polygon().
 @[params]
 pub struct PlotPolygonCfg {
 	Spec
@@ -63,6 +68,7 @@ pub:
 	flags PolygonFlags
 }
 
+// PlotStairsCfg holds the options of plot_stairs().
 @[params]
 pub struct PlotStairsCfg {
 	Spec
@@ -80,6 +86,7 @@ pub:
 	flags StairsFlags
 }
 
+// PlotShadedCfg holds the options of plot_shaded().
 @[params]
 pub struct PlotShadedCfg {
 	Spec
@@ -90,6 +97,7 @@ pub:
 	flags  ShadedFlags
 }
 
+// PlotShadedXyCfg holds the options of plot_shaded_xy().
 @[params]
 pub struct PlotShadedXyCfg {
 	Spec
@@ -106,6 +114,7 @@ pub:
 	flags ShadedFlags
 }
 
+// PlotBarsCfg holds the options of plot_bars().
 @[params]
 pub struct PlotBarsCfg {
 	Spec
@@ -123,6 +132,7 @@ pub:
 	flags BarsFlags
 }
 
+// PlotBarGroupsCfg holds the options of plot_bar_groups().
 @[params]
 pub struct PlotBarGroupsCfg {
 	Spec
@@ -140,6 +150,7 @@ pub:
 	flags ErrorBarsFlags
 }
 
+// PlotStemsCfg holds the options of plot_stems().
 @[params]
 pub struct PlotStemsCfg {
 	Spec
@@ -150,6 +161,7 @@ pub:
 	flags StemsFlags
 }
 
+// PlotStemsXyCfg holds the options of plot_stems_xy().
 @[params]
 pub struct PlotStemsXyCfg {
 	Spec
@@ -158,6 +170,7 @@ pub:
 	flags StemsFlags
 }
 
+// PlotInfLinesCfg holds the options of plot_inf_lines().
 @[params]
 pub struct PlotInfLinesCfg {
 	Spec
@@ -165,6 +178,7 @@ pub:
 	flags InfLinesFlags
 }
 
+// PlotPieChartCfg holds the options of plot_pie_chart().
 @[params]
 pub struct PlotPieChartCfg {
 	Spec
@@ -176,6 +190,7 @@ pub:
 	flags     PieChartFlags
 }
 
+// PlotPieChartFormatterCfg holds the options of plot_pie_chart_formatter().
 @[params]
 pub struct PlotPieChartFormatterCfg {
 	Spec
@@ -185,6 +200,7 @@ pub:
 	flags    PieChartFlags
 }
 
+// PlotHeatmapCfg holds the options of plot_heatmap().
 @[params]
 pub struct PlotHeatmapCfg {
 	Spec
@@ -199,6 +215,7 @@ pub:
 	flags      HeatmapFlags
 }
 
+// PlotHistogramCfg holds the options of plot_histogram().
 @[params]
 pub struct PlotHistogramCfg {
 	Spec
@@ -209,6 +226,7 @@ pub:
 	flags     HistogramFlags
 }
 
+// PlotHistogram2dCfg holds the options of plot_histogram_2d().
 @[params]
 pub struct PlotHistogram2dCfg {
 	Spec
@@ -227,6 +245,7 @@ pub:
 	flags DigitalFlags
 }
 
+// PlotImageCfg holds the options of plot_image().
 @[params]
 pub struct PlotImageCfg {
 	Spec
@@ -237,6 +256,7 @@ pub:
 	flags    ImageFlags
 }
 
+// PlotTextCfg holds the options of plot_text().
 @[params]
 pub struct PlotTextCfg {
 	Spec
@@ -245,6 +265,7 @@ pub:
 	flags      TextFlags
 }
 
+// PlotDummyCfg holds the options of plot_dummy().
 @[params]
 pub struct PlotDummyCfg {
 	Spec

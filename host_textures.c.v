@@ -63,6 +63,8 @@ pub enum TextureFilter {
 	nearest // blocky (pixel art)
 }
 
+// TextureCfg holds the options of create_texture(), load_texture() and
+// load_texture_from_memory().
 @[params]
 pub struct TextureCfg {
 pub:

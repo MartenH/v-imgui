@@ -15,6 +15,3 @@ ImFontGlyph_ImFontGlyph  literal
 ImFontGlyph_destroy  literal
 ImFontAtlasRect_ImFontAtlasRect  literal
 ImFontAtlasRect_destroy  literal
-
-# Redirects FreeType's allocations to C allocator callbacks.
-ImGuiFreeType_SetAllocatorFunctions  allocator

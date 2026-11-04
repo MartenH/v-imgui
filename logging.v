@@ -5,6 +5,7 @@ module imgui
 // log_to_* function, add text of your own with log_text(), close it with
 // log_finish().
 
+// LogToCfg holds the options of log_to_tty() and log_to_clipboard().
 @[params]
 pub struct LogToCfg {
 pub:
@@ -16,6 +17,7 @@ pub fn log_to_tty(cfg LogToCfg) {
 	C.igLogToTTY(i32(cfg.auto_open_depth))
 }
 
+// LogToFileCfg holds the options of log_to_file().
 @[params]
 pub struct LogToFileCfg {
 pub:

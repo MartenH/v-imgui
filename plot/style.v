@@ -213,6 +213,7 @@ pub fn sample_colormap(t f32, cfg ColormapCfg) imgui.Vec4 {
 	return imgui.Vec4.from_c(C.ImPlot_SampleColormap(t, cfg.cmap))
 }
 
+// ColormapScaleCfg holds the options of colormap_scale().
 @[params]
 pub struct ColormapScaleCfg {
 pub:
@@ -230,6 +231,7 @@ pub fn colormap_scale(label string, scale_min f64, scale_max f64, cfg ColormapSc
 		cfg.flags, cfg.cmap)
 }
 
+// ColormapSliderCfg holds the options of colormap_slider().
 @[params]
 pub struct ColormapSliderCfg {
 pub:
@@ -247,6 +249,7 @@ pub fn colormap_slider(label string, t &f32, cfg ColormapSliderCfg) (bool, imgui
 	return changed, imgui.Vec4.from_c(out)
 }
 
+// ColormapButtonCfg holds the options of colormap_button().
 @[params]
 pub struct ColormapButtonCfg {
 pub:
@@ -259,6 +262,7 @@ pub fn colormap_button(label string, cfg ColormapButtonCfg) bool {
 	return C.ImPlot_ColormapButton(cstr(label), cfg.size.c(), cfg.cmap)
 }
 
+// BustColorCacheCfg holds the options of bust_color_cache().
 @[params]
 pub struct BustColorCacheCfg {
 pub:
@@ -321,6 +325,7 @@ pub fn plot_draw_list() &C.ImDrawList {
 	return C.ImPlot_GetPlotDrawList()
 }
 
+// PushPlotClipRectCfg holds the options of push_plot_clip_rect().
 @[params]
 pub struct PushPlotClipRectCfg {
 pub:
@@ -355,6 +360,7 @@ pub fn show_input_map_selector(label string) bool {
 	return C.ImPlot_ShowInputMapSelector(cstr(label))
 }
 
+// ShowStyleEditorCfg holds the options of show_style_editor().
 @[params]
 pub struct ShowStyleEditorCfg {
 pub:

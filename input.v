@@ -72,6 +72,7 @@ pub fn mouse_clicked_count(button MouseButton) int {
 	return int(C.igGetMouseClickedCount(button))
 }
 
+// IsMouseHoveringRectCfg holds the options of is_mouse_hovering_rect().
 @[params]
 pub struct IsMouseHoveringRectCfg {
 pub:
@@ -84,6 +85,7 @@ pub fn is_mouse_hovering_rect(r_min Vec2, r_max Vec2, cfg IsMouseHoveringRectCfg
 	return C.igIsMouseHoveringRect(r_min.c(), r_max.c(), cfg.clip)
 }
 
+// IsMousePosValidCfg holds the options of is_mouse_pos_valid().
 @[params]
 pub struct IsMousePosValidCfg {
 pub:
@@ -111,6 +113,7 @@ pub fn mouse_pos_on_opening_current_popup() Vec2 {
 	return Vec2.from_c(C.igGetMousePosOnOpeningCurrentPopup())
 }
 
+// IsMouseDraggingCfg holds the options of is_mouse_dragging().
 @[params]
 pub struct IsMouseDraggingCfg {
 pub:
@@ -123,6 +126,7 @@ pub fn is_mouse_dragging(button MouseButton, cfg IsMouseDraggingCfg) bool {
 	return C.igIsMouseDragging(button, cfg.lock_threshold)
 }
 
+// MouseDragDeltaCfg holds the options of mouse_drag_delta().
 @[params]
 pub struct MouseDragDeltaCfg {
 pub:
@@ -137,6 +141,7 @@ pub fn mouse_drag_delta(cfg MouseDragDeltaCfg) Vec2 {
 	return Vec2.from_c(C.igGetMouseDragDelta(cfg.button, cfg.lock_threshold))
 }
 
+// ResetMouseDragDeltaCfg holds the options of reset_mouse_drag_delta().
 @[params]
 pub struct ResetMouseDragDeltaCfg {
 pub:

@@ -128,8 +128,8 @@ fn test_tree_node_labels_are_text() {
 			imgui.tree_pop()
 		}
 		h.record('plain')
-		p.x['text'] = imgui.calc_text_size(pct_label, 0).x
-		p.x['half'] = imgui.calc_text_size('%%%%', 0).x
+		p.x['text'] = imgui.calc_text_size(pct_label).x
+		p.x['half'] = imgui.calc_text_size('%%%%').x
 	}
 	h.frame(ui)
 	assert p.x['text'] > p.x['half']
@@ -139,7 +139,7 @@ fn test_tree_node_labels_are_text() {
 		assert h.item(name).size().x == want, name
 	}
 	// the same rule for a label without '%' (so the width rule itself is right)
-	plain := p.spacing + imgui.calc_text_size('x'.repeat(pct_label.len), 0).x +
+	plain := p.spacing + imgui.calc_text_size('x'.repeat(pct_label.len)).x +
 		2 * imgui.style().ItemSpacing.x
 	assert h.item('plain').size().x == plain
 }
@@ -380,7 +380,7 @@ fn test_list_boxes() {
 		p.box = imgui.begin_list_box('custom', size: imgui.vec2(150, 80))
 		if p.box {
 			for i in 0 .. 3 {
-				if imgui.selectable('row ${i}', p.box_sel == i) {
+				if imgui.selectable('row ${i}', selected: p.box_sel == i) {
 					p.box_sel = i
 				}
 				h.record('row ${i}')
@@ -488,7 +488,7 @@ fn multi_ui(mut sel imgui.SelectionBasicStorage, mut p MultiProbe, mut h testing
 	sel.apply_requests(ms)
 	for i in 0 .. n_items {
 		imgui.set_next_item_selection_user_data(i)
-		imgui.selectable('item ${i}', sel.contains(sel.storage_id_from_index(i)))
+		imgui.selectable('item ${i}', selected: sel.contains(sel.storage_id_from_index(i)))
 		h.record('item ${i}')
 		if imgui.is_item_toggled_selection() {
 			p.toggled << i
@@ -654,7 +654,7 @@ fn test_begin_multi_select_defaults() {
 		p.clears << ms.requests().filter(it.typ == .set_all && !it.selected).len
 		for i in 0 .. 3 {
 			imgui.set_next_item_selection_user_data(i)
-			imgui.selectable('row ${i}', false)
+			imgui.selectable('row ${i}')
 			h.record('row ${i}')
 		}
 		imgui.end_multi_select()
@@ -740,7 +740,7 @@ fn test_multi_select_external_storage() {
 		ext.apply_requests(ms)
 		for i in 0 .. n_items {
 			imgui.set_next_item_selection_user_data(i)
-			imgui.selectable('ext ${i}', data.selected[i])
+			imgui.selectable('ext ${i}', selected: data.selected[i])
 			h.record('ext ${i}')
 		}
 		ext.apply_requests(imgui.end_multi_select())
@@ -913,7 +913,7 @@ fn test_state_storage() {
 		imgui.set_state_storage(st.raw())
 		p.same = imgui.state_storage() == st.raw()
 		p.key = imgui.get_id('kept')
-		imgui.set_next_item_open(true, .once)
+		imgui.set_next_item_open(true, cond: .once)
 		if imgui.tree_node('kept') {
 			imgui.tree_pop()
 		}
@@ -998,7 +998,7 @@ fn test_text_filter() {
 	})
 	// the default label 'Filter (inc,-exc)' is drawn to the right of the field
 	assert h.item('default').size().x == h.item('no label').size().x +
-		imgui.style().ItemInnerSpacing.x + imgui.calc_text_size('Filter (inc,-exc)', 0).x
+		imgui.style().ItemInnerSpacing.x + imgui.calc_text_size('Filter (inc,-exc)').x
 }
 
 fn test_text_range() {

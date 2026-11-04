@@ -65,6 +65,7 @@ fn c_window_class(window_class ?WindowClass) &C.ImGuiWindowClass {
 	return unsafe { nil }
 }
 
+// DockSpaceCfg holds the options of dock_space().
 @[params]
 pub struct DockSpaceCfg {
 pub:
@@ -81,6 +82,7 @@ pub fn dock_space(dockspace_id u32, cfg DockSpaceCfg) u32 {
 	return C.igDockSpace(dockspace_id, cfg.size.c(), cfg.flags, c)
 }
 
+// DockSpaceOverViewportCfg holds the options of dock_space_over_viewport().
 @[params]
 pub struct DockSpaceOverViewportCfg {
 pub:
@@ -98,6 +100,7 @@ pub fn dock_space_over_viewport(cfg DockSpaceOverViewportCfg) u32 {
 	return C.igDockSpaceOverViewport(cfg.dockspace_id, cfg.viewport, cfg.flags, c)
 }
 
+// SetNextWindowDockIdCfg holds the options of set_next_window_dock_id().
 @[params]
 pub struct SetNextWindowDockIdCfg {
 pub:

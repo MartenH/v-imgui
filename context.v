@@ -16,6 +16,7 @@ pub fn check_version() bool {
 		sizeof(C.ImVec2_c), sizeof(C.ImVec4_c), sizeof(C.ImDrawVert), sizeof(u16))
 }
 
+// CreateContextCfg holds the options of create_context().
 @[params]
 pub struct CreateContextCfg {
 pub:
@@ -32,9 +33,20 @@ pub fn create_context(cfg CreateContextCfg) &C.ImGuiContext {
 	return C.igCreateContext(cfg.shared_font_atlas)
 }
 
-// destroy_context destroys `ctx` (nil: the current context).
-pub fn destroy_context(ctx &C.ImGuiContext) {
+// DestroyContextCfg holds the options of destroy_context().
+@[params]
+pub struct DestroyContextCfg {
+pub:
+	ctx &C.ImGuiContext = unsafe { nil } // the context to destroy; nil: the current one
+}
+
+// destroy_context destroys cfg.ctx, by default the current context. It saves the ini
+// file first (when there is one), and releases the file name set_ini_filename() keeps.
+pub fn destroy_context(cfg DestroyContextCfg) {
+	ctx := if cfg.ctx == unsafe { nil } { C.igGetCurrentContext() } else { cfg.ctx }
 	C.igDestroyContext(ctx)
+	mut keep := unsafe { ini_filenames }
+	keep.names.delete(voidptr(ctx))
 }
 
 // io returns the current context's ImGuiIO.
@@ -82,18 +94,44 @@ pub fn time() f64 {
 	return C.igGetTime()
 }
 
+// Theme is one of Dear ImGui's built-in colour themes, for set_theme() and AppCfg.
 pub enum Theme {
 	dark
 	light
 	classic
 }
 
-// set_theme applies one of Dear ImGui's built-in colour themes.
-pub fn set_theme(t Theme) {
+// StyleColorsCfg holds the options of set_theme() and the style_colors_* functions.
+@[params]
+pub struct StyleColorsCfg {
+pub:
+	// dst is the style that gets the colours, e.g. a Style's raw(); nil: the current
+	// context's style().
+	dst &C.ImGuiStyle = unsafe { nil }
+}
+
+// style_colors_dark sets the colours of Dear ImGui's dark theme (the default).
+pub fn style_colors_dark(cfg StyleColorsCfg) {
+	C.igStyleColorsDark(cfg.dst)
+}
+
+// style_colors_light sets the colours of Dear ImGui's light theme.
+pub fn style_colors_light(cfg StyleColorsCfg) {
+	C.igStyleColorsLight(cfg.dst)
+}
+
+// style_colors_classic sets the colours of Dear ImGui's classic theme.
+pub fn style_colors_classic(cfg StyleColorsCfg) {
+	C.igStyleColorsClassic(cfg.dst)
+}
+
+// set_theme applies one of Dear ImGui's built-in colour themes (to cfg.dst, by default
+// the current style()), with style_colors_dark/light/classic().
+pub fn set_theme(t Theme, cfg StyleColorsCfg) {
 	match t {
-		.dark { C.igStyleColorsDark(unsafe { nil }) }
-		.light { C.igStyleColorsLight(unsafe { nil }) }
-		.classic { C.igStyleColorsClassic(unsafe { nil }) }
+		.dark { style_colors_dark(cfg) }
+		.light { style_colors_light(cfg) }
+		.classic { style_colors_classic(cfg) }
 	}
 }
 
@@ -102,27 +140,68 @@ pub fn style_color(idx Col) Vec4 {
 	return Vec4.from_c(*C.igGetStyleColorVec4(idx))
 }
 
-// color_u32 returns the style colour `idx` packed as ImU32, with alpha multiplied.
-pub fn color_u32(idx Col, alpha_mul f32) u32 {
-	return C.igGetColorU32_Col(idx, alpha_mul)
+// color_u32 returns the style colour `idx` packed as ImU32, with its alpha multiplied by
+// the style's global alpha and cfg.alpha_mul.
+pub fn color_u32(idx Col, cfg ColorU32Cfg) u32 {
+	return C.igGetColorU32_Col(idx, cfg.alpha_mul)
 }
 
-// show_demo_window shows Dear ImGui's demo window (closes it by setting `open`).
-pub fn show_demo_window(open &bool) {
+// show_demo_window shows Dear ImGui's demo window.
+pub fn show_demo_window() {
+	C.igShowDemoWindow(unsafe { nil })
+}
+
+// show_demo_window_closable is show_demo_window with a close button that sets `open` to
+// false.
+pub fn show_demo_window_closable(open &bool) {
 	C.igShowDemoWindow(open)
 }
 
 // show_metrics_window shows Dear ImGui's metrics/debugger window.
-pub fn show_metrics_window(open &bool) {
+pub fn show_metrics_window() {
+	C.igShowMetricsWindow(unsafe { nil })
+}
+
+// show_metrics_window_closable is show_metrics_window with a close button that sets
+// `open` to false.
+pub fn show_metrics_window_closable(open &bool) {
 	C.igShowMetricsWindow(open)
 }
 
-// set_ini_filename sets where window positions are saved; '' disables the ini file.
-// The string must stay alive while the context uses it (literals and app-owned
-// strings do).
+// IniFilenames holds the file names set_ini_filename() gave Dear ImGui, per context.
+// Dear ImGui keeps the pointer (io().IniFilename) and its heap is not scanned by V's
+// garbage collector, so V code must hold the string for as long as the context uses it.
+struct IniFilenames {
+mut:
+	names map[voidptr]string
+}
+
+const ini_filenames = &IniFilenames{}
+
+// set_ini_filename sets the file that window positions and sizes are loaded from and
+// saved to ('' disables the ini file). The current context keeps its own copy of `path`
+// (also through V's garbage collection) until it is replaced, cleared or the context is
+// destroyed with destroy_context(), so any string will do, e.g. os.join_path(...).
 pub fn set_ini_filename(path string) {
+	ctx := voidptr(C.igGetCurrentContext())
+	mut keep := unsafe { ini_filenames }
 	mut i := io()
-	i.IniFilename = opt_cstr(path)
+	if path == '' {
+		i.IniFilename = unsafe { nil }
+		keep.names.delete(ctx)
+		return
+	}
+	// A copy: `path` may be a slice of a buffer that the caller changes later.
+	name := path.clone()
+	i.IniFilename = &char(name.str)
+	keep.names[ctx] = name
+}
+
+// ini_filename returns the file that window positions are saved to ('': none), i.e.
+// io().IniFilename.
+pub fn ini_filename() string {
+	// IniFilename is a `const char*`: the cast drops the const for vstring
+	return vstring(&char(voidptr(io().IniFilename)))
 }
 
 // NullBackend is Dear ImGui's null renderer: it accepts font textures without drawing

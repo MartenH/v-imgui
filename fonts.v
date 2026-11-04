@@ -46,45 +46,11 @@ pub fn find_font(family string) string {
 	return ''
 }
 
-@[params]
-pub struct FontCfg {
-pub:
-	size                f32 = 15 // reference size in pixels before DPI scaling
-	merge               bool // add the glyphs to the previously added font (symbols, CJK, ...)
-	glyph_min_advance_x f32  // e.g. to make merged icons monospaced
-	freetype_flags      FreeTypeLoaderFlags
-}
-
-// add_font_file loads a TTF/OTF file into the font atlas; none when it cannot be read
-// or is not a font (e.g. an empty file), and where Dear ImGui would abort: when the atlas
-// is locked (during a frame of a renderer without BackendFlags.renderer_has_textures),
-// or when cfg.merge is set but there is no font to merge into or the last font has an
-// implicit reference size (the built-in fonts added with size 0).
-pub fn add_font_file(path string, cfg FontCfg) ?&C.ImFont {
-	atlas := io().Fonts
-	// the checks of the FontAtlas methods: a locked atlas, merging into nothing, ...
-	check := FontConfig{
-		size_pixels:         cfg.size
-		merge_mode:          cfg.merge
-		glyph_min_advance_x: cfg.glyph_min_advance_x
-	}
-	if !is_font_file(path) || !check.valid(atlas, true) {
-		return none
-	}
-	fc := C.ImFontConfig_ImFontConfig()
-	defer {
-		C.ImFontConfig_destroy(fc)
-	}
-	unsafe {
-		fc.MergeMode = cfg.merge
-		fc.GlyphMinAdvanceX = cfg.glyph_min_advance_x
-		fc.FontLoaderFlags = u32(cfg.freetype_flags)
-	}
-	f := C.ImFontAtlas_AddFontFromFileTTF(atlas, cstr(path), cfg.size, fc, unsafe { nil })
-	if f == unsafe { nil } {
-		return none
-	}
-	return f
+// add_font_file loads a TTF/OTF file into the context's font atlas (io().Fonts) with
+// the options of `cfg` (e.g. `size_pixels: 15`, `merge_mode: true`); see
+// add_font_from_file_ttf for when it returns none.
+pub fn add_font_file(path string, cfg FontConfig) ?&C.ImFont {
+	return io().Fonts.add_font_from_file_ttf(path, cfg)
 }
 
 // is_font_file checks that `path` is a file that can be handed to Dear ImGui, which
@@ -94,8 +60,9 @@ fn is_font_file(path string) bool {
 	return os.is_file(path) && os.file_size(path) > 100
 }
 
-// add_font loads font family `family` (see find_font); none when it is not installed.
-pub fn add_font(family string, cfg FontCfg) ?&C.ImFont {
+// add_font_family loads font family `family` (see find_font) into the context's font
+// atlas, like add_font_file; none when it is not installed or cannot be loaded.
+pub fn add_font_family(family string, cfg FontConfig) ?&C.ImFont {
 	path := find_font(family)
 	if path == '' {
 		return none
@@ -103,22 +70,27 @@ pub fn add_font(family string, cfg FontCfg) ?&C.ImFont {
 	return add_font_file(path, cfg)
 }
 
-// add_default_font adds Dear ImGui's built-in font (no files needed). It panics when the
-// atlas is locked (during a frame of a renderer without
-// BackendFlags.renderer_has_textures), where Dear ImGui would abort; atlas methods such
-// as io().Fonts.add_font_default_vector() return none instead.
-pub fn add_default_font(size f32) &C.ImFont {
-	if io().Fonts.Locked {
-		panic('imgui: add_default_font: the font atlas is locked during a frame')
-	}
-	fc := C.ImFontConfig_ImFontConfig()
-	defer {
-		C.ImFontConfig_destroy(fc)
-	}
-	unsafe {
-		fc.SizePixels = size
-	}
-	return C.ImFontAtlas_AddFontDefault(io().Fonts, fc)
+// add_default_font adds Dear ImGui's built-in font (no files needed) to the context's
+// font atlas: io().Fonts.add_font_default(cfg).
+pub fn add_default_font(cfg FontConfig) ?&C.ImFont {
+	return io().Fonts.add_font_default(cfg)
+}
+
+// SetFreetypeAllocatorFunctionsCfg holds the options of set_freetype_allocator_functions().
+@[params]
+pub struct SetFreetypeAllocatorFunctionsCfg {
+pub:
+	user_data voidptr // passed to both functions
+}
+
+// set_freetype_allocator_functions replaces the functions FreeType allocates and frees
+// its memory with (ImGuiFreeType::SetAllocatorFunctions; default: Dear ImGui's
+// allocator, mem_alloc() and mem_free()). Like set_allocator_functions(), call it before
+// fonts are loaded with FreeType: memory allocated before is freed with the new free
+// function. The functions are top-level functions (not closures) and the setting is
+// global, for all contexts.
+pub fn set_freetype_allocator_functions(alloc_func MemAllocFunc, free_func MemFreeFunc, cfg SetFreetypeAllocatorFunctionsCfg) {
+	C.ImGuiFreeType_SetAllocatorFunctions(voidptr(alloc_func), voidptr(free_func), cfg.user_data)
 }
 
 // use_freetype makes the atlas rasterise with FreeType (hinted, crisper text) instead

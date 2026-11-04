@@ -71,7 +71,7 @@ pub fn Style.new() Style {
 
 // Style.from_current creates a copy of the current context's style().
 pub fn Style.from_current() Style {
-	s := Style.new()
+	mut s := Style.new()
 	s.save()
 	return s
 }
@@ -82,7 +82,7 @@ pub fn (s &Style) raw() &C.ImGuiStyle {
 }
 
 // save copies the current context's style() into `s`.
-pub fn (s &Style) save() {
+pub fn (mut s Style) save() {
 	unsafe {
 		*s.ptr = *C.igGetStyle()
 	}

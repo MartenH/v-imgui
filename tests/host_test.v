@@ -72,7 +72,7 @@ fn test_window_renders_frames_and_wakes_from_other_threads() {
 	t0 := time.now()
 	app.run(fn [mut seen] (mut app imgui.App) {
 		seen.frames++
-		imgui.set_next_window_size(imgui.vec2(300, 200), .first_use_ever)
+		imgui.set_next_window_size(imgui.vec2(300, 200), cond: .first_use_ever)
 		if imgui.begin('smoke') {
 			imgui.text('frame ${seen.frames}')
 			imgui.push_font(app.mono_font, 0)
@@ -84,7 +84,7 @@ fn test_window_renders_frames_and_wakes_from_other_threads() {
 			}
 		}
 		imgui.end()
-		imgui.show_demo_window(&seen.demo_open)
+		imgui.show_demo_window_closable(&seen.demo_open)
 		if seen.frames >= 10 {
 			app.close()
 		}

@@ -267,8 +267,8 @@ fn test_dock_space_and_dock_ids() {
 	}
 	mut p := &DockProbe{}
 	ui := fn [mut p] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(700, 500), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(700, 500), cond: .always)
 		imgui.begin('host', flags: .no_saved_settings)
 		p.ds = imgui.get_id('dockspace')
 		p.ds_ret = imgui.dock_space(p.ds,
@@ -290,7 +290,7 @@ fn test_dock_space_and_dock_ids() {
 		p.docked_size = imgui.window_size()
 		p.class_id = C.igGetCurrentWindow().WindowClass.ClassId
 		imgui.end()
-		imgui.set_next_window_pos(imgui.vec2(10, 420), .always, imgui.vec2(0, 0))
+		imgui.set_next_window_pos(imgui.vec2(10, 420), cond: .always)
 		imgui.begin('floating', flags: .no_saved_settings)
 		p.float_docked = imgui.is_window_docked()
 		p.float_id = imgui.window_dock_id()
@@ -417,8 +417,8 @@ fn test_dock_space_class_and_flags_reach_the_node() {
 		p.vp_class, p.vp_flags = dock_node(p.vp_ds)
 		node := C.igDockBuilderGetNode(p.vp_ds)
 		p.vp_host_bg = !node.HostWindow.ParentWindow.Flags.has(.no_background)
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(400, 300), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(400, 300), cond: .always)
 		imgui.begin('host', flags: .no_saved_settings)
 		p.ds = imgui.dock_space(imgui.get_id('empty'),
 			flags:        .no_undocking | .auto_hide_tab_bar
@@ -476,8 +476,8 @@ fn dock_with_cond(cond imgui.Cond) []bool {
 		cond: cond
 	}
 	ui := fn [mut p] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(500, 400), .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(500, 400), cond: .always)
 		imgui.begin('host', flags: .no_saved_settings)
 		p.ds = imgui.dock_space(imgui.get_id('dockspace'))
 		imgui.end()
@@ -751,13 +751,13 @@ fn test_multi_viewport_with_a_fake_platform() {
 	main_id := C.igGetMainViewport().ID
 	mut p := &ViewportProbe{}
 	ui := fn [mut p, main_id] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(20, 20), .always, imgui.vec2(0, 0))
+		imgui.set_next_window_pos(imgui.vec2(20, 20), cond: .always)
 		imgui.begin('inside', flags: .no_saved_settings)
 		p.window_vp << imgui.window_viewport().ID
 		imgui.end()
 		// Outside the main viewport (800x600): it gets a viewport of its own.
-		imgui.set_next_window_pos(imgui.vec2(1000, 100), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(200, 100), .always)
+		imgui.set_next_window_pos(imgui.vec2(1000, 100), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(200, 100), cond: .always)
 		imgui.begin('outside', flags: .no_saved_settings)
 		vp := imgui.window_viewport()
 		p.outside_vp = vp.ID
@@ -768,7 +768,7 @@ fn test_multi_viewport_with_a_fake_platform() {
 		if p.outside_vp != main_id {
 			// A window inside the main viewport's area, put into the other viewport.
 			imgui.set_next_window_viewport(p.outside_vp)
-			imgui.set_next_window_pos(imgui.vec2(1010, 110), .always, imgui.vec2(0, 0))
+			imgui.set_next_window_pos(imgui.vec2(1010, 110), cond: .always)
 			imgui.begin('guest', flags: .no_saved_settings)
 			p.guest_vp = imgui.window_viewport().ID
 			imgui.end()
@@ -844,8 +844,8 @@ fn test_dock_space_over_a_secondary_viewport() {
 	mut p := &ViewportDockProbe{}
 	ui := fn [mut p, main_id] (mut h testing.Harness) {
 		// Outside the main viewport (800x600): it gets a viewport of its own.
-		imgui.set_next_window_pos(imgui.vec2(1000, 100), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(imgui.vec2(400, 300), .always)
+		imgui.set_next_window_pos(imgui.vec2(1000, 100), cond: .always)
+		imgui.set_next_window_size(imgui.vec2(400, 300), cond: .always)
 		imgui.begin('outside', flags: .no_saved_settings | .no_docking)
 		p.outside_vp = imgui.window_viewport().ID
 		imgui.end()

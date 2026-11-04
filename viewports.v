@@ -44,6 +44,7 @@ pub fn update_platform_windows() {
 	C.igUpdatePlatformWindows()
 }
 
+// RenderPlatformWindowsDefaultCfg holds the options of render_platform_windows_default().
 @[params]
 pub struct RenderPlatformWindowsDefaultCfg {
 pub:

@@ -190,13 +190,21 @@ pub fn (mut b GuiTextBuffer) clear() {
 }
 
 // resize sets the text length to `size` bytes (cutting the text, or growing it with
-// zero bytes).
+// zero bytes). `size` must be in 0..max_i32 - 1; it panics otherwise (Dear ImGui would
+// write before the buffer).
 pub fn (mut b GuiTextBuffer) resize(size int) {
+	if size < 0 || size >= max_i32 {
+		panic('imgui.GuiTextBuffer.resize: bad size ${size}')
+	}
 	C.ImGuiTextBuffer_resize(b.ptr, i32(size))
 }
 
 // reserve makes room for `capacity` bytes (with the NUL) without changing the text.
+// `capacity` must be in 0..max_i32; it panics otherwise.
 pub fn (mut b GuiTextBuffer) reserve(capacity int) {
+	if capacity < 0 || capacity > max_i32 {
+		panic('imgui.GuiTextBuffer.reserve: bad capacity ${capacity}')
+	}
 	C.ImGuiTextBuffer_reserve(b.ptr, i32(capacity))
 }
 

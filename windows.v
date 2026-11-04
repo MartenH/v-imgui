@@ -42,6 +42,8 @@ pub fn window_height() f32 {
 // closure) and must not panic: Dear ImGui calls it from C++.
 pub type SizeCallback = fn (data &C.ImGuiSizeCallbackData)
 
+// SetNextWindowSizeConstraintsCfg holds the options of
+// set_next_window_size_constraints().
 @[params]
 pub struct SetNextWindowSizeConstraintsCfg {
 pub:
@@ -63,6 +65,7 @@ pub fn set_next_window_content_size(size Vec2) {
 	C.igSetNextWindowContentSize(size.c())
 }
 
+// SetNextWindowCollapsedCfg holds the options of set_next_window_collapsed().
 @[params]
 pub struct SetNextWindowCollapsedCfg {
 pub:

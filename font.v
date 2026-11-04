@@ -47,6 +47,7 @@ pub fn (f &C.ImFont) debug_name() string {
 	return vstring(C.ImFont_GetDebugName(f))
 }
 
+// FontFontBakedCfg holds the options of font_baked().
 @[params]
 pub struct FontFontBakedCfg {
 pub:
@@ -143,6 +144,7 @@ pub fn (f &C.ImFont) calc_word_wrap_position(size f32, text string, wrap_width f
 	return int(unsafe { &u8(p) - text.str })
 }
 
+// FontRenderCharCfg holds the options of render_char().
 @[params]
 pub struct FontRenderCharCfg {
 pub:
@@ -166,6 +168,7 @@ pub fn (f &C.ImFont) render_char(draw_list &C.ImDrawList, size f32, pos Vec2, co
 	}
 }
 
+// FontRenderTextCfg holds the options of render_text().
 @[params]
 pub struct FontRenderTextCfg {
 pub:

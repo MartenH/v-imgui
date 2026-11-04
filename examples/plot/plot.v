@@ -154,7 +154,7 @@ fn main() {
 		}
 		app.end_frame()
 	}
-	plot.destroy_context(ctx)
+	plot.destroy_context(ctx: ctx)
 	app.shutdown()
 	println('plot: rendered ${app.frames} frames')
 }

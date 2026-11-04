@@ -98,7 +98,7 @@ fn test_input_text_receives_characters() {
 	}
 	ui := fn [mut p] (mut h testing.Harness) {
 		if imgui.frame_count() <= 1 {
-			imgui.set_keyboard_focus_here(0)
+			imgui.set_keyboard_focus_here()
 		}
 		p.changed << imgui.input_text('Title', mut p.buf)
 	}
@@ -131,7 +131,7 @@ fn test_text_is_never_a_format_string() {
 		imgui.bullet_text('%n')
 		imgui.set_item_tooltip('%n')
 	})
-	size := imgui.calc_text_size('100% %s', 0)
+	size := imgui.calc_text_size('100% %s')
 	assert size.x > 0
 }
 
@@ -194,7 +194,7 @@ fn test_tables_tabs_popups_and_clipper() {
 			imgui.end_popup()
 		}
 		if imgui.begin_child('list', size: imgui.vec2(0, 100)) {
-			mut clip := imgui.ListClipper.new(items.len, 0)
+			mut clip := imgui.ListClipper.new(items.len)
 			for clip.step() {
 				for i in clip.start() .. clip.end() {
 					imgui.text(items[i])
@@ -245,12 +245,10 @@ fn test_freetype_font_and_bitfield_accessors() {
 	defer {
 		h.free()
 	}
-	path := imgui.find_font('sans-serif')
-	if path == '' {
-		eprintln('no sans-serif font installed; skipping')
-		return
-	}
-	font := imgui.add_font_file(path, size: 16) or { panic('cannot load ${path}') }
+	// Dear ImGui's own Roboto (build/cimgui): FreeType is tested without system fonts
+	path := os.join_path(os.dir(os.dir(@FILE)), 'build', 'cimgui', 'imgui', 'misc', 'fonts',
+		'Roboto-Medium.ttf')
+	font := imgui.add_font_file(path, size_pixels: 16) or { panic('cannot load ${path}') }
 	imgui.set_default_font(font)
 	mut p := &GlyphProbe{}
 	h.frame(fn [mut p] (mut h testing.Harness) {
@@ -338,7 +336,7 @@ fn click_popup_target(button imgui.MouseButton, flags imgui.PopupFlags) bool {
 	ui := fn [mut p, flags] (mut h testing.Harness) {
 		imgui.button('target', size: imgui.vec2(100, 30))
 		h.record('target')
-		open := imgui.begin_popup_context_item('ctx', flags: flags)
+		open := imgui.begin_popup_context_item(id: 'ctx', flags: flags)
 		if open {
 			imgui.text('menu')
 			imgui.end_popup()
@@ -412,8 +410,7 @@ fn test_tiny_font_files_are_rejected_not_fatal() {
 	assert imgui.add_font_file(tiny) == none
 	assert imgui.add_font_file(junk) == none
 	assert imgui.add_font_file(os.join_path(dir, 'missing.ttf')) == none
-	path := imgui.find_font('sans-serif')
-	if path != '' {
-		assert imgui.add_font_file(path) != none
-	}
+	// an installed family, found with fontconfig (find_font)
+	path := testing.system_font('sans-serif', 'add_font_file of a system font') or { return }
+	assert imgui.add_font_file(path) != none
 }

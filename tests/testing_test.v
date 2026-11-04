@@ -41,7 +41,7 @@ fn test_double_click_chord_wheel_and_drag() {
 		}
 		imgui.end_child()
 		h.record('scroll')
-		imgui.drag_float('drag', &e.dragged, 1, 0, 1000)
+		imgui.drag_float('drag', &e.dragged, max: 1000)
 		h.record('drag')
 	}
 	h.frame(ui)
@@ -104,7 +104,7 @@ fn test_without_the_test_window() {
 	}
 	mut e := &Events{}
 	h.run(2, fn [mut e] (mut h testing.Harness) {
-		imgui.set_next_window_pos(imgui.vec2(10, 20), .always, imgui.vec2(0, 0))
+		imgui.set_next_window_pos(imgui.vec2(10, 20), cond: .always)
 		if imgui.begin('own') {
 			e.frames++
 			e.scroll = imgui.window_pos().y
@@ -143,4 +143,46 @@ fn test_host_test_skip_decisions() {
 	assert testing.host_test_required()
 	// any other error is never a reason to skip
 	assert !testing.skip_on_no_display(error('no OpenGL 3 context'), 'a test')
+}
+
+const font_case_env = 'VIMGUI_TESTING_FONT_CASE'
+
+fn testsuite_begin() {
+	if os.getenv(font_case_env) == 'missing' {
+		// a copy of this binary (test_system_font_skip_decisions) with the font required
+		testing.system_font('no such font family 7c1e', 'a test') or {}
+		println('no panic')
+		exit(0)
+	}
+}
+
+// The system-font skip decisions: a missing font skips (none) unless fonts are required
+// (VIMGUI_REQUIRE_FONTS=1 or VIMGUI_REQUIRE_HOST_TEST=1, as in CI), where it panics.
+fn test_system_font_skip_decisions() {
+	saved := ['VIMGUI_REQUIRE_FONTS', 'VIMGUI_REQUIRE_HOST_TEST'].map(fn (k string) []string {
+		return [k, os.getenv(k)]
+	})
+	defer {
+		for kv in saved {
+			os.setenv(kv[0], kv[1], true)
+		}
+	}
+	os.setenv('VIMGUI_REQUIRE_FONTS', '', true)
+	os.setenv('VIMGUI_REQUIRE_HOST_TEST', '', true)
+	assert !testing.fonts_required()
+	assert testing.system_font('no such font family 7c1e', 'a test') == none
+	// a path is a family that find_font accepts as it is
+	roboto := os.join_path(os.dir(os.dir(@FILE)), 'build', 'cimgui', 'imgui', 'misc', 'fonts',
+		'Roboto-Medium.ttf')
+	assert testing.system_font(roboto, 'a test') or { '' } == roboto
+	for env in ['VIMGUI_REQUIRE_FONTS', 'VIMGUI_REQUIRE_HOST_TEST'] {
+		os.setenv(env, '1', true)
+		assert testing.fonts_required()
+		os.setenv(font_case_env, 'missing', true)
+		res := os.exec([os.executable()])
+		os.unsetenv(font_case_env)
+		os.setenv(env, '', true)
+		assert res.exit_code != 0 && !res.output.contains('no panic'), res.output
+		assert res.output.contains('VIMGUI_REQUIRE_FONTS=1 but no `no such font family 7c1e` font is installed'), res.output
+	}
 }

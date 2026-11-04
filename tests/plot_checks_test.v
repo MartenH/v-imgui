@@ -42,6 +42,13 @@ fn test_bar_groups_bounds() {
 	succeeds('bar_groups_stacked_ok')
 }
 
+fn test_subplots_checks() {
+	succeeds('subplots_ok')
+	panics('subplots_short_rows', 'begin_subplots: row_ratios has 1 entries for 2')
+	panics('subplots_short_cols', 'begin_subplots: col_ratios has 1 entries for 2')
+	panics('subplots_no_rows', 'begin_subplots needs rows > 0 and cols > 0, not 0 x 2')
+}
+
 fn test_spec_checks() {
 	panics('per_point_short', 'Spec.line_colors has 2 entries for 3 points')
 	panics('negative_stride', 'Spec.stride must be -1')

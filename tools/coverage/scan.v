@@ -1,9 +1,10 @@
 module main
 
 // A small scanner for formatted V source (`v fmt`): it finds the top-level functions
-// and, in each body, the references to C functions and to other V functions. It does
-// not type-check anything: a call `.name(` is taken to mean every method called `name`.
-// That over-approximates calls between functions, never under-approximates them.
+// and, in each body, the references to C functions and to other V functions. Within the
+// module a call `.name(` is taken to mean every method called `name`: that
+// over-approximates calls between functions, never under-approximates them. Calls made
+// by the tests are resolved by the receiver's type where it can be found (types.v).
 
 enum FnKind {
 	free   // fn name()
@@ -16,6 +17,9 @@ mut:
 	name   string // display name: button, ListClipper.step, C.ImDrawList.add_line
 	short  string // name without the type: button, step, add_line
 	typ    string // receiver or static type ('' for free functions)
+	recv   string // the receiver declaration of a method: `mut h Harness`
+	params string // the parameter list, without the parentheses
+	ret    string // the return type, as written ('' for none)
 	kind   FnKind
 	is_pub bool
 	file   string
@@ -28,6 +32,7 @@ struct Ref {
 	parts     []string
 	called    bool // followed by `(`
 	after_dot bool // preceded by `.`: a method of an expression (`f().step(`)
+	pos       int  // where the first part starts in the body
 }
 
 // strip_comments removes // and (nested) /* */ comments; string literals are kept, so
@@ -117,6 +122,7 @@ fn parse_fns(file string, src string) []VFn {
 			recv := rest[1..].all_before(')')
 			rest = rest[1..].all_after(')').trim_left(' ')
 			f.kind = .method
+			f.recv = recv
 			f.typ = recv.fields().last().trim_left('&')
 		}
 		mut n := 0
@@ -135,6 +141,7 @@ fn parse_fns(file string, src string) []VFn {
 			i++
 			continue // fn C.strlen(s &char) uint
 		}
+		f.params, f.ret = signature(rest[n..])
 		if f.kind == .free && name.contains('.') {
 			f.kind = .static
 			f.typ = name.all_before_last('.')
@@ -163,6 +170,57 @@ fn parse_fns(file string, src string) []VFn {
 		i++
 	}
 	return out
+}
+
+// signature splits what follows a function's name, `[T](a int, b T) ?T {`, into the
+// parameter list and the return type.
+fn signature(s string) (string, string) {
+	mut i := 0
+	if s.starts_with('[') {
+		i = s.index(']') or { return '', '' } + 1
+	}
+	if i >= s.len || s[i] != `(` {
+		return '', ''
+	}
+	end := matching(s, i)
+	if end < 0 {
+		return '', ''
+	}
+	return s[i + 1..end], s[end + 1..].trim_right('{}').trim_space()
+}
+
+// matching returns the index of the bracket that closes the one at `i` (`(`, `[` or
+// `{`), skipping string literals; -1 when there is none.
+fn matching(s string, i int) int {
+	mut depth := 0
+	mut j := i
+	mut quote := u8(0)
+	for j < s.len {
+		c := s[j]
+		if quote != 0 {
+			if c == `\\` {
+				j += 2
+				continue
+			}
+			if c == quote {
+				quote = 0
+			}
+			j++
+			continue
+		}
+		if c == `'` || c == `"` || c == `\`` {
+			quote = c
+		} else if c in [`(`, `[`, `{`] {
+			depth++
+		} else if c in [`)`, `]`, `}`] {
+			depth--
+			if depth == 0 {
+				return j
+			}
+		}
+		j++
+	}
+	return -1
 }
 
 fn is_ident_start(c u8) bool {
@@ -234,6 +292,7 @@ fn refs(body string) []Ref {
 		}
 		// `.name` but not `...name` (struct update)
 		after_dot := i > 0 && body[i - 1] == `.` && !(i > 1 && body[i - 2] == `.`)
+		pos := i
 		mut parts := []string{}
 		for {
 			start := i
@@ -259,6 +318,7 @@ fn refs(body string) []Ref {
 			parts:     parts
 			called:    j < body.len && body[j] == `(`
 			after_dot: after_dot
+			pos:       pos
 		}
 	}
 	return out

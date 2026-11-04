@@ -73,14 +73,24 @@ pub fn (data &C.ImGuiInputTextCallbackData) text() string {
 }
 
 // delete_chars removes `bytes_count` bytes of text at byte offset `pos`
-// (ImGuiInputTextCallbackData::DeleteChars).
+// (ImGuiInputTextCallbackData::DeleteChars). The bytes must be in the text: 0 <= pos,
+// 0 <= bytes_count and pos + bytes_count <= BufTextLen; it panics otherwise (Dear ImGui
+// would write outside the buffer).
 pub fn (data &C.ImGuiInputTextCallbackData) delete_chars(pos int, bytes_count int) {
+	if pos < 0 || bytes_count < 0 || i64(pos) + i64(bytes_count) > i64(data.BufTextLen) {
+		panic('imgui.InputTextCallbackData.delete_chars: ${bytes_count} bytes at ${pos} are not in the text (0..${data.BufTextLen})')
+	}
 	C.ImGuiInputTextCallbackData_DeleteChars(data, i32(pos), i32(bytes_count))
 }
 
-// insert_chars inserts `text` at byte offset `pos`, growing the buffer when needed
-// (ImGuiInputTextCallbackData::InsertChars).
+// insert_chars inserts `text` at byte offset `pos` (0..BufTextLen; it panics otherwise,
+// as Dear ImGui would write outside the buffer), growing the buffer when it can
+// (InputTextFlags.callback_resize, which input_text() uses); a buffer that cannot grow
+// is left unchanged when `text` does not fit (ImGuiInputTextCallbackData::InsertChars).
 pub fn (data &C.ImGuiInputTextCallbackData) insert_chars(pos int, text string) {
+	if pos < 0 || pos > int(data.BufTextLen) {
+		panic('imgui.InputTextCallbackData.insert_chars: position ${pos} is not in the text (0..${data.BufTextLen})')
+	}
 	C.ImGuiInputTextCallbackData_InsertChars(data, i32(pos), cstr(text), cend(text))
 }
 

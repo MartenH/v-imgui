@@ -5,6 +5,7 @@ module imgui
 
 // ---- tables
 
+// TableCfg holds the options of begin_table().
 @[params]
 pub struct TableCfg {
 pub:
@@ -23,6 +24,7 @@ pub fn end_table() {
 	C.igEndTable()
 }
 
+// ColumnCfg holds the options of table_setup_column().
 @[params]
 pub struct ColumnCfg {
 pub:
@@ -47,6 +49,7 @@ pub fn table_headers_row() {
 	C.igTableHeadersRow()
 }
 
+// RowCfg holds the options of table_next_row().
 @[params]
 pub struct RowCfg {
 pub:
@@ -70,6 +73,8 @@ pub fn table_set_column_index(i int) bool {
 	return C.igTableSetColumnIndex(i32(i))
 }
 
+// SortSpec is how one column sorts the table (ImGuiTableColumnSortSpecs), as
+// table_sort_specs() returns it.
 pub struct SortSpec {
 pub:
 	column_index int
@@ -105,6 +110,7 @@ pub fn table_sort_specs() ?[]SortSpec {
 
 // ---- tab bars
 
+// TabBarCfg holds the options of begin_tab_bar().
 @[params]
 pub struct TabBarCfg {
 pub:
@@ -122,6 +128,8 @@ pub fn end_tab_bar() {
 	C.igEndTabBar()
 }
 
+// TabItemCfg holds the options of begin_tab_item(), begin_tab_item_closable() and
+// tab_item_button().
 @[params]
 pub struct TabItemCfg {
 pub:
@@ -152,11 +160,11 @@ pub fn tab_item_button(label string, cfg TabItemCfg) bool {
 
 // ---- popups
 
+// PopupCfg holds the options of open_popup(), open_popup_id() and is_popup_open() (the
+// begin_popup_context_* functions take a PopupContextCfg).
 @[params]
 pub struct PopupCfg {
 pub:
-	// For begin_popup_context_*(), the mouse button is a value, not a set of bits: pass
-	// one of popup_flags_mouse_button_left / _right / _middle (none: right).
 	flags PopupFlags
 }
 
@@ -181,17 +189,19 @@ pub fn begin_popup_modal_closable(name string, open &bool, cfg WindowCfg) bool {
 	return C.igBeginPopupModal(cstr(name), open, cfg.flags)
 }
 
-// begin_popup_context_item opens on a right-click of the last item ('' id: the item's);
-// another button with e.g. `flags: imgui.popup_flags_mouse_button_left`.
-pub fn begin_popup_context_item(id string, cfg PopupCfg) bool {
+// begin_popup_context_item opens and begins popup cfg.id ('': the last item's id) on a
+// right-click of the last item (another button with e.g.
+// `flags: imgui.popup_flags_mouse_button_left`); call end_popup() when it returns true.
+pub fn begin_popup_context_item(cfg PopupContextCfg) bool {
 	// Dear ImGui treats no mouse button as the right button.
-	return C.igBeginPopupContextItem(opt_cstr(id), cfg.flags)
+	return C.igBeginPopupContextItem(opt_cstr(cfg.id), cfg.flags)
 }
 
-// begin_popup_context_window opens on a right-click in the current window (see
-// begin_popup_context_item for other buttons).
-pub fn begin_popup_context_window(id string, cfg PopupCfg) bool {
-	return C.igBeginPopupContextWindow(opt_cstr(id), cfg.flags)
+// begin_popup_context_window opens and begins popup cfg.id (default 'window_context') on
+// a right-click in the current window (see begin_popup_context_item for other buttons);
+// call end_popup() when it returns true.
+pub fn begin_popup_context_window(cfg PopupContextCfg) bool {
+	return C.igBeginPopupContextWindow(opt_cstr(cfg.id), cfg.flags)
 }
 
 // end_popup ends a popup; call it only when its begin_popup*() returned true.
@@ -237,10 +247,17 @@ pub fn end_menu_bar() {
 	C.igEndMenuBar()
 }
 
-// begin_menu adds menu `label` to a menu bar or menu, greyed out when not `enabled`;
-// returns true while it is open, then add items and call end_menu().
-pub fn begin_menu(label string, enabled bool) bool {
-	return C.igBeginMenu(cstr(label), enabled)
+// BeginMenuCfg holds the options of begin_menu().
+@[params]
+pub struct BeginMenuCfg {
+pub:
+	enabled bool = true // false: greyed out, it cannot be opened
+}
+
+// begin_menu adds menu `label` to a menu bar or menu; returns true while it is open,
+// then add items and call end_menu().
+pub fn begin_menu(label string, cfg BeginMenuCfg) bool {
+	return C.igBeginMenu(cstr(label), cfg.enabled)
 }
 
 // end_menu ends a menu; call it only when begin_menu() returned true.
@@ -248,6 +265,7 @@ pub fn end_menu() {
 	C.igEndMenu()
 }
 
+// MenuItemCfg holds the options of menu_item() and menu_item_toggle().
 @[params]
 pub struct MenuItemCfg {
 pub:

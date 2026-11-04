@@ -9,31 +9,33 @@ module imgui
 
 // ---- float
 
+// SliderFloatCfg holds the options of slider_float() and slider_float2/3/4().
 @[params]
-pub struct SliderFloatNCfg {
+pub struct SliderFloatCfg {
 pub:
 	format string = '%.3f'
 	flags  SliderFlags
 }
 
 // slider_float2 edits two floats in [`min`, `max`]; returns true when a value changed.
-pub fn slider_float2(label string, v &[2]f32, min f32, max f32, cfg SliderFloatNCfg) bool {
+pub fn slider_float2(label string, v &[2]f32, min f32, max f32, cfg SliderFloatCfg) bool {
 	return C.igSliderFloat2(cstr(label), unsafe { &f32(v) }, min, max, cstr(cfg.format),
 		cfg.flags)
 }
 
 // slider_float3 edits three floats in [`min`, `max`]; returns true when a value changed.
-pub fn slider_float3(label string, v &[3]f32, min f32, max f32, cfg SliderFloatNCfg) bool {
+pub fn slider_float3(label string, v &[3]f32, min f32, max f32, cfg SliderFloatCfg) bool {
 	return C.igSliderFloat3(cstr(label), unsafe { &f32(v) }, min, max, cstr(cfg.format),
 		cfg.flags)
 }
 
 // slider_float4 edits four floats in [`min`, `max`]; returns true when a value changed.
-pub fn slider_float4(label string, v &[4]f32, min f32, max f32, cfg SliderFloatNCfg) bool {
+pub fn slider_float4(label string, v &[4]f32, min f32, max f32, cfg SliderFloatCfg) bool {
 	return C.igSliderFloat4(cstr(label), unsafe { &f32(v) }, min, max, cstr(cfg.format),
 		cfg.flags)
 }
 
+// SliderAngleCfg holds the options of slider_angle().
 @[params]
 pub struct SliderAngleCfg {
 pub:
@@ -52,15 +54,16 @@ pub fn slider_angle(label string, v_rad &f32, cfg SliderAngleCfg) bool {
 
 // ---- int
 
+// SliderIntCfg holds the options of slider_int() and slider_int2/3/4().
 @[params]
-pub struct SliderIntNCfg {
+pub struct SliderIntCfg {
 pub:
 	format string = '%d'
 	flags  SliderFlags
 }
 
 // slider_int2 edits two ints in [`min`, `max`]; returns true when a value changed.
-pub fn slider_int2(label string, v &[2]int, min int, max int, cfg SliderIntNCfg) bool {
+pub fn slider_int2(label string, v &[2]int, min int, max int, cfg SliderIntCfg) bool {
 	p := unsafe { &int(v) }
 	mut x := ints_in(p, 2)
 	changed := C.igSliderInt2(cstr(label), &x[0], i32(min), i32(max), cstr(cfg.format),
@@ -70,7 +73,7 @@ pub fn slider_int2(label string, v &[2]int, min int, max int, cfg SliderIntNCfg)
 }
 
 // slider_int3 edits three ints in [`min`, `max`]; returns true when a value changed.
-pub fn slider_int3(label string, v &[3]int, min int, max int, cfg SliderIntNCfg) bool {
+pub fn slider_int3(label string, v &[3]int, min int, max int, cfg SliderIntCfg) bool {
 	p := unsafe { &int(v) }
 	mut x := ints_in(p, 3)
 	changed := C.igSliderInt3(cstr(label), &x[0], i32(min), i32(max), cstr(cfg.format),
@@ -80,7 +83,7 @@ pub fn slider_int3(label string, v &[3]int, min int, max int, cfg SliderIntNCfg)
 }
 
 // slider_int4 edits four ints in [`min`, `max`]; returns true when a value changed.
-pub fn slider_int4(label string, v &[4]int, min int, max int, cfg SliderIntNCfg) bool {
+pub fn slider_int4(label string, v &[4]int, min int, max int, cfg SliderIntCfg) bool {
 	p := unsafe { &int(v) }
 	mut x := ints_in(p, 4)
 	changed := C.igSliderInt4(cstr(label), &x[0], i32(min), i32(max), cstr(cfg.format),
@@ -91,6 +94,8 @@ pub fn slider_int4(label string, v &[4]int, min int, max int, cfg SliderIntNCfg)
 
 // ---- any number type
 
+// SliderScalarCfg holds the options of slider_scalar(), slider_scalar_n() and
+// v_slider_scalar().
 @[params]
 pub struct SliderScalarCfg {
 pub:
@@ -121,6 +126,7 @@ pub fn slider_scalar_n[T](label string, mut v []T, min T, max T, cfg SliderScala
 
 // ---- vertical
 
+// VSliderFloatCfg holds the options of v_slider_float().
 @[params]
 pub struct VSliderFloatCfg {
 pub:
@@ -134,6 +140,7 @@ pub fn v_slider_float(label string, size Vec2, v &f32, min f32, max f32, cfg VSl
 	return C.igVSliderFloat(cstr(label), size.c(), v, min, max, cstr(cfg.format), cfg.flags)
 }
 
+// VSliderIntCfg holds the options of v_slider_int().
 @[params]
 pub struct VSliderIntCfg {
 pub:

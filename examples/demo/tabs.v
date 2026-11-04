@@ -148,7 +148,7 @@ fn (mut w Widgets) colors() {
 	imgui.show_style_selector('theme')
 	imgui.push_style_color_u32(.text, imgui.rgba(255, 180, 0, 255).u32())
 	imgui.text('this text uses Col.${imgui.style_color_name(.text)} pushed as a u32')
-	imgui.pop_style_color(1)
+	imgui.pop_style_color()
 }
 
 fn (mut w Widgets) trees_lists() {
@@ -172,7 +172,7 @@ fn (mut w Widgets) trees_lists() {
 		w.selection.apply_requests(ms)
 		for i, f in fruits {
 			imgui.set_next_item_selection_user_data(i)
-			imgui.selectable(f, w.selection.contains(u32(i)))
+			imgui.selectable(f, selected: w.selection.contains(u32(i)))
 		}
 		w.selection.apply_requests(imgui.end_multi_select())
 	}
@@ -318,10 +318,9 @@ fn (mut s InputState) tab() {
 // ---- fonts
 
 fn fonts_tab() {
-	atlas := imgui.io().Fonts
-	imgui.text('${atlas.Fonts.Size} fonts in the atlas:')
-	for i in 0 .. int(atlas.Fonts.Size) {
-		f := unsafe { atlas.Fonts.Data[i] }
+	fonts := imgui.io().Fonts.fonts()
+	imgui.text('${fonts.len} fonts in the atlas:')
+	for f in fonts {
 		imgui.bullet_text(f.debug_name())
 	}
 	imgui.show_font_selector('font')
@@ -336,7 +335,7 @@ fn fonts_tab() {
 fn (mut dd DragDrop) list(id string, mut items []string, mut other []string) {
 	if imgui.begin_child(id, size: imgui.vec2(200, 160), child_flags: .borders) {
 		for i, name in items {
-			imgui.selectable(name, false)
+			imgui.selectable(name)
 			if imgui.begin_drag_drop_source() {
 				imgui.set_drag_drop_payload_value('DEMO_ITEM_${id}', i)
 				imgui.text('moving ${name}')

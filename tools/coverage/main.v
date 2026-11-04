@@ -70,6 +70,7 @@ fn read_inputs(root string) !Inputs {
 		api:           api
 		module_files:  read_v_files(root, '', is_module_file)!
 		plot_files:    read_v_files(root, 'plot', is_module_file)!
+		struct_files:  struct_files(root)!
 		test_files:    read_v_files(root, 'tests', fn (name string, src string) bool {
 			return !src.starts_with('// Code generated')
 		})!
@@ -81,6 +82,19 @@ fn read_inputs(root string) !Inputs {
 		pin:           pin_text(root)
 		plot_pin:      plot_pin_text(root)
 	}
+}
+
+// struct_files returns the generated struct and C function declarations of both
+// modules.
+fn struct_files(root string) !map[string]string {
+	mut out := map[string]string{}
+	for path in ['gen_structs.c.v', 'gen_funcs.c.v', 'plot/gen_structs.c.v', 'plot/gen_funcs.c.v'] {
+		full := os.join_path(root, path)
+		if os.exists(full) {
+			out[path] = os.read_file(full)!
+		}
+	}
+	return out
 }
 
 fn read_v_files(root string, dir string, keep fn (name string, src string) bool) !map[string]string {

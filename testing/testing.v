@@ -29,6 +29,7 @@ import imgui
 // called inside a window that covers the display.
 pub type UiFn = fn (mut h Harness)
 
+// HarnessCfg holds the options of Harness.new().
 @[params]
 pub struct HarnessCfg {
 pub:
@@ -140,7 +141,7 @@ pub fn (mut h Harness) free() {
 	}
 	imgui.set_current_context(h.ctx)
 	h.nb.shutdown()
-	imgui.destroy_context(h.ctx)
+	imgui.destroy_context(ctx: h.ctx)
 	h.ctx = unsafe { nil }
 }
 
@@ -158,8 +159,8 @@ pub fn (mut h Harness) frame(ui UiFn) {
 		} else {
 			h.cfg.display_size
 		}
-		imgui.set_next_window_pos(imgui.vec2(0, 0), .always, imgui.vec2(0, 0))
-		imgui.set_next_window_size(size, .always)
+		imgui.set_next_window_pos(imgui.vec2(0, 0), cond: .always)
+		imgui.set_next_window_size(size, cond: .always)
 		imgui.begin(h.cfg.window_name, flags: h.cfg.window_flags)
 		ui(mut h)
 		imgui.end()
@@ -274,6 +275,7 @@ pub fn (mut h Harness) input_chars(s string) {
 
 // ---- interactions: queue input and run the frames it takes
 
+// ClickCfg holds the options of click(), click_item() and double_click().
 @[params]
 pub struct ClickCfg {
 pub:
@@ -305,6 +307,7 @@ pub fn (mut h Harness) double_click(pos imgui.Vec2, ui UiFn, cfg ClickCfg) {
 	h.frame(ui)
 }
 
+// DragCfg holds the options of drag().
 @[params]
 pub struct DragCfg {
 pub:

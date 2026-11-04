@@ -57,16 +57,30 @@ pub fn text_link(label string) bool {
 	return C.igTextLink(cstr(label))
 }
 
-// text_link_open_url draws a link that opens `url` (default: `label`) in the browser
-// through the platform backend (GLFW: xdg-open on Linux).
-pub fn text_link_open_url(label string, url string) bool {
-	return C.igTextLinkOpenURL(cstr(label), opt_cstr(url))
+// TextLinkOpenUrlCfg holds the options of text_link_open_url().
+@[params]
+pub struct TextLinkOpenUrlCfg {
+pub:
+	url string // '': `label`
 }
 
-// push_text_wrap_pos makes following text wrap at local x `wrap_x` (0: window edge,
-// <0: no wrapping). Pair with pop_text_wrap_pos().
-pub fn push_text_wrap_pos(wrap_x f32) {
-	C.igPushTextWrapPos(wrap_x)
+// text_link_open_url draws a link that opens cfg.url (default: `label`) in the browser
+// through the platform backend (GLFW: xdg-open on Linux); returns true when clicked.
+pub fn text_link_open_url(label string, cfg TextLinkOpenUrlCfg) bool {
+	return C.igTextLinkOpenURL(cstr(label), opt_cstr(cfg.url))
+}
+
+// PushTextWrapPosCfg holds the options of push_text_wrap_pos().
+@[params]
+pub struct PushTextWrapPosCfg {
+pub:
+	wrap_local_pos_x f32 // local x to wrap at; 0: the window edge, < 0: no wrapping
+}
+
+// push_text_wrap_pos makes following text wrap at local x cfg.wrap_local_pos_x (default:
+// the window edge). Pair with pop_text_wrap_pos().
+pub fn push_text_wrap_pos(cfg PushTextWrapPosCfg) {
+	C.igPushTextWrapPos(cfg.wrap_local_pos_x)
 }
 
 // pop_text_wrap_pos undoes the last push_text_wrap_pos().
@@ -74,13 +88,18 @@ pub fn pop_text_wrap_pos() {
 	C.igPopTextWrapPos()
 }
 
-// calc_text_size measures `s` in the current font; wrap_width > 0 wraps it.
-pub fn calc_text_size(s string, wrap_width f32) Vec2 {
-	return Vec2.from_c(C.igCalcTextSize(cstr(s), cend(s), false, if wrap_width > 0 {
-		wrap_width
-	} else {
-		-1
-	}))
+// CalcTextSizeCfg holds the options of calc_text_size().
+@[params]
+pub struct CalcTextSizeCfg {
+pub:
+	hide_text_after_double_hash bool // measure only the part before '##', as a label is drawn
+	wrap_width                  f32 = -1 // > 0: wrap at this width; otherwise no wrapping
+}
+
+// calc_text_size measures `s` in the current font.
+pub fn calc_text_size(s string, cfg CalcTextSizeCfg) Vec2 {
+	return Vec2.from_c(C.igCalcTextSize(cstr(s), cend(s), cfg.hide_text_after_double_hash,
+		if cfg.wrap_width > 0 { cfg.wrap_width } else { -1 }))
 }
 
 // text_line_height is the height of one line of text in the current font.

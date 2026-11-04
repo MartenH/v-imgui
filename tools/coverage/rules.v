@@ -30,7 +30,6 @@ const reason_help = {
 	'template':   'template      a C++ template (ImVector<T>) that cimgui does not instantiate in C'
 	'owned':      'owned         constructor or destructor of a struct that only Dear ImGui creates and frees (ImGuiIO, ImFont, ...)'
 	'literal':    'literal       constructor or destructor of a value type V creates as a struct literal (Vec2{...})'
-	'allocator':  "allocator     replaces or calls Dear ImGui's allocator; only for C/C++ hosts"
 	'backend':    'backend       only for platform or renderer backends, which the host or C++ code provides'
 	'deprecated': 'deprecated    kept by Dear ImGui for old code only'
 	'other':      'other:<text>  anything else, explained in <text>'

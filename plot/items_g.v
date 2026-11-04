@@ -1,5 +1,7 @@
 module plot
 
+import imgui
+
 // Plot items from getter callbacks, images, text and legend-only entries.
 //
 // The plot_*_g functions take a Getter (a top-level V function, not a closure) that
@@ -45,14 +47,11 @@ pub fn plot_digital_g(label_id string, getter Getter, data voidptr, count int, c
 		u32(cfg.flags)))
 }
 
-// plot_image draws texture `tex_id` (an ImTextureID: an OpenGL texture name with the
-// host) between the plot coordinates bounds_min and bounds_max (y up).
-pub fn plot_image(label_id string, tex_id u64, bounds_min Point, bounds_max Point, cfg PlotImageCfg) {
-	tex := C.ImTextureRef_c{
-		_TexData: unsafe { nil }
-		_TexID:   tex_id
-	}
-	C.ImPlot_PlotImage(cstr(label_id), tex, bounds_min.c(), bounds_max.c(), cfg.uv0.c(),
+// plot_image draws texture `tex` (as for imgui.image(): a renderer texture id, e.g.
+// `imgui.texture_ref(id)` or a host Texture's ref(), or a texture Dear ImGui manages)
+// between the plot coordinates bounds_min and bounds_max (y up).
+pub fn plot_image(label_id string, tex imgui.TextureRef, bounds_min Point, bounds_max Point, cfg PlotImageCfg) {
+	C.ImPlot_PlotImage(cstr(label_id), tex.c(), bounds_min.c(), bounds_max.c(), cfg.uv0.c(),
 		cfg.uv1.c(), cfg.tint_col.c(), cfg.item_spec(0, u32(cfg.flags)))
 }
 

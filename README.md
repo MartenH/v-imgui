@@ -38,7 +38,7 @@ for the binding conventions.
 Raw-only means: printf-style and `va_list` variants (a V string is never a format;
 the unformatted wrapper does the same), overloads that another wrapper covers,
 `ImVector<T>` templates, constructors and destructors of types that Dear ImGui owns or
-that V writes as struct literals, allocator and backend hooks, and a few internal
+that V writes as struct literals, backend hooks, and a few internal
 helpers; each with its reason in `coverage/raw_only/`.
 
 ## Supported V versions
@@ -345,7 +345,8 @@ fn charts(xs []f64, ys []f64, counts []i32) {
   bubbles, shaded (`plot_shaded_between` for two lines), error bars, polygons,
   infinite lines, pie charts, heatmaps, histograms (`plot_histogram`,
   `plot_histogram_2d`) and digital signals. `plot_*_g` take a `plot.Getter` callback,
-  `plot_image`, `plot_text` and `plot_dummy` complete the set.
+  `plot_image` (an `imgui.TextureRef`, as `imgui.image` takes), `plot_text` and
+  `plot_dummy` complete the set.
 - **Style and data layout** are ImPlot's `ImPlotSpec`, the V struct `plot.Spec`, which
   every item's option struct embeds: `line_color`, `fill_color`, `marker`,
   `marker_size`, per-point colour and size arrays, `offset`, `stride` (bytes) and
@@ -353,7 +354,9 @@ fn charts(xs []f64, ys []f64, counts []i32) {
   number of points is the length of the shortest slice, and with a stride it is
   limited so that ImPlot never reads past a slice.
 - **Setup and tools**: `setup_axis*`, `setup_axes*`, `setup_legend`, the `set_next_*`
-  functions, subplots and aligned plots, drag tools that update `&f64` values and
+  functions, subplots (`begin_subplots`, and `begin_subplots_ratios` with in-out row
+  and column ratio arrays that ImPlot updates when the user resizes the grid) and
+  aligned plots, drag tools that update `&f64` values and
   return what the user did (`drag_point`, `drag_line_x`/`_y`, `drag_rect`),
   annotations and axis tags (`annotation_text`, `tag_x_text`: drawn as given),
   conversions (`plot_to_pixels`, `pixels_to_plot`), queries (`plot_limits`,
@@ -407,11 +410,18 @@ imgui.checkbox('Draft', &draft)                           // &bool out-parameter
 if imgui.shortcut(imgui.chord(.mod_ctrl, .enter)) { ... } // Ctrl+Enter
 ```
 
+Every C++ parameter with a default is such an option, with the same default:
+`imgui.pop_style_color(count: 2)`, `imgui.set_next_window_pos(pos, cond: .first_use_ever,
+pivot: imgui.vec2(0.5, 0.5))`, `imgui.drag_float('x', &x, speed: 0.1)`,
+`imgui.is_key_pressed(.enter, repeat: false)`. A `bool* p_open` that may be NULL is a
+`_closable` variant instead: `imgui.show_demo_window()` and
+`imgui.show_demo_window_closable(&open)`.
+
 Struct types follow three patterns ([CONTRIBUTING.md](CONTRIBUTING.md#struct-types)):
 objects that Dear ImGui owns get methods on the C type
 (`imgui.window_draw_list().add_line(...)`, `imgui.io().add_key_event(...)`), objects
 that V code creates are V structs with `T.new()`, `free()` and `raw()`
-(`imgui.TextFilter.new()`, `imgui.ListClipper.new(n, 0)`), and value types are V structs
+(`imgui.TextFilter.new()`, `imgui.ListClipper.new(n)`), and value types are V structs
 (`Vec2`, `Vec4`, `TextureRef`, `WindowClass`).
 
 The API by area (the groups of [COVERAGE.md](COVERAGE.md); function by function there):
@@ -461,7 +471,9 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
     `imgui.push_font(app.mono_font, 0)`.
   - Without any font file, Dear ImGui's built-in font is used. A font file that cannot
     be loaded (missing, empty, not a font) falls back the same way.
-  - To load more fonts, use `imgui.add_font('Noto Sans', size: 15)`.
+  - To load more fonts, use `imgui.add_font_family('Noto Sans', size_pixels: 15)` (an
+    installed family) or `imgui.add_font_file(path, size_pixels: 15)`; both take a
+    `FontConfig`, as the font atlas methods do.
 - **Textures.** `app.create_texture(pixels, w, h)`, `app.load_texture(path)` (PNG,
   JPEG, ... through stb_image) and `app.update_texture` make OpenGL textures;
   `tex.ref()` is the `TextureRef` for `imgui.image`, `image_button` and draw lists.
@@ -552,6 +564,15 @@ fn test_my_window() {
 With `VIMGUI_REQUIRE_HOST_TEST=1` (for CI) both panic instead of skipping, so a test
 cannot pass without having run.
 
+A test that needs an installed font family gets its file from
+`testing.system_font(family, what)`, which returns none (and says that `what` is
+skipped) when the family is not installed, and panics instead with
+`VIMGUI_REQUIRE_FONTS=1` or `VIMGUI_REQUIRE_HOST_TEST=1`:
+
+```v
+path := testing.system_font('sans-serif', 'my font test') or { return }
+```
+
 ## Tests
 
 `make test` runs:
@@ -626,7 +647,8 @@ cannot pass without having run.
     with garbage first
   - a context popup opens on the requested mouse button only
   - internal dock node flags combine with public ones
-  - FreeType fonts load, and empty or tiny font files are rejected instead of aborting
+  - FreeType fonts load (Dear ImGui's own fonts from the cimgui checkout, so no system
+    font is needed), and empty or tiny font files are rejected instead of aborting
 - `tests/host_test.v` opens a real window and renders frames. The frames only come
   quickly if `wake()` from a worker thread works; the worker keeps calling `wake()`
   through the shutdown. It also checks that the window size is scaled once. It is
@@ -638,7 +660,8 @@ cannot pass without having run.
 
 ### CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on Ubuntu (`ubuntu-latest`)
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on Ubuntu 24.04 (`ubuntu-24.04`,
+pinned rather than `ubuntu-latest`, so that a new runner image cannot change the build)
 for each [supported V version](#supported-v-versions), on every push and pull request
 and weekly (so that a V master change that breaks v-imgui shows up):
 
@@ -649,7 +672,8 @@ and weekly (so that a V master change that breaks v-imgui shows up):
    committed binding and COVERAGE.md must be what the tools produce;
 4. `make fmt-check`;
 5. `make test` under `xvfb-run` with Mesa's llvmpipe (software OpenGL 4.5) and
-   `VIMGUI_REQUIRE_HOST_TEST=1`, so the host tests really run;
+   `VIMGUI_REQUIRE_HOST_TEST=1` and `VIMGUI_REQUIRE_FONTS=1`, so the host tests and the
+   tests that need a system font really run;
 6. `make examples`, and runs each example for a few frames under xvfb
    (`VIMGUI_MAX_FRAMES`), the demo also through every tab (`VIMGUI_DEMO_TOUR=1`).
 

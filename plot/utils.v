@@ -97,6 +97,7 @@ pub fn cancel_plot_selection() {
 	C.ImPlot_CancelPlotSelection()
 }
 
+// HideNextItemCfg holds the options of hide_next_item().
 @[params]
 pub struct HideNextItemCfg {
 pub:
@@ -111,6 +112,7 @@ pub fn hide_next_item(cfg HideNextItemCfg) {
 
 // ---- legend
 
+// BeginLegendPopupCfg holds the options of begin_legend_popup().
 @[params]
 pub struct BeginLegendPopupCfg {
 pub:

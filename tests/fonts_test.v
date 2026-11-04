@@ -340,9 +340,9 @@ fn test_fonts_from_memory_compressed_and_base85() {
 		} {
 			imgui.push_font(font, 20)
 			assert imgui.font() == font
-			f.sizes[name] = imgui.calc_text_size('Hello World', 0)
-			f.sizes[name + ' iii'] = imgui.calc_text_size('iiiiii', 0)
-			f.sizes[name + ' WWW'] = imgui.calc_text_size('WWWWWW', 0)
+			f.sizes[name] = imgui.calc_text_size('Hello World')
+			f.sizes[name + ' iii'] = imgui.calc_text_size('iiiiii')
+			f.sizes[name + ' WWW'] = imgui.calc_text_size('WWWWWW')
 			imgui.text('Hello World')
 			imgui.pop_font()
 		}
@@ -588,7 +588,7 @@ fn test_font_and_baked_queries() {
 		hello, n := f.calc_text_size_a(30, math.max_f32, 0, 'Hello')
 		assert n == 5
 		imgui.push_font(f, 30)
-		assert hello == imgui.calc_text_size('Hello', 0)
+		assert hello == imgui.calc_text_size('Hello')
 		imgui.pop_font()
 		assert hello.y == 30
 		long := 'Hello wide world of words'
@@ -892,7 +892,7 @@ fn test_remove_clear_and_compact() {
 		imgui.text('current font')
 		if p.font != unsafe { nil } {
 			imgui.push_font(p.font, 0)
-			p.sizes << imgui.calc_text_size('Hello', 0)
+			p.sizes << imgui.calc_text_size('Hello')
 			for s in [10, 20, 30, 40, 50] {
 				imgui.push_font(p.font, s)
 				imgui.text('Hello')
@@ -1276,4 +1276,107 @@ fn test_locked_atlas() {
 	h.frame(fn [mut p] (mut h testing.Harness) {
 		assert (p.unused.font_baked(20) or { panic('unlocked') }).Size == 20
 	})
+}
+
+fn test_add_font_from_file_ttf_and_fonts_of_a_v_atlas() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	// an atlas created by V code loads files too, with the same FontConfig options
+	mut a := imgui.FontAtlas.new()
+	defer {
+		a.free()
+	}
+	atlas := a.raw()
+	assert atlas.fonts().len == 0
+	path := os.join_path(fonts_dir, 'Cousine-Regular.ttf')
+	cousine := atlas.add_font_from_file_ttf(path, size_pixels: 18, name: 'from file') or {
+		panic('Cousine')
+	}
+	assert cousine.LegacySize == 18
+	assert cousine.debug_name() == 'from file'
+	// merged into the last font: no new font
+	merged := atlas.add_font_from_file_ttf(os.join_path(fonts_dir, 'Karla-Regular.ttf'),
+		merge_mode: true
+	) or { panic('merge') }
+	assert merged == cousine
+	def := atlas.add_font_default() or { panic('default') }
+	assert atlas.fonts() == [cousine, def]
+	// what Dear ImGui would abort on is none
+	assert atlas.add_font_from_file_ttf(os.join_path(fonts_dir, 'missing.ttf')) == none
+	assert atlas.add_font_from_file_ttf(path, glyph_offset: imgui.vec2(0, 1)) == none
+	assert atlas.add_font_from_file_ttf(path, rasterizer_density: 0) == none
+	assert atlas.fonts().len == 2
+	// the context's atlas: add_font_file is add_font_from_file_ttf on io().Fonts
+	ctx_atlas := imgui.io().Fonts
+	before := ctx_atlas.fonts()
+	f := imgui.add_font_file(path, size_pixels: 21) or { panic('ctx Cousine') }
+	assert ctx_atlas.fonts() == arrays_concat(before, f)
+	assert f.LegacySize == 21
+	assert atlas.fonts().len == 2
+	assert atlas.remove_font(def)
+	assert atlas.fonts() == [cousine]
+}
+
+fn arrays_concat(a []&C.ImFont, f &C.ImFont) []&C.ImFont {
+	mut out := a.clone()
+	out << f
+	return out
+}
+
+// FtAllocs counts what FreeType allocates through set_freetype_allocator_functions.
+struct FtAllocs {
+mut:
+	allocs int
+	frees  int
+}
+
+fn ft_alloc(sz uint, user_data voidptr) voidptr {
+	mut c := unsafe { &FtAllocs(user_data) }
+	c.allocs++
+	return imgui.mem_alloc(sz)
+}
+
+fn ft_free(ptr voidptr, user_data voidptr) {
+	if ptr != unsafe { nil } {
+		mut c := unsafe { &FtAllocs(user_data) }
+		c.frees++
+	}
+	imgui.mem_free(ptr)
+}
+
+// ft_alloc_default and ft_free_default do what FreeType's default functions do (Dear
+// ImGui's allocator), to restore the default: there is no getter.
+fn ft_alloc_default(sz uint, _ voidptr) voidptr {
+	return imgui.mem_alloc(sz)
+}
+
+fn ft_free_default(ptr voidptr, _ voidptr) {
+	imgui.mem_free(ptr)
+}
+
+fn test_set_freetype_allocator_functions() {
+	mut c := &FtAllocs{}
+	// the allocator is global: set it before FreeType loads anything (the harness's
+	// atlas creates its FreeType library when use_freetype() is called)
+	imgui.set_freetype_allocator_functions(ft_alloc, ft_free, user_data: c)
+	defer {
+		imgui.set_freetype_allocator_functions(ft_alloc_default, ft_free_default)
+	}
+	mut h := testing.Harness.new(freetype: true)
+	font := imgui.io().Fonts.add_font_from_memory_ttf(font_bytes('Roboto-Medium.ttf'),
+		size_pixels: 20
+	) or { panic('roboto') }
+	h.frame(fn [font] (mut h testing.Harness) {
+		imgui.push_font(font, 20)
+		imgui.text('FreeType renders this')
+		imgui.pop_font()
+	})
+	assert c.allocs > 0
+	loaded := c.allocs
+	h.free()
+	// destroying the context frees what FreeType allocated
+	assert c.frees > 0 && c.frees <= c.allocs
+	assert c.allocs == loaded
 }
