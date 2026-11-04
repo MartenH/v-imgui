@@ -1,0 +1,306 @@
+# Contributing to v-imgui
+
+v-imgui is a general-purpose Dear ImGui module for V. These rules make wrappers written
+by different people (or agents working in parallel) add up to one consistent API. They
+are derived from the idiomatic layer as it is (`widgets.v`, `containers.v`, `text.v`,
+`input_text.v`, `fonts.v`, `context.v`, `types.v`). Where an existing core wrapper
+deviates from a rule below, it keeps its signature for now; new code follows the rules.
+
+See [PLAN.md](PLAN.md) for the milestones and [COVERAGE.md](COVERAGE.md) for what is
+wrapped.
+
+## Workflow
+
+1. `CIMGUI_SRC=/path/to/cimgui make` once (or plain `make`), then work in a branch.
+2. Pick functions of **your group**. Every public function belongs to exactly one group:
+   `coverage/groups/<group>.txt` lists what a group owns; `core` owns the rest.
+3. Write the wrappers (see the rules below) in your group's files, and tests that call
+   every new `pub fn` in `tests/<group>_test.v` (more files: `tests/<group>_*_test.v`).
+4. A function that should not get a wrapper goes into `coverage/raw_only/<group>.txt`
+   with a reason (see [Raw-only functions](#raw-only-functions)).
+5. `make coverage`, then lower `max_missing` in `coverage/groups/<group>.txt` to the
+   number it reports for your group. Keep `max_unexercised` at 0.
+6. `v fmt -w` your files, `make test`, commit.
+
+Only edit your own group's files under `coverage/`, your own `.v` files and your own
+tests. `COVERAGE.md` is generated: when two branches conflict in it, take either side
+and run `make coverage`.
+
+`make test` fails when `COVERAGE.md` is stale, when a raw-only or group file is invalid
+(unknown function, a raw-only function that is also wrapped, an entry in another group's
+file, a bad reason), or when a group has more missing functions or untested wrappers
+than its thresholds.
+
+### What counts
+
+`tools/coverage` decides, for every overload that cimgui lists in `imgui.h` and
+`imgui_freetype.h`:
+
+- **wrapped**: a hand-written `pub fn` of module `imgui` (a file in the repository root
+  not named `gen_*`) references `C.<cimgui name>`, directly or through private
+  functions it calls. Calling another `pub fn` does not count: that one is the wrapper.
+- **raw-only**: listed in `coverage/raw_only/<group>.txt`;
+- **missing**: neither.
+
+A wrapper is **tested** when a function in `tests/*.v` (not the generated
+`tests/gen_*` ones) calls it, directly or through `imgui.testing`. The scanner reads
+the source, it does not type-check, so call wrappers as `imgui.name(...)`,
+`imgui.Type.name(...)` or `value.method(...)`; `import imgui { name }` is not seen.
+Comments and string literals are ignored.
+
+## Where code goes
+
+One file per API area; new functions go into new files, not into the core files above
+(fix a core file only when your wrapper needs it). Tests go to `tests/<group>_test.v`.
+
+| group | files |
+|---|---|
+| values | `widgets_drag.v`, `widgets_slider.v`, `widgets_input.v` (InputFloat2.., InputDouble, InputScalar), `widgets_value.v` (CheckboxFlags, RadioButton int, Value, PlotLines, PlotHistogram) |
+| color_style | `color.v` (colour edit, picker, button, conversions, ImColor), `style.v` (GetColorU32 and PushStyle* variants, style colour names, ImGuiStyle, editor and selectors), `tool_windows.v` (the Show* windows) |
+| trees_lists | `trees.v`, `combo_list.v`, `multi_select.v`, `storage.v` (ImGuiStorage, state storage), `text_filter.v` (ImGuiTextFilter, ImGuiTextRange, ImGuiTextBuffer) |
+| dnd_docking | `drag_drop.v`, `docking.v`, `viewports.v`; multi-viewport support in `host.c.v` |
+| drawing | `draw_list.v`, `draw_data.v` (ImDrawListSplitter, ImDrawData, ImDrawCmd), `images.v` (Image*, ImTextureRef, ImTextureData), `host_textures.c.v` (OpenGL textures for the host, image files) |
+| windows_layout | `windows.v`, `layout.v` (cursor, item width/flags, ids), `items.v` (item queries), `popups.v`, `tooltips.v`, `tables.v`, `columns.v` |
+| io_input | `io.v` (ImGuiIO methods, SetNextFrameWantCapture*), `input.v` (mouse, keyboard, shortcuts, key owners, cursor), `input_text_callback.v`, `clipper.v` (more ListClipper methods), `settings.v` (ini), `logging.v`, `debug_tools.v`, `memory.v` (contexts, allocator) |
+| fonts | `font_atlas.v`, `font.v` (ImFont, ImFontBaked, ImFontGlyph, GetFont*), `font_glyphs.v` (ImFontGlyphRangesBuilder), FreeType in `fonts.v` |
+
+## Naming
+
+### Functions
+
+The V name is the snake_case of the C++ name:
+
+- Words split at lower-to-upper changes; a run of capitals is one word, except that its
+  last capital starts the next word when a lower-case letter follows; digits stay with
+  the word before them. `DragFloat2` → `drag_float2`, `TextLinkOpenURL` →
+  `text_link_open_url`, `VSliderFloat` → `v_slider_float`, `GetTexID` → `tex_id`,
+  `AddInputCharactersUTF8` → `add_input_characters_utf8`, `LogToTTY` → `log_to_tty`.
+  The one exception is the lower-case `to` between colour spaces:
+  `ColorConvertRGBtoHSV` → `color_convert_rgb_to_hsv`, `HSVtoRGB` → `hsv_to_rgb`.
+- A leading `Get` is dropped (`GetWindowWidth` → `window_width`, `GetIO` → `io`,
+  `GetFontBaked` → `font_baked`), except:
+  - `GetID` and its overloads keep it: `get_id`, `get_id_ptr`, `get_id_int`;
+  - methods whose remaining name is a primitive type keep it, so they pair with
+    their setters: `ImGuiStorage::GetInt` → `get_int` (with `set_int`), `GetBool`,
+    `GetFloat`, `GetVoidPtr`, `GetIntRef` → `get_int_ref`, ...
+- `Is`, `Begin`, `End`, `Push`, `Pop`, `Set`, `Show`, `Add`, ... are kept.
+- Struct methods are V methods named the same way: `ImDrawList::AddLine` →
+  `dl.add_line(...)`; cimgui's lower-case names stay (`ImGuiTextBuffer::append` →
+  `append`).
+- A V function that combines several Dear ImGui calls may have its own name
+  (`text_wrapped_at`, `set_next_window_fullscreen`, `combo`); it still needs a doc
+  comment that says which Dear ImGui functions it uses.
+
+### Overloads
+
+cimgui names C++ overloads with suffixes (`igPushID_Str`, `_StrStr`, `_Ptr`, `_Int`).
+When only one overload of a function is public, it gets the plain name (no suffix:
+`igSetScrollFromPosY_Float` → `set_scroll_from_pos_y`, `igGetForegroundDrawList_ViewportPtr`
+→ `foreground_draw_list`). Otherwise one overload gets the plain name and the others
+a suffix:
+
+| cimgui suffix | V suffix |
+|---|---|
+| `_Nil`, `_Str` (label), `_Vec2`/`_Bool` (the value variant), `_TreeNodeFlags`, `_Col`, `_FloatPtr`, `_Str_arr` | plain name |
+| `_StrStr` (a `(begin, end)` id) | plain name; `_Str` then becomes raw-only `overload:` (V strings know their length) |
+| `_ID` | `_id` |
+| `_Ptr` | `_ptr` (takes `voidptr`) |
+| `_Int`, `_IntPtr` | `_int` |
+| `_Uint`, `_UintPtr`, `_U32` | `_u32` |
+| `_Float` (when not the plain one) | `_f32` |
+| `_Bool` (when not the plain one) | `_bool` |
+| `_Vec4` (when not the plain one) | `_vec4` |
+| `_S64Ptr`, `_U64Ptr` | `_i64`, `_u64` |
+| `_BoolPtr` whose parameter is `p_selected` | `_toggle` |
+| `_BoolPtr` whose parameter is `p_open` / `p_visible` | `_closable` |
+| `_Str` whose string is a window name | `_by_name` |
+| `_FnStrPtr`, `_FnFloatPtr` (getter callbacks) | `_getter` |
+
+The public overloads, all named (existing names in **bold**):
+
+| C++ | V |
+|---|---|
+| BeginChild | **`begin_child`** (`_Str`), `begin_child_id` (`_ID`) |
+| CheckboxFlags | `checkbox_flags` (`_IntPtr`, `flags &int`), `checkbox_flags_u32` (`_UintPtr`) |
+| CollapsingHeader | **`collapsing_header`** (`_TreeNodeFlags`), `collapsing_header_closable` (`_BoolPtr`, `p_visible`) |
+| Combo | **`combo`** (`[]string`; may switch to `_Str_arr`), `_Str` (zero-separated) raw-only `overload:combo`, `combo_getter` (`_FnStrPtr`) |
+| GetColorU32 | **`color_u32`** (`_Col`), `color_u32_vec4` (`_Vec4`), `color_u32_u32` (`_U32`) |
+| GetID | **`get_id`** (`_StrStr`), `_Str` raw-only, `get_id_ptr`, `get_id_int` |
+| IsRectVisible | `is_rect_visible` (`_Nil`, a size), `is_rect_visible_rect` (`_Vec2`, min and max) |
+| ListBox | `list_box` (`_Str_arr`, `[]string`), `list_box_getter` (`_FnStrPtr`) |
+| MenuItem | **`menu_item`**, **`menu_item_toggle`** |
+| OpenPopup | **`open_popup`** (`_Str`), `open_popup_id` (`_ID`) |
+| PlotLines, PlotHistogram | `plot_lines` / `plot_histogram` (`_FloatPtr`, `[]f32`), `plot_lines_getter` / `plot_histogram_getter` (`_FnFloatPtr`) |
+| PushID | **`push_id`** (`_StrStr`), `_Str` raw-only, `push_id_ptr`, **`push_id_int`** |
+| PushStyleColor | **`push_style_color`** (`_Vec4`), `push_style_color_u32` (`_U32`) |
+| PushStyleVar | **`push_style_var`** (`_Float`), **`push_style_var_vec2`** (`_Vec2`) |
+| RadioButton | **`radio_button`** (`_Bool`), `radio_button_int` (`_IntPtr`, `v &int, v_button int`) |
+| Selectable | **`selectable`**, **`selectable_toggle`** |
+| SetWindowPos/Size/Collapsed/Focus | `set_window_pos` (`_Vec2`), `set_window_size`, `set_window_collapsed` (`_Bool`), `set_window_focus` (`_Nil`); `set_window_pos_by_name` (`_Str`), `set_window_size_by_name`, `set_window_collapsed_by_name`, `set_window_focus_by_name` |
+| TreeNode | **`tree_node`** (`_Str`), `tree_node_id` (`_StrStr`: id and label), `tree_node_ptr` (`_Ptr`: voidptr id and label); `TreeNodeV_*` raw-only `va_list:` |
+| TreeNodeEx | **`tree_node_ex`**, `tree_node_ex_id`, `tree_node_ex_ptr`; `TreeNodeExV_*` raw-only `va_list:` |
+| TreePush | `tree_push` (`_Str`), `tree_push_ptr` (`_Ptr`) |
+| Value | `value_bool`, `value_int`, `value_u32`, `value_f32` (all overloads differ only in the type) |
+| ImDrawList::AddText | `add_text` (`_Vec2`), `add_text_font` (`_FontPtr`) |
+| ImColor, ImVec2, ImVec4, ImTextureRef, ImGuiStoragePair, ImGuiTextRange constructors | see [Struct types](#struct-types) |
+
+### Types
+
+- V wrapper types drop the `ImGui` or `Im` prefix: `ImGuiTextFilter` → `TextFilter`,
+  `ImDrawListSplitter` → `DrawListSplitter`, `ImTextureRef` → `TextureRef`. When that
+  name is taken (`TextBuffer` is the input-text buffer), drop only `Im`:
+  `ImGuiTextBuffer` → `GuiTextBuffer`.
+- Enums and flags are the generated V enums (`WindowFlags`, `Col`, `Key`, `Cond`,
+  `MouseButton`, ...; multi-bit values are the generated constants). Never take or
+  return a plain integer for an enum or flag type.
+- Option structs: `<PascalCase of the V function>Cfg` (`DragFloat2Cfg`); for methods
+  `<V type><Method>Cfg` (`DrawListAddRectCfg`). A family whose functions have the same
+  defaulted parameters shares one struct named after the family (`DragFloatNCfg` for
+  `drag_float2/3/4`). Reuse an existing struct (`WindowCfg`, `TreeCfg`, `PopupCfg`,
+  `HoveredCfg`, `ComboCfg`, `SelectableCfg`, ...) only when its fields are exactly the
+  defaulted parameters, with the same defaults.
+
+## Parameters
+
+- **Required** C++ parameters (no default) are positional, in C++ order. Parameters
+  **with a C++ default** go into a trailing `@[params]` option struct, with the same
+  default: `float v_speed = 1.0f` → `speed f32 = 1`, `ImVec2(0,0)` → `Vec2` (zero),
+  `NULL` string → `''`, `"%.3f"` → `format string = '%.3f'`, `FLT_MAX` →
+  `max_f32` (from `math`), `sizeof(float)` → `4`, flags `0` → the enum's zero value.
+  Field names are the snake_case C++ parameter names without `p_`/`out_` and
+  without a redundant type prefix (`v_speed` → `speed`, `v_min` → `min`). Exception:
+  a `bool* p_open` that may be NULL becomes a separate `_closable` function rather
+  than an option.
+- **Numbers**: C `int` is `int` in V signatures (V's `int` is 64-bit here; convert with
+  `i32()`, and for `int*` copy through an `i32` temporary, as `slider_int` does),
+  `unsigned int` is `u32`, `float` `f32`, `double` `f64`, `ImU32` colours `u32`,
+  `ImGuiID` `u32`, `ImS64`/`ImU64` `i64`/`u64` (the raw layer declares their pointers
+  as `voidptr`).
+- **Vectors and colours**: `ImVec2` is `Vec2`, `ImVec4` and RGBA colours are `Vec4`
+  (convert with `.c()` and `Vec2.from_c()`); packed colours are `u32` (`Vec4.u32()`).
+- **Out and in-out parameters**: a value Dear ImGui reads and writes during the call is
+  `&T` (`checkbox(label, v &bool)`, `slider_float(label, v &f32, ...)`), N components
+  are `&[N]f32` / `&[N]int` (`drag_float3(label, v &[3]f32)`), an RGBA colour is `&Vec4`
+  (`float col[4]` has its layout). A V-owned object that may grow is `mut`
+  (`input_text(label, mut buf TextBuffer)`). Pure outputs are return values; several
+  outputs are a multi-return or a small struct (`color_convert_rgb_to_hsv(r, g, b) (f32, f32, f32)`).
+- **Arrays**: inputs are slices (`[]f32` for plot values, `[]string` for items); build
+  the C array inside the wrapper. Outputs that Dear ImGui fills are returned as V arrays.
+- **Strings**: V strings go to C without copying:
+  - labels and ids: `cstr(s)`. V strings are NUL-terminated (literals, concatenations
+    and slices are copies with a trailing 0), and Dear ImGui reads them only during
+    the call;
+  - optional strings where C++ uses NULL for "none": `opt_cstr(s)` (`''` is NULL);
+  - text to draw: a `(begin, end)` pair `cstr(s), cend(s)` where the C++ API has one,
+    else the argument of the constant format `c'%.*s', i32(s.len), s.str`;
+  - returned `const char*`: `vstring(p)` (a copy; `''` for NULL);
+  - **lifetime**: if Dear ImGui keeps the pointer after the call (ini file name, log
+    file name, font names, payload type, ...), the wrapper must keep it valid: keep the
+    V string referenced from V memory (Dear ImGui's heap is not scanned by V's garbage
+    collector) or copy it into Dear ImGui's heap (`C.igMemAlloc`) and free it when it
+    is replaced, and say so in the doc comment.
+- **Never pass a V string as a printf format.** For a printf-style function, wrap it
+  with the constant format `c'%.*s'` (then the function itself is wrapped, like
+  `label_text`), or wrap its unformatted equivalent and list the printf and `va_list`
+  functions as raw-only `printf:<fn>` / `va_list:<fn>` (like `text`). Numeric display
+  formats (`format` of sliders and drags) are printf formats applied to one number;
+  document them as such ("never from untrusted input").
+- **Callbacks**: only top-level V functions (or V functions stored in a struct) with a
+  C-compatible signature: C types only, `voidptr` user data, no closures (a V closure
+  is not a C function pointer and crashes when called from C). Declare the type
+  (`pub type ComboGetter = fn (user_data voidptr, idx i32) &char`) and pass it as
+  `voidptr(cb)` to the raw function. A callback must not panic or unwind into C++.
+
+## Struct types
+
+Three patterns, chosen by who creates and frees the C++ object:
+
+1. **Owned by Dear ImGui and handed out as a pointer** (`ImDrawList`, `ImGuiIO`,
+   `ImGuiStyle`, `ImFont`, `ImFontAtlas`, `ImFontBaked`, `ImGuiViewport`, `ImGuiPayload`,
+   `ImGuiInputTextCallbackData`, `ImDrawData`, `ImDrawCmd`, `ImGuiPlatformIO`,
+   `ImTextureData`, the state storage): methods directly on the C type, which the
+   functions returning them already return (`io()`, `style()`, `add_font_file()`):
+
+   ```v
+   // add_line draws a line from p1 to p2 (ImDrawList::AddLine).
+   pub fn (dl &C.ImDrawList) add_line(p1 Vec2, p2 Vec2, col u32, cfg DrawListAddLineCfg) {
+   	C.ImDrawList_AddLine(dl, p1.c(), p2.c(), col, cfg.thickness)
+   }
+   // usage: imgui.window_draw_list().add_line(a, b, imgui.rgba(255, 0, 0, 255).u32())
+   ```
+
+   Use a `&C.T` receiver; `mut x C.T` only to write fields from V. Their constructors and
+   destructors are raw-only `owned`.
+2. **Created and freed by V code** (`ImGuiTextFilter`, `ImGuiListClipper`,
+   `ImDrawListSplitter`, `ImGuiSelectionBasicStorage`, `ImGuiSelectionExternalStorage`,
+   `ImFontGlyphRangesBuilder`, `ImGuiTextBuffer`, a V-created `ImGuiStorage`): a V struct
+   holding the pointer, created by `T.new(...)` (the cimgui constructor), freed by
+   `free()` (the destructor; safe to call twice), with `raw()` for raw calls. This is
+   `ListClipper`:
+
+   ```v
+   pub struct TextFilter {
+   mut:
+   	ptr &C.ImGuiTextFilter
+   }
+   pub fn TextFilter.new(cfg TextFilterNewCfg) TextFilter { ... C.ImGuiTextFilter_ImGuiTextFilter(...) }
+   pub fn (f &TextFilter) raw() &C.ImGuiTextFilter { return f.ptr }
+   pub fn (f &TextFilter) pass_filter(text string) bool { ... }
+   pub fn (mut f TextFilter) free() { if f.ptr != unsafe { nil } { C.ImGuiTextFilter_destroy(f.ptr) f.ptr = unsafe { nil } } }
+   ```
+3. **Plain values** (`ImVec2`, `ImVec4`, `ImColor`, `ImTextureRef`, `ImGuiStoragePair`,
+   `ImGuiTextRange`, `ImGuiWindowClass`, `ImGuiPlatformImeData`, ...): a V struct with
+   the same fields (`Vec2`, `Vec4`) or the C struct literal, with `.c()` / `T.from_c()`
+   conversions where a V type exists. Their constructors and destructors are raw-only
+   `literal`; useful operations become V functions (`Vec4.u32()`, `hex()`).
+
+## Doc comments
+
+Every `pub fn` has a doc comment that starts with its name and says what it does, the
+units and ranges that are not obvious, and what the return value means:
+`// drag_float2 edits two floats by dragging; returns true when a value changed.`
+Mention the Dear ImGui function when the V name is not its snake_case. Option struct
+fields have a trailing comment when the name is not enough.
+
+## Raw-only functions
+
+A public function may stay without a wrapper only for one of these reasons, given in
+`coverage/raw_only/<group>.txt` as `cimgui_name  reason` (one per line, `#` comments):
+
+| reason | when |
+|---|---|
+| `printf:<fn>` | variadic with a format string; `<fn>` (a wrapper) draws the same text unformatted |
+| `va_list:<fn>` | takes a `va_list` (V cannot make one); `<fn>` does the same |
+| `overload:<fn>` | another overload of the same C++ function is wrapped by `<fn>`, which does everything this one does |
+| `template` | a C++ template (`ImVector<T>`) that cimgui does not instantiate in C |
+| `owned` | constructor or destructor of a struct that only Dear ImGui creates and frees |
+| `literal` | constructor or destructor of a value type V creates as a struct literal |
+| `allocator` | replaces or calls Dear ImGui's allocator; only for C/C++ hosts |
+| `backend` | only for platform or renderer backends, which the host or C++ code provides |
+| `deprecated` | kept by Dear ImGui for old code only |
+| `other:<text>` | anything else, explained in `<text>` |
+
+The tool checks them: `<fn>` must be a wrapper (and for `overload:` one that wraps
+another overload of the same C++ function), `printf` must be variadic, `va_list` must
+take one, `template` must be a template, `owned`/`literal` a constructor or destructor.
+A function that is listed and also wrapped is an error. Prefer a wrapper: raw-only is
+for functions that cannot or should not be called from V code.
+
+## Tests
+
+- Use `imgui.testing` (see README): `testing.Harness.new()`, `h.frame(ui)`, input
+  helpers (`click_item`, `drag`, `press`, `type_text`, ...), `h.record(name)` and the
+  layout checks `h.overlaps()` / `h.clipped()`.
+- Every new `pub fn` is called by a test with an assertion about its effect (a value
+  changed, an item was laid out at the expected size, a callback ran), not only
+  called. Read-only queries are compared with what the test set up.
+- Tests must pass headless (no display). Host features (OpenGL textures, platform
+  windows) also get a case in `tests/host_test.v`, which skips without a display.
+- Keep closures' state behind a reference (`mut p := &Probe{}`, `fn [mut p] (mut h testing.Harness) {...}`).
+
+## Style
+
+- `v fmt -w` every V file you write (the generated `gen_*` files come formatted from the
+  generator; never edit them, change `tools/gen` and run `make gen`).
+- gcc must not warn about this module's code (`make test-strict` checks it).
+- Commit messages: imperative, one logical change per commit.

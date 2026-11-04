@@ -10,13 +10,18 @@ GLFW + OpenGL 3 window host.
   `cimgui.h` and the compiled C++.
   Upgrading Dear ImGui means regenerating, not editing a hand-written copy.
 - **An idiomatic layer** on top: V strings, `Vec2`/`Vec4`, option structs with Dear
-  ImGui's defaults, `&bool` out-parameters and growable text buffers. It covers what an
-  issue/PR client needs and grows with what its users need.
+  ImGui's defaults, `&bool` out-parameters and growable text buffers. How much of the
+  public API it wraps is measured, not guessed: [COVERAGE.md](COVERAGE.md) is generated
+  and checked by the tests. The goal is all of it ([PLAN.md](PLAN.md)).
+- **A test harness**, `imgui.testing`: Dear ImGui frames without a window, with injected
+  mouse and keyboard input and layout checks, for this module's tests and yours.
 - **A host:** a GLFW + OpenGL 3 window, FreeType fonts scaled for the monitor, and an
   event-driven frame loop that sleeps while idle, with a thread-safe `wake()`.
 
 Status: usable for windows built from the common widgets. Linux only, WSLg included.
-ImPlot is not included yet (see [Next steps](#next-steps)).
+ImPlot is not included yet. See [PLAN.md](PLAN.md) for the milestones,
+[COVERAGE.md](COVERAGE.md) for what is wrapped and [CONTRIBUTING.md](CONTRIBUTING.md)
+for the binding conventions.
 
 ## Install
 
@@ -44,8 +49,9 @@ You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vm
 make            # fetch the pinned cimgui + Dear ImGui into build/cimgui, build build/libvimgui.a
 make gen        # regenerate the raw binding from cimgui's JSON (no diff unless cimgui changed;
                 # files whose content is unchanged are not rewritten, so make rebuilds nothing)
+make coverage   # classify the public API (wrapped, raw-only, missing) and write COVERAGE.md
 make test       # strict binding and scalar type check, layout check, enum values,
-                # headless frame tests, host smoke test
+                # coverage report, headless frame tests, host smoke test
 make examples   # build/hello and build/demo
 ```
 
@@ -126,8 +132,10 @@ Everything is in the one module `imgui`.
 | `gen_bitfields.c.v` | generated: accessors for C bit-fields and narrow-enum fields |
 | `types.v`, `context.v`, `text.v`, `widgets.v`, `containers.v`, `input_text.v`, `fonts.v` | the idiomatic layer |
 | `host.c.v` | the GLFW + OpenGL 3 host |
+| `testing/` | module `imgui.testing`, the headless test harness |
 | `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimgui_host.cpp` (`wake()`, the GLFW error callback), generated helpers |
 | `tools/gen/` | the generator |
+| `tools/coverage/`, `coverage/` | the coverage tool, and its inputs: the groups and the raw-only functions |
 | `scripts/` | `fetch_cimgui.sh`; `check_c_warnings.sh` (used by `make test`) |
 | `tests/` | the tests (the `gen_*` ones except `gen_tool_test.v` are generated) |
 
@@ -213,7 +221,7 @@ imgui.checkbox('Draft', &draft)                           // &bool out-parameter
 if imgui.shortcut(imgui.chord(.mod_ctrl, .enter)) { ... } // Ctrl+Enter
 ```
 
-The idiomatic layer covers:
+The idiomatic layer covers (function by function: [COVERAGE.md](COVERAGE.md)):
 - windows and child windows, layout and ids
 - text and wrapping
 - buttons, checkboxes, radio buttons, selectables, combos, sliders, drags, int/float
@@ -261,6 +269,64 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
 - Other options: `vsync`, `theme`, `clear_color`, `docking`, `keyboard_nav`, `ini_path`
   (`''` means the window layout is not saved), and `max_frames` (or `VIMGUI_MAX_FRAMES`).
 
+## Testing your UI: `imgui.testing`
+
+`import imgui.testing` runs Dear ImGui frames without a window: a context with the null
+renderer (it accepts the 1.92 dynamic font textures, so fonts work without a GPU) and
+input queued through ImGuiIO, as a platform backend would. Each frame's `ui` function
+runs inside a window that covers the display (`window: false` to draw your own
+windows).
+
+```v
+import imgui
+import imgui.testing
+
+struct Clicks {
+mut:
+	n int
+}
+
+fn test_ok_button() {
+	mut h := testing.Harness.new() // display 800x600, 60 fps
+	defer {
+		h.free()
+	}
+	mut c := &Clicks{}
+	ui := fn [mut c] (mut h testing.Harness) {
+		if imgui.button('OK') {
+			c.n++
+		}
+		h.record('ok') // remember the last item's rectangle
+		imgui.same_line()
+		imgui.button('Cancel')
+		h.record('cancel')
+	}
+	h.frame(ui)               // lay out
+	h.click_item('ok', ui)    // move, press, release: three frames
+	assert c.n == 1
+	assert h.overlaps() == [] // no two recorded items overlap
+	assert h.clipped() == []  // every recorded item is fully visible
+}
+```
+
+- `Harness.new(cfg)`: `display_size`, `delta_time`, `config_flags`, `freetype`,
+  `window`, `window_size`, `window_flags`. One harness is current at a time; `free()`
+  destroys its context.
+- Frames: `frame(ui)`, `run(n, ui)`.
+- Input for the next frame: `mouse_move`, `mouse_down`, `mouse_up`, `mouse_wheel`,
+  `key_down`, `key_up`, `input_chars` (text is never a format string).
+- Interactions that run their frames: `click(pos, ui, button: .right)`,
+  `click_item(name, ui)`, `double_click`, `drag(from, to, ui, steps: 5)`,
+  `wheel(pos, delta, ui)`, `press(imgui.chord(.mod_ctrl, .s), ui)`,
+  `type_text(s, ui)`.
+- Items: `record(name)` inside a frame saves `testing.last_item()` (id, rectangle,
+  clip rectangle); `item(name)`, `has_item`, `item_names`, `forget`; `ItemRect` has
+  `size()`, `center()`, `contains()`, `overlaps()`, `clipped()`; `h.overlaps(names...)`
+  and `h.clipped(names...)` check all recorded items (or the named ones).
+
+A popup is positioned on its second frame: run one more frame after opening it before
+clicking its items.
+
 ## Tests
 
 `make test` runs:
@@ -295,8 +361,16 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   its output equals the committed files, that a second run writes nothing and leaves
   every modification time alone, and that after one file is edited only that one is
   written back.
-- `tests/headless_test.v` runs frames without a window, using the null renderer and
-  injected input. It checks that:
+- `tests/coverage_test.v` runs `tools/coverage` and checks that `COVERAGE.md` is
+  current, that every entry of `coverage/` is valid (no unknown function, nothing both
+  wrapped and raw-only, raw-only reasons that apply, every entry in its owner's file)
+  and that every group is within its thresholds. `tools/coverage/coverage_test.v` tests
+  the tool itself (call graphs through private helpers, raw-only parsing, rejected
+  names). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- `tests/core_test.v` calls every wrapper of the `core` group and checks its effect;
+  `tests/testing_test.v` checks the harness (input, overlap and clipping detection).
+- `tests/headless_test.v` runs frames without a window through `imgui.testing`. It
+  checks that:
   - a button reports a click exactly on the release frame
   - a checkbox toggles
   - text input receives characters and grows its buffer
@@ -338,11 +412,6 @@ See `THIRD_PARTY_NOTICES.md`.
 
 ## Next steps
 
-- **ImPlot** through cimplot:
-  - add its sources to the Makefile, with the same flags
-  - add its JSON to the generator
-  - add an idiomatic plotting layer
-- More idiomatic wrappers as users need them: drag and drop, multi-select, docking
-  helpers, images and textures.
-- Multi-viewport (platform windows) is available in the docking branch, but the host
-  does not enable it.
+[PLAN.md](PLAN.md): wrappers for the whole public API (M2), ImPlot as `imgui.plot`
+(M3), CI and v0.1.0 (M4). Multi-viewport (platform windows) is available in the docking
+branch, but the host does not enable it yet (M2, group dnd_docking).
