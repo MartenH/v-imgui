@@ -6,7 +6,8 @@ GLFW + OpenGL 3 window host.
 - **The whole API, generated.** `tools/gen` reads [cimgui](https://github.com/cimgui/cimgui)'s
   JSON description of a pinned Dear ImGui and writes V declarations of the real C API:
   every function (`fn C.igButton`), struct (`C.ImGuiIO`) and enum. V uses the C
-  compiler's layout of every struct, and gcc checks every declaration against `cimgui.h`.
+  compiler's layout of every struct, and the tests check every declaration against
+  `cimgui.h` and the compiled C++.
   Upgrading Dear ImGui means regenerating, not editing a hand-written copy.
 - **An idiomatic layer** on top: V strings, `Vec2`/`Vec4`, option structs with Dear
   ImGui's defaults, `&bool` out-parameters and growable text buffers. It covers what an
@@ -42,7 +43,8 @@ You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vm
 ```sh
 make            # fetch the pinned cimgui + Dear ImGui into build/cimgui, build build/libvimgui.a
 make gen        # regenerate the raw binding from cimgui's JSON (no diff unless cimgui changed)
-make test       # strict binding check, layout check, headless frame tests, host smoke test
+make test       # strict binding and scalar type check, layout check, enum values,
+                # headless frame tests, host smoke test
 make examples   # build/hello and build/demo
 ```
 
@@ -66,22 +68,32 @@ make examples   # build/hello and build/demo
 ```v
 import imgui
 
+struct State {
+mut:
+	clicks int
+}
+
 fn main() {
 	mut app := imgui.App.new(title: 'Hello', width: 480, height: 240)!
-	mut clicks := 0
-	app.run(fn [mut clicks] (mut app imgui.App) {
+	mut st := &State{}
+	app.run(fn [mut st] (mut app imgui.App) {
 		if imgui.begin('Hello') {
 			imgui.text('Hello from V!')
 			if imgui.button('Click me') {
-				clicks++
+				st.clicks++
 			}
 			imgui.same_line()
-			imgui.text('${clicks} clicks')
+			imgui.text('${st.clicks} clicks')
 		}
 		imgui.end()
 	})
+	println('${st.clicks} clicks')
 }
 ```
+
+Keep the app's state behind a reference (`&State{}`). A closure's `[mut x]` captures a
+copy of `x`: a plain `mut clicks := 0` would count inside the frame function, but still
+be 0 after `app.run()` returns.
 
 `examples/hello` is this program. `examples/demo` shows:
 
@@ -110,10 +122,10 @@ Everything is in the one module `imgui`.
 | `gen_funcs.c.v` | generated: every cimgui function, e.g. `fn C.igBegin(name &char, p_open &bool, flags WindowFlags) bool` |
 | `gen_structs.c.v` | generated: every struct as `C.ImGuiIO`, `C.ImDrawList`, `C.ImVector_ImWchar`, ... |
 | `gen_enums.v` | generated: every enum as a V enum, plus the multi-bit flag constants |
-| `gen_bitfields.c.v` | generated: accessors for C bit-fields |
+| `gen_bitfields.c.v` | generated: accessors for C bit-fields and narrow-enum fields |
 | `types.v`, `context.v`, `text.v`, `widgets.v`, `containers.v`, `input_text.v`, `fonts.v` | the idiomatic layer |
 | `host.c.v` | the GLFW + OpenGL 3 host |
-| `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), generated helpers |
+| `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimgui_host.cpp` (`wake()`), generated helpers |
 | `tools/gen/` | the generator |
 | `tests/` | the tests (the `gen_*` ones are generated) |
 
@@ -130,6 +142,14 @@ Everything is in the one module `imgui`.
   - V cannot declare bit-fields. Read and write them with accessors:
     `glyph.get_codepoint()`, `glyph.set_visible(1)`, or
     `C.vimgui_ImFontGlyph_get_Codepoint(glyph)`.
+  - **Narrow enums.** `ImGuiSortDirection` is 1 byte in C++ (`enum : ImU8`) but
+    int-sized in cimgui's C mode. A struct field of that type
+    (`ImGuiTableColumnSortSpecs.SortDirection`) is left out of the V struct, because
+    reading the C field would include padding bytes that C++ never writes; use
+    `spec.get_sort_direction()` / `set_sort_direction()`. The functions that take or
+    return it (`igTableGetColumnNextSortDirection`, `igTableSetColumnSortDirection`)
+    keep their names, but `c/vimgui_narrow.h` redirects them to C++ wrappers that pass
+    the enum as one byte.
 - **Enums** drop the `ImGui`/`Im` prefix and use snake_case members:
   `ImGuiCol_FrameBgHovered` is `imgui.Col.frame_bg_hovered`, and `ImGuiKey_A` is
   `imgui.Key.a`.
@@ -138,6 +158,16 @@ Everything is in the one module `imgui`.
   - Bits that Dear ImGui leaves unnamed are `reserved_bit_N`.
   - Multi-bit values are constants, such as `imgui.table_flags_borders` or
     `imgui.window_flags_no_decoration`.
+  - The single-bit internal flags of `imgui_internal.h` (`ImGuiDockNodeFlags_DockSpace`,
+    `ImGuiButtonFlags_PressedOnDoubleClick`, ...) are members of the public flag enum,
+    so they combine with the public ones: `C.igDockBuilderAddNode(id, .dock_space)`.
+    The `*FlagsPrivate` enums exist too, and the internal masks are constants
+    (`imgui.dock_node_flags_saved_flags_mask`).
+  - Some flags hold a small number rather than bits: the mouse button of
+    `PopupFlags` and the sizing policy of `TableFlags`. Their values are constants
+    (`imgui.popup_flags_mouse_button_left`, `imgui.table_flags_sizing_fixed_fit`), and
+    their bits are named `<field>_bit_N`. Pass one value; OR-ing two gives a third
+    (left | right is middle).
   - Parameters and fields of a flag type take the enum:
     `C.igBegin(c'x', unsafe { nil }, .no_title_bar | .no_move)`.
 - **Type mapping**: C `int` is `i32` and `size_t` is `uint` (in this V, `int` is
@@ -201,17 +231,22 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   - `app.request_frames(n)` keeps it drawing (animations, progress).
 - **`imgui.wake()`** makes the loop draw a frame. It is safe to call from any thread: a
   worker thread can push a result into a channel and call `wake()`, and the next frame
-  reads the result.
+  reads the result. It is also safe while and after the app shuts down (then it does
+  nothing): a lock serialises it with `glfwTerminate`.
 - **Scale.** The window size, style sizes and fonts are multiplied by the primary
-  monitor's content scale. `scale:` or the environment variable `VIMGUI_SCALE`
-  overrides it.
+  monitor's content scale, once. (GLFW's `GLFW_SCALE_TO_MONITOR` is not used: on X11 it
+  would scale the size a second time.) `scale:` or the environment variable
+  `VIMGUI_SCALE` overrides it.
+- **Popups.** `begin_popup_context_item`/`_window` open on a right-click; for another
+  button pass e.g. `flags: imgui.popup_flags_mouse_button_left`.
 - **Fonts.** FreeType renders all fonts.
   - The main font is `font_path`, or else the installed `font_family` (`sans-serif`,
     found with `fc-match`).
   - `merge_fonts` add their glyphs to the main font, e.g. a symbol font.
   - `mono_family` is loaded as `app.mono_font`; use it with
     `imgui.push_font(app.mono_font, 0)`.
-  - Without any font file, Dear ImGui's built-in font is used.
+  - Without any font file, Dear ImGui's built-in font is used. A font file that cannot
+    be loaded (missing, empty, not a font) falls back the same way.
   - To load more fonts, use `imgui.add_font('Noto Sans', size: 15)`.
 - Other options: `vsync`, `theme`, `clear_color`, `docking`, `keyboard_nav`, `ini_path`
   (`''` means the window layout is not saved), and `max_frames` (or `VIMGUI_MAX_FRAMES`).
@@ -224,12 +259,20 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   arguments and reads **every** struct field into a typed variable. These run in a
   branch that is never taken.
   - It is compiled with `-cstrict` (`-Wall -Wextra`) plus
-    `-Werror=incompatible-pointer-types -Werror=int-conversion`, so a wrong declaration
-    is a C error.
+    `-Werror=incompatible-pointer-types -Werror=int-conversion`, so a wrong pointer or
+    struct type in a declaration is a C error.
+  - C converts scalars silently (a `float` return assigned to a V `bool` compiles), so
+    the test also compares the size, float-ness and signedness of every scalar
+    parameter, return value and field (about 3000) with its C type
+    (`c/vimgui_typecheck.h`). Signedness is not compared for enums: V flag enums are
+    `u32`, C's flag typedefs `int`.
   - The program links, so every function exists in the library.
-- `tests/gen_layout_test.v` (generated) compares two views of every struct: `sizeof` of
-  the struct and `offsetof` of each field, as V's C compiler sees them (cimgui.h), must
-  equal what the C++ compiler that built Dear ImGui sees (`c/vimgui_layout.cpp`).
+- `tests/gen_layout_test.v` (generated) compares the layout of every struct with what
+  the C++ compiler that built Dear ImGui sees (`c/vimgui_layout.cpp`): `sizeof` of the
+  struct and `offsetof` of each field as V's C compiler sees them (cimgui.h, C mode),
+  and the size of each field's V type.
+- `tests/gen_enum_test.v` (generated) checks that every V enum member and constant has
+  the value of its C enumerator.
 - `tests/headless_test.v` runs frames without a window, using the null renderer and
   injected input. It checks that:
   - a button reports a click exactly on the release frame
@@ -237,9 +280,17 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   - text input receives characters and grows its buffer
   - `%s %n` in text is drawn as text
   - tables, tabs, popups and the list clipper lay out
-  - FreeType fonts load
+  - multi-column sort specs report the right direction, with every allocation filled
+    with garbage first
+  - a context popup opens on the requested mouse button only
+  - internal dock node flags combine with public ones
+  - FreeType fonts load, and empty or tiny font files are rejected instead of aborting
 - `tests/host_test.v` opens a real window and renders frames. The frames only come
-  quickly if `wake()` from a worker thread works. It is skipped without a display.
+  quickly if `wake()` from a worker thread works; the worker keeps calling `wake()`
+  through the shutdown. It also checks that the window size is scaled once. It is
+  skipped only when there is no display (no `DISPLAY`/`WAYLAND_DISPLAY`, or GLFW cannot
+  connect) or with `VIMGUI_SKIP_HOST_TEST=1`; any other failure to open the window
+  fails it.
 
 ## Pinned versions
 
