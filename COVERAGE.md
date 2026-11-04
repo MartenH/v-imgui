@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
-| struct methods | 335 | 11 | 46 | 278 | 17.0% |
+| `ImGui::` functions | 413 | 202 | 16 | 195 | 52.8% |
+| struct methods | 335 | 36 | 52 | 247 | 26.3% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 173 | 60 | 518 | 31.0% |
+| **all** | 751 | 239 | 68 | 444 | 40.9% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 243, of which 243 (100.0%) are tested.
 
 ## Groups
 
@@ -41,7 +41,7 @@ than its maximum.
 | dnd_docking | 41 | 0 | 0 | 41 | 41 | 0 | 0 | 0 |
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
-| io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
+| io_input | 74 | 66 | 8 | 0 | 0 | 66 | 0 | 0 |
 | trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
 | values | 43 | 0 | 0 | 43 | 43 | 0 | 0 | 0 |
 | windows_layout | 75 | 0 | 0 | 75 | 75 | 0 | 0 | 0 |
@@ -50,7 +50,7 @@ than its maximum.
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 202 | 16 | 195 | 52.8% |
 | `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
 | `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
@@ -63,10 +63,10 @@ than its maximum.
 | `ImFontConfig` | 2 | 2 | 0 | 0 | 100.0% |
 | `ImFontGlyph` | 2 | 0 | 0 | 2 | 0.0% |
 | `ImFontGlyphRangesBuilder` | 9 | 0 | 0 | 9 | 0.0% |
-| `ImGuiIO` | 18 | 0 | 0 | 18 | 0.0% |
-| `ImGuiInputTextCallbackData` | 8 | 0 | 0 | 8 | 0.0% |
-| `ImGuiListClipper` | 8 | 5 | 0 | 3 | 62.5% |
-| `ImGuiOnceUponAFrame` | 2 | 0 | 0 | 2 | 0.0% |
+| `ImGuiIO` | 18 | 16 | 2 | 0 | 100.0% |
+| `ImGuiInputTextCallbackData` | 8 | 6 | 2 | 0 | 100.0% |
+| `ImGuiListClipper` | 8 | 8 | 0 | 0 | 100.0% |
+| `ImGuiOnceUponAFrame` | 2 | 0 | 2 | 0 | 100.0% |
 | `ImGuiPayload` | 6 | 0 | 0 | 6 | 0.0% |
 | `ImGuiPlatformIO` | 4 | 0 | 0 | 4 | 0.0% |
 | `ImGuiPlatformImeData` | 2 | 0 | 0 | 2 | 0.0% |
@@ -98,8 +98,8 @@ than its maximum.
 |---|---|---:|---|---|---|
 | `igCreateContext` | `ImGui::CreateContext` | imgui.h:399 | core | wrapped | `create_context` |
 | `igDestroyContext` | `ImGui::DestroyContext` | imgui.h:400 | core | wrapped | `App.shutdown`, `destroy_context` |
-| `igGetCurrentContext` | `ImGui::GetCurrentContext` | imgui.h:401 | io_input | **missing** |  |
-| `igSetCurrentContext` | `ImGui::SetCurrentContext` | imgui.h:402 | io_input | **missing** |  |
+| `igGetCurrentContext` | `ImGui::GetCurrentContext` | imgui.h:401 | io_input | wrapped | `current_context` |
+| `igSetCurrentContext` | `ImGui::SetCurrentContext` | imgui.h:402 | io_input | wrapped | `set_current_context` |
 | `igGetIO_Nil` | `ImGui::GetIO` | imgui.h:405 | core | wrapped | `io` |
 | `igGetPlatformIO_Nil` | `ImGui::GetPlatformIO` | imgui.h:406 | core | wrapped | `platform_io` |
 | `igGetStyle` | `ImGui::GetStyle` | imgui.h:407 | core | wrapped | `style` |
@@ -405,13 +405,13 @@ than its maximum.
 | `igSetNextWindowClass` | `ImGui::SetNextWindowClass` | imgui.h:992 | dnd_docking | **missing** |  |
 | `igGetWindowDockID` | `ImGui::GetWindowDockID` | imgui.h:993 | dnd_docking | **missing** |  |
 | `igIsWindowDocked` | `ImGui::IsWindowDocked` | imgui.h:994 | dnd_docking | **missing** |  |
-| `igLogToTTY` | `ImGui::LogToTTY` | imgui.h:998 | io_input | **missing** |  |
-| `igLogToFile` | `ImGui::LogToFile` | imgui.h:999 | io_input | **missing** |  |
-| `igLogToClipboard` | `ImGui::LogToClipboard` | imgui.h:1000 | io_input | **missing** |  |
-| `igLogFinish` | `ImGui::LogFinish` | imgui.h:1001 | io_input | **missing** |  |
-| `igLogButtons` | `ImGui::LogButtons` | imgui.h:1002 | io_input | **missing** |  |
-| `igLogText` | `ImGui::LogText` | imgui.h:1003 | io_input | **missing** |  |
-| `igLogTextV` | `ImGui::LogTextV` | imgui.h:1004 | io_input | **missing** |  |
+| `igLogToTTY` | `ImGui::LogToTTY` | imgui.h:998 | io_input | wrapped | `log_to_tty` |
+| `igLogToFile` | `ImGui::LogToFile` | imgui.h:999 | io_input | wrapped | `log_to_file` |
+| `igLogToClipboard` | `ImGui::LogToClipboard` | imgui.h:1000 | io_input | wrapped | `log_to_clipboard` |
+| `igLogFinish` | `ImGui::LogFinish` | imgui.h:1001 | io_input | wrapped | `log_finish` |
+| `igLogButtons` | `ImGui::LogButtons` | imgui.h:1002 | io_input | wrapped | `log_buttons` |
+| `igLogText` | `ImGui::LogText` | imgui.h:1003 | io_input | wrapped | `log_text` |
+| `igLogTextV` | `ImGui::LogTextV` | imgui.h:1004 | io_input | raw-only: va_list:log_text |  |
 | `igBeginDragDropSource` | `ImGui::BeginDragDropSource` | imgui.h:1011 | dnd_docking | **missing** |  |
 | `igSetDragDropPayload` | `ImGui::SetDragDropPayload` | imgui.h:1012 | dnd_docking | **missing** |  |
 | `igEndDragDropSource` | `ImGui::EndDragDropSource` | imgui.h:1013 | dnd_docking | **missing** |  |
@@ -425,7 +425,7 @@ than its maximum.
 | `igPopClipRect` | `ImGui::PopClipRect` | imgui.h:1030 | drawing | **missing** |  |
 | `igSetItemDefaultFocus` | `ImGui::SetItemDefaultFocus` | imgui.h:1033 | core | wrapped | `combo`, `set_item_default_focus` |
 | `igSetKeyboardFocusHere` | `ImGui::SetKeyboardFocusHere` | imgui.h:1034 | core | wrapped | `set_keyboard_focus_here` |
-| `igSetNavCursorVisible` | `ImGui::SetNavCursorVisible` | imgui.h:1037 | io_input | **missing** |  |
+| `igSetNavCursorVisible` | `ImGui::SetNavCursorVisible` | imgui.h:1037 | io_input | wrapped | `set_nav_cursor_visible` |
 | `igSetNextItemAllowOverlap` | `ImGui::SetNextItemAllowOverlap` | imgui.h:1040 | windows_layout | **missing** |  |
 | `igIsItemHovered` | `ImGui::IsItemHovered` | imgui.h:1045 | core | wrapped | `is_item_hovered` |
 | `igIsItemActive` | `ImGui::IsItemActive` | imgui.h:1046 | core | wrapped | `is_item_active` |
@@ -463,47 +463,47 @@ than its maximum.
 | `igColorConvertHSVtoRGB` | `ImGui::ColorConvertHSVtoRGB` | imgui.h:1091 | color_style | **missing** |  |
 | `igIsKeyDown_Nil` | `ImGui::IsKeyDown` | imgui.h:1097 | core | wrapped | `is_key_down` |
 | `igIsKeyPressed_Bool` | `ImGui::IsKeyPressed` | imgui.h:1098 | core | wrapped | `is_key_pressed` |
-| `igIsKeyReleased_Nil` | `ImGui::IsKeyReleased` | imgui.h:1099 | io_input | **missing** |  |
-| `igIsKeyChordPressed_Nil` | `ImGui::IsKeyChordPressed` | imgui.h:1100 | io_input | **missing** |  |
-| `igGetKeyPressedAmount` | `ImGui::GetKeyPressedAmount` | imgui.h:1101 | io_input | **missing** |  |
-| `igGetKeyName` | `ImGui::GetKeyName` | imgui.h:1102 | io_input | **missing** |  |
-| `igSetNextFrameWantCaptureKeyboard` | `ImGui::SetNextFrameWantCaptureKeyboard` | imgui.h:1103 | io_input | **missing** |  |
+| `igIsKeyReleased_Nil` | `ImGui::IsKeyReleased` | imgui.h:1099 | io_input | wrapped | `is_key_released` |
+| `igIsKeyChordPressed_Nil` | `ImGui::IsKeyChordPressed` | imgui.h:1100 | io_input | wrapped | `is_key_chord_pressed` |
+| `igGetKeyPressedAmount` | `ImGui::GetKeyPressedAmount` | imgui.h:1101 | io_input | wrapped | `key_pressed_amount` |
+| `igGetKeyName` | `ImGui::GetKeyName` | imgui.h:1102 | io_input | wrapped | `key_name` |
+| `igSetNextFrameWantCaptureKeyboard` | `ImGui::SetNextFrameWantCaptureKeyboard` | imgui.h:1103 | io_input | wrapped | `set_next_frame_want_capture_keyboard` |
 | `igShortcut_Nil` | `ImGui::Shortcut` | imgui.h:1125 | core | wrapped | `shortcut` |
 | `igSetNextItemShortcut` | `ImGui::SetNextItemShortcut` | imgui.h:1126 | windows_layout | **missing** |  |
-| `igSetItemKeyOwner_Nil` | `ImGui::SetItemKeyOwner` | imgui.h:1135 | io_input | **missing** |  |
-| `igIsMouseDown_Nil` | `ImGui::IsMouseDown` | imgui.h:1141 | io_input | **missing** |  |
+| `igSetItemKeyOwner_Nil` | `ImGui::SetItemKeyOwner` | imgui.h:1135 | io_input | wrapped | `set_item_key_owner` |
+| `igIsMouseDown_Nil` | `ImGui::IsMouseDown` | imgui.h:1141 | io_input | wrapped | `is_mouse_down` |
 | `igIsMouseClicked_Bool` | `ImGui::IsMouseClicked` | imgui.h:1142 | core | wrapped | `is_mouse_clicked` |
-| `igIsMouseReleased_Nil` | `ImGui::IsMouseReleased` | imgui.h:1143 | io_input | **missing** |  |
+| `igIsMouseReleased_Nil` | `ImGui::IsMouseReleased` | imgui.h:1143 | io_input | wrapped | `is_mouse_released` |
 | `igIsMouseDoubleClicked_Nil` | `ImGui::IsMouseDoubleClicked` | imgui.h:1144 | core | wrapped | `is_mouse_double_clicked` |
-| `igIsMouseReleasedWithDelay` | `ImGui::IsMouseReleasedWithDelay` | imgui.h:1145 | io_input | **missing** |  |
-| `igGetMouseClickedCount` | `ImGui::GetMouseClickedCount` | imgui.h:1146 | io_input | **missing** |  |
-| `igIsMouseHoveringRect` | `ImGui::IsMouseHoveringRect` | imgui.h:1147 | io_input | **missing** |  |
-| `igIsMousePosValid` | `ImGui::IsMousePosValid` | imgui.h:1148 | io_input | **missing** |  |
-| `igIsAnyMouseDown` | `ImGui::IsAnyMouseDown` | imgui.h:1149 | io_input | **missing** |  |
+| `igIsMouseReleasedWithDelay` | `ImGui::IsMouseReleasedWithDelay` | imgui.h:1145 | io_input | wrapped | `is_mouse_released_with_delay` |
+| `igGetMouseClickedCount` | `ImGui::GetMouseClickedCount` | imgui.h:1146 | io_input | wrapped | `mouse_clicked_count` |
+| `igIsMouseHoveringRect` | `ImGui::IsMouseHoveringRect` | imgui.h:1147 | io_input | wrapped | `is_mouse_hovering_rect` |
+| `igIsMousePosValid` | `ImGui::IsMousePosValid` | imgui.h:1148 | io_input | wrapped | `is_mouse_pos_valid` |
+| `igIsAnyMouseDown` | `ImGui::IsAnyMouseDown` | imgui.h:1149 | io_input | wrapped | `is_any_mouse_down` |
 | `igGetMousePos` | `ImGui::GetMousePos` | imgui.h:1150 | core | wrapped | `mouse_pos` |
-| `igGetMousePosOnOpeningCurrentPopup` | `ImGui::GetMousePosOnOpeningCurrentPopup` | imgui.h:1151 | io_input | **missing** |  |
-| `igIsMouseDragging` | `ImGui::IsMouseDragging` | imgui.h:1152 | io_input | **missing** |  |
-| `igGetMouseDragDelta` | `ImGui::GetMouseDragDelta` | imgui.h:1153 | io_input | **missing** |  |
-| `igResetMouseDragDelta` | `ImGui::ResetMouseDragDelta` | imgui.h:1154 | io_input | **missing** |  |
-| `igGetMouseCursor` | `ImGui::GetMouseCursor` | imgui.h:1155 | io_input | **missing** |  |
-| `igSetMouseCursor` | `ImGui::SetMouseCursor` | imgui.h:1156 | io_input | **missing** |  |
-| `igSetNextFrameWantCaptureMouse` | `ImGui::SetNextFrameWantCaptureMouse` | imgui.h:1157 | io_input | **missing** |  |
+| `igGetMousePosOnOpeningCurrentPopup` | `ImGui::GetMousePosOnOpeningCurrentPopup` | imgui.h:1151 | io_input | wrapped | `mouse_pos_on_opening_current_popup` |
+| `igIsMouseDragging` | `ImGui::IsMouseDragging` | imgui.h:1152 | io_input | wrapped | `is_mouse_dragging` |
+| `igGetMouseDragDelta` | `ImGui::GetMouseDragDelta` | imgui.h:1153 | io_input | wrapped | `mouse_drag_delta` |
+| `igResetMouseDragDelta` | `ImGui::ResetMouseDragDelta` | imgui.h:1154 | io_input | wrapped | `reset_mouse_drag_delta` |
+| `igGetMouseCursor` | `ImGui::GetMouseCursor` | imgui.h:1155 | io_input | wrapped | `mouse_cursor` |
+| `igSetMouseCursor` | `ImGui::SetMouseCursor` | imgui.h:1156 | io_input | wrapped | `set_mouse_cursor` |
+| `igSetNextFrameWantCaptureMouse` | `ImGui::SetNextFrameWantCaptureMouse` | imgui.h:1157 | io_input | wrapped | `set_next_frame_want_capture_mouse` |
 | `igGetClipboardText` | `ImGui::GetClipboardText` | imgui.h:1161 | core | wrapped | `clipboard_text` |
 | `igSetClipboardText` | `ImGui::SetClipboardText` | imgui.h:1162 | core | wrapped | `set_clipboard_text` |
-| `igLoadIniSettingsFromDisk` | `ImGui::LoadIniSettingsFromDisk` | imgui.h:1168 | io_input | **missing** |  |
-| `igLoadIniSettingsFromMemory` | `ImGui::LoadIniSettingsFromMemory` | imgui.h:1169 | io_input | **missing** |  |
-| `igSaveIniSettingsToDisk` | `ImGui::SaveIniSettingsToDisk` | imgui.h:1170 | io_input | **missing** |  |
-| `igSaveIniSettingsToMemory` | `ImGui::SaveIniSettingsToMemory` | imgui.h:1171 | io_input | **missing** |  |
-| `igDebugTextEncoding` | `ImGui::DebugTextEncoding` | imgui.h:1177 | io_input | **missing** |  |
-| `igDebugFlashStyleColor` | `ImGui::DebugFlashStyleColor` | imgui.h:1178 | io_input | **missing** |  |
-| `igDebugStartItemPicker` | `ImGui::DebugStartItemPicker` | imgui.h:1179 | io_input | **missing** |  |
+| `igLoadIniSettingsFromDisk` | `ImGui::LoadIniSettingsFromDisk` | imgui.h:1168 | io_input | wrapped | `load_ini_settings_from_disk` |
+| `igLoadIniSettingsFromMemory` | `ImGui::LoadIniSettingsFromMemory` | imgui.h:1169 | io_input | wrapped | `load_ini_settings_from_memory` |
+| `igSaveIniSettingsToDisk` | `ImGui::SaveIniSettingsToDisk` | imgui.h:1170 | io_input | wrapped | `save_ini_settings_to_disk` |
+| `igSaveIniSettingsToMemory` | `ImGui::SaveIniSettingsToMemory` | imgui.h:1171 | io_input | wrapped | `save_ini_settings_to_memory` |
+| `igDebugTextEncoding` | `ImGui::DebugTextEncoding` | imgui.h:1177 | io_input | wrapped | `debug_text_encoding` |
+| `igDebugFlashStyleColor` | `ImGui::DebugFlashStyleColor` | imgui.h:1178 | io_input | wrapped | `debug_flash_style_color` |
+| `igDebugStartItemPicker` | `ImGui::DebugStartItemPicker` | imgui.h:1179 | io_input | wrapped | `debug_start_item_picker` |
 | `igDebugCheckVersionAndDataLayout` | `ImGui::DebugCheckVersionAndDataLayout` | imgui.h:1180 | core | wrapped | `check_version` |
-| `igDebugLog` | `ImGui::DebugLog` | imgui.h:1182 | io_input | **missing** |  |
-| `igDebugLogV` | `ImGui::DebugLogV` | imgui.h:1183 | io_input | **missing** |  |
-| `igSetAllocatorFunctions` | `ImGui::SetAllocatorFunctions` | imgui.h:1190 | io_input | **missing** |  |
-| `igGetAllocatorFunctions` | `ImGui::GetAllocatorFunctions` | imgui.h:1191 | io_input | **missing** |  |
-| `igMemAlloc` | `ImGui::MemAlloc` | imgui.h:1192 | io_input | **missing** |  |
-| `igMemFree` | `ImGui::MemFree` | imgui.h:1193 | io_input | **missing** |  |
+| `igDebugLog` | `ImGui::DebugLog` | imgui.h:1182 | io_input | wrapped | `debug_log` |
+| `igDebugLogV` | `ImGui::DebugLogV` | imgui.h:1183 | io_input | raw-only: va_list:debug_log |  |
+| `igSetAllocatorFunctions` | `ImGui::SetAllocatorFunctions` | imgui.h:1190 | io_input | wrapped | `set_allocator_functions` |
+| `igGetAllocatorFunctions` | `ImGui::GetAllocatorFunctions` | imgui.h:1191 | io_input | wrapped | `allocator_functions` |
+| `igMemAlloc` | `ImGui::MemAlloc` | imgui.h:1192 | io_input | wrapped | `mem_alloc` |
+| `igMemFree` | `ImGui::MemFree` | imgui.h:1193 | io_input | wrapped | `mem_free` |
 | `igUpdatePlatformWindows` | `ImGui::UpdatePlatformWindows` | imgui.h:1198 | dnd_docking | **missing** |  |
 | `igRenderPlatformWindowsDefault` | `ImGui::RenderPlatformWindowsDefault` | imgui.h:1199 | dnd_docking | **missing** |  |
 | `igDestroyPlatformWindows` | `ImGui::DestroyPlatformWindows` | imgui.h:1200 | dnd_docking | **missing** |  |
@@ -727,37 +727,37 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiIO_AddKeyEvent` | `ImGuiIO::AddKeyEvent` | imgui.h:2630 | io_input | **missing** |  |
-| `ImGuiIO_AddKeyAnalogEvent` | `ImGuiIO::AddKeyAnalogEvent` | imgui.h:2631 | io_input | **missing** |  |
-| `ImGuiIO_AddMousePosEvent` | `ImGuiIO::AddMousePosEvent` | imgui.h:2632 | io_input | **missing** |  |
-| `ImGuiIO_AddMouseButtonEvent` | `ImGuiIO::AddMouseButtonEvent` | imgui.h:2633 | io_input | **missing** |  |
-| `ImGuiIO_AddMouseWheelEvent` | `ImGuiIO::AddMouseWheelEvent` | imgui.h:2634 | io_input | **missing** |  |
-| `ImGuiIO_AddMouseSourceEvent` | `ImGuiIO::AddMouseSourceEvent` | imgui.h:2635 | io_input | **missing** |  |
-| `ImGuiIO_AddMouseViewportEvent` | `ImGuiIO::AddMouseViewportEvent` | imgui.h:2636 | io_input | **missing** |  |
-| `ImGuiIO_AddFocusEvent` | `ImGuiIO::AddFocusEvent` | imgui.h:2637 | io_input | **missing** |  |
-| `ImGuiIO_AddInputCharacter` | `ImGuiIO::AddInputCharacter` | imgui.h:2638 | io_input | **missing** |  |
-| `ImGuiIO_AddInputCharacterUTF16` | `ImGuiIO::AddInputCharacterUTF16` | imgui.h:2639 | io_input | **missing** |  |
-| `ImGuiIO_AddInputCharactersUTF8` | `ImGuiIO::AddInputCharactersUTF8` | imgui.h:2640 | io_input | **missing** |  |
-| `ImGuiIO_SetKeyEventNativeData` | `ImGuiIO::SetKeyEventNativeData` | imgui.h:2642 | io_input | **missing** |  |
-| `ImGuiIO_SetAppAcceptingEvents` | `ImGuiIO::SetAppAcceptingEvents` | imgui.h:2643 | io_input | **missing** |  |
-| `ImGuiIO_ClearEventsQueue` | `ImGuiIO::ClearEventsQueue` | imgui.h:2644 | io_input | **missing** |  |
-| `ImGuiIO_ClearInputKeys` | `ImGuiIO::ClearInputKeys` | imgui.h:2645 | io_input | **missing** |  |
-| `ImGuiIO_ClearInputMouse` | `ImGuiIO::ClearInputMouse` | imgui.h:2646 | io_input | **missing** |  |
-| `ImGuiIO_ImGuiIO` | `ImGuiIO::ImGuiIO` | imgui.h:2737 | io_input | **missing** |  |
-| `ImGuiIO_destroy` | `ImGuiIO::~ImGuiIO` | imgui.h:2737 | io_input | **missing** |  |
+| `ImGuiIO_AddKeyEvent` | `ImGuiIO::AddKeyEvent` | imgui.h:2630 | io_input | wrapped | `C.ImGuiIO.add_key_event` |
+| `ImGuiIO_AddKeyAnalogEvent` | `ImGuiIO::AddKeyAnalogEvent` | imgui.h:2631 | io_input | wrapped | `C.ImGuiIO.add_key_analog_event` |
+| `ImGuiIO_AddMousePosEvent` | `ImGuiIO::AddMousePosEvent` | imgui.h:2632 | io_input | wrapped | `C.ImGuiIO.add_mouse_pos_event` |
+| `ImGuiIO_AddMouseButtonEvent` | `ImGuiIO::AddMouseButtonEvent` | imgui.h:2633 | io_input | wrapped | `C.ImGuiIO.add_mouse_button_event` |
+| `ImGuiIO_AddMouseWheelEvent` | `ImGuiIO::AddMouseWheelEvent` | imgui.h:2634 | io_input | wrapped | `C.ImGuiIO.add_mouse_wheel_event` |
+| `ImGuiIO_AddMouseSourceEvent` | `ImGuiIO::AddMouseSourceEvent` | imgui.h:2635 | io_input | wrapped | `C.ImGuiIO.add_mouse_source_event` |
+| `ImGuiIO_AddMouseViewportEvent` | `ImGuiIO::AddMouseViewportEvent` | imgui.h:2636 | io_input | wrapped | `C.ImGuiIO.add_mouse_viewport_event` |
+| `ImGuiIO_AddFocusEvent` | `ImGuiIO::AddFocusEvent` | imgui.h:2637 | io_input | wrapped | `C.ImGuiIO.add_focus_event` |
+| `ImGuiIO_AddInputCharacter` | `ImGuiIO::AddInputCharacter` | imgui.h:2638 | io_input | wrapped | `C.ImGuiIO.add_input_character` |
+| `ImGuiIO_AddInputCharacterUTF16` | `ImGuiIO::AddInputCharacterUTF16` | imgui.h:2639 | io_input | wrapped | `C.ImGuiIO.add_input_character_utf16` |
+| `ImGuiIO_AddInputCharactersUTF8` | `ImGuiIO::AddInputCharactersUTF8` | imgui.h:2640 | io_input | wrapped | `C.ImGuiIO.add_input_characters_utf8` |
+| `ImGuiIO_SetKeyEventNativeData` | `ImGuiIO::SetKeyEventNativeData` | imgui.h:2642 | io_input | wrapped | `C.ImGuiIO.set_key_event_native_data` |
+| `ImGuiIO_SetAppAcceptingEvents` | `ImGuiIO::SetAppAcceptingEvents` | imgui.h:2643 | io_input | wrapped | `C.ImGuiIO.set_app_accepting_events` |
+| `ImGuiIO_ClearEventsQueue` | `ImGuiIO::ClearEventsQueue` | imgui.h:2644 | io_input | wrapped | `C.ImGuiIO.clear_events_queue` |
+| `ImGuiIO_ClearInputKeys` | `ImGuiIO::ClearInputKeys` | imgui.h:2645 | io_input | wrapped | `C.ImGuiIO.clear_input_keys` |
+| `ImGuiIO_ClearInputMouse` | `ImGuiIO::ClearInputMouse` | imgui.h:2646 | io_input | wrapped | `C.ImGuiIO.clear_input_mouse` |
+| `ImGuiIO_ImGuiIO` | `ImGuiIO::ImGuiIO` | imgui.h:2737 | io_input | raw-only: owned |  |
+| `ImGuiIO_destroy` | `ImGuiIO::~ImGuiIO` | imgui.h:2737 | io_input | raw-only: owned |  |
 
 ### `ImGuiInputTextCallbackData`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiInputTextCallbackData_ImGuiInputTextCallbackData` | `ImGuiInputTextCallbackData::ImGuiInputTextCallbackData` | imgui.h:2779 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_destroy` | `ImGuiInputTextCallbackData::~ImGuiInputTextCallbackData` | imgui.h:2779 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_DeleteChars` | `ImGuiInputTextCallbackData::DeleteChars` | imgui.h:2780 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_InsertChars` | `ImGuiInputTextCallbackData::InsertChars` | imgui.h:2781 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_SelectAll` | `ImGuiInputTextCallbackData::SelectAll` | imgui.h:2782 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_SetSelection` | `ImGuiInputTextCallbackData::SetSelection` | imgui.h:2783 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_ClearSelection` | `ImGuiInputTextCallbackData::ClearSelection` | imgui.h:2784 | io_input | **missing** |  |
-| `ImGuiInputTextCallbackData_HasSelection` | `ImGuiInputTextCallbackData::HasSelection` | imgui.h:2785 | io_input | **missing** |  |
+| `ImGuiInputTextCallbackData_ImGuiInputTextCallbackData` | `ImGuiInputTextCallbackData::ImGuiInputTextCallbackData` | imgui.h:2779 | io_input | raw-only: owned |  |
+| `ImGuiInputTextCallbackData_destroy` | `ImGuiInputTextCallbackData::~ImGuiInputTextCallbackData` | imgui.h:2779 | io_input | raw-only: owned |  |
+| `ImGuiInputTextCallbackData_DeleteChars` | `ImGuiInputTextCallbackData::DeleteChars` | imgui.h:2780 | io_input | wrapped | `C.ImGuiInputTextCallbackData.delete_chars` |
+| `ImGuiInputTextCallbackData_InsertChars` | `ImGuiInputTextCallbackData::InsertChars` | imgui.h:2781 | io_input | wrapped | `C.ImGuiInputTextCallbackData.insert_chars` |
+| `ImGuiInputTextCallbackData_SelectAll` | `ImGuiInputTextCallbackData::SelectAll` | imgui.h:2782 | io_input | wrapped | `C.ImGuiInputTextCallbackData.select_all` |
+| `ImGuiInputTextCallbackData_SetSelection` | `ImGuiInputTextCallbackData::SetSelection` | imgui.h:2783 | io_input | wrapped | `C.ImGuiInputTextCallbackData.set_selection` |
+| `ImGuiInputTextCallbackData_ClearSelection` | `ImGuiInputTextCallbackData::ClearSelection` | imgui.h:2784 | io_input | wrapped | `C.ImGuiInputTextCallbackData.clear_selection` |
+| `ImGuiInputTextCallbackData_HasSelection` | `ImGuiInputTextCallbackData::HasSelection` | imgui.h:2785 | io_input | wrapped | `C.ImGuiInputTextCallbackData.has_selection` |
 
 ### `ImGuiListClipper`
 
@@ -768,16 +768,16 @@ than its maximum.
 | `ImGuiListClipper_Begin` | `ImGuiListClipper::Begin` | imgui.h:3011 | core | wrapped | `ListClipper.new` |
 | `ImGuiListClipper_End` | `ImGuiListClipper::End` | imgui.h:3012 | core | wrapped | `ListClipper.free` |
 | `ImGuiListClipper_Step` | `ImGuiListClipper::Step` | imgui.h:3013 | core | wrapped | `ListClipper.step` |
-| `ImGuiListClipper_IncludeItemByIndex` | `ImGuiListClipper::IncludeItemByIndex` | imgui.h:3017 | io_input | **missing** |  |
-| `ImGuiListClipper_IncludeItemsByIndex` | `ImGuiListClipper::IncludeItemsByIndex` | imgui.h:3018 | io_input | **missing** |  |
-| `ImGuiListClipper_SeekCursorForItem` | `ImGuiListClipper::SeekCursorForItem` | imgui.h:3023 | io_input | **missing** |  |
+| `ImGuiListClipper_IncludeItemByIndex` | `ImGuiListClipper::IncludeItemByIndex` | imgui.h:3017 | io_input | wrapped | `ListClipper.include_item_by_index` |
+| `ImGuiListClipper_IncludeItemsByIndex` | `ImGuiListClipper::IncludeItemsByIndex` | imgui.h:3018 | io_input | wrapped | `ListClipper.include_items_by_index` |
+| `ImGuiListClipper_SeekCursorForItem` | `ImGuiListClipper::SeekCursorForItem` | imgui.h:3023 | io_input | wrapped | `ListClipper.seek_cursor_for_item` |
 
 ### `ImGuiOnceUponAFrame`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiOnceUponAFrame_ImGuiOnceUponAFrame` | `ImGuiOnceUponAFrame::ImGuiOnceUponAFrame` | imgui.h:2859 | io_input | **missing** |  |
-| `ImGuiOnceUponAFrame_destroy` | `ImGuiOnceUponAFrame::~ImGuiOnceUponAFrame` | imgui.h:2859 | io_input | **missing** |  |
+| `ImGuiOnceUponAFrame_ImGuiOnceUponAFrame` | `ImGuiOnceUponAFrame::ImGuiOnceUponAFrame` | imgui.h:2859 | io_input | raw-only: literal |  |
+| `ImGuiOnceUponAFrame_destroy` | `ImGuiOnceUponAFrame::~ImGuiOnceUponAFrame` | imgui.h:2859 | io_input | raw-only: literal |  |
 
 ### `ImGuiPayload`
 
@@ -1042,6 +1042,9 @@ than its maximum.
 
 | pub fn | file | wraps | tested |
 |---|---|---|---|
+| `ListClipper.include_item_by_index` | clipper.v:9 | `ImGuiListClipper_IncludeItemByIndex` | yes |
+| `ListClipper.include_items_by_index` | clipper.v:16 | `ImGuiListClipper_IncludeItemsByIndex` | yes |
+| `ListClipper.seek_cursor_for_item` | clipper.v:23 | `ImGuiListClipper_SeekCursorForItem` | yes |
 | `begin_table` | containers.v:17 | `igBeginTable` | yes |
 | `end_table` | containers.v:21 | `igEndTable` | yes |
 | `table_setup_column` | containers.v:33 | `igTableSetupColumn` | yes |
@@ -1092,6 +1095,10 @@ than its maximum.
 | `color_u32` | context.v:96 | `igGetColorU32_Col` | yes |
 | `show_demo_window` | context.v:101 | `igShowDemoWindow` | yes |
 | `show_metrics_window` | context.v:106 | `igShowMetricsWindow` | yes |
+| `debug_log` | debug_tools.v:9 | `igDebugLog` | yes |
+| `debug_start_item_picker` | debug_tools.v:16 | `igDebugStartItemPicker` | yes |
+| `debug_flash_style_color` | debug_tools.v:22 | `igDebugFlashStyleColor` | yes |
+| `debug_text_encoding` | debug_tools.v:28 | `igDebugTextEncoding` | yes |
 | `add_font_file` | fonts.v:60 | `ImFontAtlas_AddFontFromFileTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `add_default_font` | fonts.v:97 | `ImFontAtlas_AddFontDefault`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `use_freetype` | fonts.v:110 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
@@ -1099,8 +1106,67 @@ than its maximum.
 | `App.begin_frame` | host.c.v:298 | `igNewFrame` | yes |
 | `App.end_frame` | host.c.v:310 | `igGetDrawData`, `igRender` | yes |
 | `App.shutdown` | host.c.v:334 | `igDestroyContext` | yes |
-| `input_text` | input_text.v:75 | `igInputText`, `igInputTextWithHint` | yes |
-| `input_text_multiline` | input_text.v:94 | `igInputTextMultiline` | yes |
+| `is_key_released` | input.v:10 | `igIsKeyReleased_Nil` | yes |
+| `is_key_chord_pressed` | input.v:17 | `igIsKeyChordPressed_Nil` | yes |
+| `key_pressed_amount` | input.v:24 | `igGetKeyPressedAmount` | yes |
+| `key_name` | input.v:30 | `igGetKeyName` | yes |
+| `set_item_key_owner` | input.v:37 | `igSetItemKeyOwner_Nil` | yes |
+| `set_nav_cursor_visible` | input.v:43 | `igSetNavCursorVisible` | yes |
+| `is_mouse_down` | input.v:50 | `igIsMouseDown_Nil` | yes |
+| `is_mouse_released` | input.v:55 | `igIsMouseReleased_Nil` | yes |
+| `is_mouse_released_with_delay` | input.v:65 | `igIsMouseReleasedWithDelay` | yes |
+| `mouse_clicked_count` | input.v:71 | `igGetMouseClickedCount` | yes |
+| `is_mouse_hovering_rect` | input.v:83 | `igIsMouseHoveringRect` | yes |
+| `is_mouse_pos_valid` | input.v:95 | `igIsMousePosValid` | yes |
+| `is_any_mouse_down` | input.v:104 | `igIsAnyMouseDown` | yes |
+| `mouse_pos_on_opening_current_popup` | input.v:110 | `igGetMousePosOnOpeningCurrentPopup` | yes |
+| `is_mouse_dragging` | input.v:122 | `igIsMouseDragging` | yes |
+| `mouse_drag_delta` | input.v:136 | `igGetMouseDragDelta` | yes |
+| `reset_mouse_drag_delta` | input.v:148 | `igResetMouseDragDelta` | yes |
+| `mouse_cursor` | input.v:156 | `igGetMouseCursor` | yes |
+| `set_mouse_cursor` | input.v:161 | `igSetMouseCursor` | yes |
+| `input_text` | input_text.v:79 | `igInputText`, `igInputTextWithHint` | yes |
+| `input_text_multiline` | input_text.v:102 | `igInputTextMultiline` | yes |
+| `C.ImGuiInputTextCallbackData.delete_chars` | input_text_callback.v:77 | `ImGuiInputTextCallbackData_DeleteChars` | yes |
+| `C.ImGuiInputTextCallbackData.insert_chars` | input_text_callback.v:83 | `ImGuiInputTextCallbackData_InsertChars` | yes |
+| `C.ImGuiInputTextCallbackData.select_all` | input_text_callback.v:88 | `ImGuiInputTextCallbackData_SelectAll` | yes |
+| `C.ImGuiInputTextCallbackData.set_selection` | input_text_callback.v:94 | `ImGuiInputTextCallbackData_SetSelection` | yes |
+| `C.ImGuiInputTextCallbackData.clear_selection` | input_text_callback.v:100 | `ImGuiInputTextCallbackData_ClearSelection` | yes |
+| `C.ImGuiInputTextCallbackData.has_selection` | input_text_callback.v:106 | `ImGuiInputTextCallbackData_HasSelection` | yes |
+| `C.ImGuiIO.add_key_event` | io.v:17 | `ImGuiIO_AddKeyEvent` | yes |
+| `C.ImGuiIO.add_key_analog_event` | io.v:23 | `ImGuiIO_AddKeyAnalogEvent` | yes |
+| `C.ImGuiIO.add_mouse_pos_event` | io.v:29 | `ImGuiIO_AddMousePosEvent` | yes |
+| `C.ImGuiIO.add_mouse_button_event` | io.v:36 | `ImGuiIO_AddMouseButtonEvent` | yes |
+| `C.ImGuiIO.add_mouse_wheel_event` | io.v:42 | `ImGuiIO_AddMouseWheelEvent` | yes |
+| `C.ImGuiIO.add_mouse_source_event` | io.v:48 | `ImGuiIO_AddMouseSourceEvent` | yes |
+| `C.ImGuiIO.add_mouse_viewport_event` | io.v:55 | `ImGuiIO_AddMouseViewportEvent` | yes |
+| `C.ImGuiIO.add_focus_event` | io.v:61 | `ImGuiIO_AddFocusEvent` | yes |
+| `C.ImGuiIO.add_input_character` | io.v:68 | `ImGuiIO_AddInputCharacter` | yes |
+| `C.ImGuiIO.add_input_character_utf16` | io.v:74 | `ImGuiIO_AddInputCharacterUTF16` | yes |
+| `C.ImGuiIO.add_input_characters_utf8` | io.v:81 | `ImGuiIO_AddInputCharactersUTF8` | yes |
+| `C.ImGuiIO.set_key_event_native_data` | io.v:95 | `ImGuiIO_SetKeyEventNativeData` | yes |
+| `C.ImGuiIO.set_app_accepting_events` | io.v:103 | `ImGuiIO_SetAppAcceptingEvents` | yes |
+| `C.ImGuiIO.clear_events_queue` | io.v:109 | `ImGuiIO_ClearEventsQueue` | yes |
+| `C.ImGuiIO.clear_input_keys` | io.v:115 | `ImGuiIO_ClearInputKeys` | yes |
+| `C.ImGuiIO.clear_input_mouse` | io.v:121 | `ImGuiIO_ClearInputMouse` | yes |
+| `set_next_frame_want_capture_keyboard` | io.v:127 | `igSetNextFrameWantCaptureKeyboard` | yes |
+| `set_next_frame_want_capture_mouse` | io.v:133 | `igSetNextFrameWantCaptureMouse` | yes |
+| `log_to_tty` | logging.v:15 | `igLogToTTY` | yes |
+| `log_to_file` | logging.v:28 | `igLogToFile` | yes |
+| `log_to_clipboard` | logging.v:34 | `igLogToClipboard` | yes |
+| `log_finish` | logging.v:39 | `igLogFinish` | yes |
+| `log_buttons` | logging.v:45 | `igLogButtons` | yes |
+| `log_text` | logging.v:51 | `igLogText` | yes |
+| `current_context` | memory.v:6 | `igGetCurrentContext` | yes |
+| `set_current_context` | memory.v:12 | `igSetCurrentContext` | yes |
+| `set_allocator_functions` | memory.v:34 | `igSetAllocatorFunctions` | yes |
+| `allocator_functions` | memory.v:40 | `igGetAllocatorFunctions` | yes |
+| `mem_alloc` | memory.v:51 | `igMemAlloc` | yes |
+| `mem_free` | memory.v:56 | `igMemFree` | yes |
+| `load_ini_settings_from_disk` | settings.v:10 | `igLoadIniSettingsFromDisk` | yes |
+| `load_ini_settings_from_memory` | settings.v:17 | `igLoadIniSettingsFromMemory` | yes |
+| `save_ini_settings_to_disk` | settings.v:23 | `igSaveIniSettingsToDisk` | yes |
+| `save_ini_settings_to_memory` | settings.v:30 | `igSaveIniSettingsToMemory` | yes |
 | `text` | text.v:8 | `igTextUnformatted` | yes |
 | `text_wrapped` | text.v:13 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
 | `text_wrapped_at` | text.v:20 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |

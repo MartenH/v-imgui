@@ -433,6 +433,8 @@ fn test_mouse_clicks_and_hovering() {
 		}
 		if imgui.is_mouse_released_with_delay(.left, 0.2) {
 			p.n['delayed']++
+			// the click count of the last click, which tells a single from a double click
+			p.n['delayed_count'] = int(imgui.io().MouseClickedLastCount[int(imgui.MouseButton.left)])
 		}
 	}
 	h.frame(ui)
@@ -445,14 +447,58 @@ fn test_mouse_clicks_and_hovering() {
 	h.double_click(h.item('target').center(), ui)
 	assert p.n['max_clicks'] == 2
 	assert p.n['delayed'] == 0
-	// a single click is reported once, 0.2 s after its release
+	// a double click is not filtered out: it fires once, 0.2 s after the second
+	// release, with MouseClickedLastCount 2
 	h.run(30, ui)
+	assert p.n['delayed'] == 1
+	assert p.n['delayed_count'] == 2
 	p.n['max_clicks'] = 0
 	p.n['delayed'] = 0
+	p.n['delayed_count'] = 0
+	// a single click is reported once, 0.2 s after its release, with count 1
 	h.click_item('target', ui)
 	assert p.n['max_clicks'] == 1
+	assert p.n['delayed'] == 0
 	h.run(20, ui)
 	assert p.n['delayed'] == 1
+	assert p.n['delayed_count'] == 1
+	// not while the button is held again
+	p.n['delayed'] = 0
+	h.click_item('target', ui)
+	h.mouse_down(.left)
+	h.run(20, ui)
+	assert p.n['delayed'] == 0
+	h.mouse_up(.left)
+	h.run(30, ui)
+}
+
+fn test_mouse_hovering_rect_clip() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &Probe{}
+	ui := fn [mut p] (mut h testing.Harness) {
+		imgui.begin_child('clip', size: imgui.vec2(200, 100))
+		o := imgui.window_pos()
+		p.v['origin'] = o
+		// a rectangle that sticks out of the child to the right
+		r_min := o + imgui.vec2(10, 10)
+		r_max := o + imgui.vec2(400, 50)
+		p.b['hover'] = imgui.is_mouse_hovering_rect(r_min, r_max)
+		p.b['hover_noclip'] = imgui.is_mouse_hovering_rect(r_min, r_max, clip: false)
+		imgui.end_child()
+	}
+	h.frame(ui)
+	// inside the child: both see it
+	h.mouse_move(p.v['origin'] + imgui.vec2(50, 30))
+	h.frame(ui)
+	assert p.b['hover'] && p.b['hover_noclip']
+	// on the part outside the child's clip rectangle: only clip: false sees it
+	h.mouse_move(p.v['origin'] + imgui.vec2(300, 30))
+	h.frame(ui)
+	assert !p.b['hover'], 'default clip must be true'
+	assert p.b['hover_noclip']
 }
 
 fn test_mouse_dragging() {
@@ -465,6 +511,7 @@ fn test_mouse_dragging() {
 		p.b['dragging'] = imgui.is_mouse_dragging(.left)
 		p.b['dragging_far'] = imgui.is_mouse_dragging(.left, lock_threshold: 1000)
 		p.v['delta'] = imgui.mouse_drag_delta()
+		p.v['delta_nolock'] = imgui.mouse_drag_delta(lock_threshold: 0)
 		p.v['delta_right'] = imgui.mouse_drag_delta(button: .right, lock_threshold: 0)
 		if p.b['reset'] {
 			imgui.reset_mouse_drag_delta()
@@ -482,6 +529,14 @@ fn test_mouse_dragging() {
 	h.frame(ui)
 	assert !p.b['dragging']
 	assert p.v['delta'] == imgui.vec2(0, 0)
+	// 3 px is below io.MouseDragThreshold (6): the default lock threshold (-1) still
+	// reports (0, 0), lock_threshold 0 the real delta
+	assert io.MouseDragThreshold == 6
+	io.add_mouse_pos_event(103, 100)
+	h.frame(ui)
+	assert !p.b['dragging']
+	assert p.v['delta'] == imgui.vec2(0, 0)
+	assert p.v['delta_nolock'] == imgui.vec2(3, 0)
 	io.add_mouse_pos_event(150, 120)
 	h.frame(ui)
 	assert p.b['dragging'] && !p.b['dragging_far']
@@ -765,21 +820,38 @@ fn test_log_to_clipboard_and_file() {
 	os.rm(path) or {}
 	mut p := &Probe{}
 	h.frame(fn [mut p, path] (mut h testing.Harness) {
+		imgui.log_to_clipboard(auto_open_depth: 3)
+		p.n['depth_clipboard3'] = int(ctx().LogDepthToExpand)
+		imgui.log_finish() // the clipboard log below replaces this text
 		imgui.log_to_clipboard()
 		p.b['enabled'] = ctx().LogEnabled
+		p.n['depth_clipboard'] = int(ctx().LogDepthToExpand)
+		p.n['depth_default'] = int(ctx().LogDepthToExpandDefault)
 		imgui.text('hello log')
 		imgui.log_text(' raw %d %s')
 		imgui.log_finish()
 		p.b['finished'] = !ctx().LogEnabled
 		imgui.log_to_file(filename: path, auto_open_depth: 1)
+		p.n['depth_file'] = int(ctx().LogDepthToExpand)
 		imgui.text('to file')
+		imgui.log_finish()
+		imgui.log_to_file(filename: path)
+		p.n['depth_file_default'] = int(ctx().LogDepthToExpand)
 		imgui.log_finish()
 		imgui.log_to_tty(auto_open_depth: 0)
 		p.b['tty'] = ctx().LogEnabled
+		p.n['depth_tty'] = int(ctx().LogDepthToExpand)
 		imgui.log_text('(io_input_test: log_to_tty)\n')
 		imgui.log_finish()
 	})
 	assert p.b['enabled'] && p.b['finished'] && p.b['tty']
+	// auto_open_depth reaches Dear ImGui; -1 (the default) means LogDepthToExpandDefault (2)
+	assert p.n['depth_default'] == 2
+	assert p.n['depth_clipboard'] == 2
+	assert p.n['depth_clipboard3'] == 3
+	assert p.n['depth_file'] == 1
+	assert p.n['depth_file_default'] == 2
+	assert p.n['depth_tty'] == 0
 	clip := imgui.clipboard_text()
 	assert clip.contains('hello log')
 	assert clip.contains(' raw %d %s')

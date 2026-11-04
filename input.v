@@ -56,9 +56,12 @@ pub fn is_mouse_released(button MouseButton) bool {
 	return C.igIsMouseReleased_Nil(button)
 }
 
-// is_mouse_released_with_delay reports a release of `button` `delay` seconds after
-// it happened, when no further click followed: for telling a single click from a
-// double click (use a delay >= io.MouseDoubleClickTime).
+// is_mouse_released_with_delay returns true once, on the frame `delay` seconds after
+// the last release of `button`, if the button is still up. It does not look at the
+// click count: after a double click it fires `delay` seconds after the second
+// release. To tell a single click from a double click, also check
+// `io().MouseClickedLastCount[button] == 1` and use a delay >= io.MouseDoubleClickTime,
+// as imgui.h recommends.
 pub fn is_mouse_released_with_delay(button MouseButton, delay f32) bool {
 	return C.igIsMouseReleasedWithDelay(button, delay)
 }
