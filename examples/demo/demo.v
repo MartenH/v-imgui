@@ -1,11 +1,17 @@
 // demo: the widgets an issue tracker needs - tabs, a sortable table, text input,
 // wrapped text, popups, a menu bar, keyboard shortcuts - plus a worker thread that
-// wakes the UI, and Dear ImGui's own demo window.
+// wakes the UI, and Dear ImGui's own demo window. The other tabs (tabs.v) show a
+// sample of every part of the API: value widgets, colours and style, trees and lists,
+// layout, custom drawing and textures, input, fonts, drag and drop and docking, and
+// ImPlot (imgui.plot).
 //
-//   v run examples/demo            (VIMGUI_MAX_FRAMES=N exits after N frames)
+//   v run examples/demo            (VIMGUI_MAX_FRAMES=N exits after N frames;
+//                                   VIMGUI_DEMO_TOUR=1 shows every tab in turn)
 module main
 
+import os
 import imgui
+import imgui.plot
 import time
 
 struct Issue {
@@ -27,6 +33,16 @@ mut:
 	ticks     int
 	results   chan int
 	status    string = 'ready'
+	// the other tabs (tabs.v)
+	w       Widgets
+	tex     imgui.Texture
+	docking bool // the docking tab is visible: submit its windows
+	dock_id u32  // its dock space
+	tour    bool = os.getenv('VIMGUI_DEMO_TOUR') == '1' // switch tabs by themselves
+	frames  u64
+	dnd     DragDrop
+	inp     InputState
+	plots   Plots
 }
 
 const lorem = 'Dear ImGui wraps long text at the window edge. Resize the window to see this ' +
@@ -153,6 +169,10 @@ fn (mut d Demo) detail() {
 }
 
 fn (mut d Demo) frame(mut app imgui.App) {
+	d.frames = app.frames
+	if d.tour {
+		app.request_frames(1)
+	}
 	// Results from the worker thread arrive here; wake() made the loop draw this frame.
 	for {
 		select {
@@ -171,12 +191,13 @@ fn (mut d Demo) frame(mut app imgui.App) {
 	if imgui.begin('##main', flags: imgui.fullscreen_window_flags | .menu_bar) {
 		d.menu_bar(mut app)
 		if imgui.begin_tab_bar('tabs') {
-			if imgui.begin_tab_item('Issues') {
+			if imgui.begin_tab_item('Issues', flags: d.tab_flags(0)) {
 				d.issue_table()
 				d.detail()
 				imgui.end_tab_item()
 			}
-			if imgui.begin_tab_item('About') {
+			d.tabs()
+			if imgui.begin_tab_item('About', flags: d.tab_flags(8)) {
 				imgui.text_wrapped(lorem)
 				imgui.push_font(app.mono_font, 0)
 				imgui.text('monospace: fn main() { println("hi") }')
@@ -190,6 +211,9 @@ fn (mut d Demo) frame(mut app imgui.App) {
 		imgui.text_disabled('${d.status} | worker ticks: ${d.ticks} | frames: ${app.frames}')
 	}
 	imgui.end()
+	if d.docking {
+		d.dock_windows()
+	}
 	if d.show_demo {
 		imgui.show_demo_window(&d.show_demo)
 	}
@@ -204,14 +228,23 @@ fn worker(results chan int) {
 }
 
 fn main() {
-	mut app := imgui.App.new(title: 'v-imgui demo', width: 1100, height: 760) or {
+	mut app := imgui.App.new(title: 'v-imgui demo', width: 1100, height: 760, docking: true) or {
 		eprintln('demo: ${err.msg()}')
 		exit(1)
 	}
+	plot_ctx := plot.create_context()
 	mut d := &Demo{
 		filter:  imgui.TextBuffer.new('')
 		comment: imgui.TextBuffer.new('')
 		results: chan int{cap: 16}
+		w:       new_widgets()
+		inp:     InputState{
+			upper: imgui.TextBuffer.new('')
+		}
+	}
+	d.tex = app.create_texture(checkerboard(64), 64, 64, filter: .nearest) or {
+		eprintln('demo: ${err.msg()}')
+		imgui.Texture{}
 	}
 	for n in 1 .. 41 {
 		d.issues << Issue{
@@ -223,9 +256,16 @@ fn main() {
 		}
 	}
 	spawn worker(d.results)
-	app.run(fn [mut d] (mut app imgui.App) {
+	// The frame loop of app.run(), written out: the ImPlot context and the texture must
+	// be destroyed before app.shutdown() destroys Dear ImGui and OpenGL.
+	for app.begin_frame() {
 		d.frame(mut app)
-	})
+		app.end_frame()
+	}
 	d.results.close()
+	app.destroy_texture(mut d.tex)
+	d.w.free()
+	plot.destroy_context(plot_ctx)
+	app.shutdown()
 	println('demo: rendered ${app.frames} frames')
 }
