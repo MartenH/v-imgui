@@ -21,6 +21,7 @@ fn C.glfwWindowHint(hint i32, value i32)
 fn C.glfwCreateWindow(width i32, height i32, title &char, monitor &C.GLFWmonitor, share &C.GLFWwindow) &C.GLFWwindow
 fn C.glfwDestroyWindow(window &C.GLFWwindow)
 fn C.glfwMakeContextCurrent(window &C.GLFWwindow)
+fn C.glfwGetCurrentContext() &C.GLFWwindow
 fn C.glfwSwapInterval(interval i32)
 fn C.glfwWindowShouldClose(window &C.GLFWwindow) i32
 fn C.glfwSetWindowShouldClose(window &C.GLFWwindow, value i32)
@@ -70,6 +71,10 @@ pub:
 	ini_path     string // where window layout is saved; '' = not saved
 	docking      bool
 	keyboard_nav bool = true
+	// Multi-viewport: a Dear ImGui window moved out of the main window gets an OS window
+	// of its own (ConfigFlags.viewports_enable). Needs a platform that can place windows
+	// (X11; not Wayland, where Dear ImGui turns it off again).
+	viewports bool
 	// Frame loop: when idle the loop sleeps up to idle_timeout seconds; after any event
 	// it renders settle_frames more frames so hover and animations finish.
 	idle_timeout  f64 = 0.5
@@ -170,12 +175,20 @@ pub fn App.new(cfg AppConfig) !&App {
 	if cfg.docking {
 		gio.ConfigFlags.set(.docking_enable)
 	}
+	if cfg.viewports {
+		gio.ConfigFlags.set(.viewports_enable)
+	}
 	gio.IniFilename = opt_cstr(app.ini_path)
 	set_theme(cfg.theme)
 	mut st := style()
 	C.ImGuiStyle_ScaleAllSizes(st, app.scale)
 	st.FontScaleDpi = app.scale
 	st.FontSizeBase = cfg.font_size
+	if cfg.viewports {
+		// As in Dear ImGui's examples: platform windows look like the windows they host.
+		st.WindowRounding = 0
+		st.Colors[int(Col.window_bg)].w = 1
+	}
 
 	if !C.ImGui_ImplGlfw_InitForOpenGL(app.window, true) {
 		app.shutdown()
@@ -317,6 +330,14 @@ pub fn (mut app App) end_frame() {
 	C.glClearColor(c.x * c.w, c.y * c.w, c.z * c.w, c.w)
 	C.glClear(gl_color_buffer_bit)
 	C.ImGui_ImplOpenGL3_RenderDrawData(C.igGetDrawData())
+	if io().ConfigFlags.has(.viewports_enable) {
+		// Multi-viewport: the platform windows have OpenGL contexts of their own, and
+		// rendering them changes the current one.
+		backup := C.glfwGetCurrentContext()
+		update_platform_windows()
+		render_platform_windows_default()
+		C.glfwMakeContextCurrent(backup)
+	}
 	C.glfwSwapBuffers(app.window)
 	app.frames++
 }
@@ -337,6 +358,12 @@ pub fn (mut app App) shutdown() {
 	}
 	app.shut_down = true
 	if app.ctx != unsafe { nil } {
+		// Close the platform windows (multi-viewport) while both backends are alive,
+		// then make the main window's context current for the renderer's shutdown.
+		destroy_platform_windows()
+		if app.window != unsafe { nil } {
+			C.glfwMakeContextCurrent(app.window)
+		}
 		if app.gl_ready {
 			C.ImGui_ImplOpenGL3_Shutdown()
 		}
