@@ -15,16 +15,23 @@ module link these libraries statically; programs that import `imgui.plot` also
 | [Dear ImGui](https://github.com/ocornut/imgui) | 1.92.8 docking (`b61e563`) | MIT | Omar Cornut | every platform |
 | [cimgui](https://github.com/cimgui/cimgui) | `053280d` | MIT | Stephan Dilly | every platform |
 | stb_truetype, stb_rect_pack, stb_textedit (inside Dear ImGui) | as shipped with Dear ImGui | MIT or public domain | Sean Barrett | every platform |
+| ProggyClean font (Dear ImGui's default font, embedded in `imgui_draw.cpp`) | as shipped with Dear ImGui | MIT | Tristan Grimmer | every platform |
+| ProggyForever font, minimal subset (embedded in `imgui_draw.cpp`) | as shipped with Dear ImGui | MIT | Disco Hello, Tristan Grimmer | every platform |
+| Khronos OpenGL header excerpt (`glcorearb.h`, in Dear ImGui's `imgui_impl_opengl3_loader.h`) | as shipped with Dear ImGui | MIT | The Khronos Group Inc. | every platform |
+| Joyo and Jinmeiyo Kanji lists (the data of `GetGlyphRangesJapanese`, in `imgui_draw.cpp`) | as shipped with Dear ImGui | CC BY 4.0 | Agency for Cultural Affairs and Ministry of Justice of Japan | every platform |
 | [ImPlot](https://github.com/epezent/implot) | 1.1 WIP (`1351ab2`) | MIT | Evan Pezent | every platform |
 | [cimplot](https://github.com/cimgui/cimplot) | `999ce3e` | MIT | Victor Bombí | every platform |
 | [GLFW](https://www.glfw.org) | 3.5.1 (`d9d6f0f`) | zlib | Marcus Geelnard, Camilla Löwy | Windows, macOS |
 | [FreeType](https://freetype.org) | 2.14.3 (`0a0221a`) | FreeType License (FTL), chosen from its FTL/GPLv2 dual licence | The FreeType Project | Windows, macOS |
 | zlib (FreeType's copy in `src/gzip`, for WOFF fonts) | as shipped with FreeType | zlib | Jean-loup Gailly, Mark Adler | Windows, macOS |
+| FreeType's hash functions (`src/base/fthash.c`, from its former BDF driver) | as shipped with FreeType | X11/MIT style | Computing Research Labs, New Mexico State University; Francesco Zappa Nardelli | Windows, macOS |
 
 The bundled FreeType is built with FreeType's default options and only the modules
 listed in `c/vimgui_ftmodule.h` (TrueType, CFF, Type 1, CID, Type 42, the hinters and
-renderers); its BDF and PCF drivers, which carry licences of their own, are not
-included.
+renderers); its BDF and PCF drivers are not included. Its base module does include
+`fthash.c`, which came from the BDF driver and keeps that driver's X11-style licence
+(listed above; FreeType's `LICENSE.TXT` names it). Its HarfBuzz bridge is compiled out
+(no HarfBuzz).
 
 **FreeType's credit requirement.** The FreeType License requires every program that
 contains FreeType to say so in its documentation. A program built with v-imgui on
@@ -52,14 +59,210 @@ On Linux, programs that use the module link these system libraries dynamically:
 
 On Windows a program links the C and C++ runtime of MinGW-w64 gcc: libgcc and libstdc++
 statically (GPLv3 with the GCC Runtime Library Exception, which allows this for any
-program compiled by gcc), the UCRT and the Windows system libraries (`opengl32`, `gdi32`,
-...) dynamically. On macOS it links the system's libc++ and frameworks.
+program compiled by gcc), and winpthreads statically too (MSYS2's libstdc++ uses it; MIT,
+with parts under a BSD licence: the mingw-w64 project, Lockless Inc.), the UCRT and the
+Windows system libraries (`opengl32`, `gdi32`, ...) dynamically. These come from your
+MinGW-w64 toolchain, not from v-imgui. On macOS it links the system's libc++ and
+frameworks.
 
 When you distribute a program built with v-imgui, include the MIT notices of Dear ImGui
 and cimgui (`build/cimgui/imgui/LICENSE.txt`, `build/cimgui/LICENSE`; in a prebuilt
-package `licenses/dear-imgui.txt`, `licenses/cimgui.txt`), and if it imports
-`imgui.plot`, those of ImPlot and cimplot (`licenses/implot.txt`,
+package `licenses/dear-imgui.txt`, `licenses/cimgui.txt`) and the notices of the code
+and data Dear ImGui embeds: the ProggyClean and ProggyForever fonts, the Khronos header
+excerpt and the CC BY 4.0 attribution of the Kanji lists ([Notice texts](#notice-texts)
+below; a package has this file as `licenses/THIRD_PARTY_NOTICES.md`). If it imports
+`imgui.plot`, include those of ImPlot and cimplot (`licenses/implot.txt`,
 `licenses/cimplot.txt`). On Windows and macOS also include GLFW's notice
 (`licenses/glfw.txt`, as the zlib licence asks of source distributions and
-appreciates elsewhere) and the FreeType credit above (`licenses/freetype-FTL.txt`). On
-Linux include FreeType's notice too if you ship its library.
+appreciates elsewhere), the FreeType credit above (`licenses/freetype-FTL.txt`) and the
+notice of FreeType's `fthash.c` (below). On Windows include the winpthreads notice
+(below). On Linux include FreeType's notice too if you ship its library.
+
+## Notice texts
+
+The notices that the components above require in copies of the software and that are
+not in a `LICENSE` file of their own.
+
+### ProggyClean (Dear ImGui's default font)
+
+From `imgui_draw.cpp`: "MIT License / Copyright (c) 2004, 2005 Tristan Grimmer"
+(https://github.com/bluescan/proggyfonts).
+
+```
+Copyright (c) 2004, 2005 Tristan Grimmer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### ProggyForever (minimal subset)
+
+From `imgui_draw.cpp`: "MIT license / Copyright (c) 2026 Disco Hello, Copyright (c)
+2019,2023 Tristan Grimmer" (https://github.com/ocornut/proggyforever).
+
+```
+Copyright (c) 2026 Disco Hello
+Copyright (c) 2019,2023 Tristan Grimmer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Khronos OpenGL header excerpt
+
+From `backends/imgui_impl_opengl3_loader.h`: "Copyright 2013-2020 The Khronos Group Inc.
+SPDX-License-Identifier: MIT".
+
+```
+Copyright 2013-2020 The Khronos Group Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Joyo and Jinmeiyo Kanji lists (CC BY 4.0)
+
+The Japanese glyph ranges (`GetGlyphRangesJapanese`, in `imgui_draw.cpp`) are derived
+from the List of Joyo Kanji by the Agency for Cultural Affairs
+(https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/) and the
+List of Jinmeiyo Kanji by the Ministry of Justice (http://www.moj.go.jp/MINJI/minji86.html),
+official information of the government agencies of Japan, available under the Creative
+Commons Attribution 4.0 International licence
+(https://creativecommons.org/licenses/by/4.0/legalcode). Dear ImGui reduced them to code
+point ranges (generated by https://github.com/vaiorabbit/everyday_use_kanji).
+
+### FreeType's fthash.c (Windows and macOS)
+
+```
+Copyright 2000 Computing Research Labs, New Mexico State University
+Copyright 2001-2015
+  Francesco Zappa Nardelli
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE COMPUTING RESEARCH LAB OR NEW MEXICO STATE UNIVERSITY BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT
+OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### winpthreads (Windows)
+
+The `COPYING` file of mingw-w64's winpthreads
+(https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-libraries/winpthreads/COPYING):
+
+```
+Copyright (c) 2011 mingw-w64 project
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+/*
+ * Parts of this library are derived by:
+ *
+ * Posix Threads library for Microsoft Windows
+ *
+ * Use at own risk, there is no implied warranty to this code.
+ * It uses undocumented features of Microsoft Windows that can change
+ * at any time in the future.
+ *
+ * (C) 2010 Lockless Inc.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification,
+ * are permitted provided that the following conditions are met:
+ *
+ *
+ *  * Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ *  * Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *  * Neither the name of Lockless Inc. nor the names of its contributors may be
+ *    used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AN
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+ * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+```

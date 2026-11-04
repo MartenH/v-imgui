@@ -67,9 +67,10 @@ which is how CI installs both.
 
 - **Windows:** only MinGW-w64 gcc with UCRT is supported, the compiler V users on Windows
   use with `-cc gcc` (MSVC, clang and the older msvcrt MinGW are not: the static
-  libraries are compiled for this C and C++ runtime). Programs link libgcc and the C++
-  runtime statically (`-static-libgcc`, static `libstdc++`), so they need no MinGW DLLs,
-  only Windows' own `opengl32.dll` and friends. The prebuilt package is built with the
+  libraries are compiled for this C and C++ runtime). Programs link libgcc, the C++
+  runtime and winpthreads statically (`-static-libgcc`, static `libstdc++` and
+  `libwinpthread`), so they need no MinGW DLLs, only Windows' own `opengl32.dll` and
+  friends (CI checks the examples' DLL imports). The prebuilt package is built with the
   gcc of a current MSYS2 at release time; keep MSYS2 up to date (`pacman -Syu`) to link
   it, or build from source with your gcc (`VIMGUI_PREBUILT=0`).
 - **macOS:** the host asks for an OpenGL 3.2 core, forward-compatible context (the only
@@ -93,6 +94,8 @@ The module is named `imgui`: clone it as `imgui` into a module path and run `mak
 [GitHub release](https://github.com/MartenH/v-imgui/releases)), and builds the native
 libraries **from source** when there is none for the platform, it cannot be downloaded,
 or it does not match the checkout (see [Prebuilt libraries](#prebuilt-libraries)).
+**No release has been published yet** (v0.1.0 is pending), so for now `make` says it
+cannot fetch the package and builds from source.
 Building from source downloads the pinned cimgui, Dear ImGui, cimplot and ImPlot (and on
 Windows and macOS GLFW and FreeType) from GitHub and compiles them: a minute or two.
 
@@ -175,8 +178,10 @@ every file of `c/`. `make` (`scripts/prebuilt.sh install`) computes it for the c
 and uses a package only when it is the same, so a modified checkout, or a commit after
 the release whose native sources changed, builds from source instead. In order, `make`:
 
-1. does nothing more when the package already installed in `build/` still matches
-   (`build/prebuilt.txt`);
+1. does nothing more when the package already installed in `build/` still matches:
+   `build/prebuilt.txt` records the package's fingerprint and the SHA-256 of each
+   library as installed, and is removed as soon as they no longer match or a source
+   build starts, so libraries built from other sources never pass as the package;
 2. keeps building from source when it did so before (`build/obj/` exists; `make clean`
    removes it);
 3. downloads the package for this platform and version and `SHA256SUMS` with curl,
@@ -197,8 +202,8 @@ and the headers in `build/include/`.
 
 ### Caching in CI
 
-A program that depends on v-imgui at a release tag gets the prebuilt libraries, so its
-CI needs no cache for them. At any other commit `make` builds from source; to do that
+A program that depends on v-imgui at a release tag gets the prebuilt libraries (once
+releases are published: none is yet), so its CI needs no cache for them. At any other commit `make` builds from source; to do that
 once per v-imgui commit, cache `build/` and skip `make` when the cache is there, for
 example in GitHub Actions (on Windows run the steps in the MSYS2 UCRT64 shell):
 
@@ -292,7 +297,8 @@ make fmt-check  # v fmt -verify on the hand-written V files
   cimgui, and the GLFW, OpenGL 3 and null backends. The V module (`imgui.c.v`) links it
   - on Linux with `-lglfw -lGL -lfreetype -lstdc++ -lm`;
   - on Windows with `build/libglfw3.a build/libfreetype.a -static-libgcc` and a static
-    `libstdc++`, `-lopengl32 -lgdi32 -luser32 -lshell32 -limm32 -lkernel32`;
+    `libstdc++` and `libwinpthread`, `-lopengl32 -lgdi32 -luser32 -lshell32 -limm32
+    -lkernel32`;
   - on macOS with `build/libglfw3.a build/libfreetype.a -lc++` and the frameworks Cocoa,
     IOKit, CoreFoundation, CoreVideo, QuartzCore and OpenGL.
 - ImPlot (core, items, demo) and cimplot go into a second library, `build/libvimplot.a`,
@@ -842,7 +848,8 @@ request and weekly (so that a V master change that breaks v-imgui shows up), for
   with that gcc (`scripts/install_v.sh` runs V's own makefile, which supports MSYS2),
   installs [Mesa for Windows](https://github.com/pal1000/mesa-dist-win) system-wide
   (its MinGW build, llvmpipe, `GALLIUM_DRIVER=llvmpipe`) for OpenGL 3+, then `make`, `make test` with
-  the host tests required, `make examples` and runs the examples.
+  the host tests required, `make examples`, checks that the examples import no MinGW
+  DLL (`objdump -p`), and runs them with only the Windows directories on the `PATH`.
 - **macOS** (`macos-14`, arm64, Apple clang): builds V, then `make`, `make test`,
   `make examples` and runs the examples. GLFW on macOS only accepts a
   hardware-accelerated OpenGL renderer, and the runners are virtual machines without
@@ -857,8 +864,11 @@ request and weekly (so that a V master change that breaks v-imgui shows up), for
 [prebuilt packages](#prebuilt-libraries) on every push (a dry run that uploads them as
 workflow artifacts), and for a tag `v*` publishes them as the release:
 
-1. builds each package from source on its platform (Linux on `ubuntu-22.04`, so that the
-   libraries work with its glibc and newer ones), `scripts/prebuilt.sh package`;
+1. builds each package from source on its platform and packs it with
+   `scripts/prebuilt.sh package` (Linux on `ubuntu-22.04`, so that the libraries work
+   with its glibc and newer ones, and with the X11 and Wayland headers, so that the GLFW
+   backend has the same features as in a source build: `package` refuses a Linux
+   library without them);
 2. writes `SHA256SUMS` over the three packages;
 3. on each platform (Linux on `ubuntu-24.04`), in a fresh checkout whose source fetches
    fail on purpose, installs the package with `VIMGUI_PREBUILT=1
@@ -905,5 +915,9 @@ See `THIRD_PARTY_NOTICES.md`.
 
 [PLAN.md](PLAN.md): coverage is measured (M1), the whole public Dear ImGui API (M2) and
 ImPlot (M3) are wrapped and tested. M4, a public module: v-imgui works with V master as
-well as the pinned V and has CI on GitHub Actions; the v0.1.0 tag follows the first
-green CI run, and publishing on vpm is a manual step for the owner.
+well as the pinned V, and CI on GitHub Actions is green on main (the first run:
+[41909667539](https://github.com/MartenH/v-imgui/actions/runs/41909667539)); the v0.1.0
+tag is pending, and publishing on vpm is a manual step for the owner. M5, platforms and
+prebuilt releases (in progress): Windows and macOS builds and CI, and the release
+workflow that builds and tests the prebuilt packages; the first release (v0.1.0)
+publishes them.

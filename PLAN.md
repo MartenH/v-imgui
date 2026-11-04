@@ -119,14 +119,15 @@ has a plot tab.
 - GitHub Actions CI: build, `make gen` and `make coverage` with no diff, `v fmt
   -verify`, the strict, layout and enum tests, the headless tests and the host tests
   under xvfb (Mesa llvmpipe), the examples built and run for a few frames; for both V
-  versions, on every push and weekly. Done: `.github/workflows/ci.yml`. The host tests
-  cannot be skipped there: `VIMGUI_REQUIRE_HOST_TEST=1` turns "no display" into a
-  failure (`imgui.testing.skip_host_test`), and on X11 the multi-viewport test then
-  requires real platform windows. Every step was run locally for both V versions,
-  under Xvfb with llvmpipe, from a fresh clone that fetched cimgui and cimplot from
-  GitHub; the workflow itself has not run on GitHub yet.
-- `v.mod` version 0.1.0 and the tag `v0.1.0`. Pending: `v.mod` says 0.1.0; the tag
-  waits for the first green CI run on GitHub.
+  versions, on every push and weekly. Done: `.github/workflows/ci.yml`, green on GitHub
+  since the first run on main (run 41909667539, commit `8fbe468`). In the Linux and
+  Windows jobs the host tests cannot be skipped: `VIMGUI_REQUIRE_HOST_TEST=1` turns "no
+  display" into a failure (`imgui.testing.skip_host_test`), and on X11 the
+  multi-viewport test then requires real platform windows. (The macOS jobs skip them:
+  see M5.)
+- `v.mod` version 0.1.0 and the tag `v0.1.0`. Pending: `v.mod` says 0.1.0, and CI is
+  green on main; the tag also publishes the prebuilt packages (M5), so it waits for
+  them.
 - Publishing on [vpm](https://vpm.vlang.io): a manual step for the owner, who has to
   log in there and register the repository. The registered name decides the install
   path, and the module is imported as `imgui`, so check that `v install` puts it where
@@ -144,10 +145,13 @@ arm64, with prebuilt native libraries for each release.
   (`scripts/fetch_deps.sh`, FreeType's default options with the modules of
   `c/vimgui_ftmodule.h`) into static libraries, so programs need nothing but the
   compiler. The headers V needs go to `build/include/`. MSVC is out of scope.
-- The host and the module on every platform. Done: OpenGL 3.2 core with GLSL 150 on
-  macOS (3.0 and GLSL 130 elsewhere), Retina framebuffers through the backends' scale,
-  system fonts found in the font directories of Windows and macOS, an SRW lock instead
-  of pthreads on Windows, `#flag windows`/`darwin` lines.
+- The host and the module on every platform. Done on Linux and Windows (tested in CI
+  and locally): system fonts found in the font directories of Windows, an SRW lock
+  instead of pthreads on Windows, `#flag windows` lines (libgcc, libstdc++ and
+  winpthreads linked statically). macOS: written, compiled and tested headless in CI,
+  but **untested in a window**: there is no Mac, and GitHub's macOS runners have no
+  accelerated OpenGL (OpenGL 3.2 core with GLSL 150, Retina framebuffers through the
+  backends' scale, `#flag darwin` lines; the host has never opened a window there).
 - Prebuilt packages. Done: `scripts/prebuilt.sh` packs `vimgui-<version>-<platform>.tar.gz`
   (libraries, `include/`, licences, `manifest.txt` with the source fingerprint), and
   `make` installs the package of the version in `v.mod` when its fingerprint matches
@@ -158,10 +162,13 @@ arm64, with prebuilt native libraries for each release.
   fingerprint mismatch, `VIMGUI_PREBUILT=0`), and for a tag `v*` publishes them with
   `SHA256SUMS` and build provenance attestations; on other pushes it is a dry run that
   uploads them as workflow artifacts.
-- CI on the three platforms (`.github/workflows/ci.yml`): build from source, `make test`
-  with the host tests in a real window (Windows: Mesa's llvmpipe for Windows; macOS: the
-  runner's OpenGL), the examples built and run, for the pinned V and V master. Done on
-  branch `platforms`: see the README for the state of each job.
+- CI on the three platforms (`.github/workflows/ci.yml`), for the pinned V and V
+  master. Done: Linux and Windows build from source, run `make test` with the host tests
+  in a real window (Windows: Mesa's llvmpipe for Windows) and build and run the
+  examples. macOS (`macos-14`) builds from source, runs the strict and headless tests
+  and builds the examples; the host tests and the example runs are skipped there with
+  a warning, because the runner VMs have no accelerated OpenGL, which GLFW requires on
+  macOS (`scripts/macos_gl_probe.c` decides). See the README for the state of each job.
 
 Done when: all CI jobs are green on main; the release workflow publishes the 3
 packages for v0.1.0; a fresh install on each platform uses the prebuilt package.
