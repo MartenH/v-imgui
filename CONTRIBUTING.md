@@ -23,7 +23,10 @@ wrapped.
 6. `v fmt -w` your files, `make test`, commit.
 
 Only edit your own group's files under `coverage/`, your own `.v` files and your own
-tests. `COVERAGE.md` is generated: when two branches conflict in it, take either side
+tests.
+
+ImPlot (module `imgui.plot`, see [ImPlot](#implot-imguiplot)) works the same way: its
+functions belong to group `plot` unless another group lists them. `COVERAGE.md` is generated: when two branches conflict in it, take either side
 and run `make coverage`.
 
 `make test` fails when `COVERAGE.md` is stale, when a raw-only or group file is invalid
@@ -34,7 +37,7 @@ than its thresholds.
 ### What counts
 
 `tools/coverage` decides, for every overload that cimgui lists in `imgui.h` and
-`imgui_freetype.h`:
+`imgui_freetype.h` (and cimplot in `implot.h`, wrapped by module `imgui.plot`):
 
 - **wrapped**: a hand-written `pub fn` of module `imgui` (a file in the repository root
   not named `gen_*`) references `C.<cimgui name>`, directly or through private
@@ -297,6 +300,25 @@ for functions that cannot or should not be called from V code.
 - Tests must pass headless (no display). Host features (OpenGL textures, platform
   windows) also get a case in `tests/host_test.v`, which skips without a display.
 - Keep closures' state behind a reference (`mut p := &Probe{}`, `fn [mut p] (mut h testing.Harness) {...}`).
+
+## ImPlot (`imgui.plot`)
+
+The same rules apply to module `imgui.plot`, with these differences:
+
+- Code goes into `plot/*.v` (module `plot`, one file per area as above); the generated
+  raw binding is `plot/gen_*.v`. Tests go into `tests/plot_*_test.v` and call wrappers
+  as `plot.name(...)`, `plot.Type.name(...)` or `value.method(...)`.
+- Every ImPlot function (`implot.h`, as cimplot lists it) belongs to group `plot`
+  (thresholds in `coverage/groups/plot.txt`, raw-only entries in
+  `coverage/raw_only/plot.txt`) unless another group's file lists it.
+- Names drop `ImPlot` instead of `ImGui`: types (`ImPlotPoint` -> `Point`), enums
+  (`ImPlotAxisFlags_` -> `plot.AxisFlags`, `ImAxis_` -> `plot.Axis`) and functions
+  (`ImPlot::BeginPlot` -> `plot.begin_plot`).
+- The per-type instances of a template (`ImPlot_PlotLine_FloatPtrInt`, `_doublePtrInt`,
+  `_S32PtrInt`, ...) are overloads of one C++ function. A generic V function that calls
+  the instance of its element type (`$if T is f32 { C.ImPlot_PlotLine_FloatPtrInt(...) }`)
+  wraps every instance it names; instances left out are raw-only `overload:<fn>`.
+- ImPlot needs its own context (`C.ImPlot_CreateContext()`) next to Dear ImGui's.
 
 ## Style
 
