@@ -42,7 +42,8 @@ You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vm
 
 ```sh
 make            # fetch the pinned cimgui + Dear ImGui into build/cimgui, build build/libvimgui.a
-make gen        # regenerate the raw binding from cimgui's JSON (no diff unless cimgui changed)
+make gen        # regenerate the raw binding from cimgui's JSON (no diff unless cimgui changed;
+                # files whose content is unchanged are not rewritten, so make rebuilds nothing)
 make test       # strict binding and scalar type check, layout check, enum values,
                 # headless frame tests, host smoke test
 make examples   # build/hello and build/demo
@@ -127,7 +128,7 @@ Everything is in the one module `imgui`.
 | `host.c.v` | the GLFW + OpenGL 3 host |
 | `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimgui_host.cpp` (`wake()`), generated helpers |
 | `tools/gen/` | the generator |
-| `tests/` | the tests (the `gen_*` ones are generated) |
+| `tests/` | the tests (the `gen_*` ones except `gen_tool_test.v` are generated) |
 
 ### The raw layer
 
@@ -273,6 +274,10 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   and the size of each field's V type.
 - `tests/gen_enum_test.v` (generated) checks that every V enum member and constant has
   the value of its C enumerator.
+- `tests/gen_tool_test.v` runs the generator into an empty directory and checks that
+  its output equals the committed files, that a second run writes nothing and leaves
+  every modification time alone, and that after one file is edited only that one is
+  written back.
 - `tests/headless_test.v` runs frames without a window, using the null renderer and
   injected input. It checks that:
   - a button reports a click exactly on the release frame

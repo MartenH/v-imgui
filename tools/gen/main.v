@@ -149,6 +149,7 @@ mut:
 	const_names   map[string]string // generated constant -> C name (clash check)
 	enum_checks   []EnumCheck
 	found_masks   map[string]bool
+	out_root      string // where the generated files go (root unless given)
 }
 
 // Masks of value-coded fields in flag enums: the members inside such a mask are numbers
@@ -324,9 +325,12 @@ const manual_funcs = [
 ]
 
 fn main() {
+	// Usage: gen [root [out]]: reads root/build/cimgui, writes into out (default root).
 	root := os.real_path(if os.args.len > 1 { os.args[1] } else { '.' })
+	out_root := if os.args.len > 2 { os.real_path(os.args[2]) } else { root }
 	mut g := Gen{
 		root:          root
+		out_root:      out_root
 		cimgui:        os.join_path(root, 'build', 'cimgui')
 		enum_out:      strings.new_builder(64 * 1024)
 		composite_out: strings.new_builder(16 * 1024)
@@ -1211,19 +1215,56 @@ fn (mut g Gen) write_all() ! {
 	g.write_enum_test()!
 	// Leave the V files vfmt-clean (vfmt aligns struct fields and comments).
 	vfiles := ['gen_enums.v', 'gen_structs.c.v', 'gen_funcs.c.v', 'gen_bitfields.c.v',
-		'tests/gen_binding_test.v', 'tests/gen_layout_test.v', 'tests/gen_enum_test.v'].map(os.join_path(g.root,
+		'tests/gen_binding_test.v', 'tests/gen_layout_test.v', 'tests/gen_enum_test.v'].map(os.join_path(g.stage_dir(),
 		it))
 	res := os.exec([@VEXE, 'fmt', '-w', ...vfiles])
 	if res.exit_code != 0 {
 		return error('v fmt failed: ${res.output}')
 	}
+	g.sync_stage()!
 	println('gen: ${g.funcs.len} functions (${g.funcs.filter(it.narrow).len} through narrow-enum wrappers), ${g.structs.len} structs, ${g.se.enums.len} enums, ${g.bitfields.len} field accessors, ${g.typecheck_entries().len} scalar type checks, ${g.enum_checks.len} enum value checks')
 }
 
+// generated lists every file the generator writes, relative to the output root.
+const generated = ['gen_enums.v', 'gen_structs.c.v', 'gen_funcs.c.v', 'gen_bitfields.c.v',
+	'c/vimgui_bitfields.h', 'c/vimgui_narrow.h', 'c/vimgui_narrow.cpp', 'c/vimgui_typecheck.h',
+	'c/vimgui_layout.cpp', 'tests/gen_binding_test.v', 'tests/gen_layout_test.v',
+	'tests/gen_enum_test.v']
+
+// The files are written to a staging directory first (and formatted there), then
+// copied over only when their content changed, so that an unchanged file keeps its
+// modification time and make does not rebuild what depends on it.
+fn (g &Gen) stage_dir() string {
+	return os.join_path(g.out_root, 'build', 'gen-stage')
+}
+
 fn (g &Gen) write(rel string, content string) ! {
-	path := os.join_path(g.root, rel)
+	if rel !in generated {
+		return error('${rel} is missing from the `generated` list')
+	}
+	path := os.join_path(g.stage_dir(), rel)
 	os.mkdir_all(os.dir(path))!
 	os.write_file(path, content)!
+}
+
+fn (g &Gen) sync_stage() ! {
+	mut written := []string{}
+	for rel in generated {
+		staged := os.join_path(g.stage_dir(), rel)
+		content := os.read_file(staged) or { return error('${rel} was not generated') }
+		dest := os.join_path(g.out_root, rel)
+		if os.exists(dest) && os.read_file(dest)! == content {
+			continue
+		}
+		os.mkdir_all(os.dir(dest))!
+		os.write_file(dest, content)!
+		written << rel
+	}
+	os.rmdir_all(g.stage_dir())!
+	for rel in written {
+		println('gen: wrote ${rel}')
+	}
+	println('gen: ${written.len} of ${generated.len} files changed')
 }
 
 fn (mut g Gen) write_enums() ! {
