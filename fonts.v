@@ -6,27 +6,95 @@ import os
 // and used at any size (push_font(font, size)). Loading works before the first frame
 // and at any time later.
 
+// The files of the generic families where fontconfig cannot tell: the first one that
+// exists is used. Linux distributions (DejaVu, Noto), Windows (Segoe UI, Consolas; in
+// %WINDIR%\Fonts) and macOS (Helvetica, Menlo, then the San Francisco fonts; a .ttc
+// file is loaded as its first face).
 const fallback_font_paths = {
 	'sans-serif': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
 		'/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf', '/usr/share/fonts/TTF/DejaVuSans.ttf',
-		'/usr/share/fonts/dejavu/DejaVuSans.ttf']
+		'/usr/share/fonts/dejavu/DejaVuSans.ttf', '%WINDIR%/Fonts/segoeui.ttf',
+		'%WINDIR%/Fonts/arial.ttf', '/System/Library/Fonts/Helvetica.ttc',
+		'/System/Library/Fonts/SFNS.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf',
+		'/Library/Fonts/Arial.ttf']
 	'monospace':  ['/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf',
 		'/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf',
-		'/usr/share/fonts/TTF/DejaVuSansMono.ttf', '/usr/share/fonts/dejavu/DejaVuSansMono.ttf']
+		'/usr/share/fonts/TTF/DejaVuSansMono.ttf', '/usr/share/fonts/dejavu/DejaVuSansMono.ttf',
+		'%WINDIR%/Fonts/consola.ttf', '%WINDIR%/Fonts/cour.ttf', '/System/Library/Fonts/Menlo.ttc',
+		'/System/Library/Fonts/SFNSMono.ttf', '/System/Library/Fonts/Monaco.ttf',
+		'/System/Library/Fonts/Supplemental/Courier New.ttf']
 }
 
 const generic_families = ['sans-serif', 'sans', 'serif', 'monospace', 'mono']
 
-// find_font returns the file of font family `family` ('DejaVu Sans', 'monospace', ...)
-// using fontconfig (`fc-match`), or a path that already is a file. It returns '' when
-// the family is not installed: for a named family, fontconfig's substitute (another
-// family) does not count.
-pub fn find_font(family string) string {
-	if family == '' {
+// font_dirs returns the directories where installed font files are, for families that
+// fontconfig cannot resolve (it is usually not there on Windows and macOS).
+fn font_dirs() []string {
+	$if windows {
+		return [os.join_path(windows_dir(), 'Fonts'),
+			os.join_path(os.getenv('LOCALAPPDATA'), 'Microsoft', 'Windows', 'Fonts')]
+	} $else $if macos {
+		return ['/System/Library/Fonts', '/System/Library/Fonts/Supplemental', '/Library/Fonts',
+			os.join_path(os.home_dir(), 'Library', 'Fonts')]
+	} $else {
+		return ['/usr/share/fonts', '/usr/local/share/fonts',
+			os.join_path(os.home_dir(), '.local', 'share', 'fonts')]
+	}
+}
+
+// windows_dir is %WINDIR% (C:\Windows when it is not set).
+fn windows_dir() string {
+	for k in ['WINDIR', 'SystemRoot'] {
+		v := os.getenv(k)
+		if v != '' {
+			return v
+		}
+	}
+	return 'C:\\Windows'
+}
+
+// font_file_key reduces a family or file name to lower-case letters and digits, so
+// 'Segoe UI' matches segoeui.ttf and 'DejaVu Sans Mono' DejaVuSansMono.ttf.
+fn font_file_key(name string) string {
+	mut out := []u8{}
+	for c in name.to_lower() {
+		if c.is_letter() || c.is_digit() {
+			out << c
+		}
+	}
+	return out.bytestr()
+}
+
+// find_font_file looks for a file named after `family` (any case, without spaces) in
+// the font directories, else for one with a `-Regular` or `Regular` suffix.
+fn find_font_file(family string) string {
+	key := font_file_key(family)
+	if key == '' {
 		return ''
 	}
-	if family.contains('/') || family.ends_with('.ttf') || family.ends_with('.otf') {
-		return if os.is_file(family) { family } else { '' }
+	for want in [key, key + 'regular'] {
+		for dir in font_dirs() {
+			names := if os.is_dir(dir) { os.ls(dir) or { []string{} } } else { []string{} }
+			for name in names {
+				ext := os.file_ext(name).to_lower()
+				if ext in ['.ttf', '.otf', '.ttc'] && font_file_key(name[..name.len - ext.len]) == want {
+					path := os.join_path(dir, name)
+					if is_font_file(path) {
+						return path
+					}
+				}
+			}
+		}
+	}
+	return ''
+}
+
+// fc_match asks fontconfig (`fc-match`) for the file of `family`; '' when fontconfig is
+// not installed or has no such family (its substitute, another family, does not count
+// for a named family).
+fn fc_match(family string) string {
+	if os.find_abs_path_of_executable('fc-match') or { '' } == '' {
+		return ''
 	}
 	res := os.exec(['fc-match', '-f', '%{family}\n%{file}', family])
 	if res.exit_code == 0 {
@@ -38,9 +106,34 @@ pub fn find_font(family string) string {
 			}
 		}
 	}
+	return ''
+}
+
+// find_font returns the file of font family `family` ('DejaVu Sans', 'monospace', ...),
+// or a path that already is a file. It asks fontconfig (`fc-match`) where it is
+// installed (Linux), then looks for a file named after the family in the system's font
+// directories (C:\Windows\Fonts, /System/Library/Fonts, ...); the generic families
+// (sans-serif, monospace) fall back to well-known files of each OS. It returns '' when
+// the family is not installed.
+pub fn find_font(family string) string {
+	if family == '' {
+		return ''
+	}
+	if family.contains('/') || family.contains('\\') || family.ends_with('.ttf')
+		|| family.ends_with('.otf') || family.ends_with('.ttc') {
+		return if os.is_file(family) { family } else { '' }
+	}
+	fc := fc_match(family)
+	if fc != '' {
+		return fc
+	}
+	if family.to_lower() !in generic_families {
+		return find_font_file(family)
+	}
 	for p in fallback_font_paths[family.to_lower()] or { []string{} } {
-		if os.is_file(p) {
-			return p
+		path := p.replace('%WINDIR%', windows_dir())
+		if os.is_file(path) {
+			return path
 		}
 	}
 	return ''

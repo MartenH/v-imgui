@@ -21,6 +21,12 @@
 #define IMGUI_ENABLE_STB_TRUETYPE 1
 #endif
 
+// cimgui.h marks its functions __declspec(dllexport) on Windows unless this is set; the
+// libraries are static, so nothing is exported. (No effect elsewhere.)
+#ifndef CIMGUI_NO_EXPORT
+#define CIMGUI_NO_EXPORT 1
+#endif
+
 #ifdef __cplusplus
 // The GLFW and OpenGL 3 backends export plain C symbols, so V (and cimgui_impl.h)
 // can call ImGui_ImplGlfw_* / ImGui_ImplOpenGL3_* directly.

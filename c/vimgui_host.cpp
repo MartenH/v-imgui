@@ -6,23 +6,38 @@
 // closing). Every post therefore holds a lock and checks `alive`; the host clears
 // `alive` under the same lock before it calls glfwTerminate, so once
 // vimgui_set_glfw_alive(0) returns no post is in flight and none can start.
+//
+// The lock is a statically initialised SRW lock on Windows (no winpthreads DLL needed)
+// and a pthread mutex elsewhere.
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+static SRWLOCK vimgui_glfw_lock = SRWLOCK_INIT;
+static void vimgui_lock(void) { AcquireSRWLockExclusive(&vimgui_glfw_lock); }
+static void vimgui_unlock(void) { ReleaseSRWLockExclusive(&vimgui_glfw_lock); }
+#else
 #include <pthread.h>
+static pthread_mutex_t vimgui_glfw_lock = PTHREAD_MUTEX_INITIALIZER;
+static void vimgui_lock(void) { pthread_mutex_lock(&vimgui_glfw_lock); }
+static void vimgui_unlock(void) { pthread_mutex_unlock(&vimgui_glfw_lock); }
+#endif
 #include <GLFW/glfw3.h>
 
-static pthread_mutex_t vimgui_glfw_lock = PTHREAD_MUTEX_INITIALIZER;
 static int vimgui_glfw_alive = 0;
 
 extern "C" void vimgui_set_glfw_alive(int alive) {
-	pthread_mutex_lock(&vimgui_glfw_lock);
+	vimgui_lock();
 	vimgui_glfw_alive = alive;
-	pthread_mutex_unlock(&vimgui_glfw_lock);
+	vimgui_unlock();
 }
 
 extern "C" void vimgui_wake(void) {
-	pthread_mutex_lock(&vimgui_glfw_lock);
+	vimgui_lock();
 	if (vimgui_glfw_alive)
 		glfwPostEmptyEvent();
-	pthread_mutex_unlock(&vimgui_glfw_lock);
+	vimgui_unlock();
 }
 
 // GLFW's error callback takes `const char*`; V callbacks cannot declare const, so

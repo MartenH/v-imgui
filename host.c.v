@@ -43,6 +43,9 @@ fn C.glClear(mask u32)
 
 const glfw_context_version_major = i32(0x00022002)
 const glfw_context_version_minor = i32(0x00022003)
+const glfw_opengl_forward_compat = i32(0x00022006)
+const glfw_opengl_profile = i32(0x00022008)
+const glfw_opengl_core_profile = i32(0x00032001)
 const glfw_iconified = i32(0x00020002)
 const glfw_visible = i32(0x00020004)
 const gl_color_buffer_bit = u32(0x00004000)
@@ -109,9 +112,26 @@ fn glfw_error(code i32, desc &char) {
 	eprintln('glfw error ${code}: ${vstring(desc)}')
 }
 
-// display_available reports whether a display is configured (X11 or Wayland).
+// display_available reports whether a display is configured: on Linux and the BSDs X11
+// or Wayland (DISPLAY or WAYLAND_DISPLAY); Windows and macOS always have one.
 pub fn display_available() bool {
-	return os.getenv('DISPLAY') != '' || os.getenv('WAYLAND_DISPLAY') != ''
+	$if windows || macos {
+		return true
+	} $else {
+		return os.getenv('DISPLAY') != '' || os.getenv('WAYLAND_DISPLAY') != ''
+	}
+}
+
+// gl_context returns the OpenGL version the host asks GLFW for, and the GLSL version
+// line Dear ImGui's OpenGL 3 renderer compiles its shaders with. macOS only has core
+// profiles (3.2 and later, forward-compatible), with GLSL 150; elsewhere OpenGL 3.0
+// with GLSL 130 works everywhere, as in Dear ImGui's GLFW/OpenGL 3 example.
+fn gl_context() (int, int, string) {
+	$if macos {
+		return 3, 2, '#version 150'
+	} $else {
+		return 3, 0, '#version 130'
+	}
 }
 
 // NoDisplayError is App.new's error when GLFW cannot connect to a display at all, as
@@ -151,11 +171,20 @@ pub fn App.new(cfg AppConfig) !&App {
 		app.scale = 1
 	}
 
-	// OpenGL 3.0 + GLSL 130, as Dear ImGui's GLFW/OpenGL 3 example on Linux. Like that
-	// example, the size is scaled here and GLFW_SCALE_TO_MONITOR is not set: on X11,
-	// GLFW would multiply the size by the content scale a second time.
-	C.glfwWindowHint(glfw_context_version_major, 3)
-	C.glfwWindowHint(glfw_context_version_minor, 0)
+	// OpenGL 3.0 + GLSL 130 (macOS: 3.2 core + GLSL 150, see gl_context), as Dear
+	// ImGui's GLFW/OpenGL 3 example. Like that example, the size is scaled here and
+	// GLFW_SCALE_TO_MONITOR is not set: on X11, GLFW would multiply the size by the
+	// content scale a second time. On macOS the scale is 1 (Dear ImGui's GLFW backend
+	// reports no content scale there): window sizes are in points, and a Retina
+	// framebuffer has more pixels, which the backends account for
+	// (io.DisplayFramebufferScale; fonts are rasterised at that density).
+	gl_major, gl_minor, glsl := gl_context()
+	C.glfwWindowHint(glfw_context_version_major, i32(gl_major))
+	C.glfwWindowHint(glfw_context_version_minor, i32(gl_minor))
+	$if macos {
+		C.glfwWindowHint(glfw_opengl_profile, glfw_opengl_core_profile)
+		C.glfwWindowHint(glfw_opengl_forward_compat, 1)
+	}
 	if cfg.hidden {
 		C.glfwWindowHint(glfw_visible, 0)
 	}
@@ -164,7 +193,7 @@ pub fn App.new(cfg AppConfig) !&App {
 	if app.window == unsafe { nil } {
 		C.vimgui_set_glfw_alive(0)
 		C.glfwTerminate()
-		return error('could not create a GLFW window with OpenGL 3.0')
+		return error('could not create a GLFW window with OpenGL ${gl_major}.${gl_minor}')
 	}
 	C.glfwMakeContextCurrent(app.window)
 	C.glfwSwapInterval(if cfg.vsync { 1 } else { 0 })
@@ -197,7 +226,7 @@ pub fn App.new(cfg AppConfig) !&App {
 		return error('ImGui_ImplGlfw_InitForOpenGL failed')
 	}
 	app.glfw_ready = true
-	if !C.ImGui_ImplOpenGL3_Init(c'#version 130') {
+	if !C.ImGui_ImplOpenGL3_Init(cstr(glsl)) {
 		app.shutdown()
 		return error('ImGui_ImplOpenGL3_Init failed')
 	}

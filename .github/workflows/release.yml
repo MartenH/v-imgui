@@ -1,0 +1,300 @@
+# The prebuilt native libraries. For a tag v<version> (the version in v.mod) this builds
+# the packages vimgui-<version>-<platform>.tar.gz on each platform from source, tests
+# each one in a fresh checkout that cannot build from source, and publishes them with
+# SHA256SUMS as the GitHub release of the tag, with build provenance attestations.
+#
+# Every other push and workflow_dispatch is a dry run: the same builds and tests, with
+# the packages uploaded as workflow artifacts instead of a release.
+name: Release
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  V_MACOS_V3_NO_FALLBACK: '1'
+  # The V the packages are tested with.
+  V_REF: master
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest supported runner image, for an old glibc: the libraries then link
+          # on newer distributions too.
+          - platform: linux-x86_64
+            os: ubuntu-22.04
+            shell: bash
+          - platform: windows-x86_64-mingw-ucrt
+            os: windows-2025
+            shell: msys2 {0}
+          - platform: macos-arm64
+            os: macos-14
+            shell: bash
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    env:
+      VIMGUI_PREBUILT: '0'
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends build-essential git pkg-config \
+            libglfw3-dev libfreetype-dev libgl-dev
+
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            make
+            mingw-w64-ucrt-x86_64-gcc
+
+      - name: The version is the tag's
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v="$(./scripts/prebuilt.sh version)"
+          if [ "v$v" != '${{ github.ref_name }}' ]; then
+            echo "::error::v.mod says version $v, the tag is ${{ github.ref_name }}"
+            exit 1
+          fi
+
+      - name: Build the native libraries from source (make native)
+        run: |
+          test "$(./scripts/prebuilt.sh platform)" = '${{ matrix.platform }}'
+          if command -v nproc > /dev/null; then n="$(nproc)"; else n="$(sysctl -n hw.ncpu)"; fi
+          make -j"$n" native
+
+      - name: Pack the package
+        run: ./scripts/prebuilt.sh package dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: package-${{ matrix.platform }}
+          path: dist/
+          if-no-files-found: error
+
+  checksums:
+    name: SHA256SUMS
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - name: Write SHA256SUMS
+        run: |
+          cd dist
+          cat *.tar.gz.sha256 > SHA256SUMS
+          rm *.tar.gz.sha256
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: packages
+          path: dist/
+          if-no-files-found: error
+
+  test:
+    name: Test ${{ matrix.platform }}
+    needs: checksums
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # A newer distribution than the one the package was built on.
+          - platform: linux-x86_64
+            os: ubuntu-24.04
+            shell: bash
+          - platform: windows-x86_64-mingw-ucrt
+            os: windows-2025
+            shell: msys2 {0}
+          - platform: macos-arm64
+            os: macos-14
+            shell: bash
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    env:
+      # The sources cannot be fetched: whatever needs them fails.
+      CIMGUI_URL: https://invalid.invalid/cimgui.git
+      CIMPLOT_URL: https://invalid.invalid/cimplot.git
+      GLFW_URL: https://invalid.invalid/glfw.git
+      FREETYPE_URL: https://invalid.invalid/freetype.git
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends build-essential git pkg-config \
+            libglfw3-dev libfreetype-dev libgl-dev libgl1-mesa-dri libglx-mesa0 xvfb xauth
+
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            make
+            mingw-w64-ucrt-x86_64-gcc
+
+      - name: Find the V commit
+        id: vref
+        run: |
+          sha="$(git ls-remote https://github.com/vlang/v "refs/heads/$V_REF" | cut -f1)"
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ '${{ runner.os }}' = Windows ]; then
+            echo "dir=$(cygpath -m "$RUNNER_TEMP")/vlang" >> "$GITHUB_OUTPUT"
+            echo "key=v-${{ runner.os }}-${{ runner.arch }}-ucrt64-$sha" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=$HOME/vlang" >> "$GITHUB_OUTPUT"
+            echo "key=v-${{ runner.os }}-${{ runner.arch }}-$sha" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The same cache as ci.yml's.
+      - name: Cache V
+        id: vcache
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.vref.outputs.dir }}
+          key: ${{ steps.vref.outputs.key }}
+
+      - name: Build V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' '${{ steps.vref.outputs.dir }}'
+
+      - name: Put V on the PATH
+        run: |
+          if [ '${{ runner.os }}' = Windows ]; then
+            echo "export PATH=\"$(cygpath -u '${{ steps.vref.outputs.dir }}'):\$PATH\"" > /etc/profile.d/vlang.sh
+          else
+            echo '${{ steps.vref.outputs.dir }}' >> "$GITHUB_PATH"
+          fi
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages
+
+      - name: Install the package (make, VIMGUI_PREBUILT=1)
+        run: |
+          pkgs="$RUNNER_TEMP/packages"
+          if [ '${{ runner.os }}' = Windows ]; then pkgs="$(cygpath -u "$pkgs")"; fi
+          echo "VIMGUI_PREBUILT_URL=$pkgs" >> "$GITHUB_ENV"
+          ls -l "$pkgs"
+          VIMGUI_PREBUILT=1 VIMGUI_PREBUILT_URL="$pkgs" make
+          cat build/prebuilt.txt
+          grep -qx 'platform=${{ matrix.platform }}' build/prebuilt.txt
+          # nothing was fetched or built from source
+          test ! -e build/cimgui && test ! -e build/cimplot && test ! -e build/obj
+          ls -l build build/include
+
+      - name: The headless tests against the package (make test-headless)
+        run: VIMGUI_PREBUILT=1 make test-headless
+
+      - name: Build the examples against the package (make examples)
+        run: VIMGUI_PREBUILT=1 make examples
+
+      - name: Run the hello example (Linux, under xvfb)
+        if: runner.os == 'Linux'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: VIMGUI_MAX_FRAMES=30 timeout 120 xvfb-run -a -s '-screen 0 1280x1024x24' build/hello
+
+      - name: Without a package to download, make falls back to building from source
+        run: |
+          make clean
+          url=https://github.com/MartenH/v-imgui/releases/download/v0.0.0-none
+          out="$(VIMGUI_PREBUILT_URL=$url make 2>&1)" && { echo "$out"; echo 'make succeeded without sources'; exit 1; }
+          echo "$out"
+          echo "$out" | grep -q "cannot fetch $url/vimgui-"
+          echo "$out" | grep -q 'fetching cimgui'
+
+      - name: A modified checkout does not use the package, and builds from source
+        run: |
+          make clean
+          echo '// a local change' >> c/vimgui_config.h
+          out="$(make 2>&1)" && { echo "$out"; echo 'make succeeded without sources'; exit 1; }
+          echo "$out"
+          echo "$out" | grep -q 'built from other native sources than this checkout'
+          echo "$out" | grep -q 'fetching cimgui'
+          # VIMGUI_PREBUILT=1 fails instead of building
+          out="$(VIMGUI_PREBUILT=1 make 2>&1)" && { echo "$out"; exit 1; }
+          echo "$out" | grep -q 'built from other native sources than this checkout'
+          if echo "$out" | grep -q 'fetching cimgui'; then echo "$out"; exit 1; fi
+          git checkout c/vimgui_config.h
+
+      - name: VIMGUI_PREBUILT=0 builds from source
+        run: |
+          make clean
+          out="$(VIMGUI_PREBUILT=0 make 2>&1)" && { echo "$out"; exit 1; }
+          echo "$out"
+          echo "$out" | grep -q 'VIMGUI_PREBUILT=0: building the native libraries from source'
+          echo "$out" | grep -q 'fetching cimgui'
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: packages
+          path: dist
+
+      - name: Check the checksums
+        run: cd dist && sha256sum -c SHA256SUMS
+
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.tar.gz
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag='${{ github.ref_name }}'
+          cat > notes.md <<EOF
+          Prebuilt native libraries of v-imgui ${tag#v} (Dear ImGui, ImPlot, and on Windows
+          and macOS GLFW and FreeType), installed by \`make\` in the module directory when they
+          match the checkout. See the README for the platforms and the switches
+          (VIMGUI_PREBUILT, VIMGUI_PREBUILT_URL). Each package has a manifest.txt with the
+          pinned revisions, the compiler and the source fingerprint; SHA256SUMS lists the
+          checksums.
+          EOF
+          gh release create "$tag" dist/*.tar.gz dist/SHA256SUMS \
+            --repo '${{ github.repository }}' --title "v-imgui ${tag#v}" --notes-file notes.md \
+            --verify-tag

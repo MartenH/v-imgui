@@ -16,11 +16,21 @@
 // directory. Only programs that import imgui.plot link it.
 module plot
 
-#flag -I@VMODROOT/build/cimplot
+// cimplot.h is in build/include, which module imgui adds to the include path.
 // V puts these after module imgui's flags on the link line, so the libraries ImPlot
 // needs are named again after it: static archives and --as-needed shared libraries
 // only satisfy references made before them.
 #flag linux @VMODROOT/build/libvimplot.a
 #flag linux @VMODROOT/build/libvimgui.a
 #flag linux -lstdc++ -lm
+#flag windows @VMODROOT/build/libvimplot.a
+#flag windows @VMODROOT/build/libvimgui.a
+#flag windows @VMODROOT/build/libglfw3.a
+#flag windows @VMODROOT/build/libfreetype.a
+#flag windows -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic
+#flag darwin @VMODROOT/build/libvimplot.a
+#flag darwin @VMODROOT/build/libvimgui.a
+#flag darwin @VMODROOT/build/libglfw3.a
+#flag darwin @VMODROOT/build/libfreetype.a
+#flag darwin -lc++
 #include "vimplot.h"

@@ -136,7 +136,12 @@ fn test_host_test_skip_decisions() {
 	assert !testing.skip_host_test('a test')
 	os.setenv('DISPLAY', '', true)
 	os.setenv('WAYLAND_DISPLAY', '', true)
-	assert testing.skip_host_test('a test')
+	$if windows || macos {
+		// there is always a display (imgui.display_available)
+		assert !testing.skip_host_test('a test')
+	} $else {
+		assert testing.skip_host_test('a test')
+	}
 	assert testing.skip_on_no_display(imgui.NoDisplayError{}, 'a test')
 	assert !testing.skip_on_no_display(error('no OpenGL 3 context'), 'a test')
 	os.setenv('VIMGUI_REQUIRE_HOST_TEST', '1', true)

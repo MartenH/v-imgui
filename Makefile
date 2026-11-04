@@ -1,99 +1,54 @@
-# v-imgui native build, code generation and tests.
+# v-imgui native libraries, code generation and tests.
 #
-#   make          fetch the pinned cimgui + Dear ImGui and cimplot + ImPlot, and build
-#                 build/libvimgui.a (Dear ImGui) and build/libvimplot.a (ImPlot)
+#   make          install the native libraries: the prebuilt package of this release when
+#                 it matches this checkout (scripts/prebuilt.sh), else build them from
+#                 source: fetch the pinned cimgui + Dear ImGui and cimplot + ImPlot (and on
+#                 Windows and macOS GLFW and FreeType) and build build/libvimgui.a (Dear
+#                 ImGui) and build/libvimplot.a (ImPlot)
+#   make native   build the native libraries from source (native.mk)
+#   make prebuilt install the prebuilt package, or fail
 #   make gen      regenerate the raw bindings from cimgui's and cimplot's JSON (deterministic)
 #   make test     run the V tests (strict binding check, coverage, no V warnings, headless frames,
 #                 host smoke test)
+#   make test-headless  the tests that need neither a window nor the cimgui/cimplot
+#                 checkouts (what CI runs against a prebuilt package)
 #   make coverage measure the public API coverage and write COVERAGE.md (deterministic)
 #   make examples build the examples into build/
 #   make fmt-check  check that the hand-written V files are formatted (v fmt -verify)
-#   make clean    remove build/ objects and the library (keeps the cimgui checkout)
-#
-# Every C++ file (ImPlot's included) is compiled with the same flags, and the Dear ImGui
-# configuration lives in c/vimgui_config.h only: imgui aborts at startup when
-# translation units disagree about it ("Mismatched struct layout").
+#   make clean    remove the objects and libraries (keeps the source checkouts), so the next
+#                 `make` tries the prebuilt package again
 #
 # ImPlot is a second library, build/libvimplot.a, that only module imgui.plot links:
 # a program that does not import imgui.plot links nothing of it.
 
 V        ?= v
 VFLAGS   ?= -cc gcc
-CXX      ?= g++
-BUILD    := build
-CIMGUI   := $(BUILD)/cimgui
-IMGUI    := $(CIMGUI)/imgui
-OBJ      := $(BUILD)/obj
-LIB      := $(BUILD)/libvimgui.a
-CIMPLOT  := $(BUILD)/cimplot
-IMPLOT   := $(CIMPLOT)/implot
-PLOT_LIB := $(BUILD)/libvimplot.a
 
-FT_CFLAGS := $(shell pkg-config --cflags freetype2 2>/dev/null || echo -I/usr/include/freetype2)
-GLFW_CFLAGS := $(shell pkg-config --cflags glfw3 2>/dev/null)
+.DEFAULT_GOAL := all
+include native.mk
 
-CPPFLAGS := -Ic -I$(CIMGUI) -I$(IMGUI) -I$(IMGUI)/backends -I$(CIMPLOT) -I$(IMPLOT) \
-	-DIMGUI_USER_CONFIG='"vimgui_config.h"' $(FT_CFLAGS) $(GLFW_CFLAGS)
-CXXFLAGS ?= -O2
-CXXFLAGS += -fPIC -fno-threadsafe-statics -fno-exceptions -fno-rtti
+.PHONY: all prebuilt gen coverage test test-strict test-headless examples fmt-check fmt-files \
+	clean distclean
 
-# Dear ImGui core, the FreeType font loader, the cimgui C API and the backends.
-IMGUI_SRC := $(IMGUI)/imgui.cpp $(IMGUI)/imgui_draw.cpp $(IMGUI)/imgui_tables.cpp \
-	$(IMGUI)/imgui_widgets.cpp $(IMGUI)/imgui_demo.cpp \
-	$(IMGUI)/misc/freetype/imgui_freetype.cpp
-CIMGUI_SRC_FILES := $(CIMGUI)/cimgui.cpp
-BACKEND_SRC := $(IMGUI)/backends/imgui_impl_glfw.cpp $(IMGUI)/backends/imgui_impl_opengl3.cpp \
-	$(IMGUI)/backends/imgui_impl_null.cpp
-VIMGUI_SRC := c/vimgui_layout.cpp c/vimgui_narrow.cpp c/vimgui_host.cpp
-SRC := $(IMGUI_SRC) $(CIMGUI_SRC_FILES) $(BACKEND_SRC) $(VIMGUI_SRC)
-OBJS := $(addprefix $(OBJ)/,$(notdir $(SRC:.cpp=.o)))
+# The libraries: the prebuilt package of this version when it matches this checkout
+# (VIMGUI_PREBUILT=0 never uses one, VIMGUI_PREBUILT=1 requires one), else from source.
+all:
+	@./scripts/prebuilt.sh install || { [ "$${VIMGUI_PREBUILT:-}" != 1 ] && \
+		$(MAKE) --no-print-directory native; }
 
-# ImPlot, the cimplot C API and the generated helpers of module imgui.plot (same flags).
-PLOT_SRC := $(CIMPLOT)/cimplot.cpp $(IMPLOT)/implot.cpp $(IMPLOT)/implot_items.cpp \
-	$(IMPLOT)/implot_demo.cpp c/vimplot_layout.cpp c/vimplot_narrow.cpp
-PLOT_OBJS := $(addprefix $(OBJ)/,$(notdir $(PLOT_SRC:.cpp=.o)))
-
-vpath %.cpp $(IMGUI) $(IMGUI)/misc/freetype $(IMGUI)/backends $(CIMGUI) $(CIMPLOT) $(IMPLOT) c
-
-.PHONY: all fetch gen coverage test test-strict examples fmt-check fmt-files clean distclean
-
-all: $(LIB) $(PLOT_LIB)
-
-fetch: $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
-
-$(CIMGUI)/.fetched: scripts/fetch_cimgui.sh
-	./scripts/fetch_cimgui.sh
-	touch $@
-
-$(CIMPLOT)/.fetched: scripts/fetch_cimplot.sh
-	./scripts/fetch_cimplot.sh
-	touch $@
-
-$(SRC): | $(CIMGUI)/.fetched
-$(PLOT_SRC): | $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
-
-$(OBJ)/%.o: %.cpp c/vimgui_config.h $(CIMGUI)/.fetched | $(OBJ)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
-
-$(PLOT_OBJS): $(CIMPLOT)/.fetched
-
-$(OBJ):
-	mkdir -p $@
-
-$(LIB): $(OBJS)
-	rm -f $@
-	ar rcs $@ $(OBJS)
-	@echo "built $@"
-
-$(PLOT_LIB): $(PLOT_OBJS)
-	rm -f $@
-	ar rcs $@ $(PLOT_OBJS)
-	@echo "built $@"
+prebuilt:
+	VIMGUI_PREBUILT=1 ./scripts/prebuilt.sh install
 
 # V runs with a private module path whose only entry is this checkout (as `imgui`),
 # so the tests and examples use this copy even if another one is in ~/.vmodules.
+# On Windows the link is a directory junction (MSYS2's ln -s would copy the checkout),
+# and V, a Windows program, is given Windows paths.
 VMODS    := $(BUILD)/vmodules
+ifeq ($(PLATFORM_OS),windows)
+VENV     := VMODULES=$(shell cygpath -m $(abspath $(VMODS))) V_MACOS_V3_NO_FALLBACK=1
+else
 VENV     := VMODULES=$(abspath $(VMODS)) V_MACOS_V3_NO_FALLBACK=1
+endif
 STRICT_CFLAGS := -Werror=incompatible-pointer-types -Werror=int-conversion
 # C functions that come from this module or the binding tests, for check_c_warnings.sh:
 # imgui__* and plot__* (functions and methods of imgui and imgui.plot: V names a
@@ -104,7 +59,11 @@ OWN_C_FUNCS := ^(imgui__|plot__|__v3_internal_symbol_static_(696d6775692e|706c6f
 
 $(VMODS)/imgui:
 	mkdir -p $(VMODS)
+ifeq ($(PLATFORM_OS),windows)
+	cmd //c mklink //J "$$(cygpath -w $@)" "$$(cygpath -w $(CURDIR))" > /dev/null
+else
 	ln -sfn $(CURDIR) $@
+endif
 
 # Regenerate the raw bindings (gen_*.v, c/vimgui_bitfields.h, c/vimgui_narrow.{h,cpp},
 # c/vimgui_unconst.h, c/vimgui_layout.cpp, c/vimgui_typecheck.h, tests/gen_*_test.v)
@@ -130,7 +89,7 @@ coverage: $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
 # items, tests/plot_items_test.v.
 # gcc must not warn about anything in this module's code or headers (V's own runtime
 # has warnings of its own, so -Werror cannot be used for the rest).
-test-strict: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
+test-strict: all $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -show-c-output -cflags '$(STRICT_CFLAGS)' \
 		test tests/gen_binding_test.v > $(BUILD)/strict-binding.log 2>&1 \
 		|| { cat $(BUILD)/strict-binding.log; exit 1; }
@@ -158,7 +117,18 @@ test: test-strict
 	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v tests/gen_plot_binding_test.v,$(wildcard tests/*_test.v)) \
 		tools/coverage/coverage_test.v
 
-examples: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
+# The tests that open a window, and those that read files of the cimgui/cimplot
+# checkouts (imgui's fonts in misc/fonts, the generators' JSON).
+HOST_TESTS := tests/host_test.v tests/drawing_host_test.v tests/dnd_docking_host_test.v
+SOURCE_TESTS := tests/core_options_test.v tests/coverage_test.v tests/fonts_test.v \
+	tests/gen_tool_test.v tests/headless_test.v tests/testing_test.v
+
+# Every other test: the headless frames, the binding, layout and enum checks. They need
+# only the libraries and build/include, so they also run against a prebuilt package.
+test-headless: all $(VMODS)/imgui
+	$(VENV) $(V) $(VFLAGS) test $(filter-out $(HOST_TESTS) $(SOURCE_TESTS),$(wildcard tests/*_test.v))
+
+examples: all $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/hello examples/hello
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/demo examples/demo
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/plot examples/plot
@@ -175,8 +145,9 @@ fmt-files:
 		head -n 1 "$$f" | grep -q '^// Code generated by tools/gen ' || echo "$$f"; done
 
 clean:
-	rm -rf $(OBJ) $(LIB) $(PLOT_LIB) $(BUILD)/hello $(BUILD)/demo $(BUILD)/plot $(BUILD)/demo-strict \
-		$(BUILD)/plot-strict $(BUILD)/strict-*.log
+	rm -rf $(OBJ) $(LIB) $(PLOT_LIB) $(GLFW_LIB) $(FT_LIB) $(INC) $(BUILD)/prebuilt.txt \
+		$(BUILD)/hello $(BUILD)/demo $(BUILD)/plot $(BUILD)/demo-strict $(BUILD)/plot-strict \
+		$(BUILD)/strict-*.log
 
 distclean:
 	rm -rf $(BUILD)

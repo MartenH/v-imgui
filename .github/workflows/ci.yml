@@ -1,7 +1,10 @@
-# CI: build the native libraries, check that the generated binding and COVERAGE.md are
-# current, check formatting, run every test (the host tests in a real X server, xvfb,
-# with Mesa's llvmpipe software OpenGL) and build and run the examples. Once with the
-# V version v-imgui is pinned to and once with V master.
+# CI: on Linux, Windows (MSYS2 UCRT64, MinGW-w64 gcc) and macOS (arm64), once with the V
+# version v-imgui is pinned to and once with V master: build the native libraries from
+# source, run every test (the host tests in a real window: Linux under xvfb with Mesa's
+# llvmpipe, Windows with Mesa's llvmpipe for Windows, macOS with the runner's OpenGL),
+# and build and run the examples. Linux also checks that the generated binding and
+# COVERAGE.md are current and the formatting. The prebuilt packages are built and
+# tested by release.yml.
 name: CI
 
 on:
@@ -19,8 +22,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Every V build runs the C compiler without V's fallback to another compiler.
+  V_MACOS_V3_NO_FALLBACK: '1'
+
 jobs:
-  test:
+  linux:
     name: Linux, V ${{ matrix.v }}
     # Pinned to the image the README names and every local check used (gcc 13, GLFW
     # 3.3, Mesa 25): a new ubuntu-latest image must not change the reference job
@@ -45,6 +52,8 @@ jobs:
       VIMGUI_REQUIRE_FONTS: '1'
       # No GPU: Mesa's llvmpipe renders OpenGL in software.
       LIBGL_ALWAYS_SOFTWARE: '1'
+      # Build from source: this job tests the native build (release.yml tests packages).
+      VIMGUI_PREBUILT: '0'
       # Where V is built (and cached), outside the checkout.
       V_DIR: /home/runner/vlang
     steps:
@@ -73,10 +82,10 @@ jobs:
 
       - name: Cache V
         id: vcache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.V_DIR }}
-          key: v-${{ runner.os }}-${{ steps.vref.outputs.sha }}
+          key: v-${{ runner.os }}-${{ runner.arch }}-${{ steps.vref.outputs.sha }}
 
       - name: Build V
         if: steps.vcache.outputs.cache-hit != 'true'
@@ -87,22 +96,13 @@ jobs:
           echo "$V_DIR" >> "$GITHUB_PATH"
           "$V_DIR/v" version
 
-      - name: Find the pinned cimgui and cimplot revisions
-        id: deps
-        run: |
-          rev() { sed -n "s/^$1=\([0-9a-f]*\).*/\1/p" "$2"; }
-          key="cimgui-$(rev CIMGUI_REV scripts/fetch_cimgui.sh)-imgui-$(rev IMGUI_REV scripts/fetch_cimgui.sh)"
-          key="$key-cimplot-$(rev CIMPLOT_REV scripts/fetch_cimplot.sh)-implot-$(rev IMPLOT_REV scripts/fetch_cimplot.sh)"
-          echo "key=$key" >> "$GITHUB_OUTPUT"
-          echo "$key"
-
-      - name: Cache cimgui and cimplot
-        uses: actions/cache@v4
+      - name: Cache the pinned native sources
+        uses: actions/cache@v5
         with:
           path: |
             build/cimgui
             build/cimplot
-          key: deps-${{ steps.deps.outputs.key }}
+          key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
 
       - name: Build Dear ImGui and ImPlot (make)
         run: make -j"$(nproc)"
@@ -140,3 +140,191 @@ jobs:
           echo "== demo tour"
           VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 timeout 300 \
             xvfb-run -a -s '-screen 0 1280x1024x24' build/demo
+
+  windows:
+    name: Windows (MSYS2 UCRT64), V ${{ matrix.v }}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - v: pinned
+            v_ref: 92cf0f51a5b5f1c6004084aad5bc6b17151f18e6
+          - v: master
+            v_ref: master
+    defaults:
+      run:
+        shell: msys2 {0}
+    env:
+      # The host tests must run (Mesa's llvmpipe below provides OpenGL 3+), and the
+      # system fonts (Segoe UI, Consolas) must be found.
+      VIMGUI_REQUIRE_HOST_TEST: '1'
+      VIMGUI_REQUIRE_FONTS: '1'
+      GALLIUM_DRIVER: llvmpipe
+      VIMGUI_PREBUILT: '0'
+      # Mesa for Windows (https://github.com/pal1000/mesa-dist-win), pinned.
+      MESA_VERSION: '26.2.6'
+    steps:
+      - name: Check out with LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v5
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            git
+            make
+            mingw-w64-ucrt-x86_64-gcc
+
+      - name: Install Mesa's OpenGL (llvmpipe) system-wide
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'mesa'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Set-Location $dir
+          $url = "https://github.com/pal1000/mesa-dist-win/releases/download/$env:MESA_VERSION/mesa3d-$env:MESA_VERSION-release-msvc.7z"
+          Invoke-WebRequest -Uri $url -OutFile mesa.7z
+          7z x mesa.7z | Out-Null
+          # 1: the desktop OpenGL drivers (opengl32 with llvmpipe) for every program.
+          .\systemwidedeploy.cmd 1
+
+      - name: Find the V commit
+        id: vref
+        run: |
+          if [ '${{ matrix.v_ref }}' = master ]; then
+            sha="$(git ls-remote https://github.com/vlang/v refs/heads/master | cut -f1)"
+          else
+            sha='${{ matrix.v_ref }}'
+          fi
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "dir=$(cygpath -m "$RUNNER_TEMP")/vlang" >> "$GITHUB_OUTPUT"
+          echo "V ${{ matrix.v }}: $sha"
+
+      - name: Cache V
+        id: vcache
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.vref.outputs.dir }}
+          key: v-${{ runner.os }}-${{ runner.arch }}-ucrt64-${{ steps.vref.outputs.sha }}
+
+      - name: Build V (with MinGW-w64 gcc)
+        if: steps.vcache.outputs.cache-hit != 'true'
+        run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' '${{ steps.vref.outputs.dir }}'
+
+      - name: Put V on the PATH
+        run: |
+          echo "export PATH=\"$(cygpath -u '${{ steps.vref.outputs.dir }}'):\$PATH\"" > /etc/profile.d/vlang.sh
+          . /etc/profile.d/vlang.sh
+          v version
+          gcc --version | head -n 1
+
+      - name: Cache the pinned native sources
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/cimgui
+            build/cimplot
+            build/glfw
+            build/freetype
+          key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
+
+      - name: Build Dear ImGui, ImPlot, GLFW and FreeType (make)
+        run: make -j"$(nproc)"
+
+      - name: Tests (make test)
+        run: make test
+
+      - name: Build the examples (make examples)
+        run: make examples
+
+      - name: Run the examples
+        run: |
+          for e in hello demo plot; do
+            echo "== $e"
+            VIMGUI_MAX_FRAMES=30 timeout 120 "build/$e.exe"
+          done
+          echo "== demo tour"
+          VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 timeout 300 build/demo.exe
+
+  macos:
+    name: macOS arm64, V ${{ matrix.v }}
+    runs-on: macos-14
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - v: pinned
+            v_ref: 92cf0f51a5b5f1c6004084aad5bc6b17151f18e6
+          - v: master
+            v_ref: master
+    env:
+      VIMGUI_REQUIRE_HOST_TEST: '1'
+      VIMGUI_REQUIRE_FONTS: '1'
+      VIMGUI_PREBUILT: '0'
+      V_DIR: /Users/runner/vlang
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Find the V commit
+        id: vref
+        run: |
+          if [ '${{ matrix.v_ref }}' = master ]; then
+            sha="$(git ls-remote https://github.com/vlang/v refs/heads/master | cut -f1)"
+          else
+            sha='${{ matrix.v_ref }}'
+          fi
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "V ${{ matrix.v }}: $sha"
+
+      - name: Cache V
+        id: vcache
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.V_DIR }}
+          key: v-${{ runner.os }}-${{ runner.arch }}-${{ steps.vref.outputs.sha }}
+
+      - name: Build V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' "$V_DIR"
+
+      - name: Put V on the PATH
+        run: |
+          echo "$V_DIR" >> "$GITHUB_PATH"
+          "$V_DIR/v" version
+          cc --version | head -n 1
+
+      - name: Cache the pinned native sources
+        uses: actions/cache@v5
+        with:
+          path: |
+            build/cimgui
+            build/cimplot
+            build/glfw
+            build/freetype
+          key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
+
+      - name: Build Dear ImGui, ImPlot, GLFW and FreeType (make)
+        run: make -j"$(sysctl -n hw.ncpu)"
+
+      - name: Tests (make test)
+        run: make test
+
+      - name: Build the examples (make examples)
+        run: make examples
+
+      - name: Run the examples
+        run: |
+          for e in hello demo plot; do
+            echo "== $e"
+            VIMGUI_MAX_FRAMES=30 "build/$e"
+          done
+          echo "== demo tour"
+          VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 build/demo

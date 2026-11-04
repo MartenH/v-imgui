@@ -1279,12 +1279,12 @@ more missing functions or untested wrappers than its maximum.
 | `FontGlyphRangesBuilder.add_text` | font_glyphs.v:146 | `ImFontGlyphRangesBuilder_AddText` | yes |
 | `FontGlyphRangesBuilder.add_ranges` | font_glyphs.v:153 | `ImFontGlyphRangesBuilder_AddRanges`, `ImFontGlyphRangesBuilder_SetBit` | yes |
 | `FontGlyphRangesBuilder.build_ranges` | font_glyphs.v:165 | `ImFontGlyphRangesBuilder_BuildRanges` | yes |
-| `set_freetype_allocator_functions` | fonts.v:92 | `ImGuiFreeType_SetAllocatorFunctions` | yes |
-| `use_freetype` | fonts.v:98 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
-| `debug_edit_font_loader_flags` | fonts.v:112 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
-| `App.new` | host.c.v:129 | `ImGuiStyle_ScaleAllSizes` | yes |
-| `App.begin_frame` | host.c.v:315 | `igNewFrame` | yes |
-| `App.end_frame` | host.c.v:327 | `igGetDrawData`, `igRender` | yes |
+| `set_freetype_allocator_functions` | fonts.v:185 | `ImGuiFreeType_SetAllocatorFunctions` | yes |
+| `use_freetype` | fonts.v:191 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
+| `debug_edit_font_loader_flags` | fonts.v:205 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
+| `App.new` | host.c.v:149 | `ImGuiStyle_ScaleAllSizes` | yes |
+| `App.begin_frame` | host.c.v:344 | `igNewFrame` | yes |
+| `App.end_frame` | host.c.v:356 | `igGetDrawData`, `igRender` | yes |
 | `App.load_texture` | host_textures.c.v:153 | `ImFontConfig_destroy` | yes |
 | `App.load_texture_from_memory` | host_textures.c.v:164 | `ImFontConfig_destroy` | yes |
 | `TextureRef.tex_id` | images.v:42 | `ImTextureRef_GetTexID` | yes |
