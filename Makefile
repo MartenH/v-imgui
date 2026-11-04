@@ -35,7 +35,7 @@ IMGUI_SRC := $(IMGUI)/imgui.cpp $(IMGUI)/imgui_draw.cpp $(IMGUI)/imgui_tables.cp
 CIMGUI_SRC_FILES := $(CIMGUI)/cimgui.cpp
 BACKEND_SRC := $(IMGUI)/backends/imgui_impl_glfw.cpp $(IMGUI)/backends/imgui_impl_opengl3.cpp \
 	$(IMGUI)/backends/imgui_impl_null.cpp
-VIMGUI_SRC := c/vimgui_layout.cpp
+VIMGUI_SRC := c/vimgui_layout.cpp c/vimgui_narrow.cpp
 SRC := $(IMGUI_SRC) $(CIMGUI_SRC_FILES) $(BACKEND_SRC) $(VIMGUI_SRC)
 OBJS := $(addprefix $(OBJ)/,$(notdir $(SRC:.cpp=.o)))
 
@@ -74,13 +74,15 @@ $(VMODS)/imgui:
 	mkdir -p $(VMODS)
 	ln -sfn $(CURDIR) $@
 
-# Regenerate the raw binding (gen_*.v, c/vimgui_layout.cpp, c/vimgui_bitfields.h,
-# tests/gen_*_test.v) from build/cimgui/generator/output/*.json.
+# Regenerate the raw binding (gen_*.v, c/vimgui_bitfields.h, c/vimgui_narrow.{h,cpp},
+# c/vimgui_layout.cpp, c/vimgui_typecheck.h, tests/gen_*_test.v) from
+# build/cimgui/generator/output/*.json.
 gen: $(CIMGUI)/.fetched
 	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/gen .
 
 # The strict binding check: every generated declaration is used with typed arguments
-# and compiled by gcc with -Wall -Wextra and pointer/integer mismatches as errors.
+# and compiled by gcc with -Wall -Wextra and pointer/integer mismatches as errors; the
+# scalar types (which C converts silently) are compared with c/vimgui_typecheck.h.
 test-strict: $(LIB) $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -cflags '$(STRICT_CFLAGS)' test tests/gen_binding_test.v
 

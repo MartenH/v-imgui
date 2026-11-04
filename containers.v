@@ -83,7 +83,9 @@ pub fn table_sort_specs() ?[]SortSpec {
 		out << SortSpec{
 			column_index: int(s.ColumnIndex)
 			user_id:      s.ColumnUserID
-			ascending:    s.SortDirection == .ascending
+			// SortDirection is 1 byte in C++ but int-sized in cimgui's C mode, so it is
+			// read through its accessor (the C field would include padding bytes).
+			ascending:    s.get_sort_direction() == .ascending
 		}
 	}
 	unsafe {
@@ -137,6 +139,8 @@ pub fn tab_item_button(label string, cfg TabItemCfg) bool {
 @[params]
 pub struct PopupCfg {
 pub:
+	// For begin_popup_context_*(), the mouse button is a value, not a set of bits: pass
+	// one of popup_flags_mouse_button_left / _right / _middle (none: right).
 	flags PopupFlags
 }
 
@@ -160,14 +164,17 @@ pub fn begin_popup_modal_closable(name string, open &bool, cfg WindowCfg) bool {
 	return C.igBeginPopupModal(cstr(name), open, cfg.flags)
 }
 
-// begin_popup_context_item opens on right-click of the last item ('' id: the item's).
+// begin_popup_context_item opens on a right-click of the last item ('' id: the item's);
+// another button with e.g. `flags: imgui.popup_flags_mouse_button_left`.
 pub fn begin_popup_context_item(id string, cfg PopupCfg) bool {
-	return C.igBeginPopupContextItem(opt_cstr(id), cfg.flags | .mouse_button_right)
+	// Dear ImGui treats no mouse button as the right button.
+	return C.igBeginPopupContextItem(opt_cstr(id), cfg.flags)
 }
 
-// begin_popup_context_window opens on right-click in the current window.
+// begin_popup_context_window opens on a right-click in the current window (see
+// begin_popup_context_item for other buttons).
 pub fn begin_popup_context_window(id string, cfg PopupCfg) bool {
-	return C.igBeginPopupContextWindow(opt_cstr(id), cfg.flags | .mouse_button_right)
+	return C.igBeginPopupContextWindow(opt_cstr(id), cfg.flags)
 }
 
 pub fn end_popup() {

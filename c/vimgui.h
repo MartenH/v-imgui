@@ -1,7 +1,7 @@
 // vimgui.h - the C view of Dear ImGui that the V module compiles against.
 // It is cimgui.h (+ the GLFW/OpenGL 3 part of cimgui_impl.h) in plain C mode, with
-// the shared configuration from vimgui_config.h, plus the generated bit-field
-// accessors.
+// the shared configuration from vimgui_config.h, plus the generated field accessors
+// and the redirects of the functions that use a narrow enum (vimgui_narrow.h).
 #ifndef VIMGUI_H
 #define VIMGUI_H
 
@@ -20,6 +20,7 @@
 #include "cimgui.h"
 #include "cimgui_impl.h"
 #include "vimgui_bitfields.h"
+#include "vimgui_narrow.h"
 
 // Dear ImGui's null backend (backends/imgui_impl_null.cpp, built with C linkage):
 // a renderer that accepts textures without drawing, for headless use and tests.

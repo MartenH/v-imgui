@@ -2005,10 +2005,9 @@ pub mut:
 @[typedef]
 pub struct C.ImGuiTableColumnSortSpecs {
 pub mut:
-	ColumnUserID  u32
-	ColumnIndex   i16
-	SortOrder     i16
-	SortDirection SortDirection
+	ColumnUserID u32
+	ColumnIndex  i16
+	SortOrder    i16
 }
 
 // ImGuiTableHeaderData (imgui_internal:3192)

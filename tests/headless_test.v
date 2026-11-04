@@ -328,3 +328,135 @@ mut:
 	visible   u32
 	size      f32
 }
+
+// Fills every Dear ImGui allocation with 0xAB, so a field read that includes bytes
+// C++ never wrote (padding) shows up. Compatible with the default malloc/free.
+fn filling_alloc(size uint, _ voidptr) voidptr {
+	p := unsafe { C.malloc(size) }
+	if p != unsafe { nil } {
+		unsafe { C.memset(p, 0xAB, size) }
+	}
+	return p
+}
+
+fn plain_free(p voidptr, _ voidptr) {
+	unsafe { C.free(p) }
+}
+
+struct SortProbe {
+mut:
+	specs []imgui.SortSpec
+	raw   []imgui.SortDirection
+	next  imgui.SortDirection
+}
+
+fn test_multi_sort_specs_read_the_one_byte_sort_direction() {
+	C.igSetAllocatorFunctions(voidptr(filling_alloc), voidptr(plain_free), unsafe { nil })
+	h := Headless.new()
+	defer {
+		h.close()
+	}
+	mut p := &SortProbe{}
+	h.frame(fn [mut p] () {
+		if imgui.begin_table('sorted', 2, flags: .sortable | .sort_multi) {
+			imgui.table_setup_column('A', flags: .default_sort, user_id: 10)
+			imgui.table_setup_column('B', flags: .default_sort, user_id: 20)
+			imgui.table_headers_row()
+			if specs := imgui.table_sort_specs() {
+				p.specs = specs
+				raw := C.igTableGetSortSpecs()
+				for i in 0 .. int(raw.SpecsCount) {
+					p.raw << unsafe { &raw.Specs[i] }.get_sort_direction()
+				}
+			}
+			// Returns a 1-byte enum in C++: called through the narrow-enum wrapper.
+			table := C.igGetCurrentTable()
+			p.next = C.igTableGetColumnNextSortDirection(table.Columns.Data)
+			imgui.end_table()
+		}
+	})
+	assert p.specs.len == 2
+	assert p.specs.map(it.user_id) == [u32(10), 20]
+	assert p.specs.all(it.ascending)
+	assert p.raw == [imgui.SortDirection.ascending, .ascending]
+	assert p.next == .descending
+}
+
+struct PopupProbe {
+mut:
+	opened []bool
+	center imgui.Vec2
+}
+
+// click_popup_target presses and releases mouse `button` over a button that has a
+// context popup opened with `flags`, and reports whether the popup ever opened.
+fn click_popup_target(button int, flags imgui.PopupFlags) bool {
+	h := Headless.new()
+	defer {
+		h.close()
+	}
+	mut p := &PopupProbe{}
+	draw := fn [mut p, flags] () {
+		imgui.button('target', size: imgui.vec2(100, 30))
+		mn := imgui.item_rect_min()
+		p.center = imgui.vec2(mn.x + 50, mn.y + 15)
+		open := imgui.begin_popup_context_item('ctx', flags: flags)
+		if open {
+			imgui.text('menu')
+			imgui.end_popup()
+		}
+		p.opened << open
+	}
+	mouse_pos(-100, -100)
+	h.frame(draw)
+	mouse_pos(p.center.x, p.center.y)
+	h.frame(draw)
+	C.ImGuiIO_AddMouseButtonEvent(imgui.io(), i32(button), true)
+	h.frame(draw)
+	C.ImGuiIO_AddMouseButtonEvent(imgui.io(), i32(button), false)
+	h.frame(draw)
+	h.frame(draw)
+	return true in p.opened
+}
+
+fn test_context_popup_opens_on_the_requested_button() {
+	left := imgui.popup_flags_mouse_button_left
+	assert click_popup_target(0, left) // left
+	assert !click_popup_target(2, left) // middle
+	assert !click_popup_target(1, left) // right
+	// The default is the right button.
+	assert click_popup_target(1, imgui.PopupFlags.no_reopen)
+	assert !click_popup_target(0, imgui.PopupFlags.no_reopen)
+	assert click_popup_target(2, imgui.popup_flags_mouse_button_middle)
+	// The button is a 2-bit value: left | right would be middle.
+	assert u32(imgui.popup_flags_mouse_button_left | imgui.popup_flags_mouse_button_right) == u32(imgui.popup_flags_mouse_button_middle)
+}
+
+struct DockProbe {
+mut:
+	flags imgui.DockNodeFlags
+}
+
+fn test_private_dock_node_flags_combine_with_public_ones() {
+	h := Headless.new()
+	defer {
+		h.close()
+	}
+	mut io := imgui.io()
+	io.ConfigFlags.set(.docking_enable)
+	// Internal flags (imgui_internal.h) are members of the public flag type.
+	f := imgui.DockNodeFlags.dock_space | .no_resize
+	assert u32(f) == u32(C.ImGuiDockNodeFlags_DockSpace) | u32(C.ImGuiDockNodeFlags_NoResize)
+	b := imgui.ButtonFlags.mouse_button_left | .pressed_on_double_click
+	assert u32(b) == u32(C.ImGuiButtonFlags_MouseButtonLeft) | u32(C.ImGuiButtonFlags_PressedOnDoubleClick)
+	mut p := &DockProbe{}
+	h.frame(fn [mut p] () {
+		id := C.igGetID_Str(c'dockspace')
+		node_id := C.igDockBuilderAddNode(id, .dock_space)
+		node := C.igDockBuilderGetNode(node_id)
+		assert node != unsafe { nil }
+		p.flags = node.LocalFlags
+		C.igDockBuilderRemoveNode(node_id)
+	})
+	assert p.flags.has(.dock_space)
+}

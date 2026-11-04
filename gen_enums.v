@@ -143,21 +143,32 @@ pub enum ButtonFlagsPrivate as u32 {
 }
 
 // ButtonFlags is `ImGuiButtonFlags_` (imgui:1954).
+// It also has the single-bit flags of `ImGuiButtonFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum ButtonFlags as u32 {
-	mouse_button_left   // 1 << 0
-	mouse_button_right  // 1 << 1
-	mouse_button_middle // 1 << 2
-	enable_nav          // 1 << 3
-	reserved_bit_4
-	reserved_bit_5
-	reserved_bit_6
-	reserved_bit_7
-	reserved_bit_8
-	reserved_bit_9
+	mouse_button_left                 // 1 << 0
+	mouse_button_right                // 1 << 1
+	mouse_button_middle               // 1 << 2
+	enable_nav                        // 1 << 3
+	pressed_on_click                  // 1 << 4
+	pressed_on_click_release          // 1 << 5
+	pressed_on_click_release_anywhere // 1 << 6
+	pressed_on_release                // 1 << 7
+	pressed_on_double_click           // 1 << 8
+	pressed_on_drag_drop_hold         // 1 << 9
 	reserved_bit_10
-	reserved_bit_11
-	allow_overlap // 1 << 12
+	flatten_children // 1 << 11
+	allow_overlap    // 1 << 12
+	reserved_bit_13
+	reserved_bit_14
+	align_text_base_line // 1 << 15
+	no_key_mods_allowed  // 1 << 16
+	no_holding_active_id // 1 << 17
+	no_nav_focus         // 1 << 18
+	no_hovered_on_focus  // 1 << 19
+	no_set_key_owner     // 1 << 20
+	no_test_key_owner    // 1 << 21
+	no_focus             // 1 << 22
 }
 
 // ChildFlags is `ImGuiChildFlags_` (imgui:1263).
@@ -303,6 +314,7 @@ pub enum ComboFlagsPrivate as u32 {
 }
 
 // ComboFlags is `ImGuiComboFlags_` (imgui:1425).
+// It also has the single-bit flags of `ImGuiComboFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum ComboFlags as u32 {
 	popup_align_left  // 1 << 0
@@ -313,6 +325,19 @@ pub enum ComboFlags as u32 {
 	no_arrow_button   // 1 << 5
 	no_preview        // 1 << 6
 	width_fit_preview // 1 << 7
+	reserved_bit_8
+	reserved_bit_9
+	reserved_bit_10
+	reserved_bit_11
+	reserved_bit_12
+	reserved_bit_13
+	reserved_bit_14
+	reserved_bit_15
+	reserved_bit_16
+	reserved_bit_17
+	reserved_bit_18
+	reserved_bit_19
+	custom_preview // 1 << 20
 }
 
 // Cond is `ImGuiCond_` (imgui:2082).
@@ -454,6 +479,7 @@ pub enum DockNodeFlagsPrivate as i32 {
 }
 
 // DockNodeFlags is `ImGuiDockNodeFlags_` (imgui:1533).
+// It also has the single-bit flags of `ImGuiDockNodeFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum DockNodeFlags as u32 {
 	keep_alive_only // 1 << 0
@@ -464,6 +490,21 @@ pub enum DockNodeFlags as u32 {
 	no_resize                    // 1 << 5
 	auto_hide_tab_bar            // 1 << 6
 	no_undocking                 // 1 << 7
+	reserved_bit_8
+	reserved_bit_9
+	dock_space                    // 1 << 10
+	central_node                  // 1 << 11
+	no_tab_bar                    // 1 << 12
+	hidden_tab_bar                // 1 << 13
+	no_window_menu_button         // 1 << 14
+	no_close_button               // 1 << 15
+	no_resize_x                   // 1 << 16
+	no_resize_y                   // 1 << 17
+	docked_windows_in_focus_route // 1 << 18
+	no_docking_split_other        // 1 << 19
+	no_docking_over_me            // 1 << 20
+	no_docking_over_other         // 1 << 21
+	no_docking_over_empty         // 1 << 22
 }
 
 // DockNodeState is `ImGuiDockNodeState` (imgui_internal:2028).
@@ -549,6 +590,7 @@ pub enum HoveredFlagsPrivate as u32 {
 }
 
 // HoveredFlags is `ImGuiHoveredFlags_` (imgui:1493).
+// It also has the single-bit flags of `ImGuiHoveredFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum HoveredFlags as u32 {
 	child_windows               // 1 << 0
@@ -614,16 +656,17 @@ pub enum InputFlagsPrivate as u32 {
 }
 
 // InputFlags is `ImGuiInputFlags_` (imgui:1752).
+// It also has the single-bit flags of `ImGuiInputFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum InputFlags as u32 {
-	repeat // 1 << 0
-	reserved_bit_1
-	reserved_bit_2
-	reserved_bit_3
-	reserved_bit_4
-	reserved_bit_5
-	reserved_bit_6
-	reserved_bit_7
+	repeat                                 // 1 << 0
+	repeat_rate_default                    // 1 << 1
+	repeat_rate_nav_move                   // 1 << 2
+	repeat_rate_nav_tweak                  // 1 << 3
+	repeat_until_release                   // 1 << 4
+	repeat_until_key_mods_change           // 1 << 5
+	repeat_until_key_mods_change_from_none // 1 << 6
+	repeat_until_other_key_press           // 1 << 7
 	reserved_bit_8
 	reserved_bit_9
 	route_active            // 1 << 10
@@ -635,6 +678,11 @@ pub enum InputFlags as u32 {
 	route_unless_bg_focused // 1 << 16
 	route_from_root_window  // 1 << 17
 	tooltip                 // 1 << 18
+	reserved_bit_19
+	lock_this_frame    // 1 << 20
+	lock_until_release // 1 << 21
+	cond_hovered       // 1 << 22
+	cond_active        // 1 << 23
 }
 
 // InputSource is `ImGuiInputSource` (imgui_internal:1556).
@@ -681,6 +729,7 @@ pub enum InputTextFlagsPrivate as u32 {
 }
 
 // InputTextFlags is `ImGuiInputTextFlags_` (imgui:1298).
+// It also has the single-bit flags of `ImGuiInputTextFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum InputTextFlags as u32 {
 	chars_decimal           // 1 << 0
@@ -708,6 +757,10 @@ pub enum InputTextFlags as u32 {
 	callback_resize         // 1 << 22
 	callback_edit           // 1 << 23
 	word_wrap               // 1 << 24
+	reserved_bit_25
+	multiline              // 1 << 26
+	temp_input             // 1 << 27
+	localize_decimal_point // 1 << 28
 }
 
 // ItemFlagsPrivate is `ImGuiItemFlagsPrivate_` (imgui_internal:980).
@@ -739,6 +792,7 @@ pub enum ItemFlagsPrivate as u32 {
 }
 
 // ItemFlags is `ImGuiItemFlags_` (imgui:1284).
+// It also has the single-bit flags of `ImGuiItemFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum ItemFlags as u32 {
 	no_tab_stop          // 1 << 0
@@ -748,6 +802,22 @@ pub enum ItemFlags as u32 {
 	auto_close_popups    // 1 << 4
 	allow_duplicate_id   // 1 << 5
 	disabled             // 1 << 6
+	reserved_bit_7
+	reserved_bit_8
+	reserved_bit_9
+	reserved_bit_10
+	read_only                  // 1 << 11
+	mixed_value                // 1 << 12
+	no_window_hoverable_check  // 1 << 13
+	allow_overlap              // 1 << 14
+	no_nav_disable_mouse_hover // 1 << 15
+	no_mark_edited             // 1 << 16
+	no_focus                   // 1 << 17
+	reserved_bit_18
+	reserved_bit_19
+	inputable               // 1 << 20
+	has_selection_user_data // 1 << 21
+	is_multi_select         // 1 << 22
 }
 
 // ItemStatusFlags is `ImGuiItemStatusFlags_` (imgui_internal:1004).
@@ -1116,12 +1186,14 @@ pub enum PlotType as i32 {
 }
 
 // PopupFlags is `ImGuiPopupFlags_` (imgui:1388).
+// `<field>_bit_N` members are bits of a value-coded field (ImGuiPopupFlags_MouseButtonMask_):
+// use the `popup_flags_<field>_<value>` constants for it, one value at a time.
 @[flag]
 pub enum PopupFlags as u32 {
 	reserved_bit_0
-	mouse_button_shift // 1 << 1
-	mouse_button_left  // 1 << 2
-	mouse_button_right // 1 << 3
+	reserved_bit_1
+	mouse_button_bit_2 // 1 << 2
+	mouse_button_bit_3 // 1 << 3
 	reserved_bit_4
 	no_reopen // 1 << 5
 	reserved_bit_6
@@ -1185,6 +1257,7 @@ pub enum SelectableFlagsPrivate as u32 {
 }
 
 // SelectableFlags is `ImGuiSelectableFlags_` (imgui:1407).
+// It also has the single-bit flags of `ImGuiSelectableFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum SelectableFlags as u32 {
 	no_auto_close_popups // 1 << 0
@@ -1194,6 +1267,27 @@ pub enum SelectableFlags as u32 {
 	allow_overlap        // 1 << 4
 	highlight            // 1 << 5
 	select_on_nav        // 1 << 6
+	reserved_bit_7
+	reserved_bit_8
+	reserved_bit_9
+	reserved_bit_10
+	reserved_bit_11
+	reserved_bit_12
+	reserved_bit_13
+	reserved_bit_14
+	reserved_bit_15
+	reserved_bit_16
+	reserved_bit_17
+	reserved_bit_18
+	reserved_bit_19
+	no_holding_active_id // 1 << 20
+	reserved_bit_21
+	select_on_click          // 1 << 22
+	select_on_release        // 1 << 23
+	span_avail_width         // 1 << 24
+	set_nav_id_on_hover      // 1 << 25
+	no_pad_with_half_spacing // 1 << 26
+	no_set_key_owner         // 1 << 27
 }
 
 // SelectionRequestType is `ImGuiSelectionRequestType` (imgui:3210).
@@ -1239,6 +1333,7 @@ pub enum SliderFlagsPrivate as u32 {
 }
 
 // SliderFlags is `ImGuiSliderFlags_` (imgui:2023).
+// It also has the single-bit flags of `ImGuiSliderFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum SliderFlags as u32 {
 	reserved_bit_0
@@ -1261,8 +1356,8 @@ pub enum SliderFlags as u32 {
 	reserved_bit_17
 	reserved_bit_18
 	reserved_bit_19
-	reserved_bit_20
-	reserved_bit_21
+	vertical  // 1 << 20
+	read_only // 1 << 21
 	reserved_bit_22
 	reserved_bit_23
 	reserved_bit_24
@@ -1358,6 +1453,7 @@ pub enum TabBarFlagsPrivate as u32 {
 }
 
 // TabBarFlags is `ImGuiTabBarFlags_` (imgui:1440).
+// It also has the single-bit flags of `ImGuiTabBarFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum TabBarFlags as u32 {
 	reorderable                       // 1 << 0
@@ -1370,6 +1466,19 @@ pub enum TabBarFlags as u32 {
 	fitting_policy_mixed              // 1 << 7
 	fitting_policy_shrink             // 1 << 8
 	fitting_policy_scroll             // 1 << 9
+	reserved_bit_10
+	reserved_bit_11
+	reserved_bit_12
+	reserved_bit_13
+	reserved_bit_14
+	reserved_bit_15
+	reserved_bit_16
+	reserved_bit_17
+	reserved_bit_18
+	reserved_bit_19
+	dock_node     // 1 << 20
+	is_focused    // 1 << 21
+	save_settings // 1 << 22
 }
 
 // TabItemFlagsPrivate is `ImGuiTabItemFlagsPrivate_` (imgui_internal:3039).
@@ -1402,6 +1511,7 @@ pub enum TabItemFlagsPrivate as u32 {
 }
 
 // TabItemFlags is `ImGuiTabItemFlags_` (imgui:1464).
+// It also has the single-bit flags of `ImGuiTabItemFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum TabItemFlags as u32 {
 	unsaved_document                  // 1 << 0
@@ -1413,6 +1523,21 @@ pub enum TabItemFlags as u32 {
 	leading            // 1 << 6
 	trailing           // 1 << 7
 	no_assumed_closure // 1 << 8
+	reserved_bit_9
+	reserved_bit_10
+	reserved_bit_11
+	reserved_bit_12
+	reserved_bit_13
+	reserved_bit_14
+	reserved_bit_15
+	reserved_bit_16
+	reserved_bit_17
+	reserved_bit_18
+	reserved_bit_19
+	no_close_button // 1 << 20
+	button          // 1 << 21
+	invisible       // 1 << 22
+	unsorted        // 1 << 23
 }
 
 // TableBgTarget is `ImGuiTableBgTarget_` (imgui:2223).
@@ -1460,6 +1585,8 @@ pub enum TableColumnFlags as u32 {
 }
 
 // TableFlags is `ImGuiTableFlags_` (imgui:2117).
+// `<field>_bit_N` members are bits of a value-coded field (ImGuiTableFlags_SizingMask_):
+// use the `table_flags_<field>_<value>` constants for it, one value at a time.
 @[flag]
 pub enum TableFlags as u32 {
 	resizable                       // 1 << 0
@@ -1475,9 +1602,9 @@ pub enum TableFlags as u32 {
 	borders_outer_v                 // 1 << 10
 	no_borders_in_body              // 1 << 11
 	no_borders_in_body_until_resize // 1 << 12
-	sizing_fixed_fit                // 1 << 13
-	sizing_fixed_same               // 1 << 14
-	sizing_stretch_same             // 1 << 15
+	sizing_bit_13                   // 1 << 13
+	sizing_bit_14                   // 1 << 14
+	sizing_bit_15                   // 1 << 15
 	no_host_extend_x                // 1 << 16
 	no_host_extend_y                // 1 << 17
 	no_keep_columns_visible         // 1 << 18
@@ -1548,6 +1675,7 @@ pub enum TreeNodeFlagsPrivate as u32 {
 }
 
 // TreeNodeFlags is `ImGuiTreeNodeFlags_` (imgui:1349).
+// It also has the single-bit flags of `ImGuiTreeNodeFlagsPrivate_` (imgui_internal.h).
 @[flag]
 pub enum TreeNodeFlags as u32 {
 	selected               // 1 << 0
@@ -1571,6 +1699,15 @@ pub enum TreeNodeFlags as u32 {
 	draw_lines_none          // 1 << 18
 	draw_lines_full          // 1 << 19
 	draw_lines_to_nodes      // 1 << 20
+	reserved_bit_21
+	reserved_bit_22
+	reserved_bit_23
+	reserved_bit_24
+	reserved_bit_25
+	reserved_bit_26
+	no_nav_focus                   // 1 << 27
+	clip_label_for_trailing_button // 1 << 28
+	upside_down_arrow              // 1 << 29
 }
 
 // TypingSelectFlags is `ImGuiTypingSelectFlags_` (imgui_internal:1814).
@@ -1706,6 +1843,10 @@ pub const button_flags_private_pressed_on_mask = ButtonFlagsPrivate.pressed_on_c
 pub const button_flags_private_pressed_on_default = ButtonFlagsPrivate.pressed_on_click_release
 // ImGuiButtonFlags_MouseButtonMask_ = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight | ImGuiButtonFlags_MouseButtonMiddle
 pub const button_flags_mouse_button_mask = ButtonFlags.mouse_button_left | ButtonFlags.mouse_button_right | ButtonFlags.mouse_button_middle
+// ImGuiButtonFlags_PressedOnMask_ = ImGuiButtonFlags_PressedOnClick | ImGuiButtonFlags_PressedOnClickRelease | ImGuiButtonFlags_PressedOnClickReleaseAnywhere | ImGuiButtonFlags_PressedOnRelease | ImGuiButtonFlags_PressedOnDoubleClick | ImGuiButtonFlags_PressedOnDragDropHold
+pub const button_flags_pressed_on_mask = ButtonFlags.pressed_on_click | ButtonFlags.pressed_on_click_release | ButtonFlags.pressed_on_click_release_anywhere | ButtonFlags.pressed_on_release | ButtonFlags.pressed_on_double_click | ButtonFlags.pressed_on_drag_drop_hold
+// ImGuiButtonFlags_PressedOnDefault_ = ImGuiButtonFlags_PressedOnClickRelease
+pub const button_flags_pressed_on_default = ButtonFlags.pressed_on_click_release
 // ImGuiColorEditFlags_DefaultOptions_ = ImGuiColorEditFlags_Uint8 | ImGuiColorEditFlags_DisplayRGB | ImGuiColorEditFlags_InputRGB | ImGuiColorEditFlags_PickerHueBar
 pub const color_edit_flags_default_options = ColorEditFlags.display_rgb | ColorEditFlags.uint8 | ColorEditFlags.picker_hue_bar | ColorEditFlags.input_rgb
 // ImGuiColorEditFlags_AlphaMask_ = ImGuiColorEditFlags_NoAlpha | ImGuiColorEditFlags_AlphaOpaque | ImGuiColorEditFlags_AlphaNoBg | ImGuiColorEditFlags_AlphaPreviewHalf
@@ -1722,6 +1863,16 @@ pub const color_edit_flags_input_mask = ColorEditFlags.input_rgb | ColorEditFlag
 pub const combo_flags_height_mask = ComboFlags.height_small | ComboFlags.height_regular | ComboFlags.height_large | ComboFlags.height_largest
 // ImGuiDebugLogFlags_EventMask_ = ImGuiDebugLogFlags_EventError | ImGuiDebugLogFlags_EventActiveId | ImGuiDebugLogFlags_EventFocus | ImGuiDebugLogFlags_EventPopup | ImGuiDebugLogFlags_EventNav | ImGuiDebugLogFlags_EventClipper | ImGuiDebugLogFlags_EventSelection | ImGuiDebugLogFlags_EventIO | ImGuiDebugLogFlags_EventFont | ImGuiDebugLogFlags_EventInputRouting | ImGuiDebugLogFlags_EventDocking | ImGuiDebugLogFlags_EventViewport
 pub const debug_log_flags_event_mask = DebugLogFlags.event_error | DebugLogFlags.event_active_id | DebugLogFlags.event_focus | DebugLogFlags.event_popup | DebugLogFlags.event_nav | DebugLogFlags.event_clipper | DebugLogFlags.event_selection | DebugLogFlags.event_io | DebugLogFlags.event_font | DebugLogFlags.event_input_routing | DebugLogFlags.event_docking | DebugLogFlags.event_viewport
+// ImGuiDockNodeFlags_NoDocking = ImGuiDockNodeFlags_NoDockingOverMe | ImGuiDockNodeFlags_NoDockingOverOther | ImGuiDockNodeFlags_NoDockingOverEmpty | ImGuiDockNodeFlags_NoDockingSplit | ImGuiDockNodeFlags_NoDockingSplitOther
+pub const dock_node_flags_no_docking = DockNodeFlags.no_docking_split | DockNodeFlags.no_docking_split_other | DockNodeFlags.no_docking_over_me | DockNodeFlags.no_docking_over_other | DockNodeFlags.no_docking_over_empty
+// ImGuiDockNodeFlags_SharedFlagsInheritMask_ = ~0
+pub const dock_node_flags_shared_flags_inherit_mask = u32(4294967295)
+// ImGuiDockNodeFlags_NoResizeFlagsMask_ = (int)ImGuiDockNodeFlags_NoResize | ImGuiDockNodeFlags_NoResizeX | ImGuiDockNodeFlags_NoResizeY
+pub const dock_node_flags_no_resize_flags_mask = DockNodeFlags.no_resize | DockNodeFlags.no_resize_x | DockNodeFlags.no_resize_y
+// ImGuiDockNodeFlags_LocalFlagsTransferMask_ = (int)ImGuiDockNodeFlags_NoDockingSplit | ImGuiDockNodeFlags_NoResizeFlagsMask_ | (int)ImGuiDockNodeFlags_AutoHideTabBar | ImGuiDockNodeFlags_CentralNode | ImGuiDockNodeFlags_NoTabBar | ImGuiDockNodeFlags_HiddenTabBar | ImGuiDockNodeFlags_NoWindowMenuButton | ImGuiDockNodeFlags_NoCloseButton
+pub const dock_node_flags_local_flags_transfer_mask = DockNodeFlags.no_docking_split | DockNodeFlags.no_resize | DockNodeFlags.auto_hide_tab_bar | DockNodeFlags.central_node | DockNodeFlags.no_tab_bar | DockNodeFlags.hidden_tab_bar | DockNodeFlags.no_window_menu_button | DockNodeFlags.no_close_button | DockNodeFlags.no_resize_x | DockNodeFlags.no_resize_y
+// ImGuiDockNodeFlags_SavedFlagsMask_ = ImGuiDockNodeFlags_NoResizeFlagsMask_ | ImGuiDockNodeFlags_DockSpace | ImGuiDockNodeFlags_CentralNode | ImGuiDockNodeFlags_NoTabBar | ImGuiDockNodeFlags_HiddenTabBar | ImGuiDockNodeFlags_NoWindowMenuButton | ImGuiDockNodeFlags_NoCloseButton
+pub const dock_node_flags_saved_flags_mask = DockNodeFlags.no_resize | DockNodeFlags.dock_space | DockNodeFlags.central_node | DockNodeFlags.no_tab_bar | DockNodeFlags.hidden_tab_bar | DockNodeFlags.no_window_menu_button | DockNodeFlags.no_close_button | DockNodeFlags.no_resize_x | DockNodeFlags.no_resize_y
 // ImGuiDragDropFlags_AcceptPeekOnly = ImGuiDragDropFlags_AcceptBeforeDelivery | ImGuiDragDropFlags_AcceptNoDrawDefaultRect
 pub const drag_drop_flags_accept_peek_only = DragDropFlags.accept_before_delivery | DragDropFlags.accept_no_draw_default_rect
 // ImGuiFocusedFlags_RootAndChildWindows = ImGuiFocusedFlags_RootWindow | ImGuiFocusedFlags_ChildWindows
@@ -1738,6 +1889,12 @@ pub const hovered_flags_allow_when_overlapped = HoveredFlags.allow_when_overlapp
 pub const hovered_flags_rect_only = HoveredFlags.allow_when_blocked_by_popup | HoveredFlags.allow_when_blocked_by_active_item | HoveredFlags.allow_when_overlapped_by_item | HoveredFlags.allow_when_overlapped_by_window
 // ImGuiHoveredFlags_RootAndChildWindows = ImGuiHoveredFlags_RootWindow | ImGuiHoveredFlags_ChildWindows
 pub const hovered_flags_root_and_child_windows = HoveredFlags.child_windows | HoveredFlags.root_window
+// ImGuiHoveredFlags_DelayMask_ = ImGuiHoveredFlags_DelayNone | ImGuiHoveredFlags_DelayShort | ImGuiHoveredFlags_DelayNormal | ImGuiHoveredFlags_NoSharedDelay
+pub const hovered_flags_delay_mask = HoveredFlags.delay_none | HoveredFlags.delay_short | HoveredFlags.delay_normal | HoveredFlags.no_shared_delay
+// ImGuiHoveredFlags_AllowedMaskForIsWindowHovered = ImGuiHoveredFlags_ChildWindows | ImGuiHoveredFlags_RootWindow | ImGuiHoveredFlags_AnyWindow | ImGuiHoveredFlags_NoPopupHierarchy | ImGuiHoveredFlags_DockHierarchy | ImGuiHoveredFlags_AllowWhenBlockedByPopup | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem | ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_Stationary
+pub const hovered_flags_allowed_mask_for_is_window_hovered = HoveredFlags.child_windows | HoveredFlags.root_window | HoveredFlags.any_window | HoveredFlags.no_popup_hierarchy | HoveredFlags.dock_hierarchy | HoveredFlags.allow_when_blocked_by_popup | HoveredFlags.allow_when_blocked_by_active_item | HoveredFlags.for_tooltip | HoveredFlags.stationary
+// ImGuiHoveredFlags_AllowedMaskForIsItemHovered = ImGuiHoveredFlags_AllowWhenBlockedByPopup | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem | ImGuiHoveredFlags_AllowWhenOverlapped | ImGuiHoveredFlags_AllowWhenDisabled | ImGuiHoveredFlags_NoNavOverride | ImGuiHoveredFlags_ForTooltip | ImGuiHoveredFlags_Stationary | ImGuiHoveredFlags_DelayMask_
+pub const hovered_flags_allowed_mask_for_is_item_hovered = HoveredFlags.allow_when_blocked_by_popup | HoveredFlags.allow_when_blocked_by_active_item | HoveredFlags.allow_when_overlapped_by_item | HoveredFlags.allow_when_overlapped_by_window | HoveredFlags.allow_when_disabled | HoveredFlags.no_nav_override | HoveredFlags.for_tooltip | HoveredFlags.stationary | HoveredFlags.delay_none | HoveredFlags.delay_short | HoveredFlags.delay_normal | HoveredFlags.no_shared_delay
 // ImGuiInputFlags_CondDefault_ = ImGuiInputFlags_CondHovered | ImGuiInputFlags_CondActive
 pub const input_flags_private_cond_default = InputFlagsPrivate.cond_hovered | InputFlagsPrivate.cond_active
 // ImGuiInputFlags_RepeatRateMask_ = ImGuiInputFlags_RepeatRateDefault | ImGuiInputFlags_RepeatRateNavMove | ImGuiInputFlags_RepeatRateNavTweak
@@ -1762,20 +1919,54 @@ pub const input_flags_private_supported_by_set_next_item_shortcut = InputFlagsPr
 pub const input_flags_private_supported_by_set_key_owner = InputFlagsPrivate.lock_this_frame | InputFlagsPrivate.lock_until_release
 // ImGuiInputFlags_SupportedBySetItemKeyOwner = ImGuiInputFlags_SupportedBySetKeyOwner | ImGuiInputFlags_CondMask_
 pub const input_flags_private_supported_by_set_item_key_owner = InputFlagsPrivate.lock_this_frame | InputFlagsPrivate.lock_until_release | InputFlagsPrivate.cond_hovered | InputFlagsPrivate.cond_active
+// ImGuiInputFlags_CondDefault_ = ImGuiInputFlags_CondHovered | ImGuiInputFlags_CondActive
+pub const input_flags_cond_default = InputFlags.cond_hovered | InputFlags.cond_active
+// ImGuiInputFlags_RepeatRateMask_ = ImGuiInputFlags_RepeatRateDefault | ImGuiInputFlags_RepeatRateNavMove | ImGuiInputFlags_RepeatRateNavTweak
+pub const input_flags_repeat_rate_mask = InputFlags.repeat_rate_default | InputFlags.repeat_rate_nav_move | InputFlags.repeat_rate_nav_tweak
+// ImGuiInputFlags_RepeatUntilMask_ = ImGuiInputFlags_RepeatUntilRelease | ImGuiInputFlags_RepeatUntilKeyModsChange | ImGuiInputFlags_RepeatUntilKeyModsChangeFromNone | ImGuiInputFlags_RepeatUntilOtherKeyPress
+pub const input_flags_repeat_until_mask = InputFlags.repeat_until_release | InputFlags.repeat_until_key_mods_change | InputFlags.repeat_until_key_mods_change_from_none | InputFlags.repeat_until_other_key_press
+// ImGuiInputFlags_RepeatMask_ = ImGuiInputFlags_Repeat | ImGuiInputFlags_RepeatRateMask_ | ImGuiInputFlags_RepeatUntilMask_
+pub const input_flags_repeat_mask = InputFlags.repeat | InputFlags.repeat_rate_default | InputFlags.repeat_rate_nav_move | InputFlags.repeat_rate_nav_tweak | InputFlags.repeat_until_release | InputFlags.repeat_until_key_mods_change | InputFlags.repeat_until_key_mods_change_from_none | InputFlags.repeat_until_other_key_press
+// ImGuiInputFlags_CondMask_ = ImGuiInputFlags_CondHovered | ImGuiInputFlags_CondActive
+pub const input_flags_cond_mask = InputFlags.cond_hovered | InputFlags.cond_active
+// ImGuiInputFlags_RouteTypeMask_ = ImGuiInputFlags_RouteActive | ImGuiInputFlags_RouteFocused | ImGuiInputFlags_RouteGlobal | ImGuiInputFlags_RouteAlways
+pub const input_flags_route_type_mask = InputFlags.route_active | InputFlags.route_focused | InputFlags.route_global | InputFlags.route_always
+// ImGuiInputFlags_RouteOptionsMask_ = ImGuiInputFlags_RouteOverFocused | ImGuiInputFlags_RouteOverActive | ImGuiInputFlags_RouteUnlessBgFocused | ImGuiInputFlags_RouteFromRootWindow
+pub const input_flags_route_options_mask = InputFlags.route_over_focused | InputFlags.route_over_active | InputFlags.route_unless_bg_focused | InputFlags.route_from_root_window
+// ImGuiInputFlags_SupportedByIsKeyPressed = ImGuiInputFlags_RepeatMask_
+pub const input_flags_supported_by_is_key_pressed = InputFlags.repeat | InputFlags.repeat_rate_default | InputFlags.repeat_rate_nav_move | InputFlags.repeat_rate_nav_tweak | InputFlags.repeat_until_release | InputFlags.repeat_until_key_mods_change | InputFlags.repeat_until_key_mods_change_from_none | InputFlags.repeat_until_other_key_press
+// ImGuiInputFlags_SupportedByIsMouseClicked = ImGuiInputFlags_Repeat
+pub const input_flags_supported_by_is_mouse_clicked = InputFlags.repeat
+// ImGuiInputFlags_SupportedByShortcut = ImGuiInputFlags_RepeatMask_ | ImGuiInputFlags_RouteTypeMask_ | ImGuiInputFlags_RouteOptionsMask_
+pub const input_flags_supported_by_shortcut = InputFlags.repeat | InputFlags.repeat_rate_default | InputFlags.repeat_rate_nav_move | InputFlags.repeat_rate_nav_tweak | InputFlags.repeat_until_release | InputFlags.repeat_until_key_mods_change | InputFlags.repeat_until_key_mods_change_from_none | InputFlags.repeat_until_other_key_press | InputFlags.route_active | InputFlags.route_focused | InputFlags.route_global | InputFlags.route_always | InputFlags.route_over_focused | InputFlags.route_over_active | InputFlags.route_unless_bg_focused | InputFlags.route_from_root_window
+// ImGuiInputFlags_SupportedBySetNextItemShortcut = ImGuiInputFlags_RepeatMask_ | ImGuiInputFlags_RouteTypeMask_ | ImGuiInputFlags_RouteOptionsMask_ | ImGuiInputFlags_Tooltip
+pub const input_flags_supported_by_set_next_item_shortcut = InputFlags.repeat | InputFlags.repeat_rate_default | InputFlags.repeat_rate_nav_move | InputFlags.repeat_rate_nav_tweak | InputFlags.repeat_until_release | InputFlags.repeat_until_key_mods_change | InputFlags.repeat_until_key_mods_change_from_none | InputFlags.repeat_until_other_key_press | InputFlags.route_active | InputFlags.route_focused | InputFlags.route_global | InputFlags.route_always | InputFlags.route_over_focused | InputFlags.route_over_active | InputFlags.route_unless_bg_focused | InputFlags.route_from_root_window | InputFlags.tooltip
+// ImGuiInputFlags_SupportedBySetKeyOwner = ImGuiInputFlags_LockThisFrame | ImGuiInputFlags_LockUntilRelease
+pub const input_flags_supported_by_set_key_owner = InputFlags.lock_this_frame | InputFlags.lock_until_release
+// ImGuiInputFlags_SupportedBySetItemKeyOwner = ImGuiInputFlags_SupportedBySetKeyOwner | ImGuiInputFlags_CondMask_
+pub const input_flags_supported_by_set_item_key_owner = InputFlags.lock_this_frame | InputFlags.lock_until_release | InputFlags.cond_hovered | InputFlags.cond_active
+// ImGuiItemFlags_Default_ = ImGuiItemFlags_AutoClosePopups
+pub const item_flags_default = ItemFlags.auto_close_popups
 // ImGuiLogFlags_OutputMask_ = ImGuiLogFlags_OutputTTY | ImGuiLogFlags_OutputFile | ImGuiLogFlags_OutputBuffer | ImGuiLogFlags_OutputClipboard
 pub const log_flags_output_mask = LogFlags.output_tty | LogFlags.output_file | LogFlags.output_buffer | LogFlags.output_clipboard
 // ImGuiMultiSelectFlags_SelectOnMask_ = ImGuiMultiSelectFlags_SelectOnAuto | ImGuiMultiSelectFlags_SelectOnClickAlways | ImGuiMultiSelectFlags_SelectOnClickRelease
 pub const multi_select_flags_select_on_mask = MultiSelectFlags.select_on_auto | MultiSelectFlags.select_on_click_always | MultiSelectFlags.select_on_click_release
 // ImGuiNavMoveFlags_WrapMask_ = ImGuiNavMoveFlags_LoopX | ImGuiNavMoveFlags_LoopY | ImGuiNavMoveFlags_WrapX | ImGuiNavMoveFlags_WrapY
 pub const nav_move_flags_wrap_mask = NavMoveFlags.loop_x | NavMoveFlags.loop_y | NavMoveFlags.wrap_x | NavMoveFlags.wrap_y
+// ImGuiPopupFlags_MouseButtonLeft = 1 << 2
+pub const popup_flags_mouse_button_left = PopupFlags.mouse_button_bit_2
+// ImGuiPopupFlags_MouseButtonRight = 2 << 2
+pub const popup_flags_mouse_button_right = PopupFlags.mouse_button_bit_3
 // ImGuiPopupFlags_MouseButtonMiddle = 3 << 2
-pub const popup_flags_mouse_button_middle = PopupFlags.mouse_button_left | PopupFlags.mouse_button_right
+pub const popup_flags_mouse_button_middle = PopupFlags.mouse_button_bit_2 | PopupFlags.mouse_button_bit_3
 // ImGuiPopupFlags_AnyPopup = ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel
 pub const popup_flags_any_popup = PopupFlags.any_popup_id | PopupFlags.any_popup_level
+// ImGuiPopupFlags_MouseButtonShift_ = 2
+pub const popup_flags_mouse_button_shift = 2
 // ImGuiPopupFlags_MouseButtonMask_ = 0x0C
-pub const popup_flags_mouse_button_mask = PopupFlags.mouse_button_left | PopupFlags.mouse_button_right
+pub const popup_flags_mouse_button_mask = PopupFlags.mouse_button_bit_2 | PopupFlags.mouse_button_bit_3
 // ImGuiPopupFlags_InvalidMask_ = 0x03
-pub const popup_flags_invalid_mask = PopupFlags.reserved_bit_0 | PopupFlags.mouse_button_shift
+pub const popup_flags_invalid_mask = PopupFlags.reserved_bit_0 | PopupFlags.reserved_bit_1
 // ImGuiScrollFlags_MaskX_ = ImGuiScrollFlags_KeepVisibleEdgeX | ImGuiScrollFlags_KeepVisibleCenterX | ImGuiScrollFlags_AlwaysCenterX
 pub const scroll_flags_mask_x = ScrollFlags.keep_visible_edge_x | ScrollFlags.keep_visible_center_x | ScrollFlags.always_center_x
 // ImGuiScrollFlags_MaskY_ = ImGuiScrollFlags_KeepVisibleEdgeY | ImGuiScrollFlags_KeepVisibleCenterY | ImGuiScrollFlags_AlwaysCenterY
@@ -1790,6 +1981,8 @@ pub const tab_bar_flags_fitting_policy_mask = TabBarFlags.fitting_policy_mixed |
 pub const tab_bar_flags_fitting_policy_default = TabBarFlags.fitting_policy_mixed
 // ImGuiTabItemFlags_SectionMask_ = ImGuiTabItemFlags_Leading | ImGuiTabItemFlags_Trailing
 pub const tab_item_flags_private_section_mask = TabItemFlagsPrivate.reserved_bit_6 | TabItemFlagsPrivate.reserved_bit_7
+// ImGuiTabItemFlags_SectionMask_ = ImGuiTabItemFlags_Leading | ImGuiTabItemFlags_Trailing
+pub const tab_item_flags_section_mask = TabItemFlags.leading | TabItemFlags.trailing
 // ImGuiTableColumnFlags_WidthMask_ = ImGuiTableColumnFlags_WidthStretch | ImGuiTableColumnFlags_WidthFixed
 pub const table_column_flags_width_mask = TableColumnFlags.width_stretch | TableColumnFlags.width_fixed
 // ImGuiTableColumnFlags_IndentMask_ = ImGuiTableColumnFlags_IndentEnable | ImGuiTableColumnFlags_IndentDisable
@@ -1806,16 +1999,26 @@ pub const table_flags_borders_inner = TableFlags.borders_inner_h | TableFlags.bo
 pub const table_flags_borders_outer = TableFlags.borders_outer_h | TableFlags.borders_outer_v
 // ImGuiTableFlags_Borders = ImGuiTableFlags_BordersInner | ImGuiTableFlags_BordersOuter
 pub const table_flags_borders = TableFlags.borders_inner_h | TableFlags.borders_outer_h | TableFlags.borders_inner_v | TableFlags.borders_outer_v
+// ImGuiTableFlags_SizingFixedFit = 1 << 13
+pub const table_flags_sizing_fixed_fit = TableFlags.sizing_bit_13
+// ImGuiTableFlags_SizingFixedSame = 2 << 13
+pub const table_flags_sizing_fixed_same = TableFlags.sizing_bit_14
 // ImGuiTableFlags_SizingStretchProp = 3 << 13
-pub const table_flags_sizing_stretch_prop = TableFlags.sizing_fixed_fit | TableFlags.sizing_fixed_same
+pub const table_flags_sizing_stretch_prop = TableFlags.sizing_bit_13 | TableFlags.sizing_bit_14
+// ImGuiTableFlags_SizingStretchSame = 4 << 13
+pub const table_flags_sizing_stretch_same = TableFlags.sizing_bit_15
 // ImGuiTableFlags_SizingMask_ = ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_SizingFixedSame | ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_SizingStretchSame
-pub const table_flags_sizing_mask = TableFlags.sizing_fixed_fit | TableFlags.sizing_fixed_same | TableFlags.sizing_stretch_same
+pub const table_flags_sizing_mask = TableFlags.sizing_bit_13 | TableFlags.sizing_bit_14 | TableFlags.sizing_bit_15
 // ImGuiTreeNodeFlags_OpenOnMask_ = ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_OpenOnArrow
 pub const tree_node_flags_private_open_on_mask = TreeNodeFlagsPrivate.reserved_bit_6 | TreeNodeFlagsPrivate.reserved_bit_7
 // ImGuiTreeNodeFlags_DrawLinesMask_ = ImGuiTreeNodeFlags_DrawLinesNone | ImGuiTreeNodeFlags_DrawLinesFull | ImGuiTreeNodeFlags_DrawLinesToNodes
 pub const tree_node_flags_private_draw_lines_mask = TreeNodeFlagsPrivate.reserved_bit_18 | TreeNodeFlagsPrivate.reserved_bit_19 | TreeNodeFlagsPrivate.reserved_bit_20
 // ImGuiTreeNodeFlags_CollapsingHeader = ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_NoTreePushOnOpen | ImGuiTreeNodeFlags_NoAutoOpenOnLog
 pub const tree_node_flags_collapsing_header = TreeNodeFlags.framed | TreeNodeFlags.no_tree_push_on_open | TreeNodeFlags.no_auto_open_on_log
+// ImGuiTreeNodeFlags_OpenOnMask_ = ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_OpenOnArrow
+pub const tree_node_flags_open_on_mask = TreeNodeFlags.open_on_double_click | TreeNodeFlags.open_on_arrow
+// ImGuiTreeNodeFlags_DrawLinesMask_ = ImGuiTreeNodeFlags_DrawLinesNone | ImGuiTreeNodeFlags_DrawLinesFull | ImGuiTreeNodeFlags_DrawLinesToNodes
+pub const tree_node_flags_draw_lines_mask = TreeNodeFlags.draw_lines_none | TreeNodeFlags.draw_lines_full | TreeNodeFlags.draw_lines_to_nodes
 // ImGuiWindowFlags_NoNav = ImGuiWindowFlags_NoNavInputs | ImGuiWindowFlags_NoNavFocus
 pub const window_flags_no_nav = WindowFlags.no_nav_inputs | WindowFlags.no_nav_focus
 // ImGuiWindowFlags_NoDecoration = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse
