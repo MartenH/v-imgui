@@ -16,6 +16,9 @@ A wrapper is **tested** when a test (`tests/*.v`, directly or through `imgui.tes
 calls it. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and [PLAN.md](PLAN.md)
 for the goal: nothing missing, every wrapper tested.
 
+ImPlot (module `imgui.plot`) is counted the same way, separately: see
+[ImPlot](#implot).
+
 ## Summary
 
 | | total | wrapped | raw-only | missing | covered |
@@ -30,9 +33,9 @@ Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (1
 ## Groups
 
 Each function belongs to one group (`coverage/groups/<group>.txt`; `core` is every
-function no other group lists). A wrapper counts for every group whose functions it
-calls. `make test` fails when a group has more missing functions or untested wrappers
-than its maximum.
+Dear ImGui function and `plot` every ImPlot function no other group lists). A wrapper
+counts for every group whose functions it calls. `make test` fails when a group has
+more missing functions or untested wrappers than its maximum.
 
 | group | functions | wrapped | raw-only | missing | max missing | wrappers | untested | max untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -42,6 +45,7 @@ than its maximum.
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
+| plot | 435 | 0 | 10 | 425 | 425 | 0 | 0 | 0 |
 | trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
 | values | 43 | 0 | 0 | 43 | 43 | 0 | 0 | 0 |
 | windows_layout | 75 | 0 | 0 | 75 | 75 | 0 | 0 | 0 |
@@ -1219,3 +1223,510 @@ than its maximum.
 | `ListClipper.new` | widgets.v:587 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
 | `ListClipper.step` | widgets.v:598 | `ImGuiListClipper_Step` | yes |
 | `ListClipper.free` | widgets.v:611 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
+
+## ImPlot
+
+Pinned: ImPlot `1351ab2c46d7a05a60f3533047bfba8a953520a1` through cimplot `999ce3e173aa0d7b5a3d08d6727dda028b7e8e25`. The public API is every function and struct method that
+cimplot lists in `implot.h` (not `implot_internal.h`), including the per-type
+instances of the plotting templates: one row per overload, under cimplot's name. It
+is wrapped by a hand-written `pub fn` of module `imgui.plot` (`plot/`), and tested
+when a test calls that (`plot.name(...)`).
+
+### ImPlot summary
+
+| | total | wrapped | raw-only | missing | covered |
+|---|---:|---:|---:|---:|---:|
+| `ImPlot::` functions | 396 | 0 | 0 | 396 | 0.0% |
+| struct methods | 39 | 0 | 10 | 29 | 25.6% |
+| **all** | 435 | 0 | 10 | 425 | 2.3% |
+
+Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 0, of which 0 (-) are tested.
+
+### ImPlot sections
+
+| section | total | wrapped | raw-only | missing | covered |
+|---|---:|---:|---:|---:|---:|
+| `ImPlot::` functions | 396 | 0 | 0 | 396 | 0.0% |
+| `ImPlotInputMap` | 2 | 0 | 0 | 2 | 0.0% |
+| `ImPlotPoint` | 4 | 0 | 4 | 0 | 100.0% |
+| `ImPlotRange` | 6 | 0 | 3 | 3 | 50.0% |
+| `ImPlotRect` | 10 | 0 | 3 | 7 | 30.0% |
+| `ImPlotSpec` | 15 | 0 | 0 | 15 | 0.0% |
+| `ImPlotStyle` | 2 | 0 | 0 | 2 | 0.0% |
+
+### ImPlot functions
+
+#### `ImPlot::` functions
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlot_CreateContext` | `ImPlot::CreateContext` | implot.h:733 | plot | **missing** |  |
+| `ImPlot_DestroyContext` | `ImPlot::DestroyContext` | implot.h:735 | plot | **missing** |  |
+| `ImPlot_GetCurrentContext` | `ImPlot::GetCurrentContext` | implot.h:737 | plot | **missing** |  |
+| `ImPlot_SetCurrentContext` | `ImPlot::SetCurrentContext` | implot.h:739 | plot | **missing** |  |
+| `ImPlot_SetImGuiContext` | `ImPlot::SetImGuiContext` | implot.h:745 | plot | **missing** |  |
+| `ImPlot_BeginPlot` | `ImPlot::BeginPlot` | implot.h:767 | plot | **missing** |  |
+| `ImPlot_EndPlot` | `ImPlot::EndPlot` | implot.h:771 | plot | **missing** |  |
+| `ImPlot_BeginSubplots` | `ImPlot::BeginSubplots` | implot.h:823 | plot | **missing** |  |
+| `ImPlot_EndSubplots` | `ImPlot::EndSubplots` | implot.h:833 | plot | **missing** |  |
+| `ImPlot_SetupAxis` | `ImPlot::SetupAxis` | implot.h:865 | plot | **missing** |  |
+| `ImPlot_SetupAxisLimits` | `ImPlot::SetupAxisLimits` | implot.h:867 | plot | **missing** |  |
+| `ImPlot_SetupAxisLinks` | `ImPlot::SetupAxisLinks` | implot.h:869 | plot | **missing** |  |
+| `ImPlot_SetupAxisFormat_Str` | `ImPlot::SetupAxisFormat` | implot.h:871 | plot | **missing** |  |
+| `ImPlot_SetupAxisFormat_PlotFormatter` | `ImPlot::SetupAxisFormat` | implot.h:873 | plot | **missing** |  |
+| `ImPlot_SetupAxisTicks_doublePtr` | `ImPlot::SetupAxisTicks` | implot.h:875 | plot | **missing** |  |
+| `ImPlot_SetupAxisTicks_double` | `ImPlot::SetupAxisTicks` | implot.h:877 | plot | **missing** |  |
+| `ImPlot_SetupAxisScale_PlotScale` | `ImPlot::SetupAxisScale` | implot.h:879 | plot | **missing** |  |
+| `ImPlot_SetupAxisScale_PlotTransform` | `ImPlot::SetupAxisScale` | implot.h:881 | plot | **missing** |  |
+| `ImPlot_SetupAxisLimitsConstraints` | `ImPlot::SetupAxisLimitsConstraints` | implot.h:883 | plot | **missing** |  |
+| `ImPlot_SetupAxisZoomConstraints` | `ImPlot::SetupAxisZoomConstraints` | implot.h:885 | plot | **missing** |  |
+| `ImPlot_SetupAxes` | `ImPlot::SetupAxes` | implot.h:888 | plot | **missing** |  |
+| `ImPlot_SetupAxesLimits` | `ImPlot::SetupAxesLimits` | implot.h:890 | plot | **missing** |  |
+| `ImPlot_SetupLegend` | `ImPlot::SetupLegend` | implot.h:893 | plot | **missing** |  |
+| `ImPlot_SetupMouseText` | `ImPlot::SetupMouseText` | implot.h:895 | plot | **missing** |  |
+| `ImPlot_SetupFinish` | `ImPlot::SetupFinish` | implot.h:899 | plot | **missing** |  |
+| `ImPlot_SetNextAxisLimits` | `ImPlot::SetNextAxisLimits` | implot.h:925 | plot | **missing** |  |
+| `ImPlot_SetNextAxisLinks` | `ImPlot::SetNextAxisLinks` | implot.h:927 | plot | **missing** |  |
+| `ImPlot_SetNextAxisToFit` | `ImPlot::SetNextAxisToFit` | implot.h:929 | plot | **missing** |  |
+| `ImPlot_SetNextAxesLimits` | `ImPlot::SetNextAxesLimits` | implot.h:932 | plot | **missing** |  |
+| `ImPlot_SetNextAxesToFit` | `ImPlot::SetNextAxesToFit` | implot.h:934 | plot | **missing** |  |
+| `ImPlot_PlotLine_FloatPtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_S16PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_S32PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_S64PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_S8PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_U16PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_U32PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_U64PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_U8PtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_doublePtrInt` | `ImPlot::PlotLine` | implot.h:989 | plot | **missing** |  |
+| `ImPlot_PlotLine_FloatPtrFloatPtr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_S16PtrS16Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_S32PtrS32Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_S64PtrS64Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_S8PtrS8Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_U16PtrU16Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_U32PtrU32Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_U64PtrU64Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_U8PtrU8Ptr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLine_doublePtrdoublePtr` | `ImPlot::PlotLine` | implot.h:990 | plot | **missing** |  |
+| `ImPlot_PlotLineG` | `ImPlot::PlotLineG` | implot.h:991 | plot | **missing** |  |
+| `ImPlot_PlotLineG_LJ` | `ImPlot::PlotLineG` | implot.h:991 | plot | **missing** |  |
+| `ImPlot_PlotScatter_FloatPtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S16PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S32PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S64PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S8PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U16PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U32PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U64PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U8PtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_doublePtrInt` | `ImPlot::PlotScatter` | implot.h:994 | plot | **missing** |  |
+| `ImPlot_PlotScatter_FloatPtrFloatPtr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S16PtrS16Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S32PtrS32Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S64PtrS64Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_S8PtrS8Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U16PtrU16Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U32PtrU32Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U64PtrU64Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_U8PtrU8Ptr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatter_doublePtrdoublePtr` | `ImPlot::PlotScatter` | implot.h:995 | plot | **missing** |  |
+| `ImPlot_PlotScatterG` | `ImPlot::PlotScatterG` | implot.h:996 | plot | **missing** |  |
+| `ImPlot_PlotScatterG_LJ` | `ImPlot::PlotScatterG` | implot.h:996 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_FloatPtrFloatPtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S16PtrS16PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S32PtrS32PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S64PtrS64PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S8PtrS8PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U16PtrU16PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U32PtrU32PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U64PtrU64PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U8PtrU8PtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_doublePtrdoublePtrInt` | `ImPlot::PlotBubbles` | implot.h:999 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_FloatPtrFloatPtrFloatPtr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S16PtrS16PtrS16Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S32PtrS32PtrS32Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S64PtrS64PtrS64Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_S8PtrS8PtrS8Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U16PtrU16PtrU16Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U32PtrU32PtrU32Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U64PtrU64PtrU64Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_U8PtrU8PtrU8Ptr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotBubbles_doublePtrdoublePtrdoublePtr` | `ImPlot::PlotBubbles` | implot.h:1000 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_FloatPtr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_S16Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_S32Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_S64Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_S8Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_U16Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_U32Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_U64Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_U8Ptr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotPolygon_doublePtr` | `ImPlot::PlotPolygon` | implot.h:1003 | plot | **missing** |  |
+| `ImPlot_PlotStairs_FloatPtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S16PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S32PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S64PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S8PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U16PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U32PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U64PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U8PtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_doublePtrInt` | `ImPlot::PlotStairs` | implot.h:1006 | plot | **missing** |  |
+| `ImPlot_PlotStairs_FloatPtrFloatPtr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S16PtrS16Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S32PtrS32Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S64PtrS64Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_S8PtrS8Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U16PtrU16Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U32PtrU32Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U64PtrU64Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_U8PtrU8Ptr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairs_doublePtrdoublePtr` | `ImPlot::PlotStairs` | implot.h:1007 | plot | **missing** |  |
+| `ImPlot_PlotStairsG` | `ImPlot::PlotStairsG` | implot.h:1008 | plot | **missing** |  |
+| `ImPlot_PlotStairsG_LJ` | `ImPlot::PlotStairsG` | implot.h:1008 | plot | **missing** |  |
+| `ImPlot_PlotShaded_FloatPtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S16PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S32PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S64PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S8PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U16PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U32PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U64PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U8PtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_doublePtrInt` | `ImPlot::PlotShaded` | implot.h:1011 | plot | **missing** |  |
+| `ImPlot_PlotShaded_FloatPtrFloatPtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S16PtrS16PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S32PtrS32PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S64PtrS64PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S8PtrS8PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U16PtrU16PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U32PtrU32PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U64PtrU64PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U8PtrU8PtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_doublePtrdoublePtrInt` | `ImPlot::PlotShaded` | implot.h:1012 | plot | **missing** |  |
+| `ImPlot_PlotShaded_FloatPtrFloatPtrFloatPtr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S16PtrS16PtrS16Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S32PtrS32PtrS32Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S64PtrS64PtrS64Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_S8PtrS8PtrS8Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U16PtrU16PtrU16Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U32PtrU32PtrU32Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U64PtrU64PtrU64Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_U8PtrU8PtrU8Ptr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShaded_doublePtrdoublePtrdoublePtr` | `ImPlot::PlotShaded` | implot.h:1013 | plot | **missing** |  |
+| `ImPlot_PlotShadedG` | `ImPlot::PlotShadedG` | implot.h:1014 | plot | **missing** |  |
+| `ImPlot_PlotShadedG_LJ` | `ImPlot::PlotShadedG` | implot.h:1014 | plot | **missing** |  |
+| `ImPlot_PlotBars_FloatPtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_S16PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_S32PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_S64PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_S8PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_U16PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_U32PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_U64PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_U8PtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_doublePtrInt` | `ImPlot::PlotBars` | implot.h:1017 | plot | **missing** |  |
+| `ImPlot_PlotBars_FloatPtrFloatPtr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_S16PtrS16Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_S32PtrS32Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_S64PtrS64Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_S8PtrS8Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_U16PtrU16Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_U32PtrU32Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_U64PtrU64Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_U8PtrU8Ptr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBars_doublePtrdoublePtr` | `ImPlot::PlotBars` | implot.h:1018 | plot | **missing** |  |
+| `ImPlot_PlotBarsG` | `ImPlot::PlotBarsG` | implot.h:1019 | plot | **missing** |  |
+| `ImPlot_PlotBarsG_LJ` | `ImPlot::PlotBarsG` | implot.h:1019 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_FloatPtr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_S16Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_S32Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_S64Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_S8Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_U16Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_U32Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_U64Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_U8Ptr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotBarGroups_doublePtr` | `ImPlot::PlotBarGroups` | implot.h:1022 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_FloatPtrFloatPtrFloatPtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S16PtrS16PtrS16PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S32PtrS32PtrS32PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S64PtrS64PtrS64PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S8PtrS8PtrS8PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U16PtrU16PtrU16PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U32PtrU32PtrU32PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U64PtrU64PtrU64PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U8PtrU8PtrU8PtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_doublePtrdoublePtrdoublePtrInt` | `ImPlot::PlotErrorBars` | implot.h:1025 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_FloatPtrFloatPtrFloatPtrFloatPtr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S16PtrS16PtrS16PtrS16Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S32PtrS32PtrS32PtrS32Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S64PtrS64PtrS64PtrS64Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_S8PtrS8PtrS8PtrS8Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U16PtrU16PtrU16PtrU16Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U32PtrU32PtrU32PtrU32Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U64PtrU64PtrU64PtrU64Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_U8PtrU8PtrU8PtrU8Ptr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotErrorBars_doublePtrdoublePtrdoublePtrdoublePtr` | `ImPlot::PlotErrorBars` | implot.h:1026 | plot | **missing** |  |
+| `ImPlot_PlotStems_FloatPtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_S16PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_S32PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_S64PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_S8PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_U16PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_U32PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_U64PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_U8PtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_doublePtrInt` | `ImPlot::PlotStems` | implot.h:1029 | plot | **missing** |  |
+| `ImPlot_PlotStems_FloatPtrFloatPtr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_S16PtrS16Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_S32PtrS32Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_S64PtrS64Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_S8PtrS8Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_U16PtrU16Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_U32PtrU32Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_U64PtrU64Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_U8PtrU8Ptr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotStems_doublePtrdoublePtr` | `ImPlot::PlotStems` | implot.h:1030 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_FloatPtr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_S16Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_S32Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_S64Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_S8Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_U16Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_U32Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_U64Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_U8Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotInfLines_doublePtr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_FloatPtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S16PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S32PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S64PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S8PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U16PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U32PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U64PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U8PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_doublePtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_FloatPtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S16PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S32PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S64PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_S8PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U16PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U32PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U64PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_U8PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotPieChart_doublePtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_FloatPtr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_S16Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_S32Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_S64Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_S8Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_U16Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_U32Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_U64Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_U8Ptr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHeatmap_doublePtr` | `ImPlot::PlotHeatmap` | implot.h:1040 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_FloatPtr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_S16Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_S32Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_S64Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_S8Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_U16Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_U32Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_U64Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_U8Ptr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram_doublePtr` | `ImPlot::PlotHistogram` | implot.h:1044 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_FloatPtr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_S16Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_S32Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_S64Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_S8Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_U16Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_U32Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_U64Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_U8Ptr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotHistogram2D_doublePtr` | `ImPlot::PlotHistogram2D` | implot.h:1048 | plot | **missing** |  |
+| `ImPlot_PlotDigital_FloatPtr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_S16Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_S32Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_S64Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_S8Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_U16Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_U32Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_U64Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_U8Ptr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigital_doublePtr` | `ImPlot::PlotDigital` | implot.h:1051 | plot | **missing** |  |
+| `ImPlot_PlotDigitalG` | `ImPlot::PlotDigitalG` | implot.h:1052 | plot | **missing** |  |
+| `ImPlot_PlotDigitalG_LJ` | `ImPlot::PlotDigitalG` | implot.h:1052 | plot | **missing** |  |
+| `ImPlot_PlotImage` | `ImPlot::PlotImage` | implot.h:1056 | plot | **missing** |  |
+| `ImPlot_PlotText` | `ImPlot::PlotText` | implot.h:1062 | plot | **missing** |  |
+| `ImPlot_PlotDummy` | `ImPlot::PlotDummy` | implot.h:1065 | plot | **missing** |  |
+| `ImPlot_DragPoint` | `ImPlot::DragPoint` | implot.h:1078 | plot | **missing** |  |
+| `ImPlot_DragLineX` | `ImPlot::DragLineX` | implot.h:1080 | plot | **missing** |  |
+| `ImPlot_DragLineY` | `ImPlot::DragLineY` | implot.h:1082 | plot | **missing** |  |
+| `ImPlot_DragRect` | `ImPlot::DragRect` | implot.h:1084 | plot | **missing** |  |
+| `ImPlot_Annotation_Bool` | `ImPlot::Annotation` | implot.h:1087 | plot | **missing** |  |
+| `ImPlot_Annotation_Str` | `ImPlot::Annotation` | implot.h:1088 | plot | **missing** |  |
+| `ImPlot_AnnotationV` | `ImPlot::AnnotationV` | implot.h:1089 | plot | **missing** |  |
+| `ImPlot_TagX_Bool` | `ImPlot::TagX` | implot.h:1092 | plot | **missing** |  |
+| `ImPlot_TagX_Str` | `ImPlot::TagX` | implot.h:1093 | plot | **missing** |  |
+| `ImPlot_TagXV` | `ImPlot::TagXV` | implot.h:1094 | plot | **missing** |  |
+| `ImPlot_TagY_Bool` | `ImPlot::TagY` | implot.h:1097 | plot | **missing** |  |
+| `ImPlot_TagY_Str` | `ImPlot::TagY` | implot.h:1098 | plot | **missing** |  |
+| `ImPlot_TagYV` | `ImPlot::TagYV` | implot.h:1099 | plot | **missing** |  |
+| `ImPlot_SetAxis` | `ImPlot::SetAxis` | implot.h:1106 | plot | **missing** |  |
+| `ImPlot_SetAxes` | `ImPlot::SetAxes` | implot.h:1107 | plot | **missing** |  |
+| `ImPlot_PixelsToPlot_Vec2` | `ImPlot::PixelsToPlot` | implot.h:1110 | plot | **missing** |  |
+| `ImPlot_PixelsToPlot_Float` | `ImPlot::PixelsToPlot` | implot.h:1111 | plot | **missing** |  |
+| `ImPlot_PlotToPixels_PlotPoint` | `ImPlot::PlotToPixels` | implot.h:1114 | plot | **missing** |  |
+| `ImPlot_PlotToPixels_double` | `ImPlot::PlotToPixels` | implot.h:1115 | plot | **missing** |  |
+| `ImPlot_GetPlotPos` | `ImPlot::GetPlotPos` | implot.h:1118 | plot | **missing** |  |
+| `ImPlot_GetPlotSize` | `ImPlot::GetPlotSize` | implot.h:1120 | plot | **missing** |  |
+| `ImPlot_GetPlotMousePos` | `ImPlot::GetPlotMousePos` | implot.h:1123 | plot | **missing** |  |
+| `ImPlot_GetPlotLimits` | `ImPlot::GetPlotLimits` | implot.h:1125 | plot | **missing** |  |
+| `ImPlot_IsPlotHovered` | `ImPlot::IsPlotHovered` | implot.h:1128 | plot | **missing** |  |
+| `ImPlot_IsAxisHovered` | `ImPlot::IsAxisHovered` | implot.h:1130 | plot | **missing** |  |
+| `ImPlot_IsSubplotsHovered` | `ImPlot::IsSubplotsHovered` | implot.h:1132 | plot | **missing** |  |
+| `ImPlot_IsPlotSelected` | `ImPlot::IsPlotSelected` | implot.h:1135 | plot | **missing** |  |
+| `ImPlot_GetPlotSelection` | `ImPlot::GetPlotSelection` | implot.h:1137 | plot | **missing** |  |
+| `ImPlot_CancelPlotSelection` | `ImPlot::CancelPlotSelection` | implot.h:1139 | plot | **missing** |  |
+| `ImPlot_HideNextItem` | `ImPlot::HideNextItem` | implot.h:1143 | plot | **missing** |  |
+| `ImPlot_BeginAlignedPlots` | `ImPlot::BeginAlignedPlots` | implot.h:1152 | plot | **missing** |  |
+| `ImPlot_EndAlignedPlots` | `ImPlot::EndAlignedPlots` | implot.h:1154 | plot | **missing** |  |
+| `ImPlot_BeginLegendPopup` | `ImPlot::BeginLegendPopup` | implot.h:1161 | plot | **missing** |  |
+| `ImPlot_EndLegendPopup` | `ImPlot::EndLegendPopup` | implot.h:1163 | plot | **missing** |  |
+| `ImPlot_IsLegendEntryHovered` | `ImPlot::IsLegendEntryHovered` | implot.h:1165 | plot | **missing** |  |
+| `ImPlot_BeginDragDropTargetPlot` | `ImPlot::BeginDragDropTargetPlot` | implot.h:1172 | plot | **missing** |  |
+| `ImPlot_BeginDragDropTargetAxis` | `ImPlot::BeginDragDropTargetAxis` | implot.h:1174 | plot | **missing** |  |
+| `ImPlot_BeginDragDropTargetLegend` | `ImPlot::BeginDragDropTargetLegend` | implot.h:1176 | plot | **missing** |  |
+| `ImPlot_EndDragDropTarget` | `ImPlot::EndDragDropTarget` | implot.h:1178 | plot | **missing** |  |
+| `ImPlot_BeginDragDropSourcePlot` | `ImPlot::BeginDragDropSourcePlot` | implot.h:1184 | plot | **missing** |  |
+| `ImPlot_BeginDragDropSourceAxis` | `ImPlot::BeginDragDropSourceAxis` | implot.h:1186 | plot | **missing** |  |
+| `ImPlot_BeginDragDropSourceItem` | `ImPlot::BeginDragDropSourceItem` | implot.h:1188 | plot | **missing** |  |
+| `ImPlot_EndDragDropSource` | `ImPlot::EndDragDropSource` | implot.h:1190 | plot | **missing** |  |
+| `ImPlot_GetStyle` | `ImPlot::GetStyle` | implot.h:1209 | plot | **missing** |  |
+| `ImPlot_StyleColorsAuto` | `ImPlot::StyleColorsAuto` | implot.h:1212 | plot | **missing** |  |
+| `ImPlot_StyleColorsClassic` | `ImPlot::StyleColorsClassic` | implot.h:1214 | plot | **missing** |  |
+| `ImPlot_StyleColorsDark` | `ImPlot::StyleColorsDark` | implot.h:1216 | plot | **missing** |  |
+| `ImPlot_StyleColorsLight` | `ImPlot::StyleColorsLight` | implot.h:1218 | plot | **missing** |  |
+| `ImPlot_PushStyleColor_U32` | `ImPlot::PushStyleColor` | implot.h:1225 | plot | **missing** |  |
+| `ImPlot_PushStyleColor_Vec4` | `ImPlot::PushStyleColor` | implot.h:1226 | plot | **missing** |  |
+| `ImPlot_PopStyleColor` | `ImPlot::PopStyleColor` | implot.h:1228 | plot | **missing** |  |
+| `ImPlot_PushStyleVar_Float` | `ImPlot::PushStyleVar` | implot.h:1231 | plot | **missing** |  |
+| `ImPlot_PushStyleVar_Int` | `ImPlot::PushStyleVar` | implot.h:1233 | plot | **missing** |  |
+| `ImPlot_PushStyleVar_Vec2` | `ImPlot::PushStyleVar` | implot.h:1235 | plot | **missing** |  |
+| `ImPlot_PopStyleVar` | `ImPlot::PopStyleVar` | implot.h:1237 | plot | **missing** |  |
+| `ImPlot_GetLastItemColor` | `ImPlot::GetLastItemColor` | implot.h:1240 | plot | **missing** |  |
+| `ImPlot_GetStyleColorName` | `ImPlot::GetStyleColorName` | implot.h:1243 | plot | **missing** |  |
+| `ImPlot_GetMarkerName` | `ImPlot::GetMarkerName` | implot.h:1245 | plot | **missing** |  |
+| `ImPlot_NextMarker` | `ImPlot::NextMarker` | implot.h:1248 | plot | **missing** |  |
+| `ImPlot_AddColormap_Vec4Ptr` | `ImPlot::AddColormap` | implot.h:1269 | plot | **missing** |  |
+| `ImPlot_AddColormap_U32Ptr` | `ImPlot::AddColormap` | implot.h:1270 | plot | **missing** |  |
+| `ImPlot_GetColormapCount` | `ImPlot::GetColormapCount` | implot.h:1273 | plot | **missing** |  |
+| `ImPlot_GetColormapName` | `ImPlot::GetColormapName` | implot.h:1275 | plot | **missing** |  |
+| `ImPlot_GetColormapIndex` | `ImPlot::GetColormapIndex` | implot.h:1277 | plot | **missing** |  |
+| `ImPlot_PushColormap_PlotColormap` | `ImPlot::PushColormap` | implot.h:1280 | plot | **missing** |  |
+| `ImPlot_PushColormap_Str` | `ImPlot::PushColormap` | implot.h:1282 | plot | **missing** |  |
+| `ImPlot_PopColormap` | `ImPlot::PopColormap` | implot.h:1284 | plot | **missing** |  |
+| `ImPlot_NextColormapColor` | `ImPlot::NextColormapColor` | implot.h:1288 | plot | **missing** |  |
+| `ImPlot_GetColormapSize` | `ImPlot::GetColormapSize` | implot.h:1294 | plot | **missing** |  |
+| `ImPlot_GetColormapColor` | `ImPlot::GetColormapColor` | implot.h:1296 | plot | **missing** |  |
+| `ImPlot_SampleColormap` | `ImPlot::SampleColormap` | implot.h:1298 | plot | **missing** |  |
+| `ImPlot_ColormapScale` | `ImPlot::ColormapScale` | implot.h:1301 | plot | **missing** |  |
+| `ImPlot_ColormapSlider` | `ImPlot::ColormapSlider` | implot.h:1303 | plot | **missing** |  |
+| `ImPlot_ColormapButton` | `ImPlot::ColormapButton` | implot.h:1305 | plot | **missing** |  |
+| `ImPlot_BustColorCache` | `ImPlot::BustColorCache` | implot.h:1314 | plot | **missing** |  |
+| `ImPlot_GetInputMap` | `ImPlot::GetInputMap` | implot.h:1321 | plot | **missing** |  |
+| `ImPlot_MapInputDefault` | `ImPlot::MapInputDefault` | implot.h:1324 | plot | **missing** |  |
+| `ImPlot_MapInputReverse` | `ImPlot::MapInputReverse` | implot.h:1326 | plot | **missing** |  |
+| `ImPlot_ItemIcon_Vec4` | `ImPlot::ItemIcon` | implot.h:1333 | plot | **missing** |  |
+| `ImPlot_ItemIcon_U32` | `ImPlot::ItemIcon` | implot.h:1334 | plot | **missing** |  |
+| `ImPlot_ColormapIcon` | `ImPlot::ColormapIcon` | implot.h:1335 | plot | **missing** |  |
+| `ImPlot_GetPlotDrawList` | `ImPlot::GetPlotDrawList` | implot.h:1338 | plot | **missing** |  |
+| `ImPlot_PushPlotClipRect` | `ImPlot::PushPlotClipRect` | implot.h:1340 | plot | **missing** |  |
+| `ImPlot_PopPlotClipRect` | `ImPlot::PopPlotClipRect` | implot.h:1342 | plot | **missing** |  |
+| `ImPlot_ShowStyleSelector` | `ImPlot::ShowStyleSelector` | implot.h:1345 | plot | **missing** |  |
+| `ImPlot_ShowColormapSelector` | `ImPlot::ShowColormapSelector` | implot.h:1347 | plot | **missing** |  |
+| `ImPlot_ShowInputMapSelector` | `ImPlot::ShowInputMapSelector` | implot.h:1349 | plot | **missing** |  |
+| `ImPlot_ShowStyleEditor` | `ImPlot::ShowStyleEditor` | implot.h:1351 | plot | **missing** |  |
+| `ImPlot_ShowUserGuide` | `ImPlot::ShowUserGuide` | implot.h:1353 | plot | **missing** |  |
+| `ImPlot_ShowMetricsWindow` | `ImPlot::ShowMetricsWindow` | implot.h:1355 | plot | **missing** |  |
+| `ImPlot_ShowDemoWindow` | `ImPlot::ShowDemoWindow` | implot.h:1362 | plot | **missing** |  |
+
+#### `ImPlotInputMap`
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlotInputMap_ImPlotInputMap` | `ImPlotInputMap::ImPlotInputMap` | implot.h:710 | plot | **missing** |  |
+| `ImPlotInputMap_destroy` | `ImPlotInputMap::~ImPlotInputMap` | implot.h:710 | plot | **missing** |  |
+
+#### `ImPlotPoint`
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlotPoint_ImPlotPoint_Nil` | `ImPlotPoint::ImPlotPoint` | implot.h:610 | plot | raw-only: literal |  |
+| `ImPlotPoint_destroy` | `ImPlotPoint::~ImPlotPoint` | implot.h:610 | plot | raw-only: literal |  |
+| `ImPlotPoint_ImPlotPoint_double` | `ImPlotPoint::ImPlotPoint` | implot.h:611 | plot | raw-only: literal |  |
+| `ImPlotPoint_ImPlotPoint_Vec2` | `ImPlotPoint::ImPlotPoint` | implot.h:612 | plot | raw-only: literal |  |
+
+#### `ImPlotRange`
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlotRange_ImPlotRange_Nil` | `ImPlotRange::ImPlotRange` | implot.h:625 | plot | raw-only: literal |  |
+| `ImPlotRange_destroy` | `ImPlotRange::~ImPlotRange` | implot.h:625 | plot | raw-only: literal |  |
+| `ImPlotRange_ImPlotRange_double` | `ImPlotRange::ImPlotRange` | implot.h:626 | plot | raw-only: literal |  |
+| `ImPlotRange_Contains` | `ImPlotRange::Contains` | implot.h:627 | plot | **missing** |  |
+| `ImPlotRange_Size` | `ImPlotRange::Size` | implot.h:628 | plot | **missing** |  |
+| `ImPlotRange_Clamp` | `ImPlotRange::Clamp` | implot.h:629 | plot | **missing** |  |
+
+#### `ImPlotRect`
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlotRect_ImPlotRect_Nil` | `ImPlotRect::ImPlotRect` | implot.h:635 | plot | raw-only: literal |  |
+| `ImPlotRect_destroy` | `ImPlotRect::~ImPlotRect` | implot.h:635 | plot | raw-only: literal |  |
+| `ImPlotRect_ImPlotRect_double` | `ImPlotRect::ImPlotRect` | implot.h:636 | plot | raw-only: literal |  |
+| `ImPlotRect_Contains_PlotPoint` | `ImPlotRect::Contains` | implot.h:637 | plot | **missing** |  |
+| `ImPlotRect_Contains_double` | `ImPlotRect::Contains` | implot.h:638 | plot | **missing** |  |
+| `ImPlotRect_Size` | `ImPlotRect::Size` | implot.h:639 | plot | **missing** |  |
+| `ImPlotRect_Clamp_PlotPoint` | `ImPlotRect::Clamp` | implot.h:640 | plot | **missing** |  |
+| `ImPlotRect_Clamp_double` | `ImPlotRect::Clamp` | implot.h:641 | plot | **missing** |  |
+| `ImPlotRect_Min` | `ImPlotRect::Min` | implot.h:642 | plot | **missing** |  |
+| `ImPlotRect_Max` | `ImPlotRect::Max` | implot.h:643 | plot | **missing** |  |
+
+#### `ImPlotSpec`
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlotSpec_ImPlotSpec` | `ImPlotSpec::ImPlotSpec` | implot.h:534 | plot | **missing** |  |
+| `ImPlotSpec_destroy` | `ImPlotSpec::~ImPlotSpec` | implot.h:534 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_Float` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_S16` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_S32` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_S64` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_S8` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_U16` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_U32` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_U64` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_U8` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_double` | `ImPlotSpec::SetProp` | implot.h:552 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_U32Ptr` | `ImPlotSpec::SetProp` | implot.h:573 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_FloatPtr` | `ImPlotSpec::SetProp` | implot.h:585 | plot | **missing** |  |
+| `ImPlotSpec_SetProp_Vec4` | `ImPlotSpec::SetProp` | implot.h:594 | plot | **missing** |  |
+
+#### `ImPlotStyle`
+
+| cimplot | C++ | line | group | status | wrapped by |
+|---|---|---:|---|---|---|
+| `ImPlotStyle_ImPlotStyle` | `ImPlotStyle::ImPlotStyle` | implot.h:678 | plot | **missing** |  |
+| `ImPlotStyle_destroy` | `ImPlotStyle::~ImPlotStyle` | implot.h:678 | plot | **missing** |  |
+
+### ImPlot wrappers
+
+| pub fn | file | wraps | tested |
+|---|---|---|---|

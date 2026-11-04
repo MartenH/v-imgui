@@ -1,0 +1,6 @@
+# Group plot: every public ImPlot function (implot.h, through cimplot) that no other
+# group lists, wrapped by module imgui.plot (plot/). Like core, it owns by default, so
+# this file holds only its thresholds. Raw-only entries go to coverage/raw_only/plot.txt.
+# max_missing goes down to 0 as the idiomatic layer grows (PLAN.md, M3).
+max_missing 425
+max_unexercised 0

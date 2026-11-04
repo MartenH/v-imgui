@@ -5,7 +5,9 @@ import os
 
 // The public API, as cimgui describes it in generator/output/definitions.json: every
 // overload whose location is imgui.h (`ImGui::` functions and the methods,
-// constructors and destructors of public structs) or imgui_freetype.h.
+// constructors and destructors of public structs) or imgui_freetype.h; and ImPlot's,
+// as cimplot describes it: every overload whose location is implot.h (not
+// implot_internal.h), including the per-type instances of its templates.
 
 struct Arg {
 	name string
@@ -31,6 +33,29 @@ struct FuncDef {
 const public_headers = {
 	'imgui':          'imgui.h'
 	'imgui_freetype': 'imgui_freetype.h'
+	'implot':         'implot.h'
+}
+
+// Api names one of the two APIs and the V module that wraps it.
+enum Api {
+	imgui // Dear ImGui (cimgui), module imgui
+	plot  // ImPlot (cimplot), module imgui.plot
+}
+
+// mod is the name the tests use for the module that wraps the API (`imgui.x(`, `plot.x(`).
+fn (api Api) mod() string {
+	return match api {
+		.imgui { 'imgui' }
+		.plot { 'plot' }
+	}
+}
+
+// default_group owns every function of the API that no group lists.
+fn (api Api) default_group() string {
+	return match api {
+		.imgui { core_group }
+		.plot { plot_group }
+	}
 }
 
 enum ApiKind {
@@ -41,11 +66,12 @@ enum ApiKind {
 }
 
 struct ApiFn {
+	api       Api
 	name      string // cimgui's overload name: igPushID_Str, ImDrawList_AddLine
 	base      string // cimgui's name before overload suffixes: igPushID
 	cpp       string // ImGui::PushID, ImDrawList::AddLine, ImVec2::~ImVec2
-	section   string // ImGui, ImGuiFreeType or the struct name
-	header    string // imgui.h, imgui_freetype.h
+	section   string // ImGui, ImGuiFreeType, ImPlot or the struct name
+	header    string // imgui.h, imgui_freetype.h, implot.h
 	line      int
 	kind      ApiKind
 	signature string
@@ -54,13 +80,13 @@ struct ApiFn {
 	va_list   bool // takes a va_list
 }
 
-// load_api reads the public API from cimgui's definitions.json.
-fn load_api(path string) ![]ApiFn {
+// load_api reads the public API from cimgui's (cimplot's) definitions.json.
+fn load_api(path string, api Api) ![]ApiFn {
 	defs := json2.decode[map[string][]FuncDef](os.read_file(path)!)!
 	mut out := []ApiFn{}
 	for _, ovs in defs {
 		for d in ovs {
-			if f := api_fn(d) {
+			if f := api_fn(d, api) {
 				out << f
 			}
 		}
@@ -70,7 +96,7 @@ fn load_api(path string) ![]ApiFn {
 }
 
 // api_fn converts one definition; none when it is not in a public header.
-fn api_fn(d FuncDef) ?ApiFn {
+fn api_fn(d FuncDef, api Api) ?ApiFn {
 	prefix := d.location.all_before(':')
 	header := public_headers[prefix] or { return none }
 	section := if d.stname != '' { d.stname } else { d.namespace }
@@ -85,6 +111,7 @@ fn api_fn(d FuncDef) ?ApiFn {
 	}
 	fname := if d.destructor { '~' + d.stname } else { d.funcname }
 	return ApiFn{
+		api:       api
 		name:      d.ov_cimguiname
 		base:      d.cimguiname
 		cpp:       '${section}::${fname}'
@@ -99,14 +126,15 @@ fn api_fn(d FuncDef) ?ApiFn {
 	}
 }
 
-// section_rank orders sections: ImGui:: first, then structs by name, then other
-// namespaces (ImGuiFreeType::).
+// section_rank orders sections: Dear ImGui's before ImPlot's; in each, ImGui:: (ImPlot::)
+// first, then structs by name, then other namespaces (ImGuiFreeType::).
 fn section_rank(f ApiFn) int {
-	return match true {
-		f.section == 'ImGui' { 0 }
+	r := match true {
+		f.section in ['ImGui', 'ImPlot'] { 0 }
 		f.kind == .function { 2 }
 		else { 1 }
 	}
+	return int(f.api) * 10 + r
 }
 
 fn sort_api(mut fns []ApiFn) {

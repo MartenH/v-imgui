@@ -1,0 +1,19 @@
+# Raw-only functions of the plot group (the public ImPlot API, implot.h).
+# Format: `cimgui_name  reason`; the reasons are listed in CONTRIBUTING.md.
+#
+# Candidates once the idiomatic layer exists (they need the wrapper they name):
+# ImPlot_Annotation_Str, ImPlot_TagX_Str, ImPlot_TagY_Str are printf-style
+# (`printf:<fn>`), ImPlot_AnnotationV, ImPlot_TagXV, ImPlot_TagYV take a va_list
+# (`va_list:<fn>`).
+
+# Value types that V creates as struct literals (C.ImPlotPoint_c{...}).
+ImPlotPoint_ImPlotPoint_Nil       literal
+ImPlotPoint_ImPlotPoint_double    literal
+ImPlotPoint_ImPlotPoint_Vec2      literal
+ImPlotPoint_destroy               literal
+ImPlotRange_ImPlotRange_Nil       literal
+ImPlotRange_ImPlotRange_double    literal
+ImPlotRange_destroy               literal
+ImPlotRect_ImPlotRect_Nil         literal
+ImPlotRect_ImPlotRect_double      literal
+ImPlotRect_destroy                literal

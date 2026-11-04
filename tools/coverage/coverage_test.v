@@ -327,3 +327,122 @@ fn test_thresholds() {
 fn test_markdown_is_deterministic() {
 	assert simple('igText printf:text').markdown() == simple('igText printf:text').markdown()
 }
+
+// ImPlot: functions of the plot API belong to the plot group by default, are wrapped by
+// pub fns of module imgui.plot (plot/) and tested through `plot.name(`.
+fn plot_inputs(plot_src string, tests string, plot_group string) Inputs {
+	mut api := api_fixture()
+	api << ApiFn{
+		api:     .plot
+		name:    'ImPlot_BeginPlot'
+		base:    'ImPlot_BeginPlot'
+		cpp:     'ImPlot::BeginPlot'
+		section: 'ImPlot'
+		header:  'implot.h'
+		line:    1
+	}
+	api << ApiFn{
+		api:     .plot
+		name:    'ImPlot_PlotLine_FloatPtrInt'
+		base:    'ImPlot_PlotLine'
+		cpp:     'ImPlot::PlotLine'
+		section: 'ImPlot'
+		header:  'implot.h'
+		line:    2
+	}
+	api << ApiFn{
+		api:     .plot
+		name:    'ImPlot_TagX_Str'
+		base:    'ImPlot_TagX'
+		cpp:     'ImPlot::TagX'
+		section: 'ImPlot'
+		header:  'implot.h'
+		line:    3
+		printf:  true
+	}
+	mut groups := {
+		'core': 'max_missing 100\nmax_unexercised 100\n'
+	}
+	if plot_group != '' {
+		groups['plot'] = plot_group
+	}
+	return Inputs{
+		api:          api
+		module_files: {
+			'a.v': module_src
+		}
+		plot_files:   {
+			'plot/a.v': plot_src
+		}
+		test_files:   {
+			'tests/a_test.v': tests
+		}
+		groups:       groups
+		raw_only:     {
+			'plot': 'ImPlot_TagX_Str printf:begin\nigFoo other:wrong group'
+		}
+		pin:          'test'
+		plot_pin:     'plot test'
+	}
+}
+
+const plot_src = 'module plot
+
+pub fn begin(title string) bool {
+	return C.ImPlot_BeginPlot(title.str)
+}
+
+pub fn line(label string, ys []f32) {
+	C.ImPlot_PlotLine_FloatPtrInt(label.str, ys.data, ys.len)
+}
+
+// foo has the name of an imgui wrapper: tests call imgui.foo(), not this one.
+pub fn foo() {
+	C.ImPlot_BeginPlot(c"x")
+}
+'
+
+fn test_plot_api_has_its_own_group_wrappers_and_report() {
+	tests := 'fn test_p() {
+	imgui.foo()
+	if plot.begin("p") {
+		plot.line("l", [f32(1)])
+	}
+}
+'
+	a := analyze(plot_inputs(plot_src, tests, 'max_missing 0\nmax_unexercised 0\n'))
+	assert a.owner['ImPlot_BeginPlot'] == 'plot'
+	assert a.owner['igFoo'] == 'core'
+	assert a.wrappers['ImPlot_BeginPlot'] == ['begin', 'foo']
+	assert a.status['ImPlot_PlotLine_FloatPtrInt'] == .wrapped
+	assert a.status['ImPlot_TagX_Str'] == .raw_only
+	// igFoo is a core function: plot.txt may not list it
+	assert a.errors == ['coverage/raw_only/plot.txt:2: igFoo belongs to group core: list it in coverage/raw_only/core.txt']
+	pw := a.wrappers_of(.plot)
+	assert pw.map('${it.name}:${it.exercised}') == ['begin:true', 'line:true', 'foo:false']
+	assert a.exercised['foo'] // imgui.foo
+	assert !a.plot_exercised['foo']
+	p := a.groups.filter(it.name == 'plot')[0]
+	assert p.functions == 3 && p.wrapped == 2 && p.raw_only == 1 && p.missing == 0
+	assert p.wrappers == 3 && p.unexercised == 1
+	assert a.failures == [
+		'coverage/groups/plot.txt: group plot has 1 wrappers that no test calls, more than max_unexercised 0',
+	]
+	rep := a.report()
+	assert rep.contains('\nplot_total 3 wrapped 2 raw_only 1 missing 0\n')
+	assert rep.contains('\nplot_wrappers 3 exercised 2\n')
+	// the Dear ImGui numbers do not include ImPlot
+	assert rep.starts_with('total 8 wrapped 3 raw_only 0 missing 5\nwrappers 3 exercised 1\n')
+	md := a.markdown()
+	assert md.contains('## ImPlot\n')
+	assert md.contains('| `ImPlot_TagX_Str` | `ImPlot::TagX` | implot.h:3 | plot | raw-only: printf:begin |')
+	assert md.contains('| **all** | 3 | 2 | 1 | 0 | 100.0% |')
+	assert md.all_before('## ImPlot').contains('| **all** | 8 | 3 | 0 | 5 | 37.5% |')
+}
+
+fn test_plot_group_file_is_required_and_holds_only_thresholds() {
+	a := analyze(plot_inputs(plot_src, '', ''))
+	assert a.errors[0] == 'coverage/groups/plot.txt: missing (it holds the thresholds of the plot group)'
+	b := analyze(plot_inputs(plot_src, '', 'max_missing 0\nmax_unexercised 9\nImPlot_BeginPlot\n'))
+	assert b.errors[0] == 'coverage/groups/plot.txt:3: plot owns every function no other group lists; do not list ImPlot_BeginPlot'
+}

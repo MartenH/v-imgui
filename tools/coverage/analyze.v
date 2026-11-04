@@ -7,6 +7,8 @@ struct Inputs {
 	api []ApiFn
 	// hand-written files of module imgui (not gen_*), path -> source
 	module_files map[string]string
+	// hand-written files of module imgui.plot (plot/, not gen_*), path -> source
+	plot_files map[string]string
 	// tests/*.v that are not generated, path -> source
 	test_files map[string]string
 	// testing/*.v (module imgui.testing, the test harness), path -> source
@@ -15,6 +17,7 @@ struct Inputs {
 	groups   map[string]string
 	raw_only map[string]string
 	pin      string // what the report was made from, for its header
+	plot_pin string // the same for ImPlot
 }
 
 enum Status {
@@ -24,6 +27,7 @@ enum Status {
 }
 
 struct Wrapper {
+	api       Api    // the module it is in: imgui or imgui.plot
 	name      string // display name of the pub fn
 	file      string
 	line      int
@@ -58,7 +62,10 @@ mut:
 	failures  []string // thresholds not met
 	notes     []string // thresholds that can be lowered
 	pin       string
+	plot_pin  string
 	exercised map[string]bool // every imgui pub fn a test calls
+	// every imgui.plot pub fn a test calls
+	plot_exercised map[string]bool
 }
 
 fn group_path(group string) string {
@@ -71,56 +78,64 @@ fn raw_only_path(group string) string {
 
 fn analyze(inp Inputs) Analysis {
 	mut a := Analysis{
-		api: inp.api
-		pin: inp.pin
+		api:      inp.api
+		pin:      inp.pin
+		plot_pin: inp.plot_pin
 	}
 	api_by_name := index_api(inp.api)
 
 	// 1. Module functions and what each pub fn calls, through private helpers.
-	mut mod_fns := []VFn{}
-	for path in sorted_keys(inp.module_files) {
-		mod_fns << parse_fns(path, inp.module_files[path])
-	}
-	mx := FnIndex.new(mod_fns)
-	for i, f in mod_fns {
-		if !f.is_pub {
-			continue
-		}
-		mut seen := map[int]bool{}
-		mut calls := map[string]bool{}
-		collect_c_refs(mx, i, mut seen, mut calls)
-		mut wraps := calls.keys().filter(it in api_by_name)
-		if wraps.len == 0 {
-			continue
-		}
-		wraps.sort()
-		for w in wraps {
-			a.wrappers[w] << f.name
-		}
-		a.wrapper << Wrapper{
-			name:  f.name
-			file:  f.file
-			line:  f.line
-			wraps: wraps
+	mx := FnIndex.new(parse_files(inp.module_files))
+	px := FnIndex.new(parse_files(inp.plot_files))
+	for api in [Api.imgui, Api.plot] {
+		idx := if api == .plot { px } else { mx }
+		for i, f in idx.fns {
+			if !f.is_pub {
+				continue
+			}
+			mut seen := map[int]bool{}
+			mut calls := map[string]bool{}
+			collect_c_refs(idx, i, mut seen, mut calls)
+			mut wraps := calls.keys().filter(it in api_by_name)
+			if wraps.len == 0 {
+				continue
+			}
+			wraps.sort()
+			for w in wraps {
+				a.wrappers[w] << f.name
+			}
+			a.wrapper << Wrapper{
+				api:   api
+				name:  f.name
+				file:  f.file
+				line:  f.line
+				wraps: wraps
+			}
 		}
 	}
 	for _, mut names in a.wrappers {
 		names.sort()
 	}
 
-	// 2. Which imgui pub fns the tests call (directly or through imgui.testing).
-	a.exercised = exercised_fns(mx, inp.test_files, inp.harness_files)
+	// 2. Which pub fns the tests call (directly or through imgui.testing).
+	a.exercised, a.plot_exercised = exercised_fns(mx, px, inp.test_files, inp.harness_files)
 	for mut w in a.wrapper {
 		w = Wrapper{
 			...w
-			exercised: w.name in a.exercised
+			exercised: if w.api == .plot {
+				w.name in a.plot_exercised
+			} else {
+				w.name in a.exercised
+			}
 		}
 	}
 
 	// 3. Groups and raw-only entries.
 	mut groups := map[string]Group{}
-	if core_group !in inp.groups {
-		a.errors << '${group_path(core_group)}: missing (it holds the thresholds of the core group)'
+	for dg in default_groups {
+		if dg !in inp.groups && inp.api.any(it.api.default_group() == dg) {
+			a.errors << '${group_path(dg)}: missing (it holds the thresholds of the ${dg} group)'
+		}
 	}
 	for name in sorted_keys(inp.groups) {
 		g := parse_group(name, group_path(name), inp.groups[name], mut a.errors)
@@ -139,12 +154,12 @@ fn analyze(inp Inputs) Analysis {
 	}
 	for f in inp.api {
 		if f.name !in a.owner {
-			a.owner[f.name] = core_group
+			a.owner[f.name] = f.api.default_group()
 		}
 	}
 	for group in sorted_keys(inp.raw_only) {
 		file := raw_only_path(group)
-		if group !in inp.groups && group != core_group {
+		if group !in inp.groups && group !in default_groups {
 			a.errors << '${file}: there is no group `${group}` (${group_path(group)})'
 			continue
 		}
@@ -272,7 +287,7 @@ fn (a &Analysis) check_reason(r RawOnly, f ApiFn, api_by_name map[string]ApiFn) 
 		else {}
 	}
 	if r.kind in ['printf', 'va_list', 'overload'] {
-		w := a.wrapper.filter(it.name == r.arg)
+		w := a.wrapper.filter(it.name == r.arg && it.api == f.api)
 		if w.len == 0 {
 			return '`${r.arg}` is not a hand-written pub fn that calls the public API'
 		}
@@ -283,6 +298,14 @@ fn (a &Analysis) check_reason(r RawOnly, f ApiFn, api_by_name map[string]ApiFn) 
 		}
 	}
 	return none
+}
+
+fn parse_files(files map[string]string) []VFn {
+	mut out := []VFn{}
+	for path in sorted_keys(files) {
+		out << parse_fns(path, files[path])
+	}
+	return out
 }
 
 fn index_api(api []ApiFn) map[string]ApiFn {
@@ -350,21 +373,19 @@ fn module_refs(x FnIndex, mod string, r Ref) []int {
 		}
 		return []
 	}
-	if r.called && (r.parts.len > 1 || r.after_dot) && r.parts[0] !in ['C', 'imgui', 'testing'] {
+	if r.called && (r.parts.len > 1 || r.after_dot) && r.parts[0] !in ['C', 'imgui', 'plot', 'testing'] {
 		return x.methods[r.parts.last()] or { []int{} }
 	}
 	return []
 }
 
-// exercised_fns returns the names of the imgui pub fns that the tests call: every
-// function of a test file is a root, and calls into imgui.testing are followed.
-fn exercised_fns(mx FnIndex, test_files map[string]string, harness_files map[string]string) map[string]bool {
-	mut hfns := []VFn{}
-	for path in sorted_keys(harness_files) {
-		hfns << parse_fns(path, harness_files[path])
-	}
-	hx := FnIndex.new(hfns)
+// exercised_fns returns the names of the imgui and the imgui.plot pub fns that the
+// tests call: every function of a test file is a root, and calls into imgui.testing
+// are followed.
+fn exercised_fns(mx FnIndex, px FnIndex, test_files map[string]string, harness_files map[string]string) (map[string]bool, map[string]bool) {
+	hx := FnIndex.new(parse_files(harness_files))
 	mut out := map[string]bool{}
+	mut pout := map[string]bool{}
 	mut seen := map[int]bool{}
 	mut todo := []int{} // harness functions still to scan
 	mut roots := []string{}
@@ -374,20 +395,26 @@ fn exercised_fns(mx FnIndex, test_files map[string]string, harness_files map[str
 		}
 	}
 	for body in roots {
-		scan_test_body(mx, hx, body, false, mut out, mut seen, mut todo)
+		scan_test_body(mx, px, hx, body, false, mut out, mut pout, mut seen, mut todo)
 	}
 	for todo.len > 0 {
 		j := todo.pop()
-		scan_test_body(mx, hx, hx.fns[j].body, true, mut out, mut seen, mut todo)
+		scan_test_body(mx, px, hx, hx.fns[j].body, true, mut out, mut pout, mut seen, mut
+			todo)
 	}
-	return out
+	return out, pout
 }
 
-fn scan_test_body(mx FnIndex, hx FnIndex, body string, in_harness bool, mut out map[string]bool, mut seen map[int]bool, mut todo []int) {
+fn scan_test_body(mx FnIndex, px FnIndex, hx FnIndex, body string, in_harness bool, mut out map[string]bool, mut pout map[string]bool, mut seen map[int]bool, mut todo []int) {
 	for r in refs(body) {
 		for j in module_refs(mx, 'imgui', r) {
 			if mx.fns[j].is_pub {
 				out[mx.fns[j].name] = true
+			}
+		}
+		for j in module_refs(px, 'plot', r) {
+			if px.fns[j].is_pub {
+				pout[px.fns[j].name] = true
 			}
 		}
 		mut hs := module_refs(hx, 'testing', r)
