@@ -636,3 +636,31 @@ fn test_show_user_guide() {
 	// several lines of bullet text
 	assert g.after - g.before > 5 * 13
 }
+
+struct BorderProbe {
+mut:
+	vertices map[string]int
+}
+
+// test_color_button_no_border counts the vertices a colour button adds to the window's
+// draw list: ColorEditFlags.no_border drops the outline (a stroked rectangle).
+fn test_color_button_no_border() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &BorderProbe{}
+	h.frame(fn [mut p] (mut h testing.Harness) {
+		dl := imgui.window_draw_list()
+		for name, flags in {
+			'border':    imgui.ColorEditFlags.no_tooltip
+			'no_border': imgui.ColorEditFlags.no_tooltip | .no_border
+		} {
+			n := int(dl.VtxBuffer.Size)
+			imgui.color_button('##${name}', imgui.rgba(255, 0, 0, 255), flags: flags)
+			p.vertices[name] = int(dl.VtxBuffer.Size) - n
+		}
+	})
+	assert p.vertices['no_border'] > 0
+	assert p.vertices['border'] > p.vertices['no_border']
+}
