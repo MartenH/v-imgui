@@ -1,19 +1,13 @@
-// vimgui_host.h - small C helpers for the GLFW host (host.c.v).
+// vimgui_host.h - C helpers for the GLFW host (host.c.v), in build/libvimgui.a.
 #ifndef VIMGUI_HOST_H
 #define VIMGUI_HOST_H
 
-#include <stdatomic.h>
-#include <GLFW/glfw3.h>
+// Marks GLFW as initialised (1) or about to be terminated (0). Call with 0 before
+// glfwTerminate: it waits for a wake-up in progress on another thread.
+void vimgui_set_glfw_alive(int alive);
 
-// Set while GLFW is initialised, so wake() from a worker thread is a no-op after
-// shutdown instead of a GLFW "not initialized" error.
-static atomic_int vimgui_glfw_alive;
-
-static inline void vimgui_set_glfw_alive(int alive) { atomic_store(&vimgui_glfw_alive, alive); }
-
-static inline void vimgui_wake(void) {
-	if (atomic_load(&vimgui_glfw_alive))
-		glfwPostEmptyEvent();
-}
+// Posts an empty event to wake the frame loop; a no-op unless GLFW is alive. Safe from
+// any thread, also during shutdown (see vimgui_host.cpp).
+void vimgui_wake(void);
 
 #endif // VIMGUI_HOST_H

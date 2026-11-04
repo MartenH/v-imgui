@@ -205,7 +205,7 @@ fn worker(results chan int) {
 
 fn main() {
 	mut app := imgui.App.new(title: 'v-imgui demo', width: 1100, height: 760) or {
-		eprintln('demo: ${err}')
+		eprintln('demo: ${err.msg()}')
 		exit(1)
 	}
 	mut d := &Demo{

@@ -27,6 +27,7 @@ fn C.glfwPollEvents()
 fn C.glfwWaitEventsTimeout(timeout f64)
 fn C.glfwPostEmptyEvent()
 fn C.glfwGetFramebufferSize(window &C.GLFWwindow, width &i32, height &i32)
+fn C.glfwGetWindowSize(window &C.GLFWwindow, width &i32, height &i32)
 fn C.glfwSwapBuffers(window &C.GLFWwindow)
 fn C.glfwGetTime() f64
 fn C.glfwGetPrimaryMonitor() &C.GLFWmonitor
@@ -40,7 +41,6 @@ fn C.glClear(mask u32)
 
 const glfw_context_version_major = i32(0x00022002)
 const glfw_context_version_minor = i32(0x00022003)
-const glfw_scale_to_monitor = i32(0x0002200C)
 const glfw_iconified = i32(0x00020002)
 const glfw_visible = i32(0x00020004)
 const gl_color_buffer_bit = u32(0x00004000)
@@ -50,7 +50,7 @@ const gl_color_buffer_bit = u32(0x00004000)
 pub struct AppConfig {
 pub:
 	title       string = 'v-imgui'
-	width       int    = 1280 // logical size; multiplied by the monitor scale
+	width       int    = 1280 // logical size; multiplied by the scale
 	height      int    = 800
 	vsync       bool   = true
 	hidden      bool // create the window hidden (tests)
@@ -103,16 +103,26 @@ fn glfw_error(code i32, desc &char) {
 	eprintln('glfw error ${code}: ${vstring(desc)}')
 }
 
-// display_available reports whether a window can be opened (X11 or Wayland display).
+// display_available reports whether a display is configured (X11 or Wayland).
 pub fn display_available() bool {
 	return os.getenv('DISPLAY') != '' || os.getenv('WAYLAND_DISPLAY') != ''
+}
+
+// NoDisplayError is App.new's error when GLFW cannot connect to a display at all, as
+// opposed to a failure to create the window, the OpenGL context or the backends.
+pub struct NoDisplayError {
+	Error
+}
+
+pub fn (e NoDisplayError) msg() string {
+	return 'glfwInit failed: no usable display'
 }
 
 // App.new opens the window and sets up Dear ImGui, its backends and the fonts.
 pub fn App.new(cfg AppConfig) !&App {
 	C.glfwSetErrorCallback(voidptr(glfw_error))
 	if C.glfwInit() == 0 {
-		return error('glfwInit failed (no display?)')
+		return NoDisplayError{}
 	}
 	C.vimgui_set_glfw_alive(1)
 	mut app := &App{
@@ -134,10 +144,11 @@ pub fn App.new(cfg AppConfig) !&App {
 		app.scale = 1
 	}
 
-	// OpenGL 3.0 + GLSL 130, as Dear ImGui's GLFW/OpenGL 3 example on Linux.
+	// OpenGL 3.0 + GLSL 130, as Dear ImGui's GLFW/OpenGL 3 example on Linux. Like that
+	// example, the size is scaled here and GLFW_SCALE_TO_MONITOR is not set: on X11,
+	// GLFW would multiply the size by the content scale a second time.
 	C.glfwWindowHint(glfw_context_version_major, 3)
 	C.glfwWindowHint(glfw_context_version_minor, 0)
-	C.glfwWindowHint(glfw_scale_to_monitor, 1)
 	if cfg.hidden {
 		C.glfwWindowHint(glfw_visible, 0)
 	}
@@ -213,8 +224,9 @@ fn (mut app App) load_fonts() {
 	set_default_font(app.font)
 }
 
-// wake makes a sleeping frame loop render a frame. It is safe to call from any thread
-// (glfwPostEmptyEvent), e.g. after a worker thread has queued a result.
+// wake makes a sleeping frame loop render a frame. It is safe to call from any thread,
+// e.g. after a worker thread has queued a result, and also while or after the app shuts
+// down (then it does nothing): c/vimgui_host.cpp serialises it with glfwTerminate.
 pub fn wake() {
 	C.vimgui_wake()
 }
@@ -232,6 +244,15 @@ pub fn (app &App) should_close() bool {
 		return true
 	}
 	return C.glfwWindowShouldClose(app.window) != 0
+}
+
+// window_size is the window's size in screen coordinates (the configured size times
+// the scale, unless the user or the window manager resized it).
+pub fn (app &App) window_size() (int, int) {
+	mut w := i32(0)
+	mut h := i32(0)
+	C.glfwGetWindowSize(app.window, &w, &h)
+	return int(w), int(h)
 }
 
 // close asks the loop to stop after the current frame.

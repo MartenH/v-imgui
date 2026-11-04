@@ -35,7 +35,7 @@ IMGUI_SRC := $(IMGUI)/imgui.cpp $(IMGUI)/imgui_draw.cpp $(IMGUI)/imgui_tables.cp
 CIMGUI_SRC_FILES := $(CIMGUI)/cimgui.cpp
 BACKEND_SRC := $(IMGUI)/backends/imgui_impl_glfw.cpp $(IMGUI)/backends/imgui_impl_opengl3.cpp \
 	$(IMGUI)/backends/imgui_impl_null.cpp
-VIMGUI_SRC := c/vimgui_layout.cpp c/vimgui_narrow.cpp
+VIMGUI_SRC := c/vimgui_layout.cpp c/vimgui_narrow.cpp c/vimgui_host.cpp
 SRC := $(IMGUI_SRC) $(CIMGUI_SRC_FILES) $(BACKEND_SRC) $(VIMGUI_SRC)
 OBJS := $(addprefix $(OBJ)/,$(notdir $(SRC:.cpp=.o)))
 
