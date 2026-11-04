@@ -1,2 +1,28 @@
 # Raw-only functions of group drawing: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
+
+# Draw commands are created by draw lists, draw data by Dear ImGui's viewports
+# (draw_data(); add_draw_list() appends a DrawList to it), and ImTextureData by the font
+# atlas: V code only gets pointers to them.
+ImDrawCmd_ImDrawCmd                    owned
+ImDrawCmd_destroy                      owned
+ImDrawData_ImDrawData                  owned
+ImDrawData_destroy                     owned
+ImTextureData_ImTextureData            owned
+ImTextureData_destroy                  owned
+
+# ImTextureRef is the V value type TextureRef: TextureRef{id: ...} or texture_ref(id).
+ImTextureRef_ImTextureRef_Nil          literal
+ImTextureRef_ImTextureRef_TextureID    literal
+ImTextureRef_destroy                   literal
+
+# ImDrawList's [Internal helpers] that only keep its own state consistent. Calling them
+# from outside breaks the list's invariants; the public methods call them as needed.
+ImDrawList__SetDrawListSharedData      other:internal; DrawList.new attaches the shared data and free() detaches it
+ImDrawList__TryMergeDrawCmds           other:internal; called by the methods that change the clip rectangle or texture
+ImDrawList__OnChangedClipRect          other:internal; called by push_clip_rect and pop_clip_rect
+ImDrawList__OnChangedTexture           other:internal; called by push_texture and pop_texture
+ImDrawList__OnChangedVtxOffset         other:internal; called by prim_reserve when the vertex buffer passes 64K vertices
+ImDrawList__SetTexture                 other:internal; push_texture and pop_texture set the texture with a stack
+ImDrawList__PathArcToFastEx            other:internal; path_arc_to_fast does the same with the 12-step angles
+ImDrawList__PathArcToN                 other:internal; path_arc_to(num_segments: n) does the same
