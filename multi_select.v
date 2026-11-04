@@ -55,9 +55,12 @@ pub fn is_item_toggled_selection() bool {
 // range_last_item (.set_range) to `selected`.
 pub struct SelectionRequest {
 pub:
-	typ              SelectionRequestType
-	selected         bool
-	range_direction  int // +1 when range_first_item comes before range_last_item, else -1
+	typ      SelectionRequestType
+	selected bool
+	// range_direction is +1 when the range was selected downwards (from range_first_item,
+	// the anchor), -1 when upwards (from range_last_item), e.g. to keep the selection
+	// order. Either way range_first_item is the item submitted first.
+	range_direction  int
 	range_first_item i64 // selection user data, inclusive (.set_range only)
 	range_last_item  i64 // selection user data, inclusive (.set_range only)
 }
@@ -89,8 +92,11 @@ pub type SelectionAdapterIndexToStorageId = fn (self &C.ImGuiSelectionBasicStora
 @[params]
 pub struct SelectionBasicStorageNewCfg {
 pub:
-	preserve_order bool    // next_selected_item() returns items in selection order (slower)
-	user_data      voidptr // for the adapter, as `self.UserData`
+	preserve_order bool // next_selected_item() returns items in selection order (slower)
+	// user_data is for the adapter, as `self.UserData`. Dear ImGui's heap is not scanned
+	// by V's garbage collector: the storage keeps a reference to it, so keep the storage
+	// value (or another reference) alive for as long as the storage is used.
+	user_data voidptr
 	// adapter maps item indices to ids; nil: the id is the index
 	adapter SelectionAdapterIndexToStorageId = unsafe { nil }
 }
@@ -100,9 +106,15 @@ pub:
 pub struct SelectionBasicStorage {
 mut:
 	ptr &C.ImGuiSelectionBasicStorage
+	// user_data is also in ptr.UserData, which the garbage collector does not see;
+	// this reference keeps it alive while the storage value is.
+	user_data voidptr
 }
 
-// SelectionBasicStorage.new creates an empty selection.
+// SelectionBasicStorage.new creates an empty selection. `cfg.user_data` is kept
+// referenced by the returned value; it must stay valid for as long as the storage is
+// used (V's garbage collector does not scan Dear ImGui's heap, where `self.UserData`
+// lives, so do not let the returned value go out of scope while the storage is used).
 pub fn SelectionBasicStorage.new(cfg SelectionBasicStorageNewCfg) SelectionBasicStorage {
 	ptr := C.ImGuiSelectionBasicStorage_ImGuiSelectionBasicStorage()
 	unsafe {
@@ -112,7 +124,10 @@ pub fn SelectionBasicStorage.new(cfg SelectionBasicStorageNewCfg) SelectionBasic
 			ptr.AdapterIndexToStorageId = voidptr(cfg.adapter)
 		}
 	}
-	return SelectionBasicStorage{ptr}
+	return SelectionBasicStorage{
+		ptr:       ptr
+		user_data: cfg.user_data
+	}
 }
 
 // raw returns the ImGuiSelectionBasicStorage, for calling cimgui directly.
@@ -200,7 +215,10 @@ pub type SelectionExternalSetItemSelected = fn (self &C.ImGuiSelectionExternalSt
 @[params]
 pub struct SelectionExternalStorageNewCfg {
 pub:
-	user_data voidptr // passed to the adapter as `self.UserData`
+	// user_data is passed to the adapter as `self.UserData`. Dear ImGui's heap is not
+	// scanned by V's garbage collector: the storage keeps a reference to it, so keep the
+	// storage value (or another reference) alive for as long as the storage is used.
+	user_data voidptr
 }
 
 // SelectionExternalStorage is a V-owned ImGuiSelectionExternalStorage: it applies
@@ -209,17 +227,26 @@ pub:
 pub struct SelectionExternalStorage {
 mut:
 	ptr &C.ImGuiSelectionExternalStorage
+	// user_data is also in ptr.UserData, which the garbage collector does not see;
+	// this reference keeps it alive while the storage value is.
+	user_data voidptr
 }
 
 // SelectionExternalStorage.new creates the adapter; `set_item_selected` is called for
-// every item a request changes.
+// every item a request changes. `cfg.user_data` is kept referenced by the returned
+// value; it must stay valid for as long as the storage is used (V's garbage collector
+// does not scan Dear ImGui's heap, where `self.UserData` lives, so do not let the
+// returned value go out of scope while the storage is used).
 pub fn SelectionExternalStorage.new(set_item_selected SelectionExternalSetItemSelected, cfg SelectionExternalStorageNewCfg) SelectionExternalStorage {
 	ptr := C.ImGuiSelectionExternalStorage_ImGuiSelectionExternalStorage()
 	unsafe {
 		ptr.UserData = cfg.user_data
 		ptr.AdapterSetItemSelected = voidptr(set_item_selected)
 	}
-	return SelectionExternalStorage{ptr}
+	return SelectionExternalStorage{
+		ptr:       ptr
+		user_data: cfg.user_data
+	}
 }
 
 // raw returns the ImGuiSelectionExternalStorage, for calling cimgui directly.

@@ -45,6 +45,9 @@ fn test_tree_nodes_with_ids() {
 			imgui.tree_pop()
 		}
 		p.x['after'] = imgui.cursor_pos().x
+		// the raw query (get_id_ptr belongs to another group): the id a pointer gives
+		p.ids['raw obj'] = C.igGetID_Ptr(voidptr(&p.obj))
+		p.ids['raw open'] = C.igGetID_Ptr(voidptr(&p.open))
 		p.open['ptr'] = imgui.tree_node_ptr(voidptr(&p.obj), 'pointer node')
 		h.record('ptr')
 		p.ids['ptr'] = h.item('ptr').id
@@ -72,13 +75,15 @@ fn test_tree_nodes_with_ids() {
 	assert p.ids['ex'] == p.ids['get_id ex']
 	assert p.ids['ptr'] != 0 && p.ids['ptr'] != p.ids['id']
 	assert p.ids['ex_ptr'] != 0 && p.ids['ex_ptr'] != p.ids['ptr']
+	// the pointer overloads take their id from the pointer
+	assert p.ids['ptr'] == p.ids['raw obj']
+	assert p.ids['ex_ptr'] == p.ids['raw open']
 	assert p.open['ex']
 	// a leaf with no_tree_push_on_open is "open" and needs no tree_pop()
 	assert p.open['ex_ptr']
 	assert !p.open['ptr']
 	fs := imgui.font_size()
 	assert p.spacing == fs + 2 * imgui.style().FramePadding.x
-	// the label is text, not a format: '%d %s' would have read missing arguments
 	h.click_item('id', ui)
 	assert p.open['id']
 	assert p.toggled['id'] == 1
@@ -89,6 +94,54 @@ fn test_tree_nodes_with_ids() {
 	h.click_item('id', ui)
 	assert !p.open['id']
 	assert p.toggled['id'] == 2
+}
+
+// pct_label is 8 characters as text, but 4 when used as a printf format ('%%' prints '%').
+const pct_label = '%%%%%%%%'
+
+fn test_tree_node_labels_are_text() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &TreeIdProbe{}
+	ui := fn [mut p] (mut h testing.Harness) {
+		p.spacing = imgui.tree_node_to_label_spacing()
+		if imgui.tree_node_id('a', pct_label) {
+			imgui.tree_pop()
+		}
+		h.record('id')
+		if imgui.tree_node_ptr(voidptr(&p.obj), pct_label) {
+			imgui.tree_pop()
+		}
+		h.record('ptr')
+		if imgui.tree_node_ex_id('b', pct_label) {
+			imgui.tree_pop()
+		}
+		h.record('ex_id')
+		if imgui.tree_node_ex_ptr(voidptr(&p.open), pct_label) {
+			imgui.tree_pop()
+		}
+		h.record('ex_ptr')
+		// a label without '%', to check the width rule itself
+		if imgui.tree_node_id('c', 'x'.repeat(pct_label.len)) {
+			imgui.tree_pop()
+		}
+		h.record('plain')
+		p.x['text'] = imgui.calc_text_size(pct_label, 0).x
+		p.x['half'] = imgui.calc_text_size('%%%%', 0).x
+	}
+	h.frame(ui)
+	assert p.x['text'] > p.x['half']
+	// an unframed tree node is clickable over the arrow, the label and two item spacings
+	want := p.spacing + p.x['text'] + 2 * imgui.style().ItemSpacing.x
+	for name in ['id', 'ptr', 'ex_id', 'ex_ptr'] {
+		assert h.item(name).size().x == want, name
+	}
+	// the same rule for a label without '%' (so the width rule itself is right)
+	plain := p.spacing + imgui.calc_text_size('x'.repeat(pct_label.len), 0).x +
+		2 * imgui.style().ItemSpacing.x
+	assert h.item('plain').size().x == plain
 }
 
 fn test_tree_push_storage_id_and_open_state() {
@@ -108,6 +161,10 @@ fn test_tree_push_storage_id_and_open_state() {
 		p.x['inside ptr'] = imgui.cursor_pos().x
 		p.ids['inside ptr'] = imgui.get_id('x')
 		imgui.tree_pop()
+		// the id stack tree_push_ptr() makes is the one of the raw PushID(ptr)
+		C.igPushID_Ptr(voidptr(&p.obj))
+		p.ids['raw push ptr'] = imgui.get_id('x')
+		C.igPopID()
 		p.x['after'] = imgui.cursor_pos().x
 		// two nodes sharing one open state through a storage id
 		shared_id := imgui.get_id('shared state')
@@ -132,6 +189,7 @@ fn test_tree_push_storage_id_and_open_state() {
 	assert p.x['after'] == p.x['outside']
 	assert p.ids['inside'] != p.ids['outside']
 	assert p.ids['inside ptr'] != p.ids['outside'] && p.ids['inside ptr'] != p.ids['inside']
+	assert p.ids['inside ptr'] == p.ids['raw push ptr']
 	assert !p.open['a'] && !p.open['b'] && !p.stored['shared']
 	h.click_item('a', ui)
 	h.frame(ui)
@@ -231,6 +289,76 @@ fn test_combo_keyboard_selection() {
 	assert names.calls > 0
 }
 
+struct ComboHeightProbe {
+mut:
+	cur     [4]int
+	changed [4]int
+}
+
+// test_combo_popup_heights checks popup_max_height_in_items: the open popup shows that
+// many rows (default -1: 8), so a click on row 5 picks item 5 only in a popup taller
+// than 5 rows; below a shorter popup it closes the popup.
+fn test_combo_popup_heights() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &ComboHeightProbe{}
+	items := []string{len: 12, init: 'item ${index}'}
+	mut names := &Names{
+		names: items
+	}
+	ui := fn [mut p, mut names, items] (mut h testing.Harness) {
+		if imgui.combo('array default', &p.cur[0], items) {
+			p.changed[0]++
+		}
+		h.record('array default')
+		if imgui.combo('array 2', &p.cur[1], items, popup_max_height_in_items: 2) {
+			p.changed[1]++
+		}
+		h.record('array 2')
+		if imgui.combo_getter('getter default', &p.cur[2], names_getter, names, names.names.len) {
+			p.changed[2]++
+		}
+		h.record('getter default')
+		if imgui.combo_getter('getter 2', &p.cur[3], names_getter, names, names.names.len,
+			popup_max_height_in_items: 2
+		)
+		{
+			p.changed[3]++
+		}
+		h.record('getter 2')
+	}
+	h.frame(ui)
+	st := imgui.style()
+	fs := imgui.font_size()
+	// the popup opens below the frame; its rows are one text line and spacing apart
+	row_y := fn [st, fs] (r testing.ItemRect, k int) f32 {
+		return r.max.y + st.WindowPadding.y + k * (fs + st.ItemSpacing.y) + fs / 2
+	}
+	for k, name in ['array default', 'array 2', 'getter default', 'getter 2'] {
+		short := name.ends_with(' 2')
+		h.click_item(name, ui)
+		h.frame(ui)
+		r := h.item(name)
+		h.click(imgui.vec2(r.min.x + 20, row_y(r, 5)), ui)
+		h.frame(ui)
+		if short {
+			assert p.cur[k] == 0, name
+			assert p.changed[k] == 0, name
+			// row 1 is inside the 2-row popup
+			h.click_item(name, ui)
+			h.frame(ui)
+			h.click(imgui.vec2(r.min.x + 20, row_y(r, 1)), ui)
+			h.frame(ui)
+			assert p.cur[k] == 1, name
+		} else {
+			assert p.cur[k] == 5, name
+		}
+		assert p.changed[k] == 1, name
+	}
+}
+
 fn test_list_boxes() {
 	mut h := testing.Harness.new()
 	defer {
@@ -284,6 +412,58 @@ fn test_list_boxes() {
 	h.click_item('row 1', ui)
 	assert p.box_sel == 1
 	assert names.calls > 0
+}
+
+struct ListHeightProbe {
+mut:
+	cur [6]int
+}
+
+// test_list_box_heights checks height_in_items: -1 (the default) shows up to 7 items,
+// else that many; the frame is (items + 0.25) lines high plus the frame padding.
+fn test_list_box_heights() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &ListHeightProbe{}
+	few := ['a', 'b', 'c', 'd']
+	many := []string{len: 10, init: 'item ${index}'}
+	mut few_names := &Names{
+		names: few
+	}
+	mut many_names := &Names{
+		names: many
+	}
+	ui := fn [mut p, few, many, mut few_names, mut many_names] (mut h testing.Harness) {
+		imgui.list_box('few default', &p.cur[0], few)
+		h.record('few default')
+		imgui.list_box('many default', &p.cur[1], many)
+		h.record('many default')
+		imgui.list_box('many 3', &p.cur[2], many, height_in_items: 3)
+		h.record('many 3')
+		imgui.list_box_getter('getter few default', &p.cur[3], names_getter, few_names,
+			few.len)
+		h.record('getter few default')
+		imgui.list_box_getter('getter many default', &p.cur[4], names_getter, many_names,
+			many.len)
+		h.record('getter many default')
+		imgui.list_box_getter('getter many 3', &p.cur[5], names_getter, many_names, many.len,
+			height_in_items: 3
+		)
+		h.record('getter many 3')
+	}
+	h.frame(ui)
+	line := imgui.text_line_height_with_spacing()
+	pad := imgui.style().FramePadding.y
+	rows := fn [line, pad] (n int) f32 {
+		return f32(int(line * (f32(n) + 0.25) + pad * 2))
+	}
+	for prefix in ['', 'getter '] {
+		assert h.item(prefix + 'few default').size().y == rows(4), prefix
+		assert h.item(prefix + 'many default').size().y == rows(7), prefix
+		assert h.item(prefix + 'many 3').size().y == rows(3), prefix
+	}
 }
 
 // ---- multi-select
@@ -344,20 +524,79 @@ fn test_multi_select_basic_storage() {
 	assert p.requests.any(it.typ == .set_range && it.selected && it.range_first_item == 1
 		&& it.range_last_item == 1)
 	// Ctrl+click adds an item
+	p.requests.clear()
 	h.key_down(.mod_ctrl)
 	h.click_item('item 3', ui)
 	h.key_up(.mod_ctrl)
 	h.frame(ui)
 	assert sel.size() == 2 && sel.contains(1) && sel.contains(3)
+	assert p.requests == [
+		imgui.SelectionRequest{
+			typ:              .set_range
+			selected:         true
+			range_direction:  1
+			range_first_item: 3
+			range_last_item:  3
+		},
+	]
 	mut ids := sel.selected_ids()
 	ids.sort()
 	assert ids == [u32(1), 3]
-	// Shift+click selects the range from the last clicked item
+	// Shift+click selects the range from the last clicked item (3, the anchor) down to 5:
+	// a clear, then the range in item order, direction +1
+	p.requests.clear()
 	h.key_down(.mod_shift)
 	h.click_item('item 5', ui)
 	h.key_up(.mod_shift)
 	h.frame(ui)
 	assert sel.contains(3) && sel.contains(4) && sel.contains(5)
+	assert sel.size() == 3
+	assert p.requests.len == 2
+	assert p.requests[0].typ == .set_all && !p.requests[0].selected
+	assert p.requests[1] == imgui.SelectionRequest{
+		typ:              .set_range
+		selected:         true
+		range_direction:  1
+		range_first_item: 3
+		range_last_item:  5
+	}
+	// Shift+click upwards from the anchor: the range is still first..last in item order
+	// (1..3), and range_direction -1 says it was selected from the bottom up
+	p.requests.clear()
+	h.key_down(.mod_shift)
+	h.click_item('item 1', ui)
+	h.key_up(.mod_shift)
+	h.frame(ui)
+	ids = sel.selected_ids()
+	ids.sort()
+	assert ids == [u32(1), 2, 3]
+	assert p.requests.len == 2
+	assert p.requests[0].typ == .set_all && !p.requests[0].selected
+	assert p.requests[1] == imgui.SelectionRequest{
+		typ:              .set_range
+		selected:         true
+		range_direction:  -1
+		range_first_item: 1
+		range_last_item:  3
+	}
+	// Ctrl+click on a selected item deselects it: a request with selected false
+	p.requests.clear()
+	h.key_down(.mod_ctrl)
+	h.click_item('item 2', ui)
+	h.key_up(.mod_ctrl)
+	h.frame(ui)
+	ids = sel.selected_ids()
+	ids.sort()
+	assert ids == [u32(1), 3]
+	assert p.requests == [
+		imgui.SelectionRequest{
+			typ:              .set_range
+			selected:         false
+			range_direction:  1
+			range_first_item: 2
+			range_last_item:  2
+		},
+	]
 	// Ctrl+A arrives as a request of begin_multi_select
 	h.press(imgui.chord(.mod_ctrl, .a), ui)
 	assert sel.size() == n_items
@@ -387,6 +626,50 @@ fn test_multi_select_basic_storage() {
 	assert sel.size() == 0 && !sel.contains(4)
 	h.frame(ui)
 	assert sel.size() == 0
+}
+
+struct MultiDefaultsProbe {
+mut:
+	items_count []int
+	clears      []int // per frame: set_all(false) requests of begin_multi_select
+	size_zero   bool  // pass selection_size: 0
+}
+
+// test_begin_multi_select_defaults checks the defaults of BeginMultiSelectCfg:
+// items_count -1 (copied to ItemsCount) and selection_size -1 ("unknown": Escape is
+// claimed to clear the selection, which a selection_size of 0 would not do).
+fn test_begin_multi_select_defaults() {
+	mut h := testing.Harness.new(config_flags: .nav_enable_keyboard)
+	defer {
+		h.free()
+	}
+	mut p := &MultiDefaultsProbe{}
+	ui := fn [mut p] (mut h testing.Harness) {
+		ms := if p.size_zero {
+			imgui.begin_multi_select(.clear_on_escape, selection_size: 0)
+		} else {
+			imgui.begin_multi_select(.clear_on_escape)
+		}
+		p.items_count << int(ms.ItemsCount)
+		p.clears << ms.requests().filter(it.typ == .set_all && !it.selected).len
+		for i in 0 .. 3 {
+			imgui.set_next_item_selection_user_data(i)
+			imgui.selectable('row ${i}', false)
+			h.record('row ${i}')
+		}
+		imgui.end_multi_select()
+	}
+	h.frame(ui)
+	assert p.items_count.all(it == -1)
+	h.click_item('row 1', ui)
+	p.clears.clear()
+	h.press(imgui.chord(.escape), ui)
+	assert p.clears.any(it == 1)
+	p.size_zero = true
+	h.click_item('row 1', ui)
+	p.clears.clear()
+	h.press(imgui.chord(.escape), ui)
+	assert p.clears.all(it == 0)
 }
 
 // ids_from_index is a selection adapter: item `idx` has the id 100 + idx.
@@ -473,6 +756,65 @@ fn test_multi_select_external_storage() {
 	assert data.selected[2] && data.selected[3] && data.selected[4]
 	assert !data.selected[1] && !data.selected[5]
 	assert data.calls > 0
+}
+
+// user_data that only the storages reference (they keep it in Dear ImGui's heap, which
+// V's garbage collector does not scan, and in the V value)
+
+const gc_magic = u64(0x5eed_cafe_f00d_beef)
+
+struct GcData {
+mut:
+	magic u64
+	pad   [32]u64 // a size the filler allocations below reuse
+}
+
+@[noinline]
+fn ext_storage_with_only_ref() imgui.SelectionExternalStorage {
+	return imgui.SelectionExternalStorage.new(ext_set_selected,
+		user_data: &GcData{
+			magic: gc_magic
+		}
+	)
+}
+
+@[noinline]
+fn basic_storage_with_only_ref() imgui.SelectionBasicStorage {
+	return imgui.SelectionBasicStorage.new(
+		adapter:   ids_from_index
+		user_data: &GcData{
+			magic: gc_magic
+		}
+	)
+}
+
+// churn collects, refills the freed memory with other GcData values and collects again,
+// so that user_data the collector freed is overwritten.
+@[noinline]
+fn churn() {
+	for _ in 0 .. 3 {
+		gc_collect()
+		mut keep := []&GcData{cap: 20000}
+		for _ in 0 .. 20000 {
+			keep << &GcData{
+				magic: 1
+			}
+		}
+		assert keep.len == 20000
+	}
+	gc_collect()
+}
+
+fn test_selection_storages_keep_user_data_alive() {
+	mut ext := ext_storage_with_only_ref()
+	mut basic := basic_storage_with_only_ref()
+	defer {
+		ext.free()
+		basic.free()
+	}
+	churn()
+	assert unsafe { &GcData(ext.raw().UserData) }.magic == gc_magic
+	assert unsafe { &GcData(basic.raw().UserData) }.magic == gc_magic
 }
 
 // ---- ImGuiStorage
@@ -651,8 +993,12 @@ fn test_text_filter() {
 	h.frame(fn [mut d] (mut h testing.Harness) {
 		d.draw()
 		h.record('default')
+		d.draw(label: '##no label')
+		h.record('no label')
 	})
-	assert h.item('default').size().x > 0
+	// the default label 'Filter (inc,-exc)' is drawn to the right of the field
+	assert h.item('default').size().x == h.item('no label').size().x +
+		imgui.style().ItemInnerSpacing.x + imgui.calc_text_size('Filter (inc,-exc)', 0).x
 }
 
 fn test_text_range() {

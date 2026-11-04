@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
-| struct methods | 335 | 11 | 46 | 278 | 17.0% |
+| `ImGui::` functions | 413 | 184 | 19 | 210 | 49.2% |
+| struct methods | 335 | 58 | 55 | 222 | 33.7% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 173 | 60 | 518 | 31.0% |
+| **all** | 751 | 243 | 74 | 434 | 42.2% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 250, of which 250 (100.0%) are tested.
 
 ## Groups
 
@@ -36,13 +36,13 @@ than its maximum.
 
 | group | functions | wrapped | raw-only | missing | max missing | wrappers | untested | max untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| core | 233 | 173 | 60 | 0 | 0 | 177 | 0 | 0 |
+| core | 233 | 173 | 60 | 0 | 0 | 176 | 0 | 0 |
 | color_style | 30 | 0 | 0 | 30 | 30 | 0 | 0 | 0 |
 | dnd_docking | 41 | 0 | 0 | 41 | 41 | 0 | 0 | 0 |
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
-| trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
+| trees_lists | 84 | 70 | 14 | 0 | 0 | 74 | 0 | 0 |
 | values | 43 | 0 | 0 | 43 | 43 | 0 | 0 | 0 |
 | windows_layout | 75 | 0 | 0 | 75 | 75 | 0 | 0 | 0 |
 
@@ -50,7 +50,7 @@ than its maximum.
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 184 | 19 | 210 | 49.2% |
 | `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
 | `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
@@ -71,16 +71,16 @@ than its maximum.
 | `ImGuiPlatformIO` | 4 | 0 | 0 | 4 | 0.0% |
 | `ImGuiPlatformImeData` | 2 | 0 | 0 | 2 | 0.0% |
 | `ImGuiPlatformMonitor` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImGuiSelectionBasicStorage` | 9 | 0 | 0 | 9 | 0.0% |
-| `ImGuiSelectionExternalStorage` | 3 | 0 | 0 | 3 | 0.0% |
-| `ImGuiStorage` | 15 | 0 | 0 | 15 | 0.0% |
-| `ImGuiStoragePair` | 4 | 0 | 0 | 4 | 0.0% |
+| `ImGuiSelectionBasicStorage` | 9 | 9 | 0 | 0 | 100.0% |
+| `ImGuiSelectionExternalStorage` | 3 | 3 | 0 | 0 | 100.0% |
+| `ImGuiStorage` | 15 | 15 | 0 | 0 | 100.0% |
+| `ImGuiStoragePair` | 4 | 0 | 4 | 0 | 100.0% |
 | `ImGuiStyle` | 3 | 1 | 0 | 2 | 33.3% |
 | `ImGuiTableColumnSortSpecs` | 2 | 0 | 0 | 2 | 0.0% |
 | `ImGuiTableSortSpecs` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImGuiTextBuffer` | 13 | 0 | 0 | 13 | 0.0% |
-| `ImGuiTextFilter` | 7 | 0 | 0 | 7 | 0.0% |
-| `ImGuiTextRange` | 5 | 0 | 0 | 5 | 0.0% |
+| `ImGuiTextBuffer` | 13 | 11 | 2 | 0 | 100.0% |
+| `ImGuiTextFilter` | 7 | 7 | 0 | 0 | 100.0% |
+| `ImGuiTextRange` | 5 | 2 | 3 | 0 | 100.0% |
 | `ImGuiViewport` | 5 | 0 | 0 | 5 | 0.0% |
 | `ImGuiWindowClass` | 2 | 0 | 0 | 2 | 0.0% |
 | `ImTextureData` | 12 | 0 | 0 | 12 | 0.0% |
@@ -252,11 +252,11 @@ than its maximum.
 | `igImage` | `ImGui::Image` | imgui.h:662 | drawing | **missing** |  |
 | `igImageWithBg` | `ImGui::ImageWithBg` | imgui.h:663 | drawing | **missing** |  |
 | `igImageButton` | `ImGui::ImageButton` | imgui.h:664 | drawing | **missing** |  |
-| `igBeginCombo` | `ImGui::BeginCombo` | imgui.h:669 | core | wrapped | `begin_combo`, `combo` |
-| `igEndCombo` | `ImGui::EndCombo` | imgui.h:670 | core | wrapped | `combo`, `end_combo` |
-| `igCombo_Str_arr` | `ImGui::Combo` | imgui.h:671 | trees_lists | **missing** |  |
-| `igCombo_Str` | `ImGui::Combo` | imgui.h:672 | trees_lists | **missing** |  |
-| `igCombo_FnStrPtr` | `ImGui::Combo` | imgui.h:673 | trees_lists | **missing** |  |
+| `igBeginCombo` | `ImGui::BeginCombo` | imgui.h:669 | core | wrapped | `begin_combo` |
+| `igEndCombo` | `ImGui::EndCombo` | imgui.h:670 | core | wrapped | `end_combo` |
+| `igCombo_Str_arr` | `ImGui::Combo` | imgui.h:671 | trees_lists | wrapped | `combo` |
+| `igCombo_Str` | `ImGui::Combo` | imgui.h:672 | trees_lists | raw-only: overload:combo |  |
+| `igCombo_FnStrPtr` | `ImGui::Combo` | imgui.h:673 | trees_lists | wrapped | `combo_getter` |
 | `igDragFloat` | `ImGui::DragFloat` | imgui.h:687 | core | wrapped | `drag_float` |
 | `igDragFloat2` | `ImGui::DragFloat2` | imgui.h:688 | values | **missing** |  |
 | `igDragFloat3` | `ImGui::DragFloat3` | imgui.h:689 | values | **missing** |  |
@@ -304,34 +304,34 @@ than its maximum.
 | `igColorButton` | `ImGui::ColorButton` | imgui.h:746 | color_style | **missing** |  |
 | `igSetColorEditOptions` | `ImGui::SetColorEditOptions` | imgui.h:747 | color_style | **missing** |  |
 | `igTreeNode_Str` | `ImGui::TreeNode` | imgui.h:751 | core | wrapped | `tree_node` |
-| `igTreeNode_StrStr` | `ImGui::TreeNode` | imgui.h:752 | trees_lists | **missing** |  |
-| `igTreeNode_Ptr` | `ImGui::TreeNode` | imgui.h:753 | trees_lists | **missing** |  |
-| `igTreeNodeV_Str` | `ImGui::TreeNodeV` | imgui.h:754 | trees_lists | **missing** |  |
-| `igTreeNodeV_Ptr` | `ImGui::TreeNodeV` | imgui.h:755 | trees_lists | **missing** |  |
+| `igTreeNode_StrStr` | `ImGui::TreeNode` | imgui.h:752 | trees_lists | wrapped | `tree_node_id` |
+| `igTreeNode_Ptr` | `ImGui::TreeNode` | imgui.h:753 | trees_lists | wrapped | `tree_node_ptr` |
+| `igTreeNodeV_Str` | `ImGui::TreeNodeV` | imgui.h:754 | trees_lists | raw-only: va_list:tree_node_id |  |
+| `igTreeNodeV_Ptr` | `ImGui::TreeNodeV` | imgui.h:755 | trees_lists | raw-only: va_list:tree_node_ptr |  |
 | `igTreeNodeEx_Str` | `ImGui::TreeNodeEx` | imgui.h:756 | core | wrapped | `tree_node_ex` |
-| `igTreeNodeEx_StrStr` | `ImGui::TreeNodeEx` | imgui.h:757 | trees_lists | **missing** |  |
-| `igTreeNodeEx_Ptr` | `ImGui::TreeNodeEx` | imgui.h:758 | trees_lists | **missing** |  |
-| `igTreeNodeExV_Str` | `ImGui::TreeNodeExV` | imgui.h:759 | trees_lists | **missing** |  |
-| `igTreeNodeExV_Ptr` | `ImGui::TreeNodeExV` | imgui.h:760 | trees_lists | **missing** |  |
-| `igTreePush_Str` | `ImGui::TreePush` | imgui.h:761 | trees_lists | **missing** |  |
-| `igTreePush_Ptr` | `ImGui::TreePush` | imgui.h:762 | trees_lists | **missing** |  |
+| `igTreeNodeEx_StrStr` | `ImGui::TreeNodeEx` | imgui.h:757 | trees_lists | wrapped | `tree_node_ex_id` |
+| `igTreeNodeEx_Ptr` | `ImGui::TreeNodeEx` | imgui.h:758 | trees_lists | wrapped | `tree_node_ex_ptr` |
+| `igTreeNodeExV_Str` | `ImGui::TreeNodeExV` | imgui.h:759 | trees_lists | raw-only: va_list:tree_node_ex_id |  |
+| `igTreeNodeExV_Ptr` | `ImGui::TreeNodeExV` | imgui.h:760 | trees_lists | raw-only: va_list:tree_node_ex_ptr |  |
+| `igTreePush_Str` | `ImGui::TreePush` | imgui.h:761 | trees_lists | wrapped | `tree_push` |
+| `igTreePush_Ptr` | `ImGui::TreePush` | imgui.h:762 | trees_lists | wrapped | `tree_push_ptr` |
 | `igTreePop` | `ImGui::TreePop` | imgui.h:763 | core | wrapped | `tree_pop` |
-| `igGetTreeNodeToLabelSpacing` | `ImGui::GetTreeNodeToLabelSpacing` | imgui.h:764 | trees_lists | **missing** |  |
+| `igGetTreeNodeToLabelSpacing` | `ImGui::GetTreeNodeToLabelSpacing` | imgui.h:764 | trees_lists | wrapped | `tree_node_to_label_spacing` |
 | `igCollapsingHeader_TreeNodeFlags` | `ImGui::CollapsingHeader` | imgui.h:765 | core | wrapped | `collapsing_header` |
-| `igCollapsingHeader_BoolPtr` | `ImGui::CollapsingHeader` | imgui.h:766 | trees_lists | **missing** |  |
+| `igCollapsingHeader_BoolPtr` | `ImGui::CollapsingHeader` | imgui.h:766 | trees_lists | wrapped | `collapsing_header_closable` |
 | `igSetNextItemOpen` | `ImGui::SetNextItemOpen` | imgui.h:767 | core | wrapped | `set_next_item_open` |
-| `igSetNextItemStorageID` | `ImGui::SetNextItemStorageID` | imgui.h:768 | trees_lists | **missing** |  |
-| `igTreeNodeGetOpen` | `ImGui::TreeNodeGetOpen` | imgui.h:769 | trees_lists | **missing** |  |
+| `igSetNextItemStorageID` | `ImGui::SetNextItemStorageID` | imgui.h:768 | trees_lists | wrapped | `set_next_item_storage_id` |
+| `igTreeNodeGetOpen` | `ImGui::TreeNodeGetOpen` | imgui.h:769 | trees_lists | wrapped | `tree_node_get_open` |
 | `igSelectable_Bool` | `ImGui::Selectable` | imgui.h:774 | core | wrapped | `selectable` |
 | `igSelectable_BoolPtr` | `ImGui::Selectable` | imgui.h:775 | core | wrapped | `selectable_toggle` |
-| `igBeginMultiSelect` | `ImGui::BeginMultiSelect` | imgui.h:784 | trees_lists | **missing** |  |
-| `igEndMultiSelect` | `ImGui::EndMultiSelect` | imgui.h:785 | trees_lists | **missing** |  |
-| `igSetNextItemSelectionUserData` | `ImGui::SetNextItemSelectionUserData` | imgui.h:786 | trees_lists | **missing** |  |
-| `igIsItemToggledSelection` | `ImGui::IsItemToggledSelection` | imgui.h:787 | trees_lists | **missing** |  |
-| `igBeginListBox` | `ImGui::BeginListBox` | imgui.h:796 | trees_lists | **missing** |  |
-| `igEndListBox` | `ImGui::EndListBox` | imgui.h:797 | trees_lists | **missing** |  |
-| `igListBox_Str_arr` | `ImGui::ListBox` | imgui.h:798 | trees_lists | **missing** |  |
-| `igListBox_FnStrPtr` | `ImGui::ListBox` | imgui.h:799 | trees_lists | **missing** |  |
+| `igBeginMultiSelect` | `ImGui::BeginMultiSelect` | imgui.h:784 | trees_lists | wrapped | `begin_multi_select` |
+| `igEndMultiSelect` | `ImGui::EndMultiSelect` | imgui.h:785 | trees_lists | wrapped | `end_multi_select` |
+| `igSetNextItemSelectionUserData` | `ImGui::SetNextItemSelectionUserData` | imgui.h:786 | trees_lists | wrapped | `set_next_item_selection_user_data` |
+| `igIsItemToggledSelection` | `ImGui::IsItemToggledSelection` | imgui.h:787 | trees_lists | wrapped | `is_item_toggled_selection` |
+| `igBeginListBox` | `ImGui::BeginListBox` | imgui.h:796 | trees_lists | wrapped | `begin_list_box` |
+| `igEndListBox` | `ImGui::EndListBox` | imgui.h:797 | trees_lists | wrapped | `end_list_box` |
+| `igListBox_Str_arr` | `ImGui::ListBox` | imgui.h:798 | trees_lists | wrapped | `list_box` |
+| `igListBox_FnStrPtr` | `ImGui::ListBox` | imgui.h:799 | trees_lists | wrapped | `list_box_getter` |
 | `igPlotLines_FloatPtr` | `ImGui::PlotLines` | imgui.h:803 | values | **missing** |  |
 | `igPlotLines_FnFloatPtr` | `ImGui::PlotLines` | imgui.h:804 | values | **missing** |  |
 | `igPlotHistogram_FloatPtr` | `ImGui::PlotHistogram` | imgui.h:805 | values | **missing** |  |
@@ -423,7 +423,7 @@ than its maximum.
 | `igEndDisabled` | `ImGui::EndDisabled` | imgui.h:1025 | core | wrapped | `end_disabled` |
 | `igPushClipRect` | `ImGui::PushClipRect` | imgui.h:1029 | drawing | **missing** |  |
 | `igPopClipRect` | `ImGui::PopClipRect` | imgui.h:1030 | drawing | **missing** |  |
-| `igSetItemDefaultFocus` | `ImGui::SetItemDefaultFocus` | imgui.h:1033 | core | wrapped | `combo`, `set_item_default_focus` |
+| `igSetItemDefaultFocus` | `ImGui::SetItemDefaultFocus` | imgui.h:1033 | core | wrapped | `set_item_default_focus` |
 | `igSetKeyboardFocusHere` | `ImGui::SetKeyboardFocusHere` | imgui.h:1034 | core | wrapped | `set_keyboard_focus_here` |
 | `igSetNavCursorVisible` | `ImGui::SetNavCursorVisible` | imgui.h:1037 | io_input | **missing** |  |
 | `igSetNextItemAllowOverlap` | `ImGui::SetNextItemAllowOverlap` | imgui.h:1040 | windows_layout | **missing** |  |
@@ -436,7 +436,7 @@ than its maximum.
 | `igIsItemActivated` | `ImGui::IsItemActivated` | imgui.h:1051 | windows_layout | **missing** |  |
 | `igIsItemDeactivated` | `ImGui::IsItemDeactivated` | imgui.h:1052 | windows_layout | **missing** |  |
 | `igIsItemDeactivatedAfterEdit` | `ImGui::IsItemDeactivatedAfterEdit` | imgui.h:1053 | core | wrapped | `is_item_deactivated_after_edit` |
-| `igIsItemToggledOpen` | `ImGui::IsItemToggledOpen` | imgui.h:1054 | trees_lists | **missing** |  |
+| `igIsItemToggledOpen` | `ImGui::IsItemToggledOpen` | imgui.h:1054 | trees_lists | wrapped | `is_item_toggled_open` |
 | `igIsAnyItemHovered` | `ImGui::IsAnyItemHovered` | imgui.h:1055 | windows_layout | **missing** |  |
 | `igIsAnyItemActive` | `ImGui::IsAnyItemActive` | imgui.h:1056 | windows_layout | **missing** |  |
 | `igIsAnyItemFocused` | `ImGui::IsAnyItemFocused` | imgui.h:1057 | windows_layout | **missing** |  |
@@ -454,8 +454,8 @@ than its maximum.
 | `igGetFrameCount` | `ImGui::GetFrameCount` | imgui.h:1078 | core | wrapped | `frame_count` |
 | `igGetDrawListSharedData` | `ImGui::GetDrawListSharedData` | imgui.h:1079 | drawing | **missing** |  |
 | `igGetStyleColorName` | `ImGui::GetStyleColorName` | imgui.h:1080 | color_style | **missing** |  |
-| `igSetStateStorage` | `ImGui::SetStateStorage` | imgui.h:1081 | trees_lists | **missing** |  |
-| `igGetStateStorage` | `ImGui::GetStateStorage` | imgui.h:1082 | trees_lists | **missing** |  |
+| `igSetStateStorage` | `ImGui::SetStateStorage` | imgui.h:1081 | trees_lists | wrapped | `set_state_storage` |
+| `igGetStateStorage` | `ImGui::GetStateStorage` | imgui.h:1082 | trees_lists | wrapped | `state_storage` |
 | `igCalcTextSize` | `ImGui::CalcTextSize` | imgui.h:1085 | core | wrapped | `calc_text_size` |
 | `igColorConvertU32ToFloat4` | `ImGui::ColorConvertU32ToFloat4` | imgui.h:1088 | color_style | **missing** |  |
 | `igColorConvertFloat4ToU32` | `ImGui::ColorConvertFloat4ToU32` | imgui.h:1089 | core | wrapped | `Vec4.u32` |
@@ -817,52 +817,52 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiSelectionBasicStorage_ImGuiSelectionBasicStorage` | `ImGuiSelectionBasicStorage::ImGuiSelectionBasicStorage` | imgui.h:3255 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_destroy` | `ImGuiSelectionBasicStorage::~ImGuiSelectionBasicStorage` | imgui.h:3255 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_ApplyRequests` | `ImGuiSelectionBasicStorage::ApplyRequests` | imgui.h:3256 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_Contains` | `ImGuiSelectionBasicStorage::Contains` | imgui.h:3257 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_Clear` | `ImGuiSelectionBasicStorage::Clear` | imgui.h:3258 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_Swap` | `ImGuiSelectionBasicStorage::Swap` | imgui.h:3259 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_SetItemSelected` | `ImGuiSelectionBasicStorage::SetItemSelected` | imgui.h:3260 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_GetNextSelectedItem` | `ImGuiSelectionBasicStorage::GetNextSelectedItem` | imgui.h:3261 | trees_lists | **missing** |  |
-| `ImGuiSelectionBasicStorage_GetStorageIdFromIndex` | `ImGuiSelectionBasicStorage::GetStorageIdFromIndex` | imgui.h:3262 | trees_lists | **missing** |  |
+| `ImGuiSelectionBasicStorage_ImGuiSelectionBasicStorage` | `ImGuiSelectionBasicStorage::ImGuiSelectionBasicStorage` | imgui.h:3255 | trees_lists | wrapped | `SelectionBasicStorage.new` |
+| `ImGuiSelectionBasicStorage_destroy` | `ImGuiSelectionBasicStorage::~ImGuiSelectionBasicStorage` | imgui.h:3255 | trees_lists | wrapped | `SelectionBasicStorage.free` |
+| `ImGuiSelectionBasicStorage_ApplyRequests` | `ImGuiSelectionBasicStorage::ApplyRequests` | imgui.h:3256 | trees_lists | wrapped | `SelectionBasicStorage.apply_requests` |
+| `ImGuiSelectionBasicStorage_Contains` | `ImGuiSelectionBasicStorage::Contains` | imgui.h:3257 | trees_lists | wrapped | `SelectionBasicStorage.contains` |
+| `ImGuiSelectionBasicStorage_Clear` | `ImGuiSelectionBasicStorage::Clear` | imgui.h:3258 | trees_lists | wrapped | `SelectionBasicStorage.clear` |
+| `ImGuiSelectionBasicStorage_Swap` | `ImGuiSelectionBasicStorage::Swap` | imgui.h:3259 | trees_lists | wrapped | `SelectionBasicStorage.swap` |
+| `ImGuiSelectionBasicStorage_SetItemSelected` | `ImGuiSelectionBasicStorage::SetItemSelected` | imgui.h:3260 | trees_lists | wrapped | `SelectionBasicStorage.set_item_selected` |
+| `ImGuiSelectionBasicStorage_GetNextSelectedItem` | `ImGuiSelectionBasicStorage::GetNextSelectedItem` | imgui.h:3261 | trees_lists | wrapped | `SelectionBasicStorage.next_selected_item`, `SelectionBasicStorage.selected_ids` |
+| `ImGuiSelectionBasicStorage_GetStorageIdFromIndex` | `ImGuiSelectionBasicStorage::GetStorageIdFromIndex` | imgui.h:3262 | trees_lists | wrapped | `SelectionBasicStorage.storage_id_from_index` |
 
 ### `ImGuiSelectionExternalStorage`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiSelectionExternalStorage_ImGuiSelectionExternalStorage` | `ImGuiSelectionExternalStorage::ImGuiSelectionExternalStorage` | imgui.h:3274 | trees_lists | **missing** |  |
-| `ImGuiSelectionExternalStorage_destroy` | `ImGuiSelectionExternalStorage::~ImGuiSelectionExternalStorage` | imgui.h:3274 | trees_lists | **missing** |  |
-| `ImGuiSelectionExternalStorage_ApplyRequests` | `ImGuiSelectionExternalStorage::ApplyRequests` | imgui.h:3275 | trees_lists | **missing** |  |
+| `ImGuiSelectionExternalStorage_ImGuiSelectionExternalStorage` | `ImGuiSelectionExternalStorage::ImGuiSelectionExternalStorage` | imgui.h:3274 | trees_lists | wrapped | `SelectionExternalStorage.new` |
+| `ImGuiSelectionExternalStorage_destroy` | `ImGuiSelectionExternalStorage::~ImGuiSelectionExternalStorage` | imgui.h:3274 | trees_lists | wrapped | `SelectionExternalStorage.free` |
+| `ImGuiSelectionExternalStorage_ApplyRequests` | `ImGuiSelectionExternalStorage::ApplyRequests` | imgui.h:3275 | trees_lists | wrapped | `SelectionExternalStorage.apply_requests` |
 
 ### `ImGuiStorage`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiStorage_Clear` | `ImGuiStorage::Clear` | imgui.h:2938 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetInt` | `ImGuiStorage::GetInt` | imgui.h:2939 | trees_lists | **missing** |  |
-| `ImGuiStorage_SetInt` | `ImGuiStorage::SetInt` | imgui.h:2940 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetBool` | `ImGuiStorage::GetBool` | imgui.h:2941 | trees_lists | **missing** |  |
-| `ImGuiStorage_SetBool` | `ImGuiStorage::SetBool` | imgui.h:2942 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetFloat` | `ImGuiStorage::GetFloat` | imgui.h:2943 | trees_lists | **missing** |  |
-| `ImGuiStorage_SetFloat` | `ImGuiStorage::SetFloat` | imgui.h:2944 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetVoidPtr` | `ImGuiStorage::GetVoidPtr` | imgui.h:2945 | trees_lists | **missing** |  |
-| `ImGuiStorage_SetVoidPtr` | `ImGuiStorage::SetVoidPtr` | imgui.h:2946 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetIntRef` | `ImGuiStorage::GetIntRef` | imgui.h:2952 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetBoolRef` | `ImGuiStorage::GetBoolRef` | imgui.h:2953 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetFloatRef` | `ImGuiStorage::GetFloatRef` | imgui.h:2954 | trees_lists | **missing** |  |
-| `ImGuiStorage_GetVoidPtrRef` | `ImGuiStorage::GetVoidPtrRef` | imgui.h:2955 | trees_lists | **missing** |  |
-| `ImGuiStorage_BuildSortByKey` | `ImGuiStorage::BuildSortByKey` | imgui.h:2958 | trees_lists | **missing** |  |
-| `ImGuiStorage_SetAllInt` | `ImGuiStorage::SetAllInt` | imgui.h:2960 | trees_lists | **missing** |  |
+| `ImGuiStorage_Clear` | `ImGuiStorage::Clear` | imgui.h:2938 | trees_lists | wrapped | `C.ImGuiStorage.clear`, `Storage.free` |
+| `ImGuiStorage_GetInt` | `ImGuiStorage::GetInt` | imgui.h:2939 | trees_lists | wrapped | `C.ImGuiStorage.get_int` |
+| `ImGuiStorage_SetInt` | `ImGuiStorage::SetInt` | imgui.h:2940 | trees_lists | wrapped | `C.ImGuiStorage.set_int` |
+| `ImGuiStorage_GetBool` | `ImGuiStorage::GetBool` | imgui.h:2941 | trees_lists | wrapped | `C.ImGuiStorage.get_bool` |
+| `ImGuiStorage_SetBool` | `ImGuiStorage::SetBool` | imgui.h:2942 | trees_lists | wrapped | `C.ImGuiStorage.set_bool` |
+| `ImGuiStorage_GetFloat` | `ImGuiStorage::GetFloat` | imgui.h:2943 | trees_lists | wrapped | `C.ImGuiStorage.get_float` |
+| `ImGuiStorage_SetFloat` | `ImGuiStorage::SetFloat` | imgui.h:2944 | trees_lists | wrapped | `C.ImGuiStorage.set_float` |
+| `ImGuiStorage_GetVoidPtr` | `ImGuiStorage::GetVoidPtr` | imgui.h:2945 | trees_lists | wrapped | `C.ImGuiStorage.get_void_ptr` |
+| `ImGuiStorage_SetVoidPtr` | `ImGuiStorage::SetVoidPtr` | imgui.h:2946 | trees_lists | wrapped | `C.ImGuiStorage.set_void_ptr` |
+| `ImGuiStorage_GetIntRef` | `ImGuiStorage::GetIntRef` | imgui.h:2952 | trees_lists | wrapped | `C.ImGuiStorage.get_int_ref` |
+| `ImGuiStorage_GetBoolRef` | `ImGuiStorage::GetBoolRef` | imgui.h:2953 | trees_lists | wrapped | `C.ImGuiStorage.get_bool_ref` |
+| `ImGuiStorage_GetFloatRef` | `ImGuiStorage::GetFloatRef` | imgui.h:2954 | trees_lists | wrapped | `C.ImGuiStorage.get_float_ref` |
+| `ImGuiStorage_GetVoidPtrRef` | `ImGuiStorage::GetVoidPtrRef` | imgui.h:2955 | trees_lists | wrapped | `C.ImGuiStorage.get_void_ptr_ref` |
+| `ImGuiStorage_BuildSortByKey` | `ImGuiStorage::BuildSortByKey` | imgui.h:2958 | trees_lists | wrapped | `C.ImGuiStorage.build_sort_by_key` |
+| `ImGuiStorage_SetAllInt` | `ImGuiStorage::SetAllInt` | imgui.h:2960 | trees_lists | wrapped | `C.ImGuiStorage.set_all_int` |
 
 ### `ImGuiStoragePair`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiStoragePair_ImGuiStoragePair_Int` | `ImGuiStoragePair::ImGuiStoragePair` | imgui.h:2917 | trees_lists | **missing** |  |
-| `ImGuiStoragePair_destroy` | `ImGuiStoragePair::~ImGuiStoragePair` | imgui.h:2917 | trees_lists | **missing** |  |
-| `ImGuiStoragePair_ImGuiStoragePair_Float` | `ImGuiStoragePair::ImGuiStoragePair` | imgui.h:2918 | trees_lists | **missing** |  |
-| `ImGuiStoragePair_ImGuiStoragePair_Ptr` | `ImGuiStoragePair::ImGuiStoragePair` | imgui.h:2919 | trees_lists | **missing** |  |
+| `ImGuiStoragePair_ImGuiStoragePair_Int` | `ImGuiStoragePair::ImGuiStoragePair` | imgui.h:2917 | trees_lists | raw-only: literal |  |
+| `ImGuiStoragePair_destroy` | `ImGuiStoragePair::~ImGuiStoragePair` | imgui.h:2917 | trees_lists | raw-only: literal |  |
+| `ImGuiStoragePair_ImGuiStoragePair_Float` | `ImGuiStoragePair::ImGuiStoragePair` | imgui.h:2918 | trees_lists | raw-only: literal |  |
+| `ImGuiStoragePair_ImGuiStoragePair_Ptr` | `ImGuiStoragePair::ImGuiStoragePair` | imgui.h:2919 | trees_lists | raw-only: literal |  |
 
 ### `ImGuiStyle`
 
@@ -890,41 +890,41 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiTextBuffer_ImGuiTextBuffer` | `ImGuiTextBuffer::ImGuiTextBuffer` | imgui.h:2897 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_destroy` | `ImGuiTextBuffer::~ImGuiTextBuffer` | imgui.h:2897 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_begin` | `ImGuiTextBuffer::begin` | imgui.h:2899 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_end` | `ImGuiTextBuffer::end` | imgui.h:2900 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_size` | `ImGuiTextBuffer::size` | imgui.h:2901 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_empty` | `ImGuiTextBuffer::empty` | imgui.h:2902 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_clear` | `ImGuiTextBuffer::clear` | imgui.h:2903 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_resize` | `ImGuiTextBuffer::resize` | imgui.h:2904 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_reserve` | `ImGuiTextBuffer::reserve` | imgui.h:2905 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_c_str` | `ImGuiTextBuffer::c_str` | imgui.h:2906 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_append` | `ImGuiTextBuffer::append` | imgui.h:2907 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_appendf` | `ImGuiTextBuffer::appendf` | imgui.h:2908 | trees_lists | **missing** |  |
-| `ImGuiTextBuffer_appendfv` | `ImGuiTextBuffer::appendfv` | imgui.h:2909 | trees_lists | **missing** |  |
+| `ImGuiTextBuffer_ImGuiTextBuffer` | `ImGuiTextBuffer::ImGuiTextBuffer` | imgui.h:2897 | trees_lists | wrapped | `GuiTextBuffer.new` |
+| `ImGuiTextBuffer_destroy` | `ImGuiTextBuffer::~ImGuiTextBuffer` | imgui.h:2897 | trees_lists | wrapped | `GuiTextBuffer.free` |
+| `ImGuiTextBuffer_begin` | `ImGuiTextBuffer::begin` | imgui.h:2899 | trees_lists | wrapped | `GuiTextBuffer.begin`, `GuiTextBuffer.str` |
+| `ImGuiTextBuffer_end` | `ImGuiTextBuffer::end` | imgui.h:2900 | trees_lists | wrapped | `GuiTextBuffer.end` |
+| `ImGuiTextBuffer_size` | `ImGuiTextBuffer::size` | imgui.h:2901 | trees_lists | wrapped | `GuiTextBuffer.size`, `GuiTextBuffer.str` |
+| `ImGuiTextBuffer_empty` | `ImGuiTextBuffer::empty` | imgui.h:2902 | trees_lists | wrapped | `GuiTextBuffer.empty` |
+| `ImGuiTextBuffer_clear` | `ImGuiTextBuffer::clear` | imgui.h:2903 | trees_lists | wrapped | `GuiTextBuffer.clear` |
+| `ImGuiTextBuffer_resize` | `ImGuiTextBuffer::resize` | imgui.h:2904 | trees_lists | wrapped | `GuiTextBuffer.resize` |
+| `ImGuiTextBuffer_reserve` | `ImGuiTextBuffer::reserve` | imgui.h:2905 | trees_lists | wrapped | `GuiTextBuffer.reserve` |
+| `ImGuiTextBuffer_c_str` | `ImGuiTextBuffer::c_str` | imgui.h:2906 | trees_lists | wrapped | `GuiTextBuffer.c_str` |
+| `ImGuiTextBuffer_append` | `ImGuiTextBuffer::append` | imgui.h:2907 | trees_lists | wrapped | `GuiTextBuffer.append` |
+| `ImGuiTextBuffer_appendf` | `ImGuiTextBuffer::appendf` | imgui.h:2908 | trees_lists | raw-only: printf:GuiTextBuffer.append |  |
+| `ImGuiTextBuffer_appendfv` | `ImGuiTextBuffer::appendfv` | imgui.h:2909 | trees_lists | raw-only: va_list:GuiTextBuffer.append |  |
 
 ### `ImGuiTextFilter`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiTextFilter_ImGuiTextFilter` | `ImGuiTextFilter::ImGuiTextFilter` | imgui.h:2867 | trees_lists | **missing** |  |
-| `ImGuiTextFilter_destroy` | `ImGuiTextFilter::~ImGuiTextFilter` | imgui.h:2867 | trees_lists | **missing** |  |
-| `ImGuiTextFilter_Draw` | `ImGuiTextFilter::Draw` | imgui.h:2868 | trees_lists | **missing** |  |
-| `ImGuiTextFilter_PassFilter` | `ImGuiTextFilter::PassFilter` | imgui.h:2869 | trees_lists | **missing** |  |
-| `ImGuiTextFilter_Build` | `ImGuiTextFilter::Build` | imgui.h:2870 | trees_lists | **missing** |  |
-| `ImGuiTextFilter_Clear` | `ImGuiTextFilter::Clear` | imgui.h:2871 | trees_lists | **missing** |  |
-| `ImGuiTextFilter_IsActive` | `ImGuiTextFilter::IsActive` | imgui.h:2872 | trees_lists | **missing** |  |
+| `ImGuiTextFilter_ImGuiTextFilter` | `ImGuiTextFilter::ImGuiTextFilter` | imgui.h:2867 | trees_lists | wrapped | `C.ImGuiTextRange.split`, `TextFilter.new` |
+| `ImGuiTextFilter_destroy` | `ImGuiTextFilter::~ImGuiTextFilter` | imgui.h:2867 | trees_lists | wrapped | `C.ImGuiTextRange.split`, `TextFilter.free` |
+| `ImGuiTextFilter_Draw` | `ImGuiTextFilter::Draw` | imgui.h:2868 | trees_lists | wrapped | `TextFilter.draw` |
+| `ImGuiTextFilter_PassFilter` | `ImGuiTextFilter::PassFilter` | imgui.h:2869 | trees_lists | wrapped | `TextFilter.pass_filter` |
+| `ImGuiTextFilter_Build` | `ImGuiTextFilter::Build` | imgui.h:2870 | trees_lists | wrapped | `TextFilter.build`, `TextFilter.set_text` |
+| `ImGuiTextFilter_Clear` | `ImGuiTextFilter::Clear` | imgui.h:2871 | trees_lists | wrapped | `TextFilter.clear` |
+| `ImGuiTextFilter_IsActive` | `ImGuiTextFilter::IsActive` | imgui.h:2872 | trees_lists | wrapped | `TextFilter.is_active` |
 
 ### `ImGuiTextRange`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiTextRange_ImGuiTextRange_Nil` | `ImGuiTextRange::ImGuiTextRange` | imgui.h:2880 | trees_lists | **missing** |  |
-| `ImGuiTextRange_destroy` | `ImGuiTextRange::~ImGuiTextRange` | imgui.h:2880 | trees_lists | **missing** |  |
-| `ImGuiTextRange_ImGuiTextRange_Str` | `ImGuiTextRange::ImGuiTextRange` | imgui.h:2881 | trees_lists | **missing** |  |
-| `ImGuiTextRange_empty` | `ImGuiTextRange::empty` | imgui.h:2882 | trees_lists | **missing** |  |
-| `ImGuiTextRange_split` | `ImGuiTextRange::split` | imgui.h:2883 | trees_lists | **missing** |  |
+| `ImGuiTextRange_ImGuiTextRange_Nil` | `ImGuiTextRange::ImGuiTextRange` | imgui.h:2880 | trees_lists | raw-only: literal |  |
+| `ImGuiTextRange_destroy` | `ImGuiTextRange::~ImGuiTextRange` | imgui.h:2880 | trees_lists | raw-only: literal |  |
+| `ImGuiTextRange_ImGuiTextRange_Str` | `ImGuiTextRange::ImGuiTextRange` | imgui.h:2881 | trees_lists | raw-only: literal |  |
+| `ImGuiTextRange_empty` | `ImGuiTextRange::empty` | imgui.h:2882 | trees_lists | wrapped | `C.ImGuiTextRange.empty` |
+| `ImGuiTextRange_split` | `ImGuiTextRange::split` | imgui.h:2883 | trees_lists | wrapped | `C.ImGuiTextRange.split` |
 
 ### `ImGuiViewport`
 
@@ -1042,6 +1042,11 @@ than its maximum.
 
 | pub fn | file | wraps | tested |
 |---|---|---|---|
+| `combo_getter` | combo_list.v:36 | `igCombo_FnStrPtr` | yes |
+| `list_box` | combo_list.v:57 | `igListBox_Str_arr` | yes |
+| `list_box_getter` | combo_list.v:69 | `igListBox_FnStrPtr` | yes |
+| `begin_list_box` | combo_list.v:92 | `igBeginListBox` | yes |
+| `end_list_box` | combo_list.v:97 | `igEndListBox` | yes |
 | `begin_table` | containers.v:17 | `igBeginTable` | yes |
 | `end_table` | containers.v:21 | `igEndTable` | yes |
 | `table_setup_column` | containers.v:33 | `igTableSetupColumn` | yes |
@@ -1101,6 +1106,41 @@ than its maximum.
 | `App.shutdown` | host.c.v:334 | `igDestroyContext` | yes |
 | `input_text` | input_text.v:75 | `igInputText`, `igInputTextWithHint` | yes |
 | `input_text_multiline` | input_text.v:94 | `igInputTextMultiline` | yes |
+| `begin_multi_select` | multi_select.v:30 | `igBeginMultiSelect` | yes |
+| `end_multi_select` | multi_select.v:37 | `igEndMultiSelect` | yes |
+| `set_next_item_selection_user_data` | multi_select.v:43 | `igSetNextItemSelectionUserData` | yes |
+| `is_item_toggled_selection` | multi_select.v:49 | `igIsItemToggledSelection` | yes |
+| `SelectionBasicStorage.new` | multi_select.v:118 | `ImGuiSelectionBasicStorage_ImGuiSelectionBasicStorage` | yes |
+| `SelectionBasicStorage.free` | multi_select.v:139 | `ImGuiSelectionBasicStorage_destroy` | yes |
+| `SelectionBasicStorage.apply_requests` | multi_select.v:153 | `ImGuiSelectionBasicStorage_ApplyRequests` | yes |
+| `SelectionBasicStorage.contains` | multi_select.v:158 | `ImGuiSelectionBasicStorage_Contains` | yes |
+| `SelectionBasicStorage.clear` | multi_select.v:163 | `ImGuiSelectionBasicStorage_Clear` | yes |
+| `SelectionBasicStorage.swap` | multi_select.v:168 | `ImGuiSelectionBasicStorage_Swap` | yes |
+| `SelectionBasicStorage.set_item_selected` | multi_select.v:173 | `ImGuiSelectionBasicStorage_SetItemSelected` | yes |
+| `SelectionBasicStorage.next_selected_item` | multi_select.v:180 | `ImGuiSelectionBasicStorage_GetNextSelectedItem` | yes |
+| `SelectionBasicStorage.selected_ids` | multi_select.v:190 | `ImGuiSelectionBasicStorage_GetNextSelectedItem` | yes |
+| `SelectionBasicStorage.storage_id_from_index` | multi_select.v:202 | `ImGuiSelectionBasicStorage_GetStorageIdFromIndex` | yes |
+| `SelectionExternalStorage.new` | multi_select.v:240 | `ImGuiSelectionExternalStorage_ImGuiSelectionExternalStorage` | yes |
+| `SelectionExternalStorage.free` | multi_select.v:258 | `ImGuiSelectionExternalStorage_destroy` | yes |
+| `SelectionExternalStorage.apply_requests` | multi_select.v:267 | `ImGuiSelectionExternalStorage_ApplyRequests` | yes |
+| `state_storage` | storage.v:17 | `igGetStateStorage` | yes |
+| `set_state_storage` | storage.v:24 | `igSetStateStorage` | yes |
+| `C.ImGuiStorage.clear` | storage.v:57 | `ImGuiStorage_Clear` | yes |
+| `C.ImGuiStorage.get_int` | storage.v:62 | `ImGuiStorage_GetInt` | yes |
+| `C.ImGuiStorage.set_int` | storage.v:67 | `ImGuiStorage_SetInt` | yes |
+| `C.ImGuiStorage.get_bool` | storage.v:72 | `ImGuiStorage_GetBool` | yes |
+| `C.ImGuiStorage.set_bool` | storage.v:77 | `ImGuiStorage_SetBool` | yes |
+| `C.ImGuiStorage.get_float` | storage.v:82 | `ImGuiStorage_GetFloat` | yes |
+| `C.ImGuiStorage.set_float` | storage.v:87 | `ImGuiStorage_SetFloat` | yes |
+| `C.ImGuiStorage.get_void_ptr` | storage.v:93 | `ImGuiStorage_GetVoidPtr` | yes |
+| `C.ImGuiStorage.set_void_ptr` | storage.v:98 | `ImGuiStorage_SetVoidPtr` | yes |
+| `C.ImGuiStorage.get_int_ref` | storage.v:105 | `ImGuiStorage_GetIntRef` | yes |
+| `C.ImGuiStorage.get_bool_ref` | storage.v:110 | `ImGuiStorage_GetBoolRef` | yes |
+| `C.ImGuiStorage.get_float_ref` | storage.v:115 | `ImGuiStorage_GetFloatRef` | yes |
+| `C.ImGuiStorage.get_void_ptr_ref` | storage.v:120 | `ImGuiStorage_GetVoidPtrRef` | yes |
+| `C.ImGuiStorage.build_sort_by_key` | storage.v:126 | `ImGuiStorage_BuildSortByKey` | yes |
+| `C.ImGuiStorage.set_all_int` | storage.v:132 | `ImGuiStorage_SetAllInt` | yes |
+| `Storage.free` | storage.v:157 | `ImGuiStorage_Clear` | yes |
 | `text` | text.v:8 | `igTextUnformatted` | yes |
 | `text_wrapped` | text.v:13 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
 | `text_wrapped_at` | text.v:20 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
@@ -1119,6 +1159,39 @@ than its maximum.
 | `font_size` | text.v:96 | `igGetFontSize` | yes |
 | `push_font` | text.v:102 | `igPushFont` | yes |
 | `pop_font` | text.v:106 | `igPopFont` | yes |
+| `TextFilter.new` | text_filter.v:31 | `ImGuiTextFilter_ImGuiTextFilter` | yes |
+| `TextFilter.free` | text_filter.v:41 | `ImGuiTextFilter_destroy` | yes |
+| `TextFilter.draw` | text_filter.v:57 | `ImGuiTextFilter_Draw` | yes |
+| `TextFilter.pass_filter` | text_filter.v:62 | `ImGuiTextFilter_PassFilter` | yes |
+| `TextFilter.build` | text_filter.v:68 | `ImGuiTextFilter_Build` | yes |
+| `TextFilter.clear` | text_filter.v:73 | `ImGuiTextFilter_Clear` | yes |
+| `TextFilter.is_active` | text_filter.v:78 | `ImGuiTextFilter_IsActive` | yes |
+| `TextFilter.set_text` | text_filter.v:89 | `ImGuiTextFilter_Build` | yes |
+| `C.ImGuiTextRange.empty` | text_filter.v:119 | `ImGuiTextRange_empty` | yes |
+| `C.ImGuiTextRange.split` | text_filter.v:125 | `ImGuiTextFilter_ImGuiTextFilter`, `ImGuiTextFilter_destroy`, `ImGuiTextRange_split` | yes |
+| `GuiTextBuffer.new` | text_filter.v:149 | `ImGuiTextBuffer_ImGuiTextBuffer` | yes |
+| `GuiTextBuffer.free` | text_filter.v:159 | `ImGuiTextBuffer_destroy` | yes |
+| `GuiTextBuffer.begin` | text_filter.v:168 | `ImGuiTextBuffer_begin` | yes |
+| `GuiTextBuffer.end` | text_filter.v:173 | `ImGuiTextBuffer_end` | yes |
+| `GuiTextBuffer.size` | text_filter.v:178 | `ImGuiTextBuffer_size` | yes |
+| `GuiTextBuffer.empty` | text_filter.v:183 | `ImGuiTextBuffer_empty` | yes |
+| `GuiTextBuffer.clear` | text_filter.v:188 | `ImGuiTextBuffer_clear` | yes |
+| `GuiTextBuffer.resize` | text_filter.v:194 | `ImGuiTextBuffer_resize` | yes |
+| `GuiTextBuffer.reserve` | text_filter.v:199 | `ImGuiTextBuffer_reserve` | yes |
+| `GuiTextBuffer.c_str` | text_filter.v:205 | `ImGuiTextBuffer_c_str` | yes |
+| `GuiTextBuffer.append` | text_filter.v:210 | `ImGuiTextBuffer_append` | yes |
+| `GuiTextBuffer.str` | text_filter.v:215 | `ImGuiTextBuffer_begin`, `ImGuiTextBuffer_size` | yes |
+| `tree_node_id` | trees.v:11 | `igTreeNode_StrStr` | yes |
+| `tree_node_ptr` | trees.v:17 | `igTreeNode_Ptr` | yes |
+| `tree_node_ex_id` | trees.v:24 | `igTreeNodeEx_StrStr` | yes |
+| `tree_node_ex_ptr` | trees.v:30 | `igTreeNodeEx_Ptr` | yes |
+| `tree_push` | trees.v:36 | `igTreePush_Str` | yes |
+| `tree_push_ptr` | trees.v:41 | `igTreePush_Ptr` | yes |
+| `tree_node_to_label_spacing` | trees.v:48 | `igGetTreeNodeToLabelSpacing` | yes |
+| `collapsing_header_closable` | trees.v:55 | `igCollapsingHeader_BoolPtr` | yes |
+| `set_next_item_storage_id` | trees.v:61 | `igSetNextItemStorageID` | yes |
+| `tree_node_get_open` | trees.v:68 | `igTreeNodeGetOpen` | yes |
+| `is_item_toggled_open` | trees.v:74 | `igIsItemToggledOpen` | yes |
 | `Vec4.u32` | types.v:79 | `igColorConvertFloat4ToU32` | yes |
 | `begin` | widgets.v:16 | `igBegin` | yes |
 | `begin_closable` | widgets.v:21 | `igBegin` | yes |
@@ -1182,40 +1255,40 @@ than its maximum.
 | `color_edit4` | widgets.v:351 | `igColorEdit4` | yes |
 | `begin_combo` | widgets.v:365 | `igBeginCombo` | yes |
 | `end_combo` | widgets.v:369 | `igEndCombo` | yes |
-| `combo` | widgets.v:374 | `igBeginCombo`, `igEndCombo`, `igSetItemDefaultFocus` | yes |
-| `tree_node` | widgets.v:399 | `igTreeNode_Str` | yes |
-| `tree_node_ex` | widgets.v:409 | `igTreeNodeEx_Str` | yes |
-| `tree_pop` | widgets.v:413 | `igTreePop` | yes |
-| `collapsing_header` | widgets.v:417 | `igCollapsingHeader_TreeNodeFlags` | yes |
-| `set_next_item_open` | widgets.v:421 | `igSetNextItemOpen` | yes |
-| `set_item_tooltip` | widgets.v:428 | `igBeginItemTooltip`, `igEndTooltip`, `igTextUnformatted` | yes |
-| `begin_tooltip` | widgets.v:436 | `igBeginTooltip` | yes |
-| `begin_item_tooltip` | widgets.v:440 | `igBeginItemTooltip` | yes |
-| `end_tooltip` | widgets.v:444 | `igEndTooltip` | yes |
-| `is_item_hovered` | widgets.v:450 | `igIsItemHovered` | yes |
-| `is_item_clicked` | widgets.v:454 | `igIsItemClicked` | yes |
-| `is_item_active` | widgets.v:458 | `igIsItemActive` | yes |
-| `is_item_focused` | widgets.v:462 | `igIsItemFocused` | yes |
-| `is_item_visible` | widgets.v:466 | `igIsItemVisible` | yes |
-| `is_item_edited` | widgets.v:470 | `igIsItemEdited` | yes |
-| `is_item_deactivated_after_edit` | widgets.v:474 | `igIsItemDeactivatedAfterEdit` | yes |
-| `item_rect_min` | widgets.v:478 | `igGetItemRectMin` | yes |
-| `item_rect_max` | widgets.v:482 | `igGetItemRectMax` | yes |
-| `item_rect_size` | widgets.v:486 | `igGetItemRectSize` | yes |
-| `set_item_default_focus` | widgets.v:490 | `igSetItemDefaultFocus` | yes |
-| `set_keyboard_focus_here` | widgets.v:495 | `igSetKeyboardFocusHere` | yes |
-| `is_mouse_clicked` | widgets.v:499 | `igIsMouseClicked_Bool` | yes |
-| `is_mouse_double_clicked` | widgets.v:503 | `igIsMouseDoubleClicked_Nil` | yes |
-| `mouse_pos` | widgets.v:507 | `igGetMousePos` | yes |
-| `is_key_pressed` | widgets.v:522 | `igIsKeyPressed_Bool` | yes |
-| `is_key_down` | widgets.v:526 | `igIsKeyDown_Nil` | yes |
-| `shortcut` | widgets.v:538 | `igShortcut_Nil` | yes |
-| `scroll_y` | widgets.v:544 | `igGetScrollY` | yes |
-| `scroll_max_y` | widgets.v:548 | `igGetScrollMaxY` | yes |
-| `set_scroll_y` | widgets.v:552 | `igSetScrollY_Float` | yes |
-| `set_scroll_here_y` | widgets.v:557 | `igSetScrollHereY` | yes |
-| `set_clipboard_text` | widgets.v:563 | `igSetClipboardText` | yes |
-| `clipboard_text` | widgets.v:567 | `igGetClipboardText` | yes |
-| `ListClipper.new` | widgets.v:587 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
-| `ListClipper.step` | widgets.v:598 | `ImGuiListClipper_Step` | yes |
-| `ListClipper.free` | widgets.v:611 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
+| `combo` | widgets.v:375 | `igCombo_Str_arr` | yes |
+| `tree_node` | widgets.v:387 | `igTreeNode_Str` | yes |
+| `tree_node_ex` | widgets.v:397 | `igTreeNodeEx_Str` | yes |
+| `tree_pop` | widgets.v:401 | `igTreePop` | yes |
+| `collapsing_header` | widgets.v:405 | `igCollapsingHeader_TreeNodeFlags` | yes |
+| `set_next_item_open` | widgets.v:409 | `igSetNextItemOpen` | yes |
+| `set_item_tooltip` | widgets.v:416 | `igBeginItemTooltip`, `igEndTooltip`, `igTextUnformatted` | yes |
+| `begin_tooltip` | widgets.v:424 | `igBeginTooltip` | yes |
+| `begin_item_tooltip` | widgets.v:428 | `igBeginItemTooltip` | yes |
+| `end_tooltip` | widgets.v:432 | `igEndTooltip` | yes |
+| `is_item_hovered` | widgets.v:438 | `igIsItemHovered` | yes |
+| `is_item_clicked` | widgets.v:442 | `igIsItemClicked` | yes |
+| `is_item_active` | widgets.v:446 | `igIsItemActive` | yes |
+| `is_item_focused` | widgets.v:450 | `igIsItemFocused` | yes |
+| `is_item_visible` | widgets.v:454 | `igIsItemVisible` | yes |
+| `is_item_edited` | widgets.v:458 | `igIsItemEdited` | yes |
+| `is_item_deactivated_after_edit` | widgets.v:462 | `igIsItemDeactivatedAfterEdit` | yes |
+| `item_rect_min` | widgets.v:466 | `igGetItemRectMin` | yes |
+| `item_rect_max` | widgets.v:470 | `igGetItemRectMax` | yes |
+| `item_rect_size` | widgets.v:474 | `igGetItemRectSize` | yes |
+| `set_item_default_focus` | widgets.v:478 | `igSetItemDefaultFocus` | yes |
+| `set_keyboard_focus_here` | widgets.v:483 | `igSetKeyboardFocusHere` | yes |
+| `is_mouse_clicked` | widgets.v:487 | `igIsMouseClicked_Bool` | yes |
+| `is_mouse_double_clicked` | widgets.v:491 | `igIsMouseDoubleClicked_Nil` | yes |
+| `mouse_pos` | widgets.v:495 | `igGetMousePos` | yes |
+| `is_key_pressed` | widgets.v:510 | `igIsKeyPressed_Bool` | yes |
+| `is_key_down` | widgets.v:514 | `igIsKeyDown_Nil` | yes |
+| `shortcut` | widgets.v:526 | `igShortcut_Nil` | yes |
+| `scroll_y` | widgets.v:532 | `igGetScrollY` | yes |
+| `scroll_max_y` | widgets.v:536 | `igGetScrollMaxY` | yes |
+| `set_scroll_y` | widgets.v:540 | `igSetScrollY_Float` | yes |
+| `set_scroll_here_y` | widgets.v:545 | `igSetScrollHereY` | yes |
+| `set_clipboard_text` | widgets.v:551 | `igSetClipboardText` | yes |
+| `clipboard_text` | widgets.v:555 | `igGetClipboardText` | yes |
+| `ListClipper.new` | widgets.v:575 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
+| `ListClipper.step` | widgets.v:586 | `ImGuiListClipper_Step` | yes |
+| `ListClipper.free` | widgets.v:599 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
