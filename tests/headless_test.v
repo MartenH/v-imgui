@@ -3,6 +3,7 @@
 module main
 
 import imgui
+import os
 
 const dt = f32(1.0 / 60.0)
 
@@ -459,4 +460,30 @@ fn test_private_dock_node_flags_combine_with_public_ones() {
 		C.igDockBuilderRemoveNode(node_id)
 	})
 	assert p.flags.has(.dock_space)
+}
+
+fn test_tiny_font_files_are_rejected_not_fatal() {
+	h := Headless.new()
+	defer {
+		h.close()
+	}
+	dir := os.join_path(os.vtmp_dir(), 'vimgui_font_test_${os.getpid()}')
+	os.mkdir_all(dir) or { panic(err) }
+	defer {
+		os.rmdir_all(dir) or {}
+	}
+	empty := os.join_path(dir, 'empty.ttf')
+	os.write_file(empty, '') or { panic(err) }
+	tiny := os.join_path(dir, 'tiny.ttf')
+	os.write_file(tiny, 'x'.repeat(50)) or { panic(err) }
+	junk := os.join_path(dir, 'junk.ttf')
+	os.write_file(junk, 'not a font '.repeat(20)) or { panic(err) }
+	assert imgui.add_font_file(empty) == none
+	assert imgui.add_font_file(tiny) == none
+	assert imgui.add_font_file(junk) == none
+	assert imgui.add_font_file(os.join_path(dir, 'missing.ttf')) == none
+	path := imgui.find_font('sans-serif')
+	if path != '' {
+		assert imgui.add_font_file(path) != none
+	}
 }

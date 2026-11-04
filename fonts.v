@@ -55,9 +55,10 @@ pub:
 	freetype_flags      FreeTypeLoaderFlags
 }
 
-// add_font_file loads a TTF/OTF file into the font atlas; none when it cannot be read.
+// add_font_file loads a TTF/OTF file into the font atlas; none when it cannot be read
+// or is not a font (e.g. an empty file).
 pub fn add_font_file(path string, cfg FontCfg) ?&C.ImFont {
-	if !os.is_file(path) {
+	if !is_font_file(path) {
 		return none
 	}
 	fc := C.ImFontConfig_ImFontConfig()
@@ -74,6 +75,13 @@ pub fn add_font_file(path string, cfg FontCfg) ?&C.ImFont {
 		return none
 	}
 	return f
+}
+
+// is_font_file checks that `path` is a file that can be handed to Dear ImGui, which
+// asserts (aborts the process) on font data of 100 bytes or less. Other files that are
+// not fonts make it return nil.
+fn is_font_file(path string) bool {
+	return os.is_file(path) && os.file_size(path) > 100
 }
 
 // add_font loads font family `family` (see find_font); none when it is not installed.
