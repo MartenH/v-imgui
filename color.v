@@ -46,10 +46,9 @@ pub:
 // color_picker4 edits an RGBA colour with a saturation/value square, a hue bar (or wheel)
 // and, with ColorEditFlags.alpha_bar, an alpha bar; returns true when it changed.
 pub fn color_picker4(label string, col &Vec4, cfg ColorPicker4Cfg) bool {
-	if ref_col := cfg.ref_col {
-		return C.igColorPicker4(cstr(label), unsafe { &f32(col) }, cfg.flags, &ref_col.x)
-	}
-	return C.igColorPicker4(cstr(label), unsafe { &f32(col) }, cfg.flags, unsafe { nil })
+	mut ref_col := Vec4{}
+	return C.igColorPicker4(cstr(label), unsafe { &f32(col) }, cfg.flags, opt_ptr(cfg.ref_col, mut
+		ref_col))
 }
 
 // ColorButtonCfg holds the options of color_button.

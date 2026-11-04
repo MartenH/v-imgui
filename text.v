@@ -99,7 +99,7 @@ pub:
 // calc_text_size measures `s` in the current font.
 pub fn calc_text_size(s string, cfg CalcTextSizeCfg) Vec2 {
 	return Vec2.from_c(C.igCalcTextSize(cstr(s), cend(s), cfg.hide_text_after_double_hash,
-		if cfg.wrap_width > 0 { cfg.wrap_width } else { -1 }))
+		cfg.wrap_width))
 }
 
 // text_line_height is the height of one line of text in the current font.

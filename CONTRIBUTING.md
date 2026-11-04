@@ -36,7 +36,10 @@ and run `make coverage`.
 (unknown function, a raw-only function that is also wrapped, an entry in another group's
 file, a bad reason), or when a group has more missing functions or untested wrappers
 than its thresholds. It also fails when README.md or PLAN.md quote a coverage figure
-that is not the current one: update them in the same change as COVERAGE.md.
+that is not the current one: update them in the same change as COVERAGE.md. And it
+fails when a wrapper passes anything but an option with the C++ default for a C++
+parameter that has a default, unless `coverage/defaults_allow.txt` says why (see
+[The defaults check](#the-defaults-check)).
 
 ### What counts
 
@@ -190,7 +193,7 @@ The public overloads, all named (existing names in **bold**):
   than an option (`show_demo_window()` and `show_demo_window_closable(open)`). Never
   pass a constant for a defaulted parameter: `IsKeyPressed(key, repeat = true)` is
   `is_key_pressed(key, cfg IsKeyPressedCfg{repeat bool = true})`, not a call with
-  `true`.
+  `true`. `make test` checks this rule (see [The defaults check](#the-defaults-check)).
 - **Numbers**: C `int` is `int` in V signatures (V's `int` is 64-bit here; convert with
   `i32()`, and for `int*` copy through an `i32` temporary, as `slider_int` does),
   `unsigned int` is `u32`, `float` `f32`, `double` `f64`, `ImU32` colours `u32`,
@@ -313,6 +316,71 @@ another overload of the same C++ function), `printf` must be variadic, `va_list`
 take one, `template` must be a template, `owned`/`literal` a constructor or destructor.
 A function that is listed and also wrapped is an error. Prefer a wrapper: raw-only is
 for functions that cannot or should not be called from V code.
+
+## The defaults check
+
+`tools/coverage` checks the rule of [Parameters](#parameters) for every C++ parameter
+with a default (cimgui's and cimplot's `definitions.json` record the defaults). For
+every call `C.<public function>(...)` in a hand-written file of `imgui` or
+`imgui.plot`, it reads the argument of each defaulted parameter and follows it to what
+the pub fn passes: a parameter of a private helper is followed to the arguments of
+every call of the helper (up to the pub fns that call it), a local variable to its
+declaration (`x := cfg.flags`; a `mut` variable that is assigned again counts as
+computed). Then the argument is
+
+- an **option** when it is a field of an `@[params]` struct parameter, maybe converted
+  (`cfg.flags`, `cstr(cfg.format)`, `opt_cstr(cfg.id)`, `cfg.size.c()`,
+  `i32(cfg.count)`, `opt_ptr(cfg.min, mut tmp)`, `voidptr(cfg.callback)`), and the
+  field's V default is the C++ default. Both are compared as values: `0`, `0.0f`,
+  `false` and the zero value of a V field; `NULL`/`nullptr` and `nil`, `none` or `''`
+  passed through `opt_cstr` (but `cstr('')` is `""`, not NULL); `"%.3f"` and
+  `'%.3f'`; `FLT_MAX` and `max_f32`; `ImVec2(0,0)`, `ImVec4(1,1,1,1)`,
+  `ImPlotPoint(1,1)` and `Vec2{}`, `Vec4{1, 1, 1, 1}`, `Point{1, 1}`; `-FLT_MIN` and
+  the module constant `flt_min`; enum and flag values (`ImGuiCond_Once`, `0` for a flag
+  set) and the V enum value (`.once`, the enum's first value when there is no
+  default); `IMPLOT_AUTO` and `axis_auto`/`colormap_auto`. A default-constructed C++
+  struct (`ImPlotSpec()`) may also come from a method of the struct the option struct
+  embeds (`cfg.item_spec(n, flags)`: `Spec{}` is `ImPlotSpec()`, which
+  `tests/plot_test.v` checks);
+- accepted by a **rule**: `cend(s)` for a `*_end` string end whose default is NULL (V
+  strings carry their length), and `&x` (also `voidptr(&x)`) of a local variable for an
+  `out`/`out_*` pointer whose default is NULL (the wrapper returns the value);
+- otherwise a **violation**: a parameter of the pub fn (`positional`), a literal or
+  constant (`constant`, even when it is the C++ default), anything else (`computed`),
+  or an option whose default differs (`wrong default`).
+
+`make coverage` lists every argument that is not an option in the Defaults sections of
+COVERAGE.md; `v run tools/coverage . --defaults` prints all of them, options included,
+with what the check traced.
+
+Fix a violation: make the parameter an option with the C++ default (convert in the
+wrapper: `opt_ptr` turns a `?T` option into a pointer that is NULL for none,
+`opt_cstr` a string into one that is NULL for `''`). Only an intended exception goes
+into `coverage/defaults_allow.txt`, one per line, with a reason:
+
+```
+# cimgui_name  param  pub_fn  reason
+igBegin        p_open  begin  no close button: begin_closable takes `open`
+```
+
+`pub_fn` is the wrapper's name as COVERAGE.md shows it (`begin`, `ListClipper.new`,
+`C.ImDrawList.add_text`). `*` in `cimgui_name` or `pub_fn` matches any text (the
+per-type instances of an ImPlot template: `ImPlot_PlotHistogram_*`; one reason for a
+family: `igShow*Window p_open show_*_window`). Intended exceptions are:
+
+- a function without `p_open` and its `_closable` twin (the exception of
+  [Parameters](#parameters));
+- a function that combines several calls and whose name says what it passes
+  (`text_colored` pops the one colour it pushed, `set_next_window_fullscreen` places the
+  window every frame); the single-call wrapper has the option;
+- an option the wrapper converts with a helper the check cannot see through
+  (`tick_labels(cfg.labels, n)`), or adjusts for safety or for a known bug, said in
+  the reason;
+- arguments the wrapper needs for its own work (the resize callback of `input_text`).
+
+The check fails on a line that allows nothing (stale: the wrapper was fixed, renamed or
+removed), on an unknown function, on a parameter without a C++ default, on a reason of
+fewer than three words and on a duplicate.
 
 ## Tests
 

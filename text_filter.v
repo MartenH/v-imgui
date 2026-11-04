@@ -49,7 +49,7 @@ pub fn (mut f TextFilter) free() {
 @[params]
 pub struct TextFilterDrawCfg {
 pub:
-	label string = 'Filter (inc,-exc)'
+	label string = 'Filter(inc,-exc)'
 	width f32 // 0: the item width
 }
 

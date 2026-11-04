@@ -776,9 +776,14 @@ path := testing.system_font('sans-serif', 'my font test') or { return }
   current, that every entry of `coverage/` is valid (no unknown function, nothing both
   wrapped and raw-only, raw-only reasons that apply, every entry in its owner's file)
   and that every group is within its thresholds; also that the coverage figures quoted
-  by hand in this README and in PLAN.md are the current ones.
-  `tools/coverage/coverage_test.v` tests the tool itself (call graphs through private
-  helpers, raw-only parsing, rejected names). See [CONTRIBUTING.md](CONTRIBUTING.md).
+  by hand in this README and in PLAN.md are the current ones. It also checks the
+  C++-defaults rule: every argument that a wrapper passes for a C++ parameter with a
+  default is an option with the same default, or accepted by a documented rule or by
+  `coverage/defaults_allow.txt` with a reason (the Defaults sections of COVERAGE.md).
+  `tools/coverage/coverage_test.v` and `tools/coverage/defaults_test.v` test the tool
+  itself (call graphs through private helpers, raw-only parsing, rejected names, the
+  classification of defaulted arguments and the allow-list). See
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 - `tests/warnings_test.v` runs V's checker with `-W` (warnings are errors) on every
   example, test and tool, so V reports no warning about this module's code.
 - `tests/core_test.v` and `tests/core_options_test.v` call every wrapper of the `core`

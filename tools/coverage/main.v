@@ -1,14 +1,17 @@
 // coverage - measures how much of the public Dear ImGui and ImPlot APIs the idiomatic
 // layer wraps and how much of the idiomatic layer the tests call.
 //
-// Usage: v run tools/coverage [repo_root] [--out DIR]
+// Usage: v run tools/coverage [repo_root] [--out DIR] [--defaults]
 //
 // Reads build/cimgui/generator/output/definitions.json and
 // build/cimplot/generator/output/definitions.json (the public APIs), the hand-written
-// .v files of module imgui and of module imgui.plot (plot/), tests/*.v, testing/*.v
-// (imgui.testing) and coverage/{groups,raw_only}/*.txt. Writes COVERAGE.md into DIR (default: the repo
+// .v files of module imgui and of module imgui.plot (plot/), their generated enums,
+// tests/*.v, testing/*.v (imgui.testing), coverage/{groups,raw_only}/*.txt and
+// coverage/defaults_allow.txt. Writes COVERAGE.md into DIR (default: the repo
 // root; only when its content changed) and prints a report (see Analysis.report).
-// Exits with 1 when an input is invalid or a group is over a threshold.
+// With --defaults it also prints every argument the C++-defaults check classified
+// (defaults.v), one per line. Exits with 1 when an input is invalid, a group is over a
+// threshold or an argument breaks the defaults rule.
 module main
 
 import os
@@ -16,10 +19,12 @@ import os
 fn main() {
 	mut args := os.args[1..].clone()
 	mut out_dir := ''
+	all_defaults := '--defaults' in args
+	args = args.filter(it != '--defaults')
 	i := args.index('--out')
 	if i >= 0 {
 		if i + 1 >= args.len {
-			eprintln('usage: coverage [repo_root] [--out DIR]')
+			eprintln('usage: coverage [repo_root] [--out DIR] [--defaults]')
 			exit(2)
 		}
 		out_dir = args[i + 1]
@@ -45,6 +50,11 @@ fn main() {
 		eprintln('coverage: wrote ${path}')
 	}
 	print(a.report())
+	if all_defaults {
+		for u in a.defaults {
+			print(u.line_text())
+		}
+	}
 	if a.errors.len > 0 || a.failures.len > 0 {
 		exit(1)
 	}
@@ -67,20 +77,22 @@ fn read_inputs(root string) !Inputs {
 		return !name.starts_with('gen_') && !name.ends_with('_test.v')
 	}
 	return Inputs{
-		api:           api
-		module_files:  read_v_files(root, '', is_module_file)!
-		plot_files:    read_v_files(root, 'plot', is_module_file)!
-		struct_files:  struct_files(root)!
-		test_files:    read_v_files(root, 'tests', fn (name string, src string) bool {
+		api:            api
+		module_files:   read_v_files(root, '', is_module_file)!
+		plot_files:     read_v_files(root, 'plot', is_module_file)!
+		struct_files:   struct_files(root)!
+		test_files:     read_v_files(root, 'tests', fn (name string, src string) bool {
 			return !src.starts_with('// Code generated')
 		})!
-		harness_files: read_v_files(root, 'testing', fn (name string, src string) bool {
+		harness_files:  read_v_files(root, 'testing', fn (name string, src string) bool {
 			return !name.ends_with('_test.v')
 		})!
-		groups:        read_txt_files(os.join_path(root, 'coverage', 'groups'))!
-		raw_only:      read_txt_files(os.join_path(root, 'coverage', 'raw_only'))!
-		pin:           pin_text(root)
-		plot_pin:      plot_pin_text(root)
+		groups:         read_txt_files(os.join_path(root, 'coverage', 'groups'))!
+		raw_only:       read_txt_files(os.join_path(root, 'coverage', 'raw_only'))!
+		enum_files:     enum_files(root)!
+		defaults_allow: os.read_file(os.join_path(root, defaults_allow_path)) or { '' }
+		pin:            pin_text(root)
+		plot_pin:       plot_pin_text(root)
 	}
 }
 
@@ -89,6 +101,18 @@ fn read_inputs(root string) !Inputs {
 fn struct_files(root string) !map[string]string {
 	mut out := map[string]string{}
 	for path in ['gen_structs.c.v', 'gen_funcs.c.v', 'plot/gen_structs.c.v', 'plot/gen_funcs.c.v'] {
+		full := os.join_path(root, path)
+		if os.exists(full) {
+			out[path] = os.read_file(full)!
+		}
+	}
+	return out
+}
+
+// enum_files returns the generated enums of both modules.
+fn enum_files(root string) !map[string]string {
+	mut out := map[string]string{}
+	for path in ['gen_enums.v', 'plot/gen_enums.v'] {
 		full := os.join_path(root, path)
 		if os.exists(full) {
 			out[path] = os.read_file(full)!

@@ -996,9 +996,9 @@ fn test_text_filter() {
 		d.draw(label: '##no label')
 		h.record('no label')
 	})
-	// the default label 'Filter (inc,-exc)' is drawn to the right of the field
+	// the default label 'Filter(inc,-exc)' is drawn to the right of the field
 	assert h.item('default').size().x == h.item('no label').size().x +
-		imgui.style().ItemInnerSpacing.x + imgui.calc_text_size('Filter (inc,-exc)').x
+		imgui.style().ItemInnerSpacing.x + imgui.calc_text_size('Filter(inc,-exc)').x
 }
 
 fn test_text_range() {

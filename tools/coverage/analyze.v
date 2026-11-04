@@ -20,8 +20,13 @@ struct Inputs {
 	// coverage/groups/<group>.txt and coverage/raw_only/<group>.txt, group -> source
 	groups   map[string]string
 	raw_only map[string]string
-	pin      string // what the report was made from, for its header
-	plot_pin string // the same for ImPlot
+	// gen_enums.v and plot/gen_enums.v, path -> source (the V enums and the C names of
+	// their values, for the defaults check)
+	enum_files map[string]string
+	// coverage/defaults_allow.txt: the allowed exceptions to the defaults rule
+	defaults_allow string
+	pin            string // what the report was made from, for its header
+	plot_pin       string // the same for ImPlot
 }
 
 enum Status {
@@ -70,6 +75,8 @@ mut:
 	exercised map[string]bool // every imgui pub fn a test calls
 	// every imgui.plot pub fn a test calls
 	plot_exercised map[string]bool
+	// every argument passed for a C++ parameter with a default (defaults.v)
+	defaults []DefaultUse
 }
 
 fn group_path(group string) string {
@@ -193,7 +200,15 @@ fn analyze(inp Inputs) Analysis {
 		}
 	}
 
-	// 4. Status and per-group numbers.
+	// 4. The C++ defaults.
+	a.defaults = check_defaults(inp, mx, px, api_by_name, mut a.errors)
+	for u in a.defaults {
+		if u.is_violation() {
+			a.failures << 'defaults: ${u.line_text().trim_right('\n')}'
+		}
+	}
+
+	// 5. Status and per-group numbers.
 	mut stats := map[string]GroupStats{}
 	for name, g in groups {
 		stats[name] = GroupStats{

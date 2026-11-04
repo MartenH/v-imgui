@@ -42,6 +42,7 @@ fn targets() []string {
 	out << os.join_path(root, 'tools', 'gen')
 	out << os.join_path(root, 'tools', 'coverage')
 	out << os.join_path(root, 'tools', 'coverage', 'coverage_test.v')
+	out << os.join_path(root, 'tools', 'coverage', 'defaults_test.v')
 	out.sort()
 	return out
 }

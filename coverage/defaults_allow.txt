@@ -1,0 +1,61 @@
+# The allowed exceptions to the C++-defaults rule (CONTRIBUTING.md, Parameters): calls
+# of the public API that pass something other than an option with the C++ default for
+# a C++ parameter that has one. tools/coverage checks every such argument; see the
+# Defaults sections of COVERAGE.md.
+#
+# Format: `cimgui_name  param  pub_fn  reason` (one per line, `#` comments). pub_fn is
+# the wrapper as COVERAGE.md names it (`begin`, `ListClipper.new`,
+# `C.ImFontAtlas.add_font_default`). `*` in cimgui_name or pub_fn matches any text: use
+# it for the per-type instances of an ImPlot template and for one reason that covers a
+# family of wrappers. Every line must still match an argument that breaks the rule:
+# `make test` fails on stale lines.
+
+# ---- p_open: a non-closable function and its `_closable` twin (CONTRIBUTING.md:
+# a `bool* p_open` that may be NULL is a separate `_closable` function, not an option)
+igBegin                   p_open  begin                               no close button: begin_closable takes `open`
+igBegin                   p_open  begin_closable                      `open` is the point of the _closable twin of begin
+igBeginPopupModal         p_open  begin_popup_modal                   no close button: begin_popup_modal_closable takes `open`
+igBeginPopupModal         p_open  begin_popup_modal_closable          `open` is the point of the _closable twin of begin_popup_modal
+igBeginTabItem            p_open  begin_tab_item                      no close button: begin_tab_item_closable takes `open`
+igBeginTabItem            p_open  begin_tab_item_closable             `open` is the point of the _closable twin of begin_tab_item
+igShow*Window             p_open  show_*_window                       no close button: the show_*_window_closable twin takes `open`
+igShow*Window             p_open  show_*_window_closable              `open` is the point of the _closable twin of a show_*_window
+ImPlot_ShowDemoWindow     p_open  show_demo_window                    no close button: show_demo_window_closable takes `open`
+ImPlot_ShowDemoWindow     p_open  show_demo_window_closable           `open` is the point of the _closable twin of show_demo_window
+ImPlot_ShowMetricsWindow  p_popen show_metrics_window                 no close button: show_metrics_window_closable takes `open`
+ImPlot_ShowMetricsWindow  p_popen show_metrics_window_closable        `open` is the point of the _closable twin of show_metrics_window
+
+# ---- functions that combine several calls: their own names say what they pass
+igPushTextWrapPos         wrap_local_pos_x  text_wrapped              text_wrapped wraps at the end of the window (0), as TextWrapped does; push_text_wrap_pos has the option
+igPushTextWrapPos         wrap_local_pos_x  text_wrapped_at           the wrap position is what text_wrapped_at is for; push_text_wrap_pos has the option
+igPopStyleColor           count   text_colored                        pops the one colour text_colored pushed; pop_style_color has the option
+igPopStyleColor           count   text_disabled                       pops the one colour text_disabled pushed; pop_style_color has the option
+igSetNextWindowPos        cond    set_next_window_fullscreen          a fullscreen window is placed every frame; set_next_window_pos has the option
+igSetNextWindowPos        pivot   set_next_window_fullscreen          the work area's top-left corner is the window's; set_next_window_pos has the option
+igSetNextWindowSize       cond    set_next_window_fullscreen          a fullscreen window is sized every frame; set_next_window_size has the option
+ImPlot_BeginSubplots      row_ratios  begin_subplots                  equal rows: the in-out ratios are `mut` arrays of begin_subplots_ratios, not options
+ImPlot_BeginSubplots      col_ratios  begin_subplots                  equal columns: the in-out ratios are `mut` arrays of begin_subplots_ratios, not options
+ImPlot_BeginSubplots      row_ratios  begin_subplots_ratios           ImPlot writes the ratios back when the user resizes, so they are `mut` parameters
+ImPlot_BeginSubplots      col_ratios  begin_subplots_ratios           ImPlot writes the ratios back when the user resizes, so they are `mut` parameters
+
+# ---- options converted for C by a helper (the checker cannot see that the
+# helper turns the option's default into the C++ default)
+ImFontAtlas_AddFont*      font_cfg  C.ImFontAtlas.add_font_*          the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts)
+ImFontAtlas_AddFontFrom*  glyph_ranges  C.ImFontAtlas.add_font_from_* the FontConfig option glyph_ranges goes in font_cfg; this parameter only overrides font_cfg.GlyphRanges
+igDockSpace*              window_class  dock_space*                   the option window_class (none: NULL) converted by c_window_class
+ImPlot_SetupAxisTicks_*   labels  setup_axis_ticks*                   the option labels ([]: nullptr) converted to a C array by tick_labels, which checks its length
+igPlot*_*                 values_offset  plot_*                       the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values
+igLoadIniSettingsFromMemory  ini_size  load_ini_settings_from_memory  V strings carry their length: the size of ini_data (0 would make Dear ImGui call strlen)
+
+# ---- the input text buffer grows through Dear ImGui's resize callback
+igInputText*              flags      input_text*                      the option flags plus callback_resize, which lets the TextBuffer grow
+igInputText*              callback   input_text*                      the resize callback, chained to the option callback when there is one
+igInputText*              user_data  input_text*                      the TextBuffer, or the chain that holds it with the option user_data
+
+# ---- ImPlot workarounds
+ImPlot_PlotHistogram_*    spec    plot_histogram                      the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays
+ImPlot_PlotHistogram2D_*  range   plot_histogram_2d                   the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong)
+ImPlot_PlotPieChart_*PlotFormatter  fmt_data  plot_pie_chart          an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf)
+
+# ---- internal temporaries
+ImGuiTextFilter_ImGuiTextFilter  default_filter  C.ImGuiTextRange.split  a temporary filter only owns the ImVector that split() fills; its text is never used

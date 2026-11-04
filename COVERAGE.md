@@ -50,6 +50,97 @@ more missing functions or untested wrappers than its maximum.
 | values | 43 | 43 | 0 | 0 | 0 | 43 | 0 | 0 |
 | windows_layout | 75 | 69 | 6 | 0 | 0 | 69 | 0 | 0 |
 
+## Defaults
+
+Every C++ parameter with a default must be an option of the wrapper, with the same
+default ([CONTRIBUTING.md](CONTRIBUTING.md#parameters)). For every call of the public
+API in the hand-written files, the argument of each such parameter is traced (through
+private helpers and local variables) to what the pub fn passes: an **option** (a
+field of an `@[params]` struct whose V default is the C++ default), accepted by a
+documented **rule** (`cend(s)` for a string end, `&x` for an `out` pointer whose value
+the wrapper returns), or **allow-listed** with a reason in
+`coverage/defaults_allow.txt`. Anything else (a positional parameter, a constant, a
+computed value, a different default) is a violation, and `make test` fails. One row
+per call, defaulted parameter and pub fn.
+
+| defaulted arguments | option | rule | allow-listed | violations |
+|---:|---:|---:|---:|---:|
+| 430 | 361 | 18 | 51 | 0 |
+
+The arguments that are not options:
+
+| cimgui | parameter | C++ default | pub fn | call | passed | accepted by |
+|---|---|---|---|---|---|---|
+| `ImDrawList_AddText_FontPtr` | `text_end` | `NULL` | `C.ImDrawList.add_text_font` | draw_list.v:312 | `cend(text)`: the end of a V string (V strings carry their length) | rule |
+| `ImDrawList_AddText_Vec2` | `text_end` | `NULL` | `C.ImDrawList.add_text` | draw_list.v:296 | `cend(text)`: the end of a V string (V strings carry their length) | rule |
+| `ImFontAtlas_AddCustomRect` | `out_r` | `NULL` | `C.ImFontAtlas.add_custom_rect` | font_atlas.v:659 | `&r`: an output the wrapper returns | rule |
+| `ImFontAtlas_AddFontDefault` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_default` | font_atlas.v:291 | `c.ptr`: `c := cfg.default_font_template()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontDefaultBitmap` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_default_bitmap` | font_atlas.v:319 | `c.ptr`: `c := cfg.default_font_template()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontDefaultVector` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_default_vector` | font_atlas.v:305 | `c.ptr`: `c := cfg.default_font_template()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontFromFileTTF` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_from_file_ttf` | font_atlas.v:265 | `c.ptr`: `c := cfg.new_c()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontFromFileTTF` | `glyph_ranges` | `NULL` | `C.ImFontAtlas.add_font_from_file_ttf` | font_atlas.v:265 | `unsafe { nil }` (the C++ default) | allow-list: the FontConfig option glyph_ranges goes in font_cfg; this parameter only overrides font_cfg.GlyphRanges |
+| `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` | font_atlas.v:537 | `c.ptr`: `c := cfg.new_c()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF` | `glyph_ranges` | `NULL` | `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` | font_atlas.v:537 | `unsafe { nil }` (the C++ default) | allow-list: the FontConfig option glyph_ranges goes in font_cfg; this parameter only overrides font_cfg.GlyphRanges |
+| `ImFontAtlas_AddFontFromMemoryCompressedTTF` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_from_memory_compressed_ttf` | font_atlas.v:485 | `c.ptr`: `c := cfg.new_c()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontFromMemoryCompressedTTF` | `glyph_ranges` | `NULL` | `C.ImFontAtlas.add_font_from_memory_compressed_ttf` | font_atlas.v:485 | `unsafe { nil }` (the C++ default) | allow-list: the FontConfig option glyph_ranges goes in font_cfg; this parameter only overrides font_cfg.GlyphRanges |
+| `ImFontAtlas_AddFontFromMemoryTTF` | `font_cfg` | `NULL` | `C.ImFontAtlas.add_font_from_memory_ttf` | font_atlas.v:334 | `c.ptr`: `c := cfg.new_c()` | allow-list: the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts) |
+| `ImFontAtlas_AddFontFromMemoryTTF` | `glyph_ranges` | `NULL` | `C.ImFontAtlas.add_font_from_memory_ttf` | font_atlas.v:334 | `unsafe { nil }` (the C++ default) | allow-list: the FontConfig option glyph_ranges goes in font_cfg; this parameter only overrides font_cfg.GlyphRanges |
+| `ImFontGlyphRangesBuilder_AddText` | `text_end` | `NULL` | `FontGlyphRangesBuilder.add_text` | font_glyphs.v:147 | `cend(text)`: the end of a V string (V strings carry their length) | rule |
+| `ImFont_CalcTextSizeA` | `out_remaining` | `NULL` | `C.ImFont.calc_text_size_a` | font.v:126 | `voidptr(&remaining)`: an output the wrapper returns | rule |
+| `ImFont_CalcTextSizeA` | `text_end` | `NULL` | `C.ImFont.calc_text_size_a` | font.v:126 | `cend(text)`: the end of a V string (V strings carry their length) | rule |
+| `ImGuiInputTextCallbackData_InsertChars` | `text_end` | `NULL` | `C.ImGuiInputTextCallbackData.insert_chars` | input_text_callback.v:94 | `cend(text)`: the end of a V string (V strings carry their length) | rule |
+| `ImGuiTextBuffer_append` | `str_end` | `NULL` | `GuiTextBuffer.append` | text_filter.v:219 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `ImGuiTextFilter_ImGuiTextFilter` | `default_filter` | `""` | `C.ImGuiTextRange.split` | text_filter.v:128 | `c''` | allow-list: a temporary filter only owns the ImVector that split() fills; its text is never used |
+| `ImGuiTextFilter_PassFilter` | `text_end` | `NULL` | `TextFilter.pass_filter` | text_filter.v:63 | `cend(text)`: the end of a V string (V strings carry their length) | rule |
+| `igBegin` | `p_open` | `NULL` | `begin` | widgets.v:19 | `unsafe { nil }` (the C++ default) | allow-list: no close button: begin_closable takes `open` |
+| `igBegin` | `p_open` | `NULL` | `begin_closable` | widgets.v:24 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of begin |
+| `igBeginPopupModal` | `p_open` | `NULL` | `begin_popup_modal` | containers.v:183 | `unsafe { nil }` (the C++ default) | allow-list: no close button: begin_popup_modal_closable takes `open` |
+| `igBeginPopupModal` | `p_open` | `NULL` | `begin_popup_modal_closable` | containers.v:189 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of begin_popup_modal |
+| `igBeginTabItem` | `p_open` | `NULL` | `begin_tab_item` | containers.v:141 | `unsafe { nil }` (the C++ default) | allow-list: no close button: begin_tab_item_closable takes `open` |
+| `igBeginTabItem` | `p_open` | `NULL` | `begin_tab_item_closable` | containers.v:146 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of begin_tab_item |
+| `igCalcTextSize` | `text_end` | `NULL` | `calc_text_size` | text.v:101 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igDockSpace` | `window_class` | `NULL` | `dock_space` | docking.v:82 | `c_window_class(cfg.window_class)` | allow-list: the option window_class (none: NULL) converted by c_window_class |
+| `igDockSpaceOverViewport` | `window_class` | `NULL` | `dock_space_over_viewport` | docking.v:100 | `c_window_class(cfg.window_class)` | allow-list: the option window_class (none: NULL) converted by c_window_class |
+| `igInputText` | `callback` | `NULL` | `input_text` | input_text.v:88 | `cb` | allow-list: the resize callback, chained to the option callback when there is one |
+| `igInputText` | `flags` | `0` | `input_text` | input_text.v:88 | `cfg.flags \| .callback_resize` | allow-list: the option flags plus callback_resize, which lets the TextBuffer grow |
+| `igInputText` | `user_data` | `NULL` | `input_text` | input_text.v:88 | `ud` | allow-list: the TextBuffer, or the chain that holds it with the option user_data |
+| `igInputTextMultiline` | `callback` | `NULL` | `input_text_multiline` | input_text.v:107 | `cb` | allow-list: the resize callback, chained to the option callback when there is one |
+| `igInputTextMultiline` | `flags` | `0` | `input_text_multiline` | input_text.v:107 | `cfg.flags \| .callback_resize` | allow-list: the option flags plus callback_resize, which lets the TextBuffer grow |
+| `igInputTextMultiline` | `user_data` | `NULL` | `input_text_multiline` | input_text.v:107 | `ud` | allow-list: the TextBuffer, or the chain that holds it with the option user_data |
+| `igInputTextWithHint` | `callback` | `NULL` | `input_text` | input_text.v:85 | `cb` | allow-list: the resize callback, chained to the option callback when there is one |
+| `igInputTextWithHint` | `flags` | `0` | `input_text` | input_text.v:85 | `cfg.flags \| .callback_resize` | allow-list: the option flags plus callback_resize, which lets the TextBuffer grow |
+| `igInputTextWithHint` | `user_data` | `NULL` | `input_text` | input_text.v:85 | `ud` | allow-list: the TextBuffer, or the chain that holds it with the option user_data |
+| `igLoadIniSettingsFromMemory` | `ini_size` | `0` | `load_ini_settings_from_memory` | settings.v:18 | `uint(ini_data.len)`: parameter `ini_data` of the pub fn | allow-list: V strings carry their length: the size of ini_data (0 would make Dear ImGui call strlen) |
+| `igPlotHistogram_FloatPtr` | `values_offset` | `0` | `plot_histogram` | widgets_value.v:159 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
+| `igPlotHistogram_FnFloatPtr` | `values_offset` | `0` | `plot_histogram_getter` | widgets_value.v:168 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
+| `igPlotLines_FloatPtr` | `values_offset` | `0` | `plot_lines` | widgets_value.v:142 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
+| `igPlotLines_FnFloatPtr` | `values_offset` | `0` | `plot_lines_getter` | widgets_value.v:151 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
+| `igPopStyleColor` | `count` | `1` | `text_colored` | text.v:30 | `1` (the C++ default) | allow-list: pops the one colour text_colored pushed; pop_style_color has the option |
+| `igPopStyleColor` | `count` | `1` | `text_disabled` | text.v:37 | `1` (the C++ default) | allow-list: pops the one colour text_disabled pushed; pop_style_color has the option |
+| `igPushTextWrapPos` | `wrap_local_pos_x` | `0.0f` | `text_wrapped` | text.v:14 | `0` (the C++ default) | allow-list: text_wrapped wraps at the end of the window (0), as TextWrapped does; push_text_wrap_pos has the option |
+| `igPushTextWrapPos` | `wrap_local_pos_x` | `0.0f` | `text_wrapped_at` | text.v:21 | `wrap_x`: parameter `wrap_x` of the pub fn | allow-list: the wrap position is what text_wrapped_at is for; push_text_wrap_pos has the option |
+| `igSaveIniSettingsToMemory` | `out_ini_size` | `NULL` | `save_ini_settings_to_memory` | settings.v:32 | `&size`: an output the wrapper returns | rule |
+| `igSetNextWindowPos` | `cond` | `0` | `set_next_window_fullscreen` | widgets.v:88 | `.always` | allow-list: a fullscreen window is placed every frame; set_next_window_pos has the option |
+| `igSetNextWindowPos` | `pivot` | `ImVec2(0,0)` | `set_next_window_fullscreen` | widgets.v:88 | `C.ImVec2_c{}` (the C++ default) | allow-list: the work area's top-left corner is the window's; set_next_window_pos has the option |
+| `igSetNextWindowSize` | `cond` | `0` | `set_next_window_fullscreen` | widgets.v:89 | `.always` | allow-list: a fullscreen window is sized every frame; set_next_window_size has the option |
+| `igShowAboutWindow` | `p_open` | `NULL` | `show_about_window` | tool_window.v:11 | `unsafe { nil }` (the C++ default) | allow-list: no close button: the show_*_window_closable twin takes `open` |
+| `igShowAboutWindow` | `p_open` | `NULL` | `show_about_window_closable` | tool_window.v:17 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of a show_*_window |
+| `igShowDebugLogWindow` | `p_open` | `NULL` | `show_debug_log_window` | tool_window.v:23 | `unsafe { nil }` (the C++ default) | allow-list: no close button: the show_*_window_closable twin takes `open` |
+| `igShowDebugLogWindow` | `p_open` | `NULL` | `show_debug_log_window_closable` | tool_window.v:29 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of a show_*_window |
+| `igShowDemoWindow` | `p_open` | `NULL` | `show_demo_window` | context.v:151 | `unsafe { nil }` (the C++ default) | allow-list: no close button: the show_*_window_closable twin takes `open` |
+| `igShowDemoWindow` | `p_open` | `NULL` | `show_demo_window_closable` | context.v:157 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of a show_*_window |
+| `igShowIDStackToolWindow` | `p_open` | `NULL` | `show_id_stack_tool_window` | tool_window.v:35 | `unsafe { nil }` (the C++ default) | allow-list: no close button: the show_*_window_closable twin takes `open` |
+| `igShowIDStackToolWindow` | `p_open` | `NULL` | `show_id_stack_tool_window_closable` | tool_window.v:41 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of a show_*_window |
+| `igShowMetricsWindow` | `p_open` | `NULL` | `show_metrics_window` | context.v:162 | `unsafe { nil }` (the C++ default) | allow-list: no close button: the show_*_window_closable twin takes `open` |
+| `igShowMetricsWindow` | `p_open` | `NULL` | `show_metrics_window_closable` | context.v:168 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of a show_*_window |
+| `igTextUnformatted` | `text_end` | `NULL` | `set_item_tooltip` | widgets.v:588 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igTextUnformatted` | `text_end` | `NULL` | `set_tooltip` | tooltips.v:12 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igTextUnformatted` | `text_end` | `NULL` | `text` | text.v:9 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igTextUnformatted` | `text_end` | `NULL` | `text_colored` | text.v:29 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igTextUnformatted` | `text_end` | `NULL` | `text_disabled` | text.v:36 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igTextUnformatted` | `text_end` | `NULL` | `text_wrapped` | text.v:15 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+| `igTextUnformatted` | `text_end` | `NULL` | `text_wrapped_at` | text.v:22 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
+
 ## Sections
 
 | section | total | wrapped | raw-only | missing | covered |
@@ -1052,13 +1143,13 @@ more missing functions or untested wrappers than its maximum.
 | `color_edit3` | color.v:19 | `igColorEdit3` | yes |
 | `color_picker3` | color.v:32 | `igColorPicker3` | yes |
 | `color_picker4` | color.v:48 | `igColorPicker4` | yes |
-| `color_button` | color.v:65 | `igColorButton` | yes |
-| `set_color_edit_options` | color.v:74 | `igSetColorEditOptions` | yes |
-| `color_convert_u32_to_float4` | color.v:82 | `igColorConvertU32ToFloat4` | yes |
-| `color_convert_rgb_to_hsv` | color.v:88 | `igColorConvertRGBtoHSV` | yes |
-| `color_convert_hsv_to_rgb` | color.v:96 | `igColorConvertHSVtoRGB` | yes |
-| `hsv` | color.v:112 | `ImColor_HSV` | yes |
-| `Vec4.set_hsv` | color.v:117 | `ImColor_SetHSV` | yes |
+| `color_button` | color.v:64 | `igColorButton` | yes |
+| `set_color_edit_options` | color.v:73 | `igSetColorEditOptions` | yes |
+| `color_convert_u32_to_float4` | color.v:81 | `igColorConvertU32ToFloat4` | yes |
+| `color_convert_rgb_to_hsv` | color.v:87 | `igColorConvertRGBtoHSV` | yes |
+| `color_convert_hsv_to_rgb` | color.v:95 | `igColorConvertHSVtoRGB` | yes |
+| `hsv` | color.v:111 | `ImColor_HSV` | yes |
+| `Vec4.set_hsv` | color.v:116 | `ImColor_SetHSV` | yes |
 | `columns` | columns.v:16 | `igColumns` | yes |
 | `next_column` | columns.v:21 | `igNextColumn` | yes |
 | `column_index` | columns.v:26 | `igGetColumnIndex` | yes |
@@ -1191,46 +1282,46 @@ more missing functions or untested wrappers than its maximum.
 | `C.ImDrawList.add_ellipse_filled` | draw_list.v:288 | `ImDrawList_AddEllipseFilled` | yes |
 | `C.ImDrawList.add_text` | draw_list.v:295 | `ImDrawList_AddText_Vec2` | yes |
 | `C.ImDrawList.add_text_font` | draw_list.v:310 | `ImDrawList_AddText_FontPtr` | yes |
-| `C.ImDrawList.add_bezier_cubic` | draw_list.v:330 | `ImDrawList_AddBezierCubic` | yes |
-| `C.ImDrawList.add_bezier_quadratic` | draw_list.v:343 | `ImDrawList_AddBezierQuadratic` | yes |
-| `C.ImDrawList.add_polyline` | draw_list.v:363 | `ImDrawList_AddPolyline` | yes |
-| `C.ImDrawList.add_convex_poly_filled` | draw_list.v:368 | `ImDrawList_AddConvexPolyFilled` | yes |
-| `C.ImDrawList.add_concave_poly_filled` | draw_list.v:375 | `ImDrawList_AddConcavePolyFilled` | yes |
-| `C.ImDrawList.add_image` | draw_list.v:391 | `ImDrawList_AddImage` | yes |
-| `C.ImDrawList.add_image_quad` | draw_list.v:408 | `ImDrawList_AddImageQuad` | yes |
-| `C.ImDrawList.add_image_rounded` | draw_list.v:422 | `ImDrawList_AddImageRounded` | yes |
-| `C.ImDrawList.path_clear` | draw_list.v:430 | `ImDrawList_PathClear` | yes |
-| `C.ImDrawList.path_line_to` | draw_list.v:435 | `ImDrawList_PathLineTo` | yes |
-| `C.ImDrawList.path_line_to_merge_duplicate` | draw_list.v:440 | `ImDrawList_PathLineToMergeDuplicate` | yes |
-| `C.ImDrawList.path_fill_convex` | draw_list.v:445 | `ImDrawList_PathFillConvex` | yes |
-| `C.ImDrawList.path_fill_concave` | draw_list.v:450 | `ImDrawList_PathFillConcave` | yes |
-| `C.ImDrawList.path_stroke` | draw_list.v:463 | `ImDrawList_PathStroke` | yes |
-| `C.ImDrawList.path_arc_to` | draw_list.v:476 | `ImDrawList_PathArcTo` | yes |
-| `C.ImDrawList.path_arc_to_fast` | draw_list.v:482 | `ImDrawList_PathArcToFast` | yes |
-| `C.ImDrawList.path_elliptical_arc_to` | draw_list.v:495 | `ImDrawList_PathEllipticalArcTo` | yes |
-| `C.ImDrawList.path_bezier_cubic_curve_to` | draw_list.v:508 | `ImDrawList_PathBezierCubicCurveTo` | yes |
-| `C.ImDrawList.path_bezier_quadratic_curve_to` | draw_list.v:522 | `ImDrawList_PathBezierQuadraticCurveTo` | yes |
-| `C.ImDrawList.path_rect` | draw_list.v:535 | `ImDrawList_PathRect` | yes |
-| `C.ImDrawList.add_callback` | draw_list.v:566 | `ImDrawList_AddCallback` | yes |
-| `C.ImDrawList.add_draw_cmd` | draw_list.v:574 | `ImDrawList_AddDrawCmd` | yes |
-| `C.ImDrawList.clone_output` | draw_list.v:587 | `ImDrawList_CloneOutput`, `ImDrawList__SetDrawListSharedData` | yes |
-| `C.ImDrawList.calc_circle_auto_segment_count` | draw_list.v:595 | `ImDrawList__CalcCircleAutoSegmentCount` | yes |
-| `C.ImDrawList.channels_split` | draw_list.v:603 | `ImDrawList_ChannelsSplit` | yes |
-| `C.ImDrawList.channels_merge` | draw_list.v:608 | `ImDrawList_ChannelsMerge` | yes |
-| `C.ImDrawList.channels_set_current` | draw_list.v:613 | `ImDrawList_ChannelsSetCurrent` | yes |
-| `C.ImDrawList.prim_reserve` | draw_list.v:656 | `ImDrawList_PrimReserve` | yes |
-| `C.ImDrawList.prim_unreserve` | draw_list.v:669 | `ImDrawList_PrimUnreserve` | yes |
-| `C.ImDrawList.prim_rect` | draw_list.v:684 | `ImDrawList_PrimRect` | yes |
-| `C.ImDrawList.prim_rect_uv` | draw_list.v:690 | `ImDrawList_PrimRectUV` | yes |
-| `C.ImDrawList.prim_quad_uv` | draw_list.v:696 | `ImDrawList_PrimQuadUV` | yes |
-| `C.ImDrawList.prim_write_vtx` | draw_list.v:703 | `ImDrawList_PrimWriteVtx` | yes |
-| `C.ImDrawList.prim_write_idx` | draw_list.v:711 | `ImDrawList_PrimWriteIdx` | yes |
-| `C.ImDrawList.prim_vtx` | draw_list.v:720 | `ImDrawList_PrimVtx` | yes |
-| `DrawList.new` | draw_list.v:746 | `ImDrawList_ImDrawList`, `ImDrawList__ResetForNewFrame` | yes |
-| `DrawList.reset_for_new_frame` | draw_list.v:764 | `ImDrawList__ResetForNewFrame` | yes |
-| `DrawList.clear_free_memory` | draw_list.v:773 | `ImDrawList__ClearFreeMemory` | yes |
-| `DrawList.pop_unused_draw_cmd` | draw_list.v:779 | `ImDrawList__PopUnusedDrawCmd` | yes |
-| `DrawList.free` | draw_list.v:784 | `ImDrawList_destroy` | yes |
+| `C.ImDrawList.add_bezier_cubic` | draw_list.v:325 | `ImDrawList_AddBezierCubic` | yes |
+| `C.ImDrawList.add_bezier_quadratic` | draw_list.v:338 | `ImDrawList_AddBezierQuadratic` | yes |
+| `C.ImDrawList.add_polyline` | draw_list.v:358 | `ImDrawList_AddPolyline` | yes |
+| `C.ImDrawList.add_convex_poly_filled` | draw_list.v:363 | `ImDrawList_AddConvexPolyFilled` | yes |
+| `C.ImDrawList.add_concave_poly_filled` | draw_list.v:370 | `ImDrawList_AddConcavePolyFilled` | yes |
+| `C.ImDrawList.add_image` | draw_list.v:386 | `ImDrawList_AddImage` | yes |
+| `C.ImDrawList.add_image_quad` | draw_list.v:403 | `ImDrawList_AddImageQuad` | yes |
+| `C.ImDrawList.add_image_rounded` | draw_list.v:417 | `ImDrawList_AddImageRounded` | yes |
+| `C.ImDrawList.path_clear` | draw_list.v:425 | `ImDrawList_PathClear` | yes |
+| `C.ImDrawList.path_line_to` | draw_list.v:430 | `ImDrawList_PathLineTo` | yes |
+| `C.ImDrawList.path_line_to_merge_duplicate` | draw_list.v:435 | `ImDrawList_PathLineToMergeDuplicate` | yes |
+| `C.ImDrawList.path_fill_convex` | draw_list.v:440 | `ImDrawList_PathFillConvex` | yes |
+| `C.ImDrawList.path_fill_concave` | draw_list.v:445 | `ImDrawList_PathFillConcave` | yes |
+| `C.ImDrawList.path_stroke` | draw_list.v:458 | `ImDrawList_PathStroke` | yes |
+| `C.ImDrawList.path_arc_to` | draw_list.v:471 | `ImDrawList_PathArcTo` | yes |
+| `C.ImDrawList.path_arc_to_fast` | draw_list.v:477 | `ImDrawList_PathArcToFast` | yes |
+| `C.ImDrawList.path_elliptical_arc_to` | draw_list.v:490 | `ImDrawList_PathEllipticalArcTo` | yes |
+| `C.ImDrawList.path_bezier_cubic_curve_to` | draw_list.v:503 | `ImDrawList_PathBezierCubicCurveTo` | yes |
+| `C.ImDrawList.path_bezier_quadratic_curve_to` | draw_list.v:517 | `ImDrawList_PathBezierQuadraticCurveTo` | yes |
+| `C.ImDrawList.path_rect` | draw_list.v:530 | `ImDrawList_PathRect` | yes |
+| `C.ImDrawList.add_callback` | draw_list.v:561 | `ImDrawList_AddCallback` | yes |
+| `C.ImDrawList.add_draw_cmd` | draw_list.v:569 | `ImDrawList_AddDrawCmd` | yes |
+| `C.ImDrawList.clone_output` | draw_list.v:582 | `ImDrawList_CloneOutput`, `ImDrawList__SetDrawListSharedData` | yes |
+| `C.ImDrawList.calc_circle_auto_segment_count` | draw_list.v:590 | `ImDrawList__CalcCircleAutoSegmentCount` | yes |
+| `C.ImDrawList.channels_split` | draw_list.v:598 | `ImDrawList_ChannelsSplit` | yes |
+| `C.ImDrawList.channels_merge` | draw_list.v:603 | `ImDrawList_ChannelsMerge` | yes |
+| `C.ImDrawList.channels_set_current` | draw_list.v:608 | `ImDrawList_ChannelsSetCurrent` | yes |
+| `C.ImDrawList.prim_reserve` | draw_list.v:651 | `ImDrawList_PrimReserve` | yes |
+| `C.ImDrawList.prim_unreserve` | draw_list.v:664 | `ImDrawList_PrimUnreserve` | yes |
+| `C.ImDrawList.prim_rect` | draw_list.v:679 | `ImDrawList_PrimRect` | yes |
+| `C.ImDrawList.prim_rect_uv` | draw_list.v:685 | `ImDrawList_PrimRectUV` | yes |
+| `C.ImDrawList.prim_quad_uv` | draw_list.v:691 | `ImDrawList_PrimQuadUV` | yes |
+| `C.ImDrawList.prim_write_vtx` | draw_list.v:698 | `ImDrawList_PrimWriteVtx` | yes |
+| `C.ImDrawList.prim_write_idx` | draw_list.v:706 | `ImDrawList_PrimWriteIdx` | yes |
+| `C.ImDrawList.prim_vtx` | draw_list.v:715 | `ImDrawList_PrimVtx` | yes |
+| `DrawList.new` | draw_list.v:741 | `ImDrawList_ImDrawList`, `ImDrawList__ResetForNewFrame` | yes |
+| `DrawList.reset_for_new_frame` | draw_list.v:759 | `ImDrawList__ResetForNewFrame` | yes |
+| `DrawList.clear_free_memory` | draw_list.v:768 | `ImDrawList__ClearFreeMemory` | yes |
+| `DrawList.pop_unused_draw_cmd` | draw_list.v:774 | `ImDrawList__PopUnusedDrawCmd` | yes |
+| `DrawList.free` | draw_list.v:779 | `ImDrawList_destroy` | yes |
 | `font` | font.v:13 | `igGetFont` | yes |
 | `font_baked` | font.v:19 | `igGetFontBaked` | yes |
 | `show_font_selector` | font.v:25 | `igShowFontSelector` | yes |
@@ -1241,15 +1332,15 @@ more missing functions or untested wrappers than its maximum.
 | `C.ImFont.calc_text_size_a` | font.v:121 | `ImFont_CalcTextSizeA` | yes |
 | `C.ImFont.calc_word_wrap_position` | font.v:139 | `ImFont_CalcWordWrapPosition` | yes |
 | `C.ImFont.render_char` | font.v:158 | `ImFont_RenderChar` | yes |
-| `C.ImFont.render_text` | font.v:183 | `ImFont_RenderText` | yes |
-| `C.ImFont.clear_output_data` | font.v:193 | `ImFont_ClearOutputData` | yes |
-| `C.ImFont.add_remap_char` | font.v:200 | `ImFont_AddRemapChar` | yes |
-| `C.ImFont.is_glyph_range_unused` | font.v:208 | `ImFont_IsGlyphRangeUnused` | yes |
-| `C.ImFontBaked.clear_output_data` | font.v:217 | `ImFontBaked_ClearOutputData` | yes |
-| `C.ImFontBaked.find_glyph` | font.v:223 | `ImFontBaked_FindGlyph` | yes |
-| `C.ImFontBaked.find_glyph_no_fallback` | font.v:229 | `ImFontBaked_FindGlyphNoFallback` | yes |
-| `C.ImFontBaked.char_advance` | font.v:240 | `ImFontBaked_GetCharAdvance` | yes |
-| `C.ImFontBaked.is_glyph_loaded` | font.v:246 | `ImFontBaked_IsGlyphLoaded` | yes |
+| `C.ImFont.render_text` | font.v:179 | `ImFont_RenderText` | yes |
+| `C.ImFont.clear_output_data` | font.v:189 | `ImFont_ClearOutputData` | yes |
+| `C.ImFont.add_remap_char` | font.v:196 | `ImFont_AddRemapChar` | yes |
+| `C.ImFont.is_glyph_range_unused` | font.v:204 | `ImFont_IsGlyphRangeUnused` | yes |
+| `C.ImFontBaked.clear_output_data` | font.v:213 | `ImFontBaked_ClearOutputData` | yes |
+| `C.ImFontBaked.find_glyph` | font.v:219 | `ImFontBaked_FindGlyph` | yes |
+| `C.ImFontBaked.find_glyph_no_fallback` | font.v:225 | `ImFontBaked_FindGlyphNoFallback` | yes |
+| `C.ImFontBaked.char_advance` | font.v:236 | `ImFontBaked_GetCharAdvance` | yes |
+| `C.ImFontBaked.is_glyph_loaded` | font.v:242 | `ImFontBaked_IsGlyphLoaded` | yes |
 | `FontAtlas.new` | font_atlas.v:33 | `ImFontAtlas_ImFontAtlas` | yes |
 | `FontAtlas.free` | font_atlas.v:57 | `ImFontAtlas_destroy` | yes |
 | `C.ImFontAtlas.add_font` | font_atlas.v:234 | `ImFontAtlas_AddFont`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
@@ -1313,13 +1404,13 @@ more missing functions or untested wrappers than its maximum.
 | `mouse_clicked_count` | input.v:71 | `igGetMouseClickedCount` | yes |
 | `is_mouse_hovering_rect` | input.v:84 | `igIsMouseHoveringRect` | yes |
 | `is_mouse_pos_valid` | input.v:97 | `igIsMousePosValid` | yes |
-| `is_any_mouse_down` | input.v:106 | `igIsAnyMouseDown` | yes |
-| `mouse_pos_on_opening_current_popup` | input.v:112 | `igGetMousePosOnOpeningCurrentPopup` | yes |
-| `is_mouse_dragging` | input.v:125 | `igIsMouseDragging` | yes |
-| `mouse_drag_delta` | input.v:140 | `igGetMouseDragDelta` | yes |
-| `reset_mouse_drag_delta` | input.v:153 | `igResetMouseDragDelta` | yes |
-| `mouse_cursor` | input.v:161 | `igGetMouseCursor` | yes |
-| `set_mouse_cursor` | input.v:166 | `igSetMouseCursor` | yes |
+| `is_any_mouse_down` | input.v:103 | `igIsAnyMouseDown` | yes |
+| `mouse_pos_on_opening_current_popup` | input.v:109 | `igGetMousePosOnOpeningCurrentPopup` | yes |
+| `is_mouse_dragging` | input.v:122 | `igIsMouseDragging` | yes |
+| `mouse_drag_delta` | input.v:137 | `igGetMouseDragDelta` | yes |
+| `reset_mouse_drag_delta` | input.v:150 | `igResetMouseDragDelta` | yes |
+| `mouse_cursor` | input.v:158 | `igGetMouseCursor` | yes |
+| `set_mouse_cursor` | input.v:163 | `igSetMouseCursor` | yes |
 | `input_text` | input_text.v:80 | `igInputText`, `igInputTextWithHint` | yes |
 | `input_text_multiline` | input_text.v:104 | `igInputTextMultiline` | yes |
 | `C.ImGuiInputTextCallbackData.delete_chars` | input_text_callback.v:79 | `ImGuiInputTextCallbackData_DeleteChars` | yes |
@@ -1618,8 +1709,8 @@ more missing functions or untested wrappers than its maximum.
 | `set_clipboard_text` | widgets.v:791 | `igSetClipboardText` | yes |
 | `clipboard_text` | widgets.v:796 | `igGetClipboardText` | yes |
 | `ListClipper.new` | widgets.v:822 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
-| `ListClipper.step` | widgets.v:839 | `ImGuiListClipper_Step` | yes |
-| `ListClipper.free` | widgets.v:854 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
+| `ListClipper.step` | widgets.v:835 | `ImGuiListClipper_Step` | yes |
+| `ListClipper.free` | widgets.v:850 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
 | `drag_float2` | widgets_drag.v:25 | `igDragFloat2` | yes |
 | `drag_float3` | widgets_drag.v:31 | `igDragFloat3` | yes |
 | `drag_float4` | widgets_drag.v:37 | `igDragFloat4` | yes |
@@ -1700,6 +1791,73 @@ when a test calls that (`plot.name(...)`).
 | **all** | 435 | 412 | 23 | 0 | 100.0% |
 
 Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 171, of which 171 (100.0%) are tested.
+
+### ImPlot defaults
+
+| defaulted arguments | option | rule | allow-listed | violations |
+|---:|---:|---:|---:|---:|
+| 815 | 759 | 13 | 43 | 0 |
+
+The arguments that are not options:
+
+| cimplot | parameter | C++ default | pub fn | call | passed | accepted by |
+|---|---|---|---|---|---|---|
+| `ImPlot_BeginSubplots` | `col_ratios` | `nullptr` | `begin_subplots` | plot/begin.v:42 | `unsafe { nil }` (the C++ default) | allow-list: equal columns: the in-out ratios are `mut` arrays of begin_subplots_ratios, not options |
+| `ImPlot_BeginSubplots` | `col_ratios` | `nullptr` | `begin_subplots_ratios` | plot/begin.v:53 | `ratios_ptr('col_ratios', mut col_ratios, cols)` | allow-list: ImPlot writes the ratios back when the user resizes, so they are `mut` parameters |
+| `ImPlot_BeginSubplots` | `row_ratios` | `nullptr` | `begin_subplots` | plot/begin.v:42 | `unsafe { nil }` (the C++ default) | allow-list: equal rows: the in-out ratios are `mut` arrays of begin_subplots_ratios, not options |
+| `ImPlot_BeginSubplots` | `row_ratios` | `nullptr` | `begin_subplots_ratios` | plot/begin.v:53 | `ratios_ptr('row_ratios', mut row_ratios, rows)` | allow-list: ImPlot writes the ratios back when the user resizes, so they are `mut` parameters |
+| `ImPlot_ColormapSlider` | `out` | `nullptr` | `colormap_slider` | plot/style.v:248 | `&out`: an output the wrapper returns | rule |
+| `ImPlot_DragLineX` | `out_clicked` | `nullptr` | `drag_line_x` | plot/tools.v:46 | `&clicked`: an output the wrapper returns | rule |
+| `ImPlot_DragLineX` | `out_held` | `nullptr` | `drag_line_x` | plot/tools.v:46 | `&held`: an output the wrapper returns | rule |
+| `ImPlot_DragLineX` | `out_hovered` | `nullptr` | `drag_line_x` | plot/tools.v:46 | `&hovered`: an output the wrapper returns | rule |
+| `ImPlot_DragLineY` | `out_clicked` | `nullptr` | `drag_line_y` | plot/tools.v:54 | `&clicked`: an output the wrapper returns | rule |
+| `ImPlot_DragLineY` | `out_held` | `nullptr` | `drag_line_y` | plot/tools.v:54 | `&held`: an output the wrapper returns | rule |
+| `ImPlot_DragLineY` | `out_hovered` | `nullptr` | `drag_line_y` | plot/tools.v:54 | `&hovered`: an output the wrapper returns | rule |
+| `ImPlot_DragPoint` | `out_clicked` | `nullptr` | `drag_point` | plot/tools.v:30 | `&clicked`: an output the wrapper returns | rule |
+| `ImPlot_DragPoint` | `out_held` | `nullptr` | `drag_point` | plot/tools.v:30 | `&held`: an output the wrapper returns | rule |
+| `ImPlot_DragPoint` | `out_hovered` | `nullptr` | `drag_point` | plot/tools.v:30 | `&hovered`: an output the wrapper returns | rule |
+| `ImPlot_DragRect` | `out_clicked` | `nullptr` | `drag_rect` | plot/tools.v:70 | `&clicked`: an output the wrapper returns | rule |
+| `ImPlot_DragRect` | `out_held` | `nullptr` | `drag_rect` | plot/tools.v:70 | `&held`: an output the wrapper returns | rule |
+| `ImPlot_DragRect` | `out_hovered` | `nullptr` | `drag_rect` | plot/tools.v:70 | `&hovered`: an output the wrapper returns | rule |
+| `ImPlot_PlotHistogram2D_FloatPtr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:823 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_S16Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:831 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_S32Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:835 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_S64Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:839 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_S64Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:843 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_S8Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:827 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_U16Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:833 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_U32Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:837 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_U64Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:841 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_U8Ptr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:829 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram2D_doublePtr` | `range` | `ImPlotRect()` | `plot_histogram_2d` | plot/items.v:825 | `range.c()`: `range` is changed after `range := cfg.range` | allow-list: the option range, with the x range computed when it is automatic (ImPlot 1351ab2 gets it wrong) |
+| `ImPlot_PlotHistogram_FloatPtr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:787 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_S16Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:795 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_S32Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:799 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_S64Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:803 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_S64Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:807 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_S8Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:791 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_U16Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:797 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_U32Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:801 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_U64Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:805 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_U8Ptr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:793 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotHistogram_doublePtr` | `spec` | `ImPlotSpec()` | `plot_histogram` | plot/items.v:789 | `spec`: `spec` is changed after `spec := cfg.item_spec(0, u32(cfg.flags))` | allow-list: the Spec options with offset 0 and stride -1: the wrapper gathers the values they select, as ImPlot would apply them to its own bin arrays |
+| `ImPlot_PlotPieChart_FloatPtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:714 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_S16PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:722 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_S32PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:726 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_S64PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:730 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_S64PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:734 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_S8PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:718 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_U16PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:724 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_U32PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:728 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_U64PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:732 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_U8PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:720 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_PlotPieChart_doublePtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:716 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
+| `ImPlot_SetupAxisTicks_double` | `labels` | `nullptr` | `setup_axis_ticks_range` | plot/setup.v:77 | `tick_labels(cfg.labels, n_ticks)` | allow-list: the option labels ([]: nullptr) converted to a C array by tick_labels, which checks its length |
+| `ImPlot_SetupAxisTicks_doublePtr` | `labels` | `nullptr` | `setup_axis_ticks` | plot/setup.v:71 | `tick_labels(cfg.labels, values.len)` | allow-list: the option labels ([]: nullptr) converted to a C array by tick_labels, which checks its length |
+| `ImPlot_ShowDemoWindow` | `p_open` | `nullptr` | `show_demo_window` | plot/style.v:395 | `unsafe { nil }` (the C++ default) | allow-list: no close button: show_demo_window_closable takes `open` |
+| `ImPlot_ShowDemoWindow` | `p_open` | `nullptr` | `show_demo_window_closable` | plot/style.v:401 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of show_demo_window |
+| `ImPlot_ShowMetricsWindow` | `p_popen` | `nullptr` | `show_metrics_window` | plot/style.v:384 | `unsafe { nil }` (the C++ default) | allow-list: no close button: show_metrics_window_closable takes `open` |
+| `ImPlot_ShowMetricsWindow` | `p_popen` | `nullptr` | `show_metrics_window_closable` | plot/style.v:390 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of show_metrics_window |
 
 ### ImPlot sections
 
