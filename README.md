@@ -26,7 +26,8 @@ Status: every public function and struct method of Dear ImGui 1.92.8 (`imgui.h`,
 `imgui_freetype.h`) and of [ImPlot](https://github.com/epezent/implot) (`implot.h`,
 module `imgui.plot`, see [ImPlot](#implot-imguiplot)) has an idiomatic wrapper, or a
 documented reason why it is left to the raw layer, and every wrapper is called by a
-test. Linux only, WSLg included. See [PLAN.md](PLAN.md) for the milestones,
+test. Linux, Windows (MinGW-w64) and macOS (arm64), with prebuilt libraries for each
+release (see [Platforms](#platforms)). See [PLAN.md](PLAN.md) for the milestones,
 [COVERAGE.md](COVERAGE.md) for what is wrapped and [CONTRIBUTING.md](CONTRIBUTING.md)
 for the binding conventions.
 
@@ -56,44 +57,165 @@ versions probably work too; older ones may lack what the generated binding relie
 `scripts/install_v.sh <commit> <dir>` builds any V commit into a directory of its own,
 which is how CI installs both.
 
+## Platforms
+
+| platform | compiler | GLFW, FreeType | OpenGL | prebuilt package | tested |
+|---|---|---|---|---|---|
+| Linux x86-64 | gcc/g++ | the system's (apt packages), linked dynamically | 3.0, GLSL 130 | `linux-x86_64` (built on Ubuntu 22.04) | CI (Ubuntu 24.04, Mesa llvmpipe under xvfb) and locally (Ubuntu 24.04, WSLg) |
+| Windows x86-64 | MinGW-w64 gcc with the UCRT runtime ([MSYS2](https://www.msys2.org) UCRT64) | bundled: built from pinned sources into static libraries | 3.0, GLSL 130 | `windows-x86_64-mingw-ucrt` | CI (`windows-2025`, Mesa llvmpipe for Windows) |
+| macOS arm64 (Apple silicon, macOS 11+) | Apple clang (Xcode command line tools) | bundled, as on Windows | 3.2 core, GLSL 150 | `macos-arm64` | CI only (`macos-14`): there is no maintainer Mac |
+
+- **Windows:** only MinGW-w64 gcc with UCRT is supported, the compiler V users on Windows
+  use with `-cc gcc` (MSVC, clang and the older msvcrt MinGW are not: the static
+  libraries are compiled for this C and C++ runtime). Programs link libgcc and the C++
+  runtime statically (`-static-libgcc`, static `libstdc++`), so they need no MinGW DLLs,
+  only Windows' own `opengl32.dll` and friends.
+- **macOS:** the host asks for an OpenGL 3.2 core, forward-compatible context (the only
+  kind macOS has) with GLSL `#version 150`; the window size is in points and a Retina
+  framebuffer has more pixels, which Dear ImGui's backends handle
+  (`DisplayFramebufferScale`; fonts are rasterised at the framebuffer's density).
+  OpenGL is deprecated on macOS but works; `GL_SILENCE_DEPRECATION` is set.
+- **Fonts:** `find_font` asks fontconfig (`fc-match`) where it is installed (Linux), and
+  otherwise looks in the system font directories: `C:\Windows\Fonts` (Segoe UI and
+  Consolas are the sans-serif and monospace defaults) and `/System/Library/Fonts`,
+  `/Library/Fonts` (Helvetica, Menlo). Without any font file the host uses Dear ImGui's
+  built-in font.
+- GLFW (3.5.1) and FreeType (2.14.3, its default configuration: no HarfBuzz, libpng,
+  Brotli or bzip2; zlib is FreeType's own copy) are pinned in `scripts/fetch_deps.sh`.
+
 ## Install
 
-Requirements: Linux (x86-64; WSLg works), V (see above), gcc/g++, git, make,
-pkg-config, and the development packages of GLFW 3, FreeType and OpenGL.
-`fc-match` (fontconfig) is used to find fonts when it is installed.
+The module is named `imgui`: clone it as `imgui` into a module path and run `make` there.
+`make` first tries the **prebuilt package** of the release named in `v.mod`
+(`vimgui-<version>-<platform>.tar.gz` from the
+[GitHub release](https://github.com/MartenH/v-imgui/releases)), and builds the native
+libraries **from source** when there is none for the platform, it cannot be downloaded,
+or it does not match the checkout (see [Prebuilt libraries](#prebuilt-libraries)).
+Building from source downloads the pinned cimgui, Dear ImGui, cimplot and ImPlot (and on
+Windows and macOS GLFW and FreeType) from GitHub and compiles them: a minute or two.
 
-On Ubuntu or Debian (tested on Ubuntu 24.04):
+`make` (GNU make) is all it needs on every platform; there is no separate build script.
+If you do not have V yet, build it from source as
+[V's README](https://github.com/vlang/v#installing-v-from-source) describes, with the C
+compiler named below.
+
+### Linux
+
+Requirements: V (see above), gcc/g++, git, make, curl, pkg-config, and the development
+packages of GLFW 3, FreeType and OpenGL (the prebuilt package needs them too: it links
+them from the system). `fc-match` (fontconfig) is used to find fonts when it is
+installed. On Ubuntu or Debian (tested on Ubuntu 24.04):
 
 ```sh
-sudo apt install build-essential git pkg-config libglfw3-dev libfreetype-dev libgl-dev \
+sudo apt install build-essential git curl pkg-config libglfw3-dev libfreetype-dev libgl-dev \
 	libx11-dev libxrandr-dev libwayland-dev fontconfig fonts-dejavu-core
-```
-
-`libx11-dev`, `libxrandr-dev` and `libwayland-dev` give the GLFW backend its native X11
-and Wayland features (it compiles without them); the DejaVu fonts are the default sans
-and monospace fonts. If you do not have V yet:
-
-```sh
-git clone https://github.com/vlang/v ~/v
-make -C ~/v
-sudo ~/v/v symlink      # or put ~/v on your PATH
-```
-
-The module is named `imgui`. Clone it as `imgui` into a module path, then build the
-native libraries there (this downloads the pinned cimgui, Dear ImGui, cimplot and
-ImPlot from GitHub and compiles them, about a minute):
-
-```sh
 git clone https://github.com/MartenH/v-imgui ~/.vmodules/imgui
 make -C ~/.vmodules/imgui -j"$(nproc)"
 ```
 
-You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vmodules/imgui`.
+`libx11-dev`, `libxrandr-dev` and `libwayland-dev` give the GLFW backend its native X11
+and Wayland features (it compiles without them); the DejaVu fonts are the default sans
+and monospace fonts. WSLg works.
+
+### Windows
+
+Install [MSYS2](https://www.msys2.org) and, in its **UCRT64** shell:
+
+```sh
+pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc
+git clone https://github.com/MartenH/v-imgui "$(cygpath -u "$USERPROFILE")/.vmodules/imgui"
+make -C "$(cygpath -u "$USERPROFILE")/.vmodules/imgui" -j"$(nproc)"
+```
+
+V's module path on Windows is `%USERPROFILE%\.vmodules` (MSYS2's `~` is another
+directory). Build V with the same gcc (in V's checkout: `make`, in the UCRT64 shell) and
+compile your programs with `v -cc gcc`. GLFW and FreeType are compiled into
+`build/libglfw3.a` and `build/libfreetype.a`; nothing else needs to be installed.
+
+### macOS (arm64)
+
+With the Xcode command line tools (`xcode-select --install`, they include git, make
+and clang):
+
+```sh
+git clone https://github.com/MartenH/v-imgui ~/.vmodules/imgui
+make -C ~/.vmodules/imgui -j"$(sysctl -n hw.ncpu)"
+```
+
+`v -cc gcc` is Apple clang there. GLFW and FreeType are bundled as on Windows. This
+platform is tested by CI only.
+
+### Elsewhere, and vpm
+
+You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vmodules/imgui`
+(on Windows a directory junction: `mklink /J`).
 
 v-imgui is not on [vpm](https://vpm.vlang.io) yet: publishing it needs the owner to log
 in there and register the repository, which has not been done. Once it is, `v install`
-will do the clone step; vpm does not run `make`, so build the native libraries with
+will do the clone step; vpm does not run `make`, so install the native libraries with
 `make -C ~/.vmodules/imgui` afterwards all the same.
+
+### Prebuilt libraries
+
+Each release (a tag `v<version>`, see [`release.yml`](.github/workflows/release.yml))
+publishes one package per platform, `vimgui-<version>-<platform>.tar.gz`, and
+`SHA256SUMS`, with a build provenance attestation (`gh attestation verify <file> -R
+MartenH/v-imgui`). A package holds the static libraries (`libvimgui.a`, `libvimplot.a`,
+and on Windows and macOS `libglfw3.a` and `libfreetype.a`), `include/` (every header the
+V compilation needs besides `c/`: `cimgui.h`, `cimgui_impl.h`, `cimplot.h`, and GLFW's on
+Windows and macOS), the licences, and `manifest.txt`: version, platform, compiler and its
+version, the pinned revisions, and the **source fingerprint**.
+
+The fingerprint is a SHA-256 over every file the libraries are built from: `native.mk`
+(the compiler flags and file lists), `scripts/fetch_*.sh` (the pinned revisions) and
+every file of `c/`. `make` (`scripts/prebuilt.sh install`) computes it for the checkout
+and uses a package only when it is the same, so a modified checkout, or a commit after
+the release whose native sources changed, builds from source instead. In order, `make`:
+
+1. does nothing more when the package already installed in `build/` still matches
+   (`build/prebuilt.txt`);
+2. keeps building from source when it did so before (`build/obj/` exists; `make clean`
+   removes it);
+3. downloads the package for this platform and version and `SHA256SUMS` with curl,
+   checks the SHA-256, unpacks it, checks the platform and the fingerprint, and puts the
+   libraries and `include/` into `build/`;
+4. on any failure (offline, no such release, a checksum or fingerprint mismatch) says
+   why and builds from source (`make native`).
+
+| variable | |
+|---|---|
+| `VIMGUI_PREBUILT=0` | never use a prebuilt package: always build from source |
+| `VIMGUI_PREBUILT=1` | require it: `make` fails instead of building from source |
+| `VIMGUI_PREBUILT_URL` | where the packages are instead of the GitHub release: a URL (`https://`, `file://`) or a local directory holding the package and `SHA256SUMS` (a mirror, or a package built with `scripts/prebuilt.sh package <dir>`) |
+
+`make native` always builds from source, `make prebuilt` only installs the package. The
+module's `#flag` and `#include` lines are the same for both: the libraries in `build/`
+and the headers in `build/include/`.
+
+### Caching in CI
+
+A program that depends on v-imgui at a release tag gets the prebuilt libraries, so its
+CI needs no cache for them. At any other commit `make` builds from source; to do that
+once per v-imgui commit, cache `build/` and skip `make` when the cache is there, for
+example in GitHub Actions (on Windows run the steps in the MSYS2 UCRT64 shell):
+
+```yaml
+      - uses: actions/checkout@v5
+        with:
+          repository: MartenH/v-imgui
+          ref: main            # a tag or commit
+          path: vmodules/imgui
+      - id: vimgui
+        run: echo "commit=$(git -C vmodules/imgui rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: vimgui-cache
+        uses: actions/cache@v5
+        with:
+          path: vmodules/imgui/build
+          key: vimgui-${{ runner.os }}-${{ runner.arch }}-${{ steps.vimgui.outputs.commit }}
+      - if: steps.vimgui-cache.outputs.cache-hit != 'true'
+        run: make -C vmodules/imgui -j4
+      - run: VMODULES="$PWD/vmodules" v -cc gcc test .
+```
 
 ## Quick start
 

@@ -51,7 +51,8 @@ endif
 
 CFLAGS   ?= -O2
 CXXFLAGS ?= -O2
-CXXFLAGS += -fno-threadsafe-statics -fno-exceptions -fno-rtti
+# C++17 with GNU extensions: g++'s default, which Apple clang's (C++98) is not.
+CXXFLAGS += -std=gnu++17 -fno-threadsafe-statics -fno-exceptions -fno-rtti
 
 ifeq ($(PLATFORM_OS),linux)
 # The system's GLFW 3 and FreeType (pkg-config), as the V module links them.
