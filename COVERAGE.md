@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 387 | 23 | 3 | 99.3% |
-| struct methods | 335 | 182 | 102 | 51 | 84.8% |
-| `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 570 | 125 | 56 | 92.5% |
+| `ImGui::` functions | 413 | 390 | 23 | 0 | 100.0% |
+| struct methods | 335 | 225 | 110 | 0 | 100.0% |
+| `ImGuiFreeType::` functions | 3 | 2 | 1 | 0 | 100.0% |
+| **all** | 751 | 617 | 134 | 0 | 100.0% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 582, of which 582 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 631, of which 631 (100.0%) are tested.
 
 ## Groups
 
@@ -36,11 +36,11 @@ than its maximum.
 
 | group | functions | wrapped | raw-only | missing | max missing | wrappers | untested | max untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| core | 233 | 173 | 60 | 0 | 0 | 179 | 0 | 0 |
+| core | 233 | 173 | 60 | 0 | 0 | 187 | 0 | 0 |
 | color_style | 30 | 24 | 6 | 0 | 0 | 27 | 0 | 0 |
 | dnd_docking | 41 | 26 | 15 | 0 | 0 | 26 | 0 | 0 |
 | drawing | 115 | 99 | 16 | 0 | 0 | 98 | 0 | 0 |
-| fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
+| fonts | 56 | 47 | 9 | 0 | 0 | 47 | 0 | 0 |
 | io_input | 74 | 66 | 8 | 0 | 0 | 66 | 0 | 0 |
 | trees_lists | 84 | 70 | 14 | 0 | 0 | 74 | 0 | 0 |
 | values | 43 | 43 | 0 | 0 | 0 | 43 | 0 | 0 |
@@ -50,19 +50,19 @@ than its maximum.
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 387 | 23 | 3 | 99.3% |
+| `ImGui::` functions | 413 | 390 | 23 | 0 | 100.0% |
 | `ImColor` | 8 | 2 | 6 | 0 | 100.0% |
 | `ImDrawCmd` | 3 | 1 | 2 | 0 | 100.0% |
 | `ImDrawData` | 6 | 4 | 2 | 0 | 100.0% |
 | `ImDrawList` | 73 | 66 | 7 | 0 | 100.0% |
 | `ImDrawListSplitter` | 7 | 7 | 0 | 0 | 100.0% |
-| `ImFont` | 13 | 0 | 0 | 13 | 0.0% |
-| `ImFontAtlas` | 21 | 3 | 0 | 18 | 14.3% |
-| `ImFontAtlasRect` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImFontBaked` | 7 | 0 | 0 | 7 | 0.0% |
+| `ImFont` | 13 | 11 | 2 | 0 | 100.0% |
+| `ImFontAtlas` | 21 | 21 | 0 | 0 | 100.0% |
+| `ImFontAtlasRect` | 2 | 0 | 2 | 0 | 100.0% |
+| `ImFontBaked` | 7 | 5 | 2 | 0 | 100.0% |
 | `ImFontConfig` | 2 | 2 | 0 | 0 | 100.0% |
-| `ImFontGlyph` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImFontGlyphRangesBuilder` | 9 | 0 | 0 | 9 | 0.0% |
+| `ImFontGlyph` | 2 | 0 | 2 | 0 | 100.0% |
+| `ImFontGlyphRangesBuilder` | 9 | 9 | 0 | 0 | 100.0% |
 | `ImGuiIO` | 18 | 16 | 2 | 0 | 100.0% |
 | `ImGuiInputTextCallbackData` | 8 | 6 | 2 | 0 | 100.0% |
 | `ImGuiListClipper` | 8 | 8 | 0 | 0 | 100.0% |
@@ -88,7 +88,7 @@ than its maximum.
 | `ImVec2` | 3 | 0 | 3 | 0 | 100.0% |
 | `ImVec4` | 3 | 0 | 3 | 0 | 100.0% |
 | `ImVector` | 40 | 0 | 40 | 0 | 100.0% |
-| `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
+| `ImGuiFreeType::` functions | 3 | 2 | 1 | 0 | 100.0% |
 
 ## Functions
 
@@ -114,7 +114,7 @@ than its maximum.
 | `igShowAboutWindow` | `ImGui::ShowAboutWindow` | imgui.h:418 | color_style | wrapped | `show_about_window`, `show_about_window_closable` |
 | `igShowStyleEditor` | `ImGui::ShowStyleEditor` | imgui.h:419 | color_style | wrapped | `show_style_editor` |
 | `igShowStyleSelector` | `ImGui::ShowStyleSelector` | imgui.h:420 | color_style | wrapped | `show_style_selector` |
-| `igShowFontSelector` | `ImGui::ShowFontSelector` | imgui.h:421 | fonts | **missing** |  |
+| `igShowFontSelector` | `ImGui::ShowFontSelector` | imgui.h:421 | fonts | wrapped | `show_font_selector` |
 | `igShowUserGuide` | `ImGui::ShowUserGuide` | imgui.h:422 | color_style | wrapped | `show_user_guide` |
 | `igGetVersion` | `ImGui::GetVersion` | imgui.h:423 | core | wrapped | `check_version`, `version` |
 | `igStyleColorsDark` | `ImGui::StyleColorsDark` | imgui.h:426 | core | wrapped | `set_theme` |
@@ -165,9 +165,9 @@ than its maximum.
 | `igSetScrollFromPosY_Float` | `ImGui::SetScrollFromPosY` | imgui.h:513 | windows_layout | wrapped | `set_scroll_from_pos_y` |
 | `igPushFont` | `ImGui::PushFont` | imgui.h:531 | core | wrapped | `push_font` |
 | `igPopFont` | `ImGui::PopFont` | imgui.h:532 | core | wrapped | `pop_font` |
-| `igGetFont` | `ImGui::GetFont` | imgui.h:533 | fonts | **missing** |  |
+| `igGetFont` | `ImGui::GetFont` | imgui.h:533 | fonts | wrapped | `font` |
 | `igGetFontSize` | `ImGui::GetFontSize` | imgui.h:534 | core | wrapped | `font_size` |
-| `igGetFontBaked` | `ImGui::GetFontBaked` | imgui.h:535 | fonts | **missing** |  |
+| `igGetFontBaked` | `ImGui::GetFontBaked` | imgui.h:535 | fonts | wrapped | `font_baked` |
 | `igPushStyleColor_U32` | `ImGui::PushStyleColor` | imgui.h:538 | color_style | wrapped | `push_style_color_u32` |
 | `igPushStyleColor_Vec4` | `ImGui::PushStyleColor` | imgui.h:539 | core | wrapped | `push_style_color`, `text_colored`, `text_disabled` |
 | `igPopStyleColor` | `ImGui::PopStyleColor` | imgui.h:540 | core | wrapped | `pop_style_color`, `text_colored`, `text_disabled` |
@@ -636,92 +636,92 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFont_ImFont` | `ImFont::ImFont` | imgui.h:4037 | fonts | **missing** |  |
-| `ImFont_destroy` | `ImFont::~ImFont` | imgui.h:4038 | fonts | **missing** |  |
-| `ImFont_IsGlyphInFont` | `ImFont::IsGlyphInFont` | imgui.h:4039 | fonts | **missing** |  |
-| `ImFont_IsLoaded` | `ImFont::IsLoaded` | imgui.h:4040 | fonts | **missing** |  |
-| `ImFont_GetDebugName` | `ImFont::GetDebugName` | imgui.h:4041 | fonts | **missing** |  |
-| `ImFont_GetFontBaked` | `ImFont::GetFontBaked` | imgui.h:4046 | fonts | **missing** |  |
-| `ImFont_CalcTextSizeA` | `ImFont::CalcTextSizeA` | imgui.h:4047 | fonts | **missing** |  |
-| `ImFont_CalcWordWrapPosition` | `ImFont::CalcWordWrapPosition` | imgui.h:4048 | fonts | **missing** |  |
-| `ImFont_RenderChar` | `ImFont::RenderChar` | imgui.h:4049 | fonts | **missing** |  |
-| `ImFont_RenderText` | `ImFont::RenderText` | imgui.h:4050 | fonts | **missing** |  |
-| `ImFont_ClearOutputData` | `ImFont::ClearOutputData` | imgui.h:4056 | fonts | **missing** |  |
-| `ImFont_AddRemapChar` | `ImFont::AddRemapChar` | imgui.h:4057 | fonts | **missing** |  |
-| `ImFont_IsGlyphRangeUnused` | `ImFont::IsGlyphRangeUnused` | imgui.h:4058 | fonts | **missing** |  |
+| `ImFont_ImFont` | `ImFont::ImFont` | imgui.h:4037 | fonts | raw-only: owned |  |
+| `ImFont_destroy` | `ImFont::~ImFont` | imgui.h:4038 | fonts | raw-only: owned |  |
+| `ImFont_IsGlyphInFont` | `ImFont::IsGlyphInFont` | imgui.h:4039 | fonts | wrapped | `C.ImFont.is_glyph_in_font` |
+| `ImFont_IsLoaded` | `ImFont::IsLoaded` | imgui.h:4040 | fonts | wrapped | `C.ImFont.is_loaded` |
+| `ImFont_GetDebugName` | `ImFont::GetDebugName` | imgui.h:4041 | fonts | wrapped | `C.ImFont.debug_name` |
+| `ImFont_GetFontBaked` | `ImFont::GetFontBaked` | imgui.h:4046 | fonts | wrapped | `C.ImFont.font_baked` |
+| `ImFont_CalcTextSizeA` | `ImFont::CalcTextSizeA` | imgui.h:4047 | fonts | wrapped | `C.ImFont.calc_text_size_a` |
+| `ImFont_CalcWordWrapPosition` | `ImFont::CalcWordWrapPosition` | imgui.h:4048 | fonts | wrapped | `C.ImFont.calc_word_wrap_position` |
+| `ImFont_RenderChar` | `ImFont::RenderChar` | imgui.h:4049 | fonts | wrapped | `C.ImFont.render_char` |
+| `ImFont_RenderText` | `ImFont::RenderText` | imgui.h:4050 | fonts | wrapped | `C.ImFont.render_text` |
+| `ImFont_ClearOutputData` | `ImFont::ClearOutputData` | imgui.h:4056 | fonts | wrapped | `C.ImFont.clear_output_data` |
+| `ImFont_AddRemapChar` | `ImFont::AddRemapChar` | imgui.h:4057 | fonts | wrapped | `C.ImFont.add_remap_char` |
+| `ImFont_IsGlyphRangeUnused` | `ImFont::IsGlyphRangeUnused` | imgui.h:4058 | fonts | wrapped | `C.ImFont.is_glyph_range_unused` |
 
 ### `ImFontAtlas`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontAtlas_ImFontAtlas` | `ImFontAtlas::ImFontAtlas` | imgui.h:3816 | fonts | **missing** |  |
-| `ImFontAtlas_destroy` | `ImFontAtlas::~ImFontAtlas` | imgui.h:3817 | fonts | **missing** |  |
-| `ImFontAtlas_AddFont` | `ImFontAtlas::AddFont` | imgui.h:3818 | fonts | **missing** |  |
+| `ImFontAtlas_ImFontAtlas` | `ImFontAtlas::ImFontAtlas` | imgui.h:3816 | fonts | wrapped | `FontAtlas.new` |
+| `ImFontAtlas_destroy` | `ImFontAtlas::~ImFontAtlas` | imgui.h:3817 | fonts | wrapped | `FontAtlas.free` |
+| `ImFontAtlas_AddFont` | `ImFontAtlas::AddFont` | imgui.h:3818 | fonts | wrapped | `C.ImFontAtlas.add_font` |
 | `ImFontAtlas_AddFontDefault` | `ImFontAtlas::AddFontDefault` | imgui.h:3819 | core | wrapped | `add_default_font` |
-| `ImFontAtlas_AddFontDefaultVector` | `ImFontAtlas::AddFontDefaultVector` | imgui.h:3820 | fonts | **missing** |  |
-| `ImFontAtlas_AddFontDefaultBitmap` | `ImFontAtlas::AddFontDefaultBitmap` | imgui.h:3821 | fonts | **missing** |  |
+| `ImFontAtlas_AddFontDefaultVector` | `ImFontAtlas::AddFontDefaultVector` | imgui.h:3820 | fonts | wrapped | `C.ImFontAtlas.add_font_default_vector` |
+| `ImFontAtlas_AddFontDefaultBitmap` | `ImFontAtlas::AddFontDefaultBitmap` | imgui.h:3821 | fonts | wrapped | `C.ImFontAtlas.add_font_default_bitmap` |
 | `ImFontAtlas_AddFontFromFileTTF` | `ImFontAtlas::AddFontFromFileTTF` | imgui.h:3822 | core | wrapped | `add_font_file` |
-| `ImFontAtlas_AddFontFromMemoryTTF` | `ImFontAtlas::AddFontFromMemoryTTF` | imgui.h:3823 | fonts | **missing** |  |
-| `ImFontAtlas_AddFontFromMemoryCompressedTTF` | `ImFontAtlas::AddFontFromMemoryCompressedTTF` | imgui.h:3824 | fonts | **missing** |  |
-| `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF` | `ImFontAtlas::AddFontFromMemoryCompressedBase85TTF` | imgui.h:3825 | fonts | **missing** |  |
-| `ImFontAtlas_RemoveFont` | `ImFontAtlas::RemoveFont` | imgui.h:3826 | fonts | **missing** |  |
-| `ImFontAtlas_Clear` | `ImFontAtlas::Clear` | imgui.h:3828 | fonts | **missing** |  |
-| `ImFontAtlas_ClearFonts` | `ImFontAtlas::ClearFonts` | imgui.h:3829 | fonts | **missing** |  |
-| `ImFontAtlas_CompactCache` | `ImFontAtlas::CompactCache` | imgui.h:3830 | fonts | **missing** |  |
+| `ImFontAtlas_AddFontFromMemoryTTF` | `ImFontAtlas::AddFontFromMemoryTTF` | imgui.h:3823 | fonts | wrapped | `C.ImFontAtlas.add_font_from_memory_ttf` |
+| `ImFontAtlas_AddFontFromMemoryCompressedTTF` | `ImFontAtlas::AddFontFromMemoryCompressedTTF` | imgui.h:3824 | fonts | wrapped | `C.ImFontAtlas.add_font_from_memory_compressed_ttf` |
+| `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF` | `ImFontAtlas::AddFontFromMemoryCompressedBase85TTF` | imgui.h:3825 | fonts | wrapped | `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` |
+| `ImFontAtlas_RemoveFont` | `ImFontAtlas::RemoveFont` | imgui.h:3826 | fonts | wrapped | `C.ImFontAtlas.remove_font` |
+| `ImFontAtlas_Clear` | `ImFontAtlas::Clear` | imgui.h:3828 | fonts | wrapped | `C.ImFontAtlas.clear` |
+| `ImFontAtlas_ClearFonts` | `ImFontAtlas::ClearFonts` | imgui.h:3829 | fonts | wrapped | `C.ImFontAtlas.clear_fonts` |
+| `ImFontAtlas_CompactCache` | `ImFontAtlas::CompactCache` | imgui.h:3830 | fonts | wrapped | `C.ImFontAtlas.compact_cache` |
 | `ImFontAtlas_SetFontLoader` | `ImFontAtlas::SetFontLoader` | imgui.h:3831 | core | wrapped | `use_freetype` |
-| `ImFontAtlas_ClearInputData` | `ImFontAtlas::ClearInputData` | imgui.h:3834 | fonts | **missing** |  |
-| `ImFontAtlas_ClearTexData` | `ImFontAtlas::ClearTexData` | imgui.h:3835 | fonts | **missing** |  |
-| `ImFontAtlas_GetGlyphRangesDefault` | `ImFontAtlas::GetGlyphRangesDefault` | imgui.h:3859 | fonts | **missing** |  |
-| `ImFontAtlas_AddCustomRect` | `ImFontAtlas::AddCustomRect` | imgui.h:3896 | fonts | **missing** |  |
-| `ImFontAtlas_RemoveCustomRect` | `ImFontAtlas::RemoveCustomRect` | imgui.h:3897 | fonts | **missing** |  |
-| `ImFontAtlas_GetCustomRect` | `ImFontAtlas::GetCustomRect` | imgui.h:3898 | fonts | **missing** |  |
+| `ImFontAtlas_ClearInputData` | `ImFontAtlas::ClearInputData` | imgui.h:3834 | fonts | wrapped | `C.ImFontAtlas.clear_input_data` |
+| `ImFontAtlas_ClearTexData` | `ImFontAtlas::ClearTexData` | imgui.h:3835 | fonts | wrapped | `C.ImFontAtlas.clear_tex_data` |
+| `ImFontAtlas_GetGlyphRangesDefault` | `ImFontAtlas::GetGlyphRangesDefault` | imgui.h:3859 | fonts | wrapped | `C.ImFontAtlas.glyph_ranges_default` |
+| `ImFontAtlas_AddCustomRect` | `ImFontAtlas::AddCustomRect` | imgui.h:3896 | fonts | wrapped | `C.ImFontAtlas.add_custom_rect` |
+| `ImFontAtlas_RemoveCustomRect` | `ImFontAtlas::RemoveCustomRect` | imgui.h:3897 | fonts | wrapped | `C.ImFontAtlas.remove_custom_rect` |
+| `ImFontAtlas_GetCustomRect` | `ImFontAtlas::GetCustomRect` | imgui.h:3898 | fonts | wrapped | `C.ImFontAtlas.custom_rect` |
 
 ### `ImFontAtlasRect`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontAtlasRect_ImFontAtlasRect` | `ImFontAtlasRect::ImFontAtlasRect` | imgui.h:3783 | fonts | **missing** |  |
-| `ImFontAtlasRect_destroy` | `ImFontAtlasRect::~ImFontAtlasRect` | imgui.h:3783 | fonts | **missing** |  |
+| `ImFontAtlasRect_ImFontAtlasRect` | `ImFontAtlasRect::ImFontAtlasRect` | imgui.h:3783 | fonts | raw-only: literal |  |
+| `ImFontAtlasRect_destroy` | `ImFontAtlasRect::~ImFontAtlasRect` | imgui.h:3783 | fonts | raw-only: literal |  |
 
 ### `ImFontBaked`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontBaked_ImFontBaked` | `ImFontBaked::ImFontBaked` | imgui.h:3990 | fonts | **missing** |  |
-| `ImFontBaked_destroy` | `ImFontBaked::~ImFontBaked` | imgui.h:3990 | fonts | **missing** |  |
-| `ImFontBaked_ClearOutputData` | `ImFontBaked::ClearOutputData` | imgui.h:3991 | fonts | **missing** |  |
-| `ImFontBaked_FindGlyph` | `ImFontBaked::FindGlyph` | imgui.h:3992 | fonts | **missing** |  |
-| `ImFontBaked_FindGlyphNoFallback` | `ImFontBaked::FindGlyphNoFallback` | imgui.h:3993 | fonts | **missing** |  |
-| `ImFontBaked_GetCharAdvance` | `ImFontBaked::GetCharAdvance` | imgui.h:3994 | fonts | **missing** |  |
-| `ImFontBaked_IsGlyphLoaded` | `ImFontBaked::IsGlyphLoaded` | imgui.h:3995 | fonts | **missing** |  |
+| `ImFontBaked_ImFontBaked` | `ImFontBaked::ImFontBaked` | imgui.h:3990 | fonts | raw-only: owned |  |
+| `ImFontBaked_destroy` | `ImFontBaked::~ImFontBaked` | imgui.h:3990 | fonts | raw-only: owned |  |
+| `ImFontBaked_ClearOutputData` | `ImFontBaked::ClearOutputData` | imgui.h:3991 | fonts | wrapped | `C.ImFontBaked.clear_output_data` |
+| `ImFontBaked_FindGlyph` | `ImFontBaked::FindGlyph` | imgui.h:3992 | fonts | wrapped | `C.ImFontBaked.find_glyph` |
+| `ImFontBaked_FindGlyphNoFallback` | `ImFontBaked::FindGlyphNoFallback` | imgui.h:3993 | fonts | wrapped | `C.ImFontBaked.find_glyph_no_fallback` |
+| `ImFontBaked_GetCharAdvance` | `ImFontBaked::GetCharAdvance` | imgui.h:3994 | fonts | wrapped | `C.ImFontBaked.char_advance` |
+| `ImFontBaked_IsGlyphLoaded` | `ImFontBaked::IsGlyphLoaded` | imgui.h:3995 | fonts | wrapped | `C.ImFontBaked.is_glyph_loaded` |
 
 ### `ImFontConfig`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontConfig_ImFontConfig` | `ImFontConfig::ImFontConfig` | imgui.h:3734 | core | wrapped | `add_default_font`, `add_font_file` |
-| `ImFontConfig_destroy` | `ImFontConfig::~ImFontConfig` | imgui.h:3734 | core | wrapped | `add_default_font`, `add_font_file` |
+| `ImFontConfig_ImFontConfig` | `ImFontConfig::ImFontConfig` | imgui.h:3734 | core | wrapped | `C.ImFontAtlas.add_font`, `C.ImFontAtlas.add_font_default_bitmap`, `C.ImFontAtlas.add_font_default_vector`, `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_ttf`, `C.ImFontAtlas.add_font_from_memory_ttf`, `add_default_font`, `add_font_file` |
+| `ImFontConfig_destroy` | `ImFontConfig::~ImFontConfig` | imgui.h:3734 | core | wrapped | `App.load_texture`, `App.load_texture_from_memory`, `C.ImFontAtlas.add_font`, `C.ImFontAtlas.add_font_default_bitmap`, `C.ImFontAtlas.add_font_default_vector`, `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf`, `C.ImFontAtlas.add_font_from_memory_compressed_ttf`, `C.ImFontAtlas.add_font_from_memory_ttf`, `add_default_font`, `add_font_file` |
 
 ### `ImFontGlyph`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontGlyph_ImFontGlyph` | `ImFontGlyph::ImFontGlyph` | imgui.h:3750 | fonts | **missing** |  |
-| `ImFontGlyph_destroy` | `ImFontGlyph::~ImFontGlyph` | imgui.h:3750 | fonts | **missing** |  |
+| `ImFontGlyph_ImFontGlyph` | `ImFontGlyph::ImFontGlyph` | imgui.h:3750 | fonts | raw-only: literal |  |
+| `ImFontGlyph_destroy` | `ImFontGlyph::~ImFontGlyph` | imgui.h:3750 | fonts | raw-only: literal |  |
 
 ### `ImFontGlyphRangesBuilder`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImFontGlyphRangesBuilder_ImFontGlyphRangesBuilder` | `ImFontGlyphRangesBuilder::ImFontGlyphRangesBuilder` | imgui.h:3759 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_destroy` | `ImFontGlyphRangesBuilder::~ImFontGlyphRangesBuilder` | imgui.h:3759 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_Clear` | `ImFontGlyphRangesBuilder::Clear` | imgui.h:3760 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_GetBit` | `ImFontGlyphRangesBuilder::GetBit` | imgui.h:3761 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_SetBit` | `ImFontGlyphRangesBuilder::SetBit` | imgui.h:3762 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_AddChar` | `ImFontGlyphRangesBuilder::AddChar` | imgui.h:3763 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_AddText` | `ImFontGlyphRangesBuilder::AddText` | imgui.h:3764 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_AddRanges` | `ImFontGlyphRangesBuilder::AddRanges` | imgui.h:3765 | fonts | **missing** |  |
-| `ImFontGlyphRangesBuilder_BuildRanges` | `ImFontGlyphRangesBuilder::BuildRanges` | imgui.h:3766 | fonts | **missing** |  |
+| `ImFontGlyphRangesBuilder_ImFontGlyphRangesBuilder` | `ImFontGlyphRangesBuilder::ImFontGlyphRangesBuilder` | imgui.h:3759 | fonts | wrapped | `FontGlyphRangesBuilder.new` |
+| `ImFontGlyphRangesBuilder_destroy` | `ImFontGlyphRangesBuilder::~ImFontGlyphRangesBuilder` | imgui.h:3759 | fonts | wrapped | `FontGlyphRangesBuilder.free` |
+| `ImFontGlyphRangesBuilder_Clear` | `ImFontGlyphRangesBuilder::Clear` | imgui.h:3760 | fonts | wrapped | `FontGlyphRangesBuilder.clear` |
+| `ImFontGlyphRangesBuilder_GetBit` | `ImFontGlyphRangesBuilder::GetBit` | imgui.h:3761 | fonts | wrapped | `FontGlyphRangesBuilder.bit` |
+| `ImFontGlyphRangesBuilder_SetBit` | `ImFontGlyphRangesBuilder::SetBit` | imgui.h:3762 | fonts | wrapped | `FontGlyphRangesBuilder.add_ranges`, `FontGlyphRangesBuilder.set_bit` |
+| `ImFontGlyphRangesBuilder_AddChar` | `ImFontGlyphRangesBuilder::AddChar` | imgui.h:3763 | fonts | wrapped | `FontGlyphRangesBuilder.add_char` |
+| `ImFontGlyphRangesBuilder_AddText` | `ImFontGlyphRangesBuilder::AddText` | imgui.h:3764 | fonts | wrapped | `FontGlyphRangesBuilder.add_text` |
+| `ImFontGlyphRangesBuilder_AddRanges` | `ImFontGlyphRangesBuilder::AddRanges` | imgui.h:3765 | fonts | wrapped | `FontGlyphRangesBuilder.add_ranges` |
+| `ImFontGlyphRangesBuilder_BuildRanges` | `ImFontGlyphRangesBuilder::BuildRanges` | imgui.h:3766 | fonts | wrapped | `FontGlyphRangesBuilder.build_ranges` |
 
 ### `ImGuiIO`
 
@@ -1035,8 +1035,8 @@ than its maximum.
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
 | `ImGuiFreeType_GetFontLoader` | `ImGuiFreeType::GetFontLoader` | imgui_freetype.h:67 | core | wrapped | `use_freetype` |
-| `ImGuiFreeType_SetAllocatorFunctions` | `ImGuiFreeType::SetAllocatorFunctions` | imgui_freetype.h:71 | fonts | **missing** |  |
-| `ImGuiFreeType_DebugEditFontLoaderFlags` | `ImGuiFreeType::DebugEditFontLoaderFlags` | imgui_freetype.h:74 | fonts | **missing** |  |
+| `ImGuiFreeType_SetAllocatorFunctions` | `ImGuiFreeType::SetAllocatorFunctions` | imgui_freetype.h:71 | fonts | raw-only: allocator |  |
+| `ImGuiFreeType_DebugEditFontLoaderFlags` | `ImGuiFreeType::DebugEditFontLoaderFlags` | imgui_freetype.h:74 | fonts | wrapped | `debug_edit_font_loader_flags` |
 
 ## Wrappers
 
@@ -1222,13 +1222,62 @@ than its maximum.
 | `DrawList.clear_free_memory` | draw_list.v:687 | `ImDrawList__ClearFreeMemory` | yes |
 | `DrawList.pop_unused_draw_cmd` | draw_list.v:693 | `ImDrawList__PopUnusedDrawCmd` | yes |
 | `DrawList.free` | draw_list.v:698 | `ImDrawList_destroy` | yes |
+| `font` | font.v:13 | `igGetFont` | yes |
+| `font_baked` | font.v:19 | `igGetFontBaked` | yes |
+| `show_font_selector` | font.v:25 | `igShowFontSelector` | yes |
+| `C.ImFont.is_glyph_in_font` | font.v:33 | `ImFont_IsGlyphInFont` | yes |
+| `C.ImFont.is_loaded` | font.v:40 | `ImFont_IsLoaded` | yes |
+| `C.ImFont.debug_name` | font.v:46 | `ImFont_GetDebugName` | yes |
+| `C.ImFont.font_baked` | font.v:103 | `ImFont_GetFontBaked` | yes |
+| `C.ImFont.calc_text_size_a` | font.v:120 | `ImFont_CalcTextSizeA` | yes |
+| `C.ImFont.calc_word_wrap_position` | font.v:138 | `ImFont_CalcWordWrapPosition` | yes |
+| `C.ImFont.render_char` | font.v:156 | `ImFont_RenderChar` | yes |
+| `C.ImFont.render_text` | font.v:180 | `ImFont_RenderText` | yes |
+| `C.ImFont.clear_output_data` | font.v:190 | `ImFont_ClearOutputData` | yes |
+| `C.ImFont.add_remap_char` | font.v:197 | `ImFont_AddRemapChar` | yes |
+| `C.ImFont.is_glyph_range_unused` | font.v:205 | `ImFont_IsGlyphRangeUnused` | yes |
+| `C.ImFontBaked.clear_output_data` | font.v:214 | `ImFontBaked_ClearOutputData` | yes |
+| `C.ImFontBaked.find_glyph` | font.v:220 | `ImFontBaked_FindGlyph` | yes |
+| `C.ImFontBaked.find_glyph_no_fallback` | font.v:226 | `ImFontBaked_FindGlyphNoFallback` | yes |
+| `C.ImFontBaked.char_advance` | font.v:237 | `ImFontBaked_GetCharAdvance` | yes |
+| `C.ImFontBaked.is_glyph_loaded` | font.v:243 | `ImFontBaked_IsGlyphLoaded` | yes |
+| `FontAtlas.new` | font_atlas.v:31 | `ImFontAtlas_ImFontAtlas` | yes |
+| `FontAtlas.free` | font_atlas.v:46 | `ImFontAtlas_destroy` | yes |
+| `C.ImFontAtlas.add_font` | font_atlas.v:222 | `ImFontAtlas_AddFont`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_default_vector` | font_atlas.v:250 | `ImFontAtlas_AddFontDefaultVector`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_default_bitmap` | font_atlas.v:264 | `ImFontAtlas_AddFontDefaultBitmap`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_memory_ttf` | font_atlas.v:277 | `ImFontAtlas_AddFontFromMemoryTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_memory_compressed_ttf` | font_atlas.v:426 | `ImFontAtlas_AddFontFromMemoryCompressedTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.add_font_from_memory_compressed_base85_ttf` | font_atlas.v:478 | `ImFontAtlas_AddFontFromMemoryCompressedBase85TTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
+| `C.ImFontAtlas.remove_font` | font_atlas.v:499 | `ImFontAtlas_RemoveFont` | yes |
+| `C.ImFontAtlas.clear` | font_atlas.v:510 | `ImFontAtlas_Clear` | yes |
+| `C.ImFontAtlas.clear_fonts` | font_atlas.v:522 | `ImFontAtlas_ClearFonts` | yes |
+| `C.ImFontAtlas.compact_cache` | font_atlas.v:532 | `ImFontAtlas_CompactCache` | yes |
+| `C.ImFontAtlas.clear_input_data` | font_atlas.v:540 | `ImFontAtlas_ClearInputData` | yes |
+| `C.ImFontAtlas.clear_tex_data` | font_atlas.v:553 | `ImFontAtlas_ClearTexData` | yes |
+| `C.ImFontAtlas.glyph_ranges_default` | font_atlas.v:563 | `ImFontAtlas_GetGlyphRangesDefault` | yes |
+| `C.ImFontAtlas.add_custom_rect` | font_atlas.v:596 | `ImFontAtlas_AddCustomRect` | yes |
+| `C.ImFontAtlas.remove_custom_rect` | font_atlas.v:610 | `ImFontAtlas_RemoveCustomRect` | yes |
+| `C.ImFontAtlas.custom_rect` | font_atlas.v:616 | `ImFontAtlas_GetCustomRect` | yes |
+| `FontGlyphRangesBuilder.new` | font_glyphs.v:95 | `ImFontGlyphRangesBuilder_ImFontGlyphRangesBuilder` | yes |
+| `FontGlyphRangesBuilder.free` | font_glyphs.v:107 | `ImFontGlyphRangesBuilder_destroy` | yes |
+| `FontGlyphRangesBuilder.clear` | font_glyphs.v:115 | `ImFontGlyphRangesBuilder_Clear` | yes |
+| `FontGlyphRangesBuilder.bit` | font_glyphs.v:121 | `ImFontGlyphRangesBuilder_GetBit` | yes |
+| `FontGlyphRangesBuilder.set_bit` | font_glyphs.v:130 | `ImFontGlyphRangesBuilder_SetBit` | yes |
+| `FontGlyphRangesBuilder.add_char` | font_glyphs.v:138 | `ImFontGlyphRangesBuilder_AddChar` | yes |
+| `FontGlyphRangesBuilder.add_text` | font_glyphs.v:146 | `ImFontGlyphRangesBuilder_AddText` | yes |
+| `FontGlyphRangesBuilder.add_ranges` | font_glyphs.v:153 | `ImFontGlyphRangesBuilder_AddRanges`, `ImFontGlyphRangesBuilder_SetBit` | yes |
+| `FontGlyphRangesBuilder.build_ranges` | font_glyphs.v:165 | `ImFontGlyphRangesBuilder_BuildRanges` | yes |
 | `add_font_file` | fonts.v:60 | `ImFontAtlas_AddFontFromFileTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `add_default_font` | fonts.v:97 | `ImFontAtlas_AddFontDefault`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `use_freetype` | fonts.v:110 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
+| `debug_edit_font_loader_flags` | fonts.v:124 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
 | `App.new` | host.c.v:127 | `ImGuiStyle_ScaleAllSizes` | yes |
 | `App.begin_frame` | host.c.v:311 | `igNewFrame` | yes |
 | `App.end_frame` | host.c.v:323 | `igGetDrawData`, `igRender` | yes |
 | `App.shutdown` | host.c.v:355 | `igDestroyContext` | yes |
+| `App.load_texture` | host_textures.c.v:151 | `ImFontConfig_destroy` | yes |
+| `App.load_texture_from_memory` | host_textures.c.v:162 | `ImFontConfig_destroy` | yes |
 | `TextureRef.tex_id` | images.v:42 | `ImTextureRef_GetTexID` | yes |
 | `image` | images.v:57 | `igImage` | yes |
 | `image_with_bg` | images.v:72 | `igImageWithBg` | yes |

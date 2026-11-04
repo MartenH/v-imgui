@@ -2,7 +2,7 @@
 # The functions this group owns: every one must end up wrapped or raw-only
 # (coverage/raw_only/fonts.txt). Lower max_missing as functions are wrapped; keep
 # max_unexercised at 0: every new wrapper is called by a test. See CONTRIBUTING.md.
-max_missing 56
+max_missing 0
 max_unexercised 0
 
 igShowFontSelector
