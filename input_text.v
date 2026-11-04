@@ -68,6 +68,10 @@ pub struct InputTextCfg {
 pub:
 	flags InputTextFlags
 	hint  string // greyed-out text shown while empty (single-line only)
+	// callback is called for the events selected by the callback flags; see
+	// input_text_callback.v.
+	callback  InputTextCallback = unsafe { nil }
+	user_data voidptr // data.UserData in the callback
 }
 
 // input_text edits `buf` in a single-line field; returns true when the text changed
@@ -75,12 +79,12 @@ pub:
 pub fn input_text(label string, mut buf TextBuffer, cfg InputTextCfg) bool {
 	buf.ensure(1)
 	flags := cfg.flags | .callback_resize
+	cb, ud := input_text_callback_args(buf, cfg.callback, cfg.user_data)
 	if cfg.hint != '' {
 		return C.igInputTextWithHint(cstr(label), cstr(cfg.hint), &char(buf.buf.data),
-			uint(buf.buf.len), flags, voidptr(input_text_resize), voidptr(buf))
+			uint(buf.buf.len), flags, cb, ud)
 	}
-	return C.igInputText(cstr(label), &char(buf.buf.data), uint(buf.buf.len), flags,
-		voidptr(input_text_resize), voidptr(buf))
+	return C.igInputText(cstr(label), &char(buf.buf.data), uint(buf.buf.len), flags, cb, ud)
 }
 
 @[params]
@@ -88,11 +92,16 @@ pub struct InputMultilineCfg {
 pub:
 	flags InputTextFlags
 	size  Vec2 // 0: default width and about 8 lines
+	// callback is called for the events selected by the callback flags; see
+	// input_text_callback.v.
+	callback  InputTextCallback = unsafe { nil }
+	user_data voidptr // data.UserData in the callback
 }
 
 // input_text_multiline edits `buf` in a multi-line box.
 pub fn input_text_multiline(label string, mut buf TextBuffer, cfg InputMultilineCfg) bool {
 	buf.ensure(1)
+	cb, ud := input_text_callback_args(buf, cfg.callback, cfg.user_data)
 	return C.igInputTextMultiline(cstr(label), &char(buf.buf.data), uint(buf.buf.len),
-		cfg.size.c(), cfg.flags | .callback_resize, voidptr(input_text_resize), voidptr(buf))
+		cfg.size.c(), cfg.flags | .callback_resize, cb, ud)
 }
