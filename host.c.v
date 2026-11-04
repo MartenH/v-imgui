@@ -119,6 +119,7 @@ pub struct NoDisplayError {
 	Error
 }
 
+// msg describes the error.
 pub fn (e NoDisplayError) msg() string {
 	return 'glfwInit failed: no usable display'
 }

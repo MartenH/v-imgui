@@ -69,6 +69,7 @@ pub fn push_text_wrap_pos(wrap_x f32) {
 	C.igPushTextWrapPos(wrap_x)
 }
 
+// pop_text_wrap_pos undoes the last push_text_wrap_pos().
 pub fn pop_text_wrap_pos() {
 	C.igPopTextWrapPos()
 }
@@ -103,6 +104,7 @@ pub fn push_font(font &C.ImFont, size f32) {
 	C.igPushFont(font, size)
 }
 
+// pop_font undoes the last push_font().
 pub fn pop_font() {
 	C.igPopFont()
 }

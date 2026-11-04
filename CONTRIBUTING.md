@@ -4,7 +4,10 @@ v-imgui is a general-purpose Dear ImGui module for V. These rules make wrappers 
 by different people (or agents working in parallel) add up to one consistent API. They
 are derived from the idiomatic layer as it is (`widgets.v`, `containers.v`, `text.v`,
 `input_text.v`, `fonts.v`, `context.v`, `types.v`). Where an existing core wrapper
-deviates from a rule below, it keeps its signature for now; new code follows the rules.
+deviates from a rule below (a required argument that has a C++ default, such as
+`pop_style_color(count)` or `set_next_window_size(size, cond)`), it keeps its signature
+so that existing code still compiles; options that were missing were added as
+trailing option structs (`input_int(label, v, step: 5)`). New code follows the rules.
 
 See [PLAN.md](PLAN.md) for the milestones and [COVERAGE.md](COVERAGE.md) for what is
 wrapped.
@@ -59,7 +62,7 @@ One file per API area; new functions go into new files, not into the core files 
 | group | files |
 |---|---|
 | values | `widgets_drag.v`, `widgets_slider.v`, `widgets_input.v` (InputFloat2.., InputDouble, InputScalar), `widgets_value.v` (CheckboxFlags, RadioButton int, Value, PlotLines, PlotHistogram) |
-| color_style | `color.v` (colour edit, picker, button, conversions, ImColor), `style.v` (GetColorU32 and PushStyle* variants, style colour names, ImGuiStyle, editor and selectors), `tool_windows.v` (the Show* windows) |
+| color_style | `color.v` (colour edit, picker, button, conversions, ImColor), `style.v` (GetColorU32 and PushStyle* variants, style colour names, ImGuiStyle, editor and selectors), `tool_window.v` (the Show* windows) |
 | trees_lists | `trees.v`, `combo_list.v`, `multi_select.v`, `storage.v` (ImGuiStorage, state storage), `text_filter.v` (ImGuiTextFilter, ImGuiTextRange, ImGuiTextBuffer) |
 | dnd_docking | `drag_drop.v`, `docking.v`, `viewports.v`; multi-viewport support in `host.c.v` |
 | drawing | `draw_list.v`, `draw_data.v` (ImDrawListSplitter, ImDrawData, ImDrawCmd), `images.v` (Image*, ImTextureRef, ImTextureData), `host_textures.c.v` (OpenGL textures for the host, image files) |
@@ -83,6 +86,8 @@ The V name is the snake_case of the C++ name:
 - A leading `Get` is dropped (`GetWindowWidth` → `window_width`, `GetIO` → `io`,
   `GetFontBaked` → `font_baked`), except:
   - `GetID` and its overloads keep it: `get_id`, `get_id_ptr`, `get_id_int`;
+  - a `Get` after the `Table` prefix is dropped too: `TableGetColumnCount` →
+    `table_column_count`, `TableGetSortSpecs` → `table_sort_specs`;
   - methods whose remaining name is a primitive type keep it, so they pair with
     their setters: `ImGuiStorage::GetInt` → `get_int` (with `set_int`), `GetBool`,
     `GetFloat`, `GetVoidPtr`, `GetIntRef` → `get_int_ref`, ...
@@ -233,12 +238,13 @@ Three patterns, chosen by who creates and frees the C++ object:
    ```
 
    Use a `&C.T` receiver; `mut x C.T` only to write fields from V. Their constructors and
-   destructors are raw-only `owned`.
+   destructors are raw-only `owned`, unless V code can also create the type (pattern 2:
+   `DrawList`, `FontAtlas`, `Style`, `Storage` hold the same C type, and its methods
+   work on `raw()`).
 2. **Created and freed by V code** (`ImGuiTextFilter`, `ImGuiListClipper`,
    `ImDrawListSplitter`, `ImGuiSelectionBasicStorage`, `ImGuiSelectionExternalStorage`,
-   `ImFontGlyphRangesBuilder`, `ImGuiTextBuffer`, a V-created `ImGuiStorage` or
-   `ImFontAtlas`): a V struct
-   holding the pointer, created by `T.new(...)` (the cimgui constructor), freed by
+   `ImFontGlyphRangesBuilder`, `ImGuiTextBuffer`, a V-created `ImGuiStorage`,
+   `ImFontAtlas`, `ImDrawList` or `ImGuiStyle`): a V struct holding the pointer, created by `T.new(...)` (the cimgui constructor), freed by
    `free()` (the destructor; safe to call twice), with `raw()` for raw calls. This is
    `ListClipper`:
 
@@ -301,6 +307,12 @@ for functions that cannot or should not be called from V code.
 - Tests must pass headless (no display). Host features (OpenGL textures, platform
   windows) also get a case in `tests/host_test.v`, which skips without a display.
 - Keep closures' state behind a reference (`mut p := &Probe{}`, `fn [mut p] (mut h testing.Harness) {...}`).
+- A wrapper that refuses an argument Dear ImGui would assert on returns none or false
+  where its signature allows, and panics with a message otherwise. A test process
+  cannot survive a panic: run the misuse in a copy of the test binary, selected by an
+  environment variable that `testsuite_begin()` checks, and assert its exit code and
+  message (`tests/drawing_panics_test.v`, `tests/core_options_test.v`; for
+  `imgui.plot`, see below).
 
 ## ImPlot (`imgui.plot`)
 

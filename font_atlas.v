@@ -18,11 +18,13 @@ fn C.vimgui_fonts_memdup(src voidptr, size uint) voidptr
 
 // FontAtlas is a font atlas created by V code (ImFontAtlas's constructor), for a renderer
 // that builds its own atlas or to share one atlas between contexts
-// (igCreateContext(atlas.raw())). The context's own atlas is io().Fonts; do not wrap it
-// in a FontAtlas. Call the atlas methods on raw(): `a.raw().add_font_default_vector()`.
+// (`imgui.create_context(shared_font_atlas: atlas.share())`). The context's own atlas is
+// io().Fonts; do not wrap it in a FontAtlas. Call the atlas methods on raw():
+// `a.raw().add_font_default_vector()`.
 pub struct FontAtlas {
 mut:
-	ptr &C.ImFontAtlas = unsafe { nil }
+	ptr    &C.ImFontAtlas = unsafe { nil }
+	shared bool // handed to Dear ImGui by share()
 }
 
 // FontAtlas.new creates an empty font atlas (ImFontAtlas's constructor). Without
@@ -39,12 +41,21 @@ pub fn (a &FontAtlas) raw() &C.ImFontAtlas {
 	return a.ptr
 }
 
+// share returns raw() for create_context(shared_font_atlas: ...) and hands the atlas
+// over to Dear ImGui, which deletes it when the last context that uses it is destroyed:
+// free() does nothing from then on. Create at least one context with it, or the atlas
+// is never freed.
+pub fn (mut a FontAtlas) share() &C.ImFontAtlas {
+	a.shared = true
+	return a.ptr
+}
+
 // free destroys the atlas with its fonts and textures; it is safe to call twice. It does
 // nothing while a context uses the atlas (RefCount > 0, or the atlas is locked): that
-// context would keep a dangling pointer. Dear ImGui itself deletes a shared atlas when
-// the last context using it is destroyed (igDestroyContext): do not call free() then.
+// context would keep a dangling pointer. It also does nothing after share(): Dear ImGui
+// deletes a shared atlas when the last context using it is destroyed (igDestroyContext).
 pub fn (mut a FontAtlas) free() {
-	if a.ptr == unsafe { nil } || a.ptr.RefCount > 0 || a.ptr.Locked {
+	if a.ptr == unsafe { nil } || a.shared || a.ptr.RefCount > 0 || a.ptr.Locked {
 		return
 	}
 	C.ImFontAtlas_destroy(a.ptr)

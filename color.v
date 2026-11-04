@@ -7,7 +7,7 @@ module imgui
 
 // ---- widgets
 
-// ColorEditNCfg holds the options of color_edit3.
+// ColorEditNCfg holds the options of color_edit3 and color_edit4.
 @[params]
 pub struct ColorEditNCfg {
 pub:

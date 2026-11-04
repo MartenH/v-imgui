@@ -56,9 +56,19 @@ pub:
 }
 
 // add_font_file loads a TTF/OTF file into the font atlas; none when it cannot be read
-// or is not a font (e.g. an empty file).
+// or is not a font (e.g. an empty file), and where Dear ImGui would abort: when the atlas
+// is locked (during a frame of a renderer without BackendFlags.renderer_has_textures),
+// or when cfg.merge is set but there is no font to merge into or the last font has an
+// implicit reference size (the built-in fonts added with size 0).
 pub fn add_font_file(path string, cfg FontCfg) ?&C.ImFont {
-	if !is_font_file(path) {
+	atlas := io().Fonts
+	// the checks of the FontAtlas methods: a locked atlas, merging into nothing, ...
+	check := FontConfig{
+		size_pixels:         cfg.size
+		merge_mode:          cfg.merge
+		glyph_min_advance_x: cfg.glyph_min_advance_x
+	}
+	if !is_font_file(path) || !check.valid(atlas, true) {
 		return none
 	}
 	fc := C.ImFontConfig_ImFontConfig()
@@ -70,7 +80,7 @@ pub fn add_font_file(path string, cfg FontCfg) ?&C.ImFont {
 		fc.GlyphMinAdvanceX = cfg.glyph_min_advance_x
 		fc.FontLoaderFlags = u32(cfg.freetype_flags)
 	}
-	f := C.ImFontAtlas_AddFontFromFileTTF(io().Fonts, cstr(path), cfg.size, fc, unsafe { nil })
+	f := C.ImFontAtlas_AddFontFromFileTTF(atlas, cstr(path), cfg.size, fc, unsafe { nil })
 	if f == unsafe { nil } {
 		return none
 	}
@@ -93,8 +103,14 @@ pub fn add_font(family string, cfg FontCfg) ?&C.ImFont {
 	return add_font_file(path, cfg)
 }
 
-// add_default_font adds Dear ImGui's built-in font (no files needed).
+// add_default_font adds Dear ImGui's built-in font (no files needed). It panics when the
+// atlas is locked (during a frame of a renderer without
+// BackendFlags.renderer_has_textures), where Dear ImGui would abort; atlas methods such
+// as io().Fonts.add_font_default_vector() return none instead.
 pub fn add_default_font(size f32) &C.ImFont {
+	if io().Fonts.Locked {
+		panic('imgui: add_default_font: the font atlas is locked during a frame')
+	}
 	fc := C.ImFontConfig_ImFontConfig()
 	defer {
 		C.ImFontConfig_destroy(fc)

@@ -16,10 +16,20 @@ pub fn check_version() bool {
 		sizeof(C.ImVec2_c), sizeof(C.ImVec4_c), sizeof(C.ImDrawVert), sizeof(u16))
 }
 
-// create_context creates a Dear ImGui context and makes it current.
-pub fn create_context() &C.ImGuiContext {
+@[params]
+pub struct CreateContextCfg {
+pub:
+	// shared_font_atlas is a font atlas that several contexts use (FontAtlas.share());
+	// nil: the context creates its own, io().Fonts.
+	shared_font_atlas &C.ImFontAtlas = unsafe { nil }
+}
+
+// create_context creates a Dear ImGui context and makes it current. With
+// cfg.shared_font_atlas, Dear ImGui deletes that atlas when the last context that uses it
+// is destroyed.
+pub fn create_context(cfg CreateContextCfg) &C.ImGuiContext {
 	check_version()
-	return C.igCreateContext(unsafe { nil })
+	return C.igCreateContext(cfg.shared_font_atlas)
 }
 
 // destroy_context destroys `ctx` (nil: the current context).

@@ -18,6 +18,7 @@ pub fn begin_table(id string, columns int, cfg TableCfg) bool {
 	return C.igBeginTable(cstr(id), i32(columns), cfg.flags, cfg.outer_size.c(), cfg.inner_width)
 }
 
+// end_table ends the table; call it only when begin_table() returned true.
 pub fn end_table() {
 	C.igEndTable()
 }
@@ -30,6 +31,8 @@ pub:
 	user_id u32 // reported back in sort specs
 }
 
+// table_setup_column declares the next column, with its header label (call it for every
+// column before the first row).
 pub fn table_setup_column(label string, cfg ColumnCfg) {
 	C.igTableSetupColumn(cstr(label), cfg.flags, cfg.width, cfg.user_id)
 }
@@ -39,6 +42,7 @@ pub fn table_setup_scroll_freeze(cols int, rows int) {
 	C.igTableSetupScrollFreeze(i32(cols), i32(rows))
 }
 
+// table_headers_row draws a row of the column headers set up with table_setup_column().
 pub fn table_headers_row() {
 	C.igTableHeadersRow()
 }
@@ -50,6 +54,7 @@ pub:
 	min_height f32
 }
 
+// table_next_row starts a new row.
 pub fn table_next_row(cfg RowCfg) {
 	C.igTableNextRow(cfg.flags, cfg.min_height)
 }
@@ -59,6 +64,8 @@ pub fn table_next_column() bool {
 	return C.igTableNextColumn()
 }
 
+// table_set_column_index moves to column `i` of the current row; false when it is not
+// visible.
 pub fn table_set_column_index(i int) bool {
 	return C.igTableSetColumnIndex(i32(i))
 }
@@ -104,10 +111,13 @@ pub:
 	flags TabBarFlags
 }
 
+// begin_tab_bar starts a tab bar; add tabs with begin_tab_item() and call end_tab_bar()
+// when it returns true.
 pub fn begin_tab_bar(id string, cfg TabBarCfg) bool {
 	return C.igBeginTabBar(cstr(id), cfg.flags)
 }
 
+// end_tab_bar ends the tab bar; call it only when begin_tab_bar() returned true.
 pub fn end_tab_bar() {
 	C.igEndTabBar()
 }
@@ -128,10 +138,14 @@ pub fn begin_tab_item_closable(label string, open &bool, cfg TabItemCfg) bool {
 	return C.igBeginTabItem(cstr(label), open, cfg.flags)
 }
 
+// end_tab_item ends the tab's contents; call it only when begin_tab_item() returned
+// true.
 pub fn end_tab_item() {
 	C.igEndTabItem()
 }
 
+// tab_item_button draws a tab that acts as a button (no contents); returns true when
+// clicked.
 pub fn tab_item_button(label string, cfg TabItemCfg) bool {
 	return C.igTabItemButton(cstr(label), cfg.flags)
 }
@@ -180,24 +194,34 @@ pub fn begin_popup_context_window(id string, cfg PopupCfg) bool {
 	return C.igBeginPopupContextWindow(opt_cstr(id), cfg.flags)
 }
 
+// end_popup ends a popup; call it only when its begin_popup*() returned true.
 pub fn end_popup() {
 	C.igEndPopup()
 }
 
+// close_current_popup closes the popup being drawn (inside begin_popup*() ..
+// end_popup()).
 pub fn close_current_popup() {
 	C.igCloseCurrentPopup()
 }
 
-pub fn is_popup_open(id string) bool {
-	return C.igIsPopupOpen_Str(cstr(id), unsafe { PopupFlags(0) })
+// is_popup_open reports whether popup `id` is open at the current level of the popup
+// stack (with cfg.flags .any_popup_id: any popup at that level, with .any_popup_level
+// too: at any level).
+pub fn is_popup_open(id string, cfg PopupCfg) bool {
+	return C.igIsPopupOpen_Str(cstr(id), cfg.flags)
 }
 
 // ---- menus
 
+// begin_main_menu_bar starts the menu bar at the top of the main viewport; call
+// end_main_menu_bar() when it returns true.
 pub fn begin_main_menu_bar() bool {
 	return C.igBeginMainMenuBar()
 }
 
+// end_main_menu_bar ends the main menu bar; call it only when begin_main_menu_bar()
+// returned true.
 pub fn end_main_menu_bar() {
 	C.igEndMainMenuBar()
 }
@@ -207,14 +231,19 @@ pub fn begin_menu_bar() bool {
 	return C.igBeginMenuBar()
 }
 
+// end_menu_bar ends the window's menu bar; call it only when begin_menu_bar() returned
+// true.
 pub fn end_menu_bar() {
 	C.igEndMenuBar()
 }
 
+// begin_menu adds menu `label` to a menu bar or menu, greyed out when not `enabled`;
+// returns true while it is open, then add items and call end_menu().
 pub fn begin_menu(label string, enabled bool) bool {
 	return C.igBeginMenu(cstr(label), enabled)
 }
 
+// end_menu ends a menu; call it only when begin_menu() returned true.
 pub fn end_menu() {
 	C.igEndMenu()
 }
