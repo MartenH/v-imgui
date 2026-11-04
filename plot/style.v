@@ -17,6 +17,16 @@ pub:
 	dst &C.ImPlotStyle = unsafe { nil } // nil: the current style
 }
 
+// default_style returns a copy of ImPlot's default style (ImPlotStyle::ImPlotStyle()):
+// its sizes and the colours of style_colors_auto(). Copy it into style() to reset the
+// style, or give it to show_style_editor(ref:).
+pub fn default_style() C.ImPlotStyle {
+	p := C.ImPlotStyle_ImPlotStyle()
+	s := *p
+	C.ImPlotStyle_destroy(p)
+	return s
+}
+
 // style_colors_auto makes the plot colours follow the Dear ImGui style (the default).
 pub fn style_colors_auto(cfg StyleColorsCfg) {
 	C.ImPlot_StyleColorsAuto(cfg.dst)
@@ -138,9 +148,17 @@ pub fn colormap_count() int {
 	return C.ImPlot_GetColormapCount()
 }
 
-// colormap_name is the name of colormap `cmap` ('' when there is none).
+// colormap_name is the name of colormap `cmap` ('' when there is none); colormap_auto
+// names the current colormap.
 pub fn colormap_name(cmap Colormap) string {
-	return vstring(C.ImPlot_GetColormapName(cmap))
+	mut c := cmap
+	if c == colormap_auto {
+		c = style().Colormap
+	}
+	if int(c) < 0 {
+		return '' // ImPlot only checks the upper bound
+	}
+	return vstring(C.ImPlot_GetColormapName(c))
 }
 
 // colormap_index is the colormap named `name`, or colormap_auto when there is none.
@@ -340,7 +358,9 @@ pub fn show_input_map_selector(label string) bool {
 @[params]
 pub struct ShowStyleEditorCfg {
 pub:
-	ref &C.ImPlotStyle = unsafe { nil } // the style "Revert" restores; nil: the defaults
+	// ref is the style that "Revert" restores; nil: the style as it was when the editor
+	// was first shown (ImPlot saves a copy then).
+	ref &C.ImPlotStyle = unsafe { nil }
 }
 
 // show_style_editor shows ImPlot's style editor (inside the current window).

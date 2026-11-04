@@ -45,7 +45,7 @@ more missing functions or untested wrappers than its maximum.
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
-| plot | 435 | 410 | 25 | 0 | 0 | 169 | 0 | 0 |
+| plot | 435 | 412 | 23 | 0 | 0 | 170 | 0 | 0 |
 | trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
 | values | 43 | 0 | 0 | 43 | 43 | 0 | 0 | 0 |
 | windows_layout | 75 | 0 | 0 | 75 | 75 | 0 | 0 | 0 |
@@ -1237,10 +1237,10 @@ when a test calls that (`plot.name(...)`).
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
 | `ImPlot::` functions | 396 | 387 | 9 | 0 | 100.0% |
-| struct methods | 39 | 23 | 16 | 0 | 100.0% |
-| **all** | 435 | 410 | 25 | 0 | 100.0% |
+| struct methods | 39 | 25 | 14 | 0 | 100.0% |
+| **all** | 435 | 412 | 23 | 0 | 100.0% |
 
-Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 169, of which 169 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 170, of which 170 (100.0%) are tested.
 
 ### ImPlot sections
 
@@ -1252,7 +1252,7 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 169,
 | `ImPlotRange` | 6 | 3 | 3 | 0 | 100.0% |
 | `ImPlotRect` | 10 | 7 | 3 | 0 | 100.0% |
 | `ImPlotSpec` | 15 | 13 | 2 | 0 | 100.0% |
-| `ImPlotStyle` | 2 | 0 | 2 | 0 | 100.0% |
+| `ImPlotStyle` | 2 | 2 | 0 | 0 | 100.0% |
 
 ### ImPlot functions
 
@@ -1500,16 +1500,16 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 169,
 | `ImPlot_PlotInfLines_U64Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | wrapped | `plot_inf_lines` |
 | `ImPlot_PlotInfLines_U8Ptr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | wrapped | `plot_inf_lines` |
 | `ImPlot_PlotInfLines_doublePtr` | `ImPlot::PlotInfLines` | implot.h:1033 | plot | wrapped | `plot_inf_lines` |
-| `ImPlot_PlotPieChart_FloatPtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_S16PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_S32PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_S64PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_S8PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_U16PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_U32PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_U64PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_U8PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
-| `ImPlot_PlotPieChart_doublePtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_FloatPtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_S16PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_S32PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_S64PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_S8PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_U16PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_U32PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_U64PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_U8PtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
+| `ImPlot_PlotPieChart_doublePtrPlotFormatter` | `ImPlot::PlotPieChart` | implot.h:1036 | plot | wrapped | `plot_pie_chart`, `plot_pie_chart_formatter` |
 | `ImPlot_PlotPieChart_FloatPtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | wrapped | `plot_pie_chart` |
 | `ImPlot_PlotPieChart_S16PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | wrapped | `plot_pie_chart` |
 | `ImPlot_PlotPieChart_S32PtrStr` | `ImPlot::PlotPieChart` | implot.h:1037 | plot | wrapped | `plot_pie_chart` |
@@ -1723,8 +1723,8 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 169,
 
 | cimplot | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImPlotStyle_ImPlotStyle` | `ImPlotStyle::ImPlotStyle` | implot.h:678 | plot | raw-only: owned |  |
-| `ImPlotStyle_destroy` | `ImPlotStyle::~ImPlotStyle` | implot.h:678 | plot | raw-only: owned |  |
+| `ImPlotStyle_ImPlotStyle` | `ImPlotStyle::ImPlotStyle` | implot.h:678 | plot | wrapped | `default_style` |
+| `ImPlotStyle_destroy` | `ImPlotStyle::~ImPlotStyle` | implot.h:678 | plot | wrapped | `default_style` |
 
 ### ImPlot wrappers
 
@@ -1741,32 +1741,32 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 169,
 | `current_context` | plot/context.v:18 | `ImPlot_GetCurrentContext` | yes |
 | `set_current_context` | plot/context.v:23 | `ImPlot_SetCurrentContext` | yes |
 | `set_imgui_context` | plot/context.v:30 | `ImPlot_SetImGuiContext` | yes |
-| `plot_line` | plot/items.v:38 | `ImPlot_PlotLine_FloatPtrInt`, `ImPlot_PlotLine_S16PtrInt`, `ImPlot_PlotLine_S32PtrInt`, `ImPlot_PlotLine_S64PtrInt`, `ImPlot_PlotLine_S8PtrInt`, `ImPlot_PlotLine_U16PtrInt`, `ImPlot_PlotLine_U32PtrInt`, `ImPlot_PlotLine_U64PtrInt`, `ImPlot_PlotLine_U8PtrInt`, `ImPlot_PlotLine_doublePtrInt` | yes |
-| `plot_line_xy` | plot/items.v:68 | `ImPlot_PlotLine_FloatPtrFloatPtr`, `ImPlot_PlotLine_S16PtrS16Ptr`, `ImPlot_PlotLine_S32PtrS32Ptr`, `ImPlot_PlotLine_S64PtrS64Ptr`, `ImPlot_PlotLine_S8PtrS8Ptr`, `ImPlot_PlotLine_U16PtrU16Ptr`, `ImPlot_PlotLine_U32PtrU32Ptr`, `ImPlot_PlotLine_U64PtrU64Ptr`, `ImPlot_PlotLine_U8PtrU8Ptr`, `ImPlot_PlotLine_doublePtrdoublePtr` | yes |
-| `plot_scatter` | plot/items.v:98 | `ImPlot_PlotScatter_FloatPtrInt`, `ImPlot_PlotScatter_S16PtrInt`, `ImPlot_PlotScatter_S32PtrInt`, `ImPlot_PlotScatter_S64PtrInt`, `ImPlot_PlotScatter_S8PtrInt`, `ImPlot_PlotScatter_U16PtrInt`, `ImPlot_PlotScatter_U32PtrInt`, `ImPlot_PlotScatter_U64PtrInt`, `ImPlot_PlotScatter_U8PtrInt`, `ImPlot_PlotScatter_doublePtrInt` | yes |
-| `plot_scatter_xy` | plot/items.v:128 | `ImPlot_PlotScatter_FloatPtrFloatPtr`, `ImPlot_PlotScatter_S16PtrS16Ptr`, `ImPlot_PlotScatter_S32PtrS32Ptr`, `ImPlot_PlotScatter_S64PtrS64Ptr`, `ImPlot_PlotScatter_S8PtrS8Ptr`, `ImPlot_PlotScatter_U16PtrU16Ptr`, `ImPlot_PlotScatter_U32PtrU32Ptr`, `ImPlot_PlotScatter_U64PtrU64Ptr`, `ImPlot_PlotScatter_U8PtrU8Ptr`, `ImPlot_PlotScatter_doublePtrdoublePtr` | yes |
-| `plot_bubbles` | plot/items.v:158 | `ImPlot_PlotBubbles_FloatPtrFloatPtrInt`, `ImPlot_PlotBubbles_S16PtrS16PtrInt`, `ImPlot_PlotBubbles_S32PtrS32PtrInt`, `ImPlot_PlotBubbles_S64PtrS64PtrInt`, `ImPlot_PlotBubbles_S8PtrS8PtrInt`, `ImPlot_PlotBubbles_U16PtrU16PtrInt`, `ImPlot_PlotBubbles_U32PtrU32PtrInt`, `ImPlot_PlotBubbles_U64PtrU64PtrInt`, `ImPlot_PlotBubbles_U8PtrU8PtrInt`, `ImPlot_PlotBubbles_doublePtrdoublePtrInt` | yes |
-| `plot_bubbles_xy` | plot/items.v:188 | `ImPlot_PlotBubbles_FloatPtrFloatPtrFloatPtr`, `ImPlot_PlotBubbles_S16PtrS16PtrS16Ptr`, `ImPlot_PlotBubbles_S32PtrS32PtrS32Ptr`, `ImPlot_PlotBubbles_S64PtrS64PtrS64Ptr`, `ImPlot_PlotBubbles_S8PtrS8PtrS8Ptr`, `ImPlot_PlotBubbles_U16PtrU16PtrU16Ptr`, `ImPlot_PlotBubbles_U32PtrU32PtrU32Ptr`, `ImPlot_PlotBubbles_U64PtrU64PtrU64Ptr`, `ImPlot_PlotBubbles_U8PtrU8PtrU8Ptr`, `ImPlot_PlotBubbles_doublePtrdoublePtrdoublePtr` | yes |
-| `plot_polygon` | plot/items.v:218 | `ImPlot_PlotPolygon_FloatPtr`, `ImPlot_PlotPolygon_S16Ptr`, `ImPlot_PlotPolygon_S32Ptr`, `ImPlot_PlotPolygon_S64Ptr`, `ImPlot_PlotPolygon_S8Ptr`, `ImPlot_PlotPolygon_U16Ptr`, `ImPlot_PlotPolygon_U32Ptr`, `ImPlot_PlotPolygon_U64Ptr`, `ImPlot_PlotPolygon_U8Ptr`, `ImPlot_PlotPolygon_doublePtr` | yes |
-| `plot_stairs` | plot/items.v:248 | `ImPlot_PlotStairs_FloatPtrInt`, `ImPlot_PlotStairs_S16PtrInt`, `ImPlot_PlotStairs_S32PtrInt`, `ImPlot_PlotStairs_S64PtrInt`, `ImPlot_PlotStairs_S8PtrInt`, `ImPlot_PlotStairs_U16PtrInt`, `ImPlot_PlotStairs_U32PtrInt`, `ImPlot_PlotStairs_U64PtrInt`, `ImPlot_PlotStairs_U8PtrInt`, `ImPlot_PlotStairs_doublePtrInt` | yes |
-| `plot_stairs_xy` | plot/items.v:278 | `ImPlot_PlotStairs_FloatPtrFloatPtr`, `ImPlot_PlotStairs_S16PtrS16Ptr`, `ImPlot_PlotStairs_S32PtrS32Ptr`, `ImPlot_PlotStairs_S64PtrS64Ptr`, `ImPlot_PlotStairs_S8PtrS8Ptr`, `ImPlot_PlotStairs_U16PtrU16Ptr`, `ImPlot_PlotStairs_U32PtrU32Ptr`, `ImPlot_PlotStairs_U64PtrU64Ptr`, `ImPlot_PlotStairs_U8PtrU8Ptr`, `ImPlot_PlotStairs_doublePtrdoublePtr` | yes |
-| `plot_shaded` | plot/items.v:308 | `ImPlot_PlotShaded_FloatPtrInt`, `ImPlot_PlotShaded_S16PtrInt`, `ImPlot_PlotShaded_S32PtrInt`, `ImPlot_PlotShaded_S64PtrInt`, `ImPlot_PlotShaded_S8PtrInt`, `ImPlot_PlotShaded_U16PtrInt`, `ImPlot_PlotShaded_U32PtrInt`, `ImPlot_PlotShaded_U64PtrInt`, `ImPlot_PlotShaded_U8PtrInt`, `ImPlot_PlotShaded_doublePtrInt` | yes |
-| `plot_shaded_xy` | plot/items.v:338 | `ImPlot_PlotShaded_FloatPtrFloatPtrInt`, `ImPlot_PlotShaded_S16PtrS16PtrInt`, `ImPlot_PlotShaded_S32PtrS32PtrInt`, `ImPlot_PlotShaded_S64PtrS64PtrInt`, `ImPlot_PlotShaded_S8PtrS8PtrInt`, `ImPlot_PlotShaded_U16PtrU16PtrInt`, `ImPlot_PlotShaded_U32PtrU32PtrInt`, `ImPlot_PlotShaded_U64PtrU64PtrInt`, `ImPlot_PlotShaded_U8PtrU8PtrInt`, `ImPlot_PlotShaded_doublePtrdoublePtrInt` | yes |
-| `plot_shaded_between` | plot/items.v:368 | `ImPlot_PlotShaded_FloatPtrFloatPtrFloatPtr`, `ImPlot_PlotShaded_S16PtrS16PtrS16Ptr`, `ImPlot_PlotShaded_S32PtrS32PtrS32Ptr`, `ImPlot_PlotShaded_S64PtrS64PtrS64Ptr`, `ImPlot_PlotShaded_S8PtrS8PtrS8Ptr`, `ImPlot_PlotShaded_U16PtrU16PtrU16Ptr`, `ImPlot_PlotShaded_U32PtrU32PtrU32Ptr`, `ImPlot_PlotShaded_U64PtrU64PtrU64Ptr`, `ImPlot_PlotShaded_U8PtrU8PtrU8Ptr`, `ImPlot_PlotShaded_doublePtrdoublePtrdoublePtr` | yes |
-| `plot_bars` | plot/items.v:398 | `ImPlot_PlotBars_FloatPtrInt`, `ImPlot_PlotBars_S16PtrInt`, `ImPlot_PlotBars_S32PtrInt`, `ImPlot_PlotBars_S64PtrInt`, `ImPlot_PlotBars_S8PtrInt`, `ImPlot_PlotBars_U16PtrInt`, `ImPlot_PlotBars_U32PtrInt`, `ImPlot_PlotBars_U64PtrInt`, `ImPlot_PlotBars_U8PtrInt`, `ImPlot_PlotBars_doublePtrInt` | yes |
-| `plot_bars_xy` | plot/items.v:428 | `ImPlot_PlotBars_FloatPtrFloatPtr`, `ImPlot_PlotBars_S16PtrS16Ptr`, `ImPlot_PlotBars_S32PtrS32Ptr`, `ImPlot_PlotBars_S64PtrS64Ptr`, `ImPlot_PlotBars_S8PtrS8Ptr`, `ImPlot_PlotBars_U16PtrU16Ptr`, `ImPlot_PlotBars_U32PtrU32Ptr`, `ImPlot_PlotBars_U64PtrU64Ptr`, `ImPlot_PlotBars_U8PtrU8Ptr`, `ImPlot_PlotBars_doublePtrdoublePtr` | yes |
-| `plot_bar_groups` | plot/items.v:458 | `ImPlot_PlotBarGroups_FloatPtr`, `ImPlot_PlotBarGroups_S16Ptr`, `ImPlot_PlotBarGroups_S32Ptr`, `ImPlot_PlotBarGroups_S64Ptr`, `ImPlot_PlotBarGroups_S8Ptr`, `ImPlot_PlotBarGroups_U16Ptr`, `ImPlot_PlotBarGroups_U32Ptr`, `ImPlot_PlotBarGroups_U64Ptr`, `ImPlot_PlotBarGroups_U8Ptr`, `ImPlot_PlotBarGroups_doublePtr` | yes |
-| `plot_error_bars` | plot/items.v:492 | `ImPlot_PlotErrorBars_FloatPtrFloatPtrFloatPtrInt`, `ImPlot_PlotErrorBars_S16PtrS16PtrS16PtrInt`, `ImPlot_PlotErrorBars_S32PtrS32PtrS32PtrInt`, `ImPlot_PlotErrorBars_S64PtrS64PtrS64PtrInt`, `ImPlot_PlotErrorBars_S8PtrS8PtrS8PtrInt`, `ImPlot_PlotErrorBars_U16PtrU16PtrU16PtrInt`, `ImPlot_PlotErrorBars_U32PtrU32PtrU32PtrInt`, `ImPlot_PlotErrorBars_U64PtrU64PtrU64PtrInt`, `ImPlot_PlotErrorBars_U8PtrU8PtrU8PtrInt`, `ImPlot_PlotErrorBars_doublePtrdoublePtrdoublePtrInt` | yes |
-| `plot_error_bars_neg_pos` | plot/items.v:522 | `ImPlot_PlotErrorBars_FloatPtrFloatPtrFloatPtrFloatPtr`, `ImPlot_PlotErrorBars_S16PtrS16PtrS16PtrS16Ptr`, `ImPlot_PlotErrorBars_S32PtrS32PtrS32PtrS32Ptr`, `ImPlot_PlotErrorBars_S64PtrS64PtrS64PtrS64Ptr`, `ImPlot_PlotErrorBars_S8PtrS8PtrS8PtrS8Ptr`, `ImPlot_PlotErrorBars_U16PtrU16PtrU16PtrU16Ptr`, `ImPlot_PlotErrorBars_U32PtrU32PtrU32PtrU32Ptr`, `ImPlot_PlotErrorBars_U64PtrU64PtrU64PtrU64Ptr`, `ImPlot_PlotErrorBars_U8PtrU8PtrU8PtrU8Ptr`, `ImPlot_PlotErrorBars_doublePtrdoublePtrdoublePtrdoublePtr` | yes |
-| `plot_stems` | plot/items.v:552 | `ImPlot_PlotStems_FloatPtrInt`, `ImPlot_PlotStems_S16PtrInt`, `ImPlot_PlotStems_S32PtrInt`, `ImPlot_PlotStems_S64PtrInt`, `ImPlot_PlotStems_S8PtrInt`, `ImPlot_PlotStems_U16PtrInt`, `ImPlot_PlotStems_U32PtrInt`, `ImPlot_PlotStems_U64PtrInt`, `ImPlot_PlotStems_U8PtrInt`, `ImPlot_PlotStems_doublePtrInt` | yes |
-| `plot_stems_xy` | plot/items.v:582 | `ImPlot_PlotStems_FloatPtrFloatPtr`, `ImPlot_PlotStems_S16PtrS16Ptr`, `ImPlot_PlotStems_S32PtrS32Ptr`, `ImPlot_PlotStems_S64PtrS64Ptr`, `ImPlot_PlotStems_S8PtrS8Ptr`, `ImPlot_PlotStems_U16PtrU16Ptr`, `ImPlot_PlotStems_U32PtrU32Ptr`, `ImPlot_PlotStems_U64PtrU64Ptr`, `ImPlot_PlotStems_U8PtrU8Ptr`, `ImPlot_PlotStems_doublePtrdoublePtr` | yes |
-| `plot_inf_lines` | plot/items.v:612 | `ImPlot_PlotInfLines_FloatPtr`, `ImPlot_PlotInfLines_S16Ptr`, `ImPlot_PlotInfLines_S32Ptr`, `ImPlot_PlotInfLines_S64Ptr`, `ImPlot_PlotInfLines_S8Ptr`, `ImPlot_PlotInfLines_U16Ptr`, `ImPlot_PlotInfLines_U32Ptr`, `ImPlot_PlotInfLines_U64Ptr`, `ImPlot_PlotInfLines_U8Ptr`, `ImPlot_PlotInfLines_doublePtr` | yes |
-| `plot_pie_chart` | plot/items.v:642 | `ImPlot_PlotPieChart_FloatPtrStr`, `ImPlot_PlotPieChart_S16PtrStr`, `ImPlot_PlotPieChart_S32PtrStr`, `ImPlot_PlotPieChart_S64PtrStr`, `ImPlot_PlotPieChart_S8PtrStr`, `ImPlot_PlotPieChart_U16PtrStr`, `ImPlot_PlotPieChart_U32PtrStr`, `ImPlot_PlotPieChart_U64PtrStr`, `ImPlot_PlotPieChart_U8PtrStr`, `ImPlot_PlotPieChart_doublePtrStr` | yes |
-| `plot_pie_chart_formatter` | plot/items.v:673 | `ImPlot_PlotPieChart_FloatPtrPlotFormatter`, `ImPlot_PlotPieChart_S16PtrPlotFormatter`, `ImPlot_PlotPieChart_S32PtrPlotFormatter`, `ImPlot_PlotPieChart_S64PtrPlotFormatter`, `ImPlot_PlotPieChart_S8PtrPlotFormatter`, `ImPlot_PlotPieChart_U16PtrPlotFormatter`, `ImPlot_PlotPieChart_U32PtrPlotFormatter`, `ImPlot_PlotPieChart_U64PtrPlotFormatter`, `ImPlot_PlotPieChart_U8PtrPlotFormatter`, `ImPlot_PlotPieChart_doublePtrPlotFormatter` | yes |
-| `plot_heatmap` | plot/items.v:704 | `ImPlot_PlotHeatmap_FloatPtr`, `ImPlot_PlotHeatmap_S16Ptr`, `ImPlot_PlotHeatmap_S32Ptr`, `ImPlot_PlotHeatmap_S64Ptr`, `ImPlot_PlotHeatmap_S8Ptr`, `ImPlot_PlotHeatmap_U16Ptr`, `ImPlot_PlotHeatmap_U32Ptr`, `ImPlot_PlotHeatmap_U64Ptr`, `ImPlot_PlotHeatmap_U8Ptr`, `ImPlot_PlotHeatmap_doublePtr` | yes |
-| `plot_histogram` | plot/items.v:736 | `ImPlot_PlotHistogram_FloatPtr`, `ImPlot_PlotHistogram_S16Ptr`, `ImPlot_PlotHistogram_S32Ptr`, `ImPlot_PlotHistogram_S64Ptr`, `ImPlot_PlotHistogram_S8Ptr`, `ImPlot_PlotHistogram_U16Ptr`, `ImPlot_PlotHistogram_U32Ptr`, `ImPlot_PlotHistogram_U64Ptr`, `ImPlot_PlotHistogram_U8Ptr`, `ImPlot_PlotHistogram_doublePtr` | yes |
-| `plot_histogram_2d` | plot/items.v:768 | `ImPlot_PlotHistogram2D_FloatPtr`, `ImPlot_PlotHistogram2D_S16Ptr`, `ImPlot_PlotHistogram2D_S32Ptr`, `ImPlot_PlotHistogram2D_S64Ptr`, `ImPlot_PlotHistogram2D_S8Ptr`, `ImPlot_PlotHistogram2D_U16Ptr`, `ImPlot_PlotHistogram2D_U32Ptr`, `ImPlot_PlotHistogram2D_U64Ptr`, `ImPlot_PlotHistogram2D_U8Ptr`, `ImPlot_PlotHistogram2D_doublePtr` | yes |
-| `plot_digital` | plot/items.v:804 | `ImPlot_PlotDigital_FloatPtr`, `ImPlot_PlotDigital_S16Ptr`, `ImPlot_PlotDigital_S32Ptr`, `ImPlot_PlotDigital_S64Ptr`, `ImPlot_PlotDigital_S8Ptr`, `ImPlot_PlotDigital_U16Ptr`, `ImPlot_PlotDigital_U32Ptr`, `ImPlot_PlotDigital_U64Ptr`, `ImPlot_PlotDigital_U8Ptr`, `ImPlot_PlotDigital_doublePtr` | yes |
+| `plot_line` | plot/items.v:53 | `ImPlot_PlotLine_FloatPtrInt`, `ImPlot_PlotLine_S16PtrInt`, `ImPlot_PlotLine_S32PtrInt`, `ImPlot_PlotLine_S64PtrInt`, `ImPlot_PlotLine_S8PtrInt`, `ImPlot_PlotLine_U16PtrInt`, `ImPlot_PlotLine_U32PtrInt`, `ImPlot_PlotLine_U64PtrInt`, `ImPlot_PlotLine_U8PtrInt`, `ImPlot_PlotLine_doublePtrInt` | yes |
+| `plot_line_xy` | plot/items.v:83 | `ImPlot_PlotLine_FloatPtrFloatPtr`, `ImPlot_PlotLine_S16PtrS16Ptr`, `ImPlot_PlotLine_S32PtrS32Ptr`, `ImPlot_PlotLine_S64PtrS64Ptr`, `ImPlot_PlotLine_S8PtrS8Ptr`, `ImPlot_PlotLine_U16PtrU16Ptr`, `ImPlot_PlotLine_U32PtrU32Ptr`, `ImPlot_PlotLine_U64PtrU64Ptr`, `ImPlot_PlotLine_U8PtrU8Ptr`, `ImPlot_PlotLine_doublePtrdoublePtr` | yes |
+| `plot_scatter` | plot/items.v:113 | `ImPlot_PlotScatter_FloatPtrInt`, `ImPlot_PlotScatter_S16PtrInt`, `ImPlot_PlotScatter_S32PtrInt`, `ImPlot_PlotScatter_S64PtrInt`, `ImPlot_PlotScatter_S8PtrInt`, `ImPlot_PlotScatter_U16PtrInt`, `ImPlot_PlotScatter_U32PtrInt`, `ImPlot_PlotScatter_U64PtrInt`, `ImPlot_PlotScatter_U8PtrInt`, `ImPlot_PlotScatter_doublePtrInt` | yes |
+| `plot_scatter_xy` | plot/items.v:143 | `ImPlot_PlotScatter_FloatPtrFloatPtr`, `ImPlot_PlotScatter_S16PtrS16Ptr`, `ImPlot_PlotScatter_S32PtrS32Ptr`, `ImPlot_PlotScatter_S64PtrS64Ptr`, `ImPlot_PlotScatter_S8PtrS8Ptr`, `ImPlot_PlotScatter_U16PtrU16Ptr`, `ImPlot_PlotScatter_U32PtrU32Ptr`, `ImPlot_PlotScatter_U64PtrU64Ptr`, `ImPlot_PlotScatter_U8PtrU8Ptr`, `ImPlot_PlotScatter_doublePtrdoublePtr` | yes |
+| `plot_bubbles` | plot/items.v:173 | `ImPlot_PlotBubbles_FloatPtrFloatPtrInt`, `ImPlot_PlotBubbles_S16PtrS16PtrInt`, `ImPlot_PlotBubbles_S32PtrS32PtrInt`, `ImPlot_PlotBubbles_S64PtrS64PtrInt`, `ImPlot_PlotBubbles_S8PtrS8PtrInt`, `ImPlot_PlotBubbles_U16PtrU16PtrInt`, `ImPlot_PlotBubbles_U32PtrU32PtrInt`, `ImPlot_PlotBubbles_U64PtrU64PtrInt`, `ImPlot_PlotBubbles_U8PtrU8PtrInt`, `ImPlot_PlotBubbles_doublePtrdoublePtrInt` | yes |
+| `plot_bubbles_xy` | plot/items.v:203 | `ImPlot_PlotBubbles_FloatPtrFloatPtrFloatPtr`, `ImPlot_PlotBubbles_S16PtrS16PtrS16Ptr`, `ImPlot_PlotBubbles_S32PtrS32PtrS32Ptr`, `ImPlot_PlotBubbles_S64PtrS64PtrS64Ptr`, `ImPlot_PlotBubbles_S8PtrS8PtrS8Ptr`, `ImPlot_PlotBubbles_U16PtrU16PtrU16Ptr`, `ImPlot_PlotBubbles_U32PtrU32PtrU32Ptr`, `ImPlot_PlotBubbles_U64PtrU64PtrU64Ptr`, `ImPlot_PlotBubbles_U8PtrU8PtrU8Ptr`, `ImPlot_PlotBubbles_doublePtrdoublePtrdoublePtr` | yes |
+| `plot_polygon` | plot/items.v:233 | `ImPlot_PlotPolygon_FloatPtr`, `ImPlot_PlotPolygon_S16Ptr`, `ImPlot_PlotPolygon_S32Ptr`, `ImPlot_PlotPolygon_S64Ptr`, `ImPlot_PlotPolygon_S8Ptr`, `ImPlot_PlotPolygon_U16Ptr`, `ImPlot_PlotPolygon_U32Ptr`, `ImPlot_PlotPolygon_U64Ptr`, `ImPlot_PlotPolygon_U8Ptr`, `ImPlot_PlotPolygon_doublePtr` | yes |
+| `plot_stairs` | plot/items.v:263 | `ImPlot_PlotStairs_FloatPtrInt`, `ImPlot_PlotStairs_S16PtrInt`, `ImPlot_PlotStairs_S32PtrInt`, `ImPlot_PlotStairs_S64PtrInt`, `ImPlot_PlotStairs_S8PtrInt`, `ImPlot_PlotStairs_U16PtrInt`, `ImPlot_PlotStairs_U32PtrInt`, `ImPlot_PlotStairs_U64PtrInt`, `ImPlot_PlotStairs_U8PtrInt`, `ImPlot_PlotStairs_doublePtrInt` | yes |
+| `plot_stairs_xy` | plot/items.v:293 | `ImPlot_PlotStairs_FloatPtrFloatPtr`, `ImPlot_PlotStairs_S16PtrS16Ptr`, `ImPlot_PlotStairs_S32PtrS32Ptr`, `ImPlot_PlotStairs_S64PtrS64Ptr`, `ImPlot_PlotStairs_S8PtrS8Ptr`, `ImPlot_PlotStairs_U16PtrU16Ptr`, `ImPlot_PlotStairs_U32PtrU32Ptr`, `ImPlot_PlotStairs_U64PtrU64Ptr`, `ImPlot_PlotStairs_U8PtrU8Ptr`, `ImPlot_PlotStairs_doublePtrdoublePtr` | yes |
+| `plot_shaded` | plot/items.v:323 | `ImPlot_PlotShaded_FloatPtrInt`, `ImPlot_PlotShaded_S16PtrInt`, `ImPlot_PlotShaded_S32PtrInt`, `ImPlot_PlotShaded_S64PtrInt`, `ImPlot_PlotShaded_S8PtrInt`, `ImPlot_PlotShaded_U16PtrInt`, `ImPlot_PlotShaded_U32PtrInt`, `ImPlot_PlotShaded_U64PtrInt`, `ImPlot_PlotShaded_U8PtrInt`, `ImPlot_PlotShaded_doublePtrInt` | yes |
+| `plot_shaded_xy` | plot/items.v:353 | `ImPlot_PlotShaded_FloatPtrFloatPtrInt`, `ImPlot_PlotShaded_S16PtrS16PtrInt`, `ImPlot_PlotShaded_S32PtrS32PtrInt`, `ImPlot_PlotShaded_S64PtrS64PtrInt`, `ImPlot_PlotShaded_S8PtrS8PtrInt`, `ImPlot_PlotShaded_U16PtrU16PtrInt`, `ImPlot_PlotShaded_U32PtrU32PtrInt`, `ImPlot_PlotShaded_U64PtrU64PtrInt`, `ImPlot_PlotShaded_U8PtrU8PtrInt`, `ImPlot_PlotShaded_doublePtrdoublePtrInt` | yes |
+| `plot_shaded_between` | plot/items.v:383 | `ImPlot_PlotShaded_FloatPtrFloatPtrFloatPtr`, `ImPlot_PlotShaded_S16PtrS16PtrS16Ptr`, `ImPlot_PlotShaded_S32PtrS32PtrS32Ptr`, `ImPlot_PlotShaded_S64PtrS64PtrS64Ptr`, `ImPlot_PlotShaded_S8PtrS8PtrS8Ptr`, `ImPlot_PlotShaded_U16PtrU16PtrU16Ptr`, `ImPlot_PlotShaded_U32PtrU32PtrU32Ptr`, `ImPlot_PlotShaded_U64PtrU64PtrU64Ptr`, `ImPlot_PlotShaded_U8PtrU8PtrU8Ptr`, `ImPlot_PlotShaded_doublePtrdoublePtrdoublePtr` | yes |
+| `plot_bars` | plot/items.v:413 | `ImPlot_PlotBars_FloatPtrInt`, `ImPlot_PlotBars_S16PtrInt`, `ImPlot_PlotBars_S32PtrInt`, `ImPlot_PlotBars_S64PtrInt`, `ImPlot_PlotBars_S8PtrInt`, `ImPlot_PlotBars_U16PtrInt`, `ImPlot_PlotBars_U32PtrInt`, `ImPlot_PlotBars_U64PtrInt`, `ImPlot_PlotBars_U8PtrInt`, `ImPlot_PlotBars_doublePtrInt` | yes |
+| `plot_bars_xy` | plot/items.v:443 | `ImPlot_PlotBars_FloatPtrFloatPtr`, `ImPlot_PlotBars_S16PtrS16Ptr`, `ImPlot_PlotBars_S32PtrS32Ptr`, `ImPlot_PlotBars_S64PtrS64Ptr`, `ImPlot_PlotBars_S8PtrS8Ptr`, `ImPlot_PlotBars_U16PtrU16Ptr`, `ImPlot_PlotBars_U32PtrU32Ptr`, `ImPlot_PlotBars_U64PtrU64Ptr`, `ImPlot_PlotBars_U8PtrU8Ptr`, `ImPlot_PlotBars_doublePtrdoublePtr` | yes |
+| `plot_bar_groups` | plot/items.v:473 | `ImPlot_PlotBarGroups_FloatPtr`, `ImPlot_PlotBarGroups_S16Ptr`, `ImPlot_PlotBarGroups_S32Ptr`, `ImPlot_PlotBarGroups_S64Ptr`, `ImPlot_PlotBarGroups_S8Ptr`, `ImPlot_PlotBarGroups_U16Ptr`, `ImPlot_PlotBarGroups_U32Ptr`, `ImPlot_PlotBarGroups_U64Ptr`, `ImPlot_PlotBarGroups_U8Ptr`, `ImPlot_PlotBarGroups_doublePtr` | yes |
+| `plot_error_bars` | plot/items.v:517 | `ImPlot_PlotErrorBars_FloatPtrFloatPtrFloatPtrInt`, `ImPlot_PlotErrorBars_S16PtrS16PtrS16PtrInt`, `ImPlot_PlotErrorBars_S32PtrS32PtrS32PtrInt`, `ImPlot_PlotErrorBars_S64PtrS64PtrS64PtrInt`, `ImPlot_PlotErrorBars_S8PtrS8PtrS8PtrInt`, `ImPlot_PlotErrorBars_U16PtrU16PtrU16PtrInt`, `ImPlot_PlotErrorBars_U32PtrU32PtrU32PtrInt`, `ImPlot_PlotErrorBars_U64PtrU64PtrU64PtrInt`, `ImPlot_PlotErrorBars_U8PtrU8PtrU8PtrInt`, `ImPlot_PlotErrorBars_doublePtrdoublePtrdoublePtrInt` | yes |
+| `plot_error_bars_neg_pos` | plot/items.v:547 | `ImPlot_PlotErrorBars_FloatPtrFloatPtrFloatPtrFloatPtr`, `ImPlot_PlotErrorBars_S16PtrS16PtrS16PtrS16Ptr`, `ImPlot_PlotErrorBars_S32PtrS32PtrS32PtrS32Ptr`, `ImPlot_PlotErrorBars_S64PtrS64PtrS64PtrS64Ptr`, `ImPlot_PlotErrorBars_S8PtrS8PtrS8PtrS8Ptr`, `ImPlot_PlotErrorBars_U16PtrU16PtrU16PtrU16Ptr`, `ImPlot_PlotErrorBars_U32PtrU32PtrU32PtrU32Ptr`, `ImPlot_PlotErrorBars_U64PtrU64PtrU64PtrU64Ptr`, `ImPlot_PlotErrorBars_U8PtrU8PtrU8PtrU8Ptr`, `ImPlot_PlotErrorBars_doublePtrdoublePtrdoublePtrdoublePtr` | yes |
+| `plot_stems` | plot/items.v:577 | `ImPlot_PlotStems_FloatPtrInt`, `ImPlot_PlotStems_S16PtrInt`, `ImPlot_PlotStems_S32PtrInt`, `ImPlot_PlotStems_S64PtrInt`, `ImPlot_PlotStems_S8PtrInt`, `ImPlot_PlotStems_U16PtrInt`, `ImPlot_PlotStems_U32PtrInt`, `ImPlot_PlotStems_U64PtrInt`, `ImPlot_PlotStems_U8PtrInt`, `ImPlot_PlotStems_doublePtrInt` | yes |
+| `plot_stems_xy` | plot/items.v:607 | `ImPlot_PlotStems_FloatPtrFloatPtr`, `ImPlot_PlotStems_S16PtrS16Ptr`, `ImPlot_PlotStems_S32PtrS32Ptr`, `ImPlot_PlotStems_S64PtrS64Ptr`, `ImPlot_PlotStems_S8PtrS8Ptr`, `ImPlot_PlotStems_U16PtrU16Ptr`, `ImPlot_PlotStems_U32PtrU32Ptr`, `ImPlot_PlotStems_U64PtrU64Ptr`, `ImPlot_PlotStems_U8PtrU8Ptr`, `ImPlot_PlotStems_doublePtrdoublePtr` | yes |
+| `plot_inf_lines` | plot/items.v:637 | `ImPlot_PlotInfLines_FloatPtr`, `ImPlot_PlotInfLines_S16Ptr`, `ImPlot_PlotInfLines_S32Ptr`, `ImPlot_PlotInfLines_S64Ptr`, `ImPlot_PlotInfLines_S8Ptr`, `ImPlot_PlotInfLines_U16Ptr`, `ImPlot_PlotInfLines_U32Ptr`, `ImPlot_PlotInfLines_U64Ptr`, `ImPlot_PlotInfLines_U8Ptr`, `ImPlot_PlotInfLines_doublePtr` | yes |
+| `plot_pie_chart` | plot/items.v:667 | `ImPlot_PlotPieChart_FloatPtrPlotFormatter`, `ImPlot_PlotPieChart_FloatPtrStr`, `ImPlot_PlotPieChart_S16PtrPlotFormatter`, `ImPlot_PlotPieChart_S16PtrStr`, `ImPlot_PlotPieChart_S32PtrPlotFormatter`, `ImPlot_PlotPieChart_S32PtrStr`, `ImPlot_PlotPieChart_S64PtrPlotFormatter`, `ImPlot_PlotPieChart_S64PtrStr`, `ImPlot_PlotPieChart_S8PtrPlotFormatter`, `ImPlot_PlotPieChart_S8PtrStr`, `ImPlot_PlotPieChart_U16PtrPlotFormatter`, `ImPlot_PlotPieChart_U16PtrStr`, `ImPlot_PlotPieChart_U32PtrPlotFormatter`, `ImPlot_PlotPieChart_U32PtrStr`, `ImPlot_PlotPieChart_U64PtrPlotFormatter`, `ImPlot_PlotPieChart_U64PtrStr`, `ImPlot_PlotPieChart_U8PtrPlotFormatter`, `ImPlot_PlotPieChart_U8PtrStr`, `ImPlot_PlotPieChart_doublePtrPlotFormatter`, `ImPlot_PlotPieChart_doublePtrStr` | yes |
+| `plot_pie_chart_formatter` | plot/items.v:704 | `ImPlot_PlotPieChart_FloatPtrPlotFormatter`, `ImPlot_PlotPieChart_S16PtrPlotFormatter`, `ImPlot_PlotPieChart_S32PtrPlotFormatter`, `ImPlot_PlotPieChart_S64PtrPlotFormatter`, `ImPlot_PlotPieChart_S8PtrPlotFormatter`, `ImPlot_PlotPieChart_U16PtrPlotFormatter`, `ImPlot_PlotPieChart_U32PtrPlotFormatter`, `ImPlot_PlotPieChart_U64PtrPlotFormatter`, `ImPlot_PlotPieChart_U8PtrPlotFormatter`, `ImPlot_PlotPieChart_doublePtrPlotFormatter` | yes |
+| `plot_heatmap` | plot/items.v:741 | `ImPlot_PlotHeatmap_FloatPtr`, `ImPlot_PlotHeatmap_S16Ptr`, `ImPlot_PlotHeatmap_S32Ptr`, `ImPlot_PlotHeatmap_S64Ptr`, `ImPlot_PlotHeatmap_S8Ptr`, `ImPlot_PlotHeatmap_U16Ptr`, `ImPlot_PlotHeatmap_U32Ptr`, `ImPlot_PlotHeatmap_U64Ptr`, `ImPlot_PlotHeatmap_U8Ptr`, `ImPlot_PlotHeatmap_doublePtr` | yes |
+| `plot_histogram` | plot/items.v:773 | `ImPlot_PlotHistogram_FloatPtr`, `ImPlot_PlotHistogram_S16Ptr`, `ImPlot_PlotHistogram_S32Ptr`, `ImPlot_PlotHistogram_S64Ptr`, `ImPlot_PlotHistogram_S8Ptr`, `ImPlot_PlotHistogram_U16Ptr`, `ImPlot_PlotHistogram_U32Ptr`, `ImPlot_PlotHistogram_U64Ptr`, `ImPlot_PlotHistogram_U8Ptr`, `ImPlot_PlotHistogram_doublePtr` | yes |
+| `plot_histogram_2d` | plot/items.v:815 | `ImPlot_PlotHistogram2D_FloatPtr`, `ImPlot_PlotHistogram2D_S16Ptr`, `ImPlot_PlotHistogram2D_S32Ptr`, `ImPlot_PlotHistogram2D_S64Ptr`, `ImPlot_PlotHistogram2D_S8Ptr`, `ImPlot_PlotHistogram2D_U16Ptr`, `ImPlot_PlotHistogram2D_U32Ptr`, `ImPlot_PlotHistogram2D_U64Ptr`, `ImPlot_PlotHistogram2D_U8Ptr`, `ImPlot_PlotHistogram2D_doublePtr` | yes |
+| `plot_digital` | plot/items.v:851 | `ImPlot_PlotDigital_FloatPtr`, `ImPlot_PlotDigital_S16Ptr`, `ImPlot_PlotDigital_S32Ptr`, `ImPlot_PlotDigital_S64Ptr`, `ImPlot_PlotDigital_S8Ptr`, `ImPlot_PlotDigital_U16Ptr`, `ImPlot_PlotDigital_U32Ptr`, `ImPlot_PlotDigital_U64Ptr`, `ImPlot_PlotDigital_U8Ptr`, `ImPlot_PlotDigital_doublePtr` | yes |
 | `plot_line_g` | plot/items_g.v:11 | `ImPlot_PlotLineG` | yes |
 | `plot_scatter_g` | plot/items_g.v:17 | `ImPlot_PlotScatterG` | yes |
 | `plot_stairs_g` | plot/items_g.v:23 | `ImPlot_PlotStairsG` | yes |
@@ -1798,55 +1798,56 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 169,
 | `set_next_axes_limits` | plot/setup.v:178 | `ImPlot_SetNextAxesLimits` | yes |
 | `set_next_axes_to_fit` | plot/setup.v:183 | `ImPlot_SetNextAxesToFit` | yes |
 | `style` | plot/style.v:9 | `ImPlot_GetStyle` | yes |
-| `style_colors_auto` | plot/style.v:21 | `ImPlot_StyleColorsAuto` | yes |
-| `style_colors_classic` | plot/style.v:26 | `ImPlot_StyleColorsClassic` | yes |
-| `style_colors_dark` | plot/style.v:31 | `ImPlot_StyleColorsDark` | yes |
-| `style_colors_light` | plot/style.v:36 | `ImPlot_StyleColorsLight` | yes |
-| `push_style_color` | plot/style.v:41 | `ImPlot_PushStyleColor_Vec4` | yes |
-| `push_style_color_u32` | plot/style.v:46 | `ImPlot_PushStyleColor_U32` | yes |
-| `pop_style_color` | plot/style.v:58 | `ImPlot_PopStyleColor` | yes |
-| `push_style_var` | plot/style.v:63 | `ImPlot_PushStyleVar_Float` | yes |
-| `push_style_var_int` | plot/style.v:68 | `ImPlot_PushStyleVar_Int` | yes |
-| `push_style_var_vec2` | plot/style.v:73 | `ImPlot_PushStyleVar_Vec2` | yes |
-| `pop_style_var` | plot/style.v:78 | `ImPlot_PopStyleVar` | yes |
-| `last_item_color` | plot/style.v:83 | `ImPlot_GetLastItemColor` | yes |
-| `style_color_name` | plot/style.v:88 | `ImPlot_GetStyleColorName` | yes |
-| `marker_name` | plot/style.v:93 | `ImPlot_GetMarkerName` | yes |
-| `next_marker` | plot/style.v:99 | `ImPlot_NextMarker` | yes |
-| `add_colormap` | plot/style.v:114 | `ImPlot_AddColormap_Vec4Ptr`, `ImPlot_GetColormapIndex` | yes |
-| `add_colormap_u32` | plot/style.v:121 | `ImPlot_AddColormap_U32Ptr`, `ImPlot_GetColormapIndex` | yes |
-| `colormap_count` | plot/style.v:137 | `ImPlot_GetColormapCount` | yes |
-| `colormap_name` | plot/style.v:142 | `ImPlot_GetColormapName` | yes |
-| `colormap_index` | plot/style.v:147 | `ImPlot_GetColormapIndex` | yes |
-| `push_colormap` | plot/style.v:152 | `ImPlot_PushColormap_PlotColormap` | yes |
-| `push_colormap_by_name` | plot/style.v:158 | `ImPlot_GetColormapIndex`, `ImPlot_PushColormap_Str` | yes |
-| `pop_colormap` | plot/style.v:166 | `ImPlot_PopColormap` | yes |
-| `next_colormap_color` | plot/style.v:172 | `ImPlot_NextColormapColor` | yes |
-| `colormap_size` | plot/style.v:184 | `ImPlot_GetColormapSize` | yes |
-| `colormap_color` | plot/style.v:189 | `ImPlot_GetColormapColor` | yes |
-| `sample_colormap` | plot/style.v:194 | `ImPlot_SampleColormap` | yes |
-| `colormap_scale` | plot/style.v:210 | `ImPlot_ColormapScale` | yes |
-| `colormap_slider` | plot/style.v:226 | `ImPlot_ColormapSlider` | yes |
-| `colormap_button` | plot/style.v:240 | `ImPlot_ColormapButton` | yes |
-| `bust_color_cache` | plot/style.v:252 | `ImPlot_BustColorCache` | yes |
-| `input_map` | plot/style.v:260 | `ImPlot_GetInputMap` | yes |
-| `map_input_default` | plot/style.v:273 | `ImPlot_MapInputDefault` | yes |
-| `map_input_reverse` | plot/style.v:279 | `ImPlot_MapInputReverse` | yes |
-| `item_icon` | plot/style.v:286 | `ImPlot_ItemIcon_Vec4` | yes |
-| `item_icon_u32` | plot/style.v:291 | `ImPlot_ItemIcon_U32` | yes |
-| `colormap_icon` | plot/style.v:296 | `ImPlot_ColormapIcon` | yes |
-| `plot_draw_list` | plot/style.v:302 | `ImPlot_GetPlotDrawList` | yes |
-| `push_plot_clip_rect` | plot/style.v:313 | `ImPlot_PushPlotClipRect` | yes |
-| `pop_plot_clip_rect` | plot/style.v:318 | `ImPlot_PopPlotClipRect` | yes |
-| `show_style_selector` | plot/style.v:324 | `ImPlot_ShowStyleSelector` | yes |
-| `show_colormap_selector` | plot/style.v:330 | `ImPlot_ShowColormapSelector` | yes |
-| `show_input_map_selector` | plot/style.v:336 | `ImPlot_ShowInputMapSelector` | yes |
-| `show_style_editor` | plot/style.v:347 | `ImPlot_ShowStyleEditor` | yes |
-| `show_user_guide` | plot/style.v:352 | `ImPlot_ShowUserGuide` | yes |
-| `show_metrics_window` | plot/style.v:357 | `ImPlot_ShowMetricsWindow` | yes |
-| `show_metrics_window_closable` | plot/style.v:363 | `ImPlot_ShowMetricsWindow` | yes |
-| `show_demo_window` | plot/style.v:368 | `ImPlot_ShowDemoWindow` | yes |
-| `show_demo_window_closable` | plot/style.v:374 | `ImPlot_ShowDemoWindow` | yes |
+| `default_style` | plot/style.v:23 | `ImPlotStyle_ImPlotStyle`, `ImPlotStyle_destroy` | yes |
+| `style_colors_auto` | plot/style.v:31 | `ImPlot_StyleColorsAuto` | yes |
+| `style_colors_classic` | plot/style.v:36 | `ImPlot_StyleColorsClassic` | yes |
+| `style_colors_dark` | plot/style.v:41 | `ImPlot_StyleColorsDark` | yes |
+| `style_colors_light` | plot/style.v:46 | `ImPlot_StyleColorsLight` | yes |
+| `push_style_color` | plot/style.v:51 | `ImPlot_PushStyleColor_Vec4` | yes |
+| `push_style_color_u32` | plot/style.v:56 | `ImPlot_PushStyleColor_U32` | yes |
+| `pop_style_color` | plot/style.v:68 | `ImPlot_PopStyleColor` | yes |
+| `push_style_var` | plot/style.v:73 | `ImPlot_PushStyleVar_Float` | yes |
+| `push_style_var_int` | plot/style.v:78 | `ImPlot_PushStyleVar_Int` | yes |
+| `push_style_var_vec2` | plot/style.v:83 | `ImPlot_PushStyleVar_Vec2` | yes |
+| `pop_style_var` | plot/style.v:88 | `ImPlot_PopStyleVar` | yes |
+| `last_item_color` | plot/style.v:93 | `ImPlot_GetLastItemColor` | yes |
+| `style_color_name` | plot/style.v:98 | `ImPlot_GetStyleColorName` | yes |
+| `marker_name` | plot/style.v:103 | `ImPlot_GetMarkerName` | yes |
+| `next_marker` | plot/style.v:109 | `ImPlot_NextMarker` | yes |
+| `add_colormap` | plot/style.v:124 | `ImPlot_AddColormap_Vec4Ptr`, `ImPlot_GetColormapIndex` | yes |
+| `add_colormap_u32` | plot/style.v:131 | `ImPlot_AddColormap_U32Ptr`, `ImPlot_GetColormapIndex` | yes |
+| `colormap_count` | plot/style.v:147 | `ImPlot_GetColormapCount` | yes |
+| `colormap_name` | plot/style.v:153 | `ImPlot_GetColormapName` | yes |
+| `colormap_index` | plot/style.v:165 | `ImPlot_GetColormapIndex` | yes |
+| `push_colormap` | plot/style.v:170 | `ImPlot_PushColormap_PlotColormap` | yes |
+| `push_colormap_by_name` | plot/style.v:176 | `ImPlot_GetColormapIndex`, `ImPlot_PushColormap_Str` | yes |
+| `pop_colormap` | plot/style.v:184 | `ImPlot_PopColormap` | yes |
+| `next_colormap_color` | plot/style.v:190 | `ImPlot_NextColormapColor` | yes |
+| `colormap_size` | plot/style.v:202 | `ImPlot_GetColormapSize` | yes |
+| `colormap_color` | plot/style.v:207 | `ImPlot_GetColormapColor` | yes |
+| `sample_colormap` | plot/style.v:212 | `ImPlot_SampleColormap` | yes |
+| `colormap_scale` | plot/style.v:228 | `ImPlot_ColormapScale` | yes |
+| `colormap_slider` | plot/style.v:244 | `ImPlot_ColormapSlider` | yes |
+| `colormap_button` | plot/style.v:258 | `ImPlot_ColormapButton` | yes |
+| `bust_color_cache` | plot/style.v:270 | `ImPlot_BustColorCache` | yes |
+| `input_map` | plot/style.v:278 | `ImPlot_GetInputMap` | yes |
+| `map_input_default` | plot/style.v:291 | `ImPlot_MapInputDefault` | yes |
+| `map_input_reverse` | plot/style.v:297 | `ImPlot_MapInputReverse` | yes |
+| `item_icon` | plot/style.v:304 | `ImPlot_ItemIcon_Vec4` | yes |
+| `item_icon_u32` | plot/style.v:309 | `ImPlot_ItemIcon_U32` | yes |
+| `colormap_icon` | plot/style.v:314 | `ImPlot_ColormapIcon` | yes |
+| `plot_draw_list` | plot/style.v:320 | `ImPlot_GetPlotDrawList` | yes |
+| `push_plot_clip_rect` | plot/style.v:331 | `ImPlot_PushPlotClipRect` | yes |
+| `pop_plot_clip_rect` | plot/style.v:336 | `ImPlot_PopPlotClipRect` | yes |
+| `show_style_selector` | plot/style.v:342 | `ImPlot_ShowStyleSelector` | yes |
+| `show_colormap_selector` | plot/style.v:348 | `ImPlot_ShowColormapSelector` | yes |
+| `show_input_map_selector` | plot/style.v:354 | `ImPlot_ShowInputMapSelector` | yes |
+| `show_style_editor` | plot/style.v:367 | `ImPlot_ShowStyleEditor` | yes |
+| `show_user_guide` | plot/style.v:372 | `ImPlot_ShowUserGuide` | yes |
+| `show_metrics_window` | plot/style.v:377 | `ImPlot_ShowMetricsWindow` | yes |
+| `show_metrics_window_closable` | plot/style.v:383 | `ImPlot_ShowMetricsWindow` | yes |
+| `show_demo_window` | plot/style.v:388 | `ImPlot_ShowDemoWindow` | yes |
+| `show_demo_window_closable` | plot/style.v:394 | `ImPlot_ShowDemoWindow` | yes |
 | `drag_point` | plot/tools.v:27 | `ImPlot_DragPoint` | yes |
 | `drag_line_x` | plot/tools.v:43 | `ImPlot_DragLineX` | yes |
 | `drag_line_y` | plot/tools.v:51 | `ImPlot_DragLineY` | yes |

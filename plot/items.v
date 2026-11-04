@@ -34,6 +34,21 @@ fn imin(a int, b int) int {
 	return if a < b { a } else { b }
 }
 
+// gather copies the `n` values that ImPlot reads from `a` with `offset` and `stride`
+// (bytes; -1: the element size) into a contiguous array, in the order it reads them.
+fn gather[T](a []T, n int, offset int, stride int) []T {
+	if n <= 0 {
+		return []T{}
+	}
+	step := if stride == -1 { int(sizeof(T)) } else { stride }
+	first := (offset % n + n) % n
+	mut out := []T{len: n}
+	for i in 0 .. n {
+		out[i] = unsafe { *(&T(&u8(a.data) + ((first + i) % n) * step)) }
+	}
+	return out
+}
+
 // plot_line draws `values` as a line, at x = xstart + index * xscale.
 pub fn plot_line[T](label_id string, values []T, cfg PlotLineCfg) {
 	n := item_count(values.len, int(sizeof(T)), cfg.stride)
@@ -457,7 +472,17 @@ pub fn plot_bars_xy[T](label_id string, xs []T, ys []T, bar_size f64, cfg PlotBa
 // plot_bar_groups draws `group_count` groups of bars, one bar per item: `values` is row-major, a row of group_count values for each of the items named by `label_ids`.
 pub fn plot_bar_groups[T](label_ids []string, values []T, group_count int, cfg PlotBarGroupsCfg) {
 	items := label_ids.len
-	if group_count < 0 || item_count(values.len, int(sizeof(T)), cfg.stride) < items * group_count {
+	size := int(sizeof(T))
+	step := if cfg.stride == -1 { size } else { cfg.stride }
+	// Without .stacked, ImPlot reads item i from &values[i * group_count] (elements, not
+	// strides apart), group_count values `step` bytes apart.
+	last := if cfg.flags.has(.stacked) || items == 0 || group_count == 0 {
+		0
+	} else {
+		(items - 1) * group_count * size + (group_count - 1) * step + size
+	}
+	if group_count < 0 || item_count(values.len, size, cfg.stride) < items * group_count
+		|| last > values.len * size {
 		panic('imgui.plot: plot_bar_groups needs ${items} x ${group_count} values, got ${values.len}')
 	}
 	ids := c_strings(label_ids)
@@ -638,32 +663,38 @@ pub fn plot_inf_lines[T](label_id string, values []T, cfg PlotInfLinesCfg) {
 	}
 }
 
-// plot_pie_chart draws a pie chart centred at (x, y) with `radius` (plot units), a slice per value named by `label_ids`.
+// plot_pie_chart draws a pie chart centred at (x, y) with `radius` (plot units), a slice per value named by `label_ids`. With label_fmt '' the slices have no labels.
 pub fn plot_pie_chart[T](label_ids []string, values []T, x f64, y f64, radius f64, cfg PlotPieChartCfg) {
 	n := imin(label_ids.len, item_count(values.len, int(sizeof(T)), cfg.stride))
 	ids := c_strings(label_ids)
+	if cfg.label_fmt == '' {
+		// The format instances give their format to snprintf even when it is NULL; ImPlot
+		// skips the labels for a NULL formatter.
+		pie_chart_formatter(ids, values, n, x, y, radius, unsafe { nil }, unsafe { nil }, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		return
+	}
 	$if T is f32 {
-		C.ImPlot_PlotPieChart_FloatPtrStr(ids.data, &f32(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_FloatPtrStr(ids.data, &f32(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is f64 {
-		C.ImPlot_PlotPieChart_doublePtrStr(ids.data, &f64(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_doublePtrStr(ids.data, &f64(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is i8 {
-		C.ImPlot_PlotPieChart_S8PtrStr(ids.data, &i8(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S8PtrStr(ids.data, &i8(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is u8 {
-		C.ImPlot_PlotPieChart_U8PtrStr(ids.data, &u8(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U8PtrStr(ids.data, &u8(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is i16 {
-		C.ImPlot_PlotPieChart_S16PtrStr(ids.data, &i16(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S16PtrStr(ids.data, &i16(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is u16 {
-		C.ImPlot_PlotPieChart_U16PtrStr(ids.data, &u16(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U16PtrStr(ids.data, &u16(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is i32 {
-		C.ImPlot_PlotPieChart_S32PtrStr(ids.data, &i32(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S32PtrStr(ids.data, &i32(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is u32 {
-		C.ImPlot_PlotPieChart_U32PtrStr(ids.data, &u32(values.data), i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U32PtrStr(ids.data, &u32(values.data), i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is i64 {
-		C.ImPlot_PlotPieChart_S64PtrStr(ids.data, values.data, i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S64PtrStr(ids.data, values.data, i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is u64 {
-		C.ImPlot_PlotPieChart_U64PtrStr(ids.data, values.data, i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U64PtrStr(ids.data, values.data, i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else $if T is int {
-		C.ImPlot_PlotPieChart_S64PtrStr(ids.data, values.data, i32(n), x, y, radius, opt_cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S64PtrStr(ids.data, values.data, i32(n), x, y, radius, cstr(cfg.label_fmt), cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
 	} $else {
 		$compile_error('imgui.plot: plot_pie_chart takes []f32, []f64, []i8, []u8, []i16, []u16, []i32, []u32, []i64, []u64 or []int')
 	}
@@ -673,28 +704,34 @@ pub fn plot_pie_chart[T](label_ids []string, values []T, x f64, y f64, radius f6
 pub fn plot_pie_chart_formatter[T](label_ids []string, values []T, x f64, y f64, radius f64, formatter Formatter, cfg PlotPieChartFormatterCfg) {
 	n := imin(label_ids.len, item_count(values.len, int(sizeof(T)), cfg.stride))
 	ids := c_strings(label_ids)
+	pie_chart_formatter(ids, values, n, x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+}
+
+// pie_chart_formatter draws a pie chart with the PlotPieChart instance of T that takes
+// an ImPlotFormatter (`formatter` nil: no labels).
+fn pie_chart_formatter[T](ids []&char, values []T, n int, x f64, y f64, radius f64, formatter voidptr, fmt_data voidptr, angle0 f64, spec C.ImPlotSpec_c) {
 	$if T is f32 {
-		C.ImPlot_PlotPieChart_FloatPtrPlotFormatter(ids.data, &f32(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_FloatPtrPlotFormatter(ids.data, &f32(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is f64 {
-		C.ImPlot_PlotPieChart_doublePtrPlotFormatter(ids.data, &f64(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_doublePtrPlotFormatter(ids.data, &f64(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is i8 {
-		C.ImPlot_PlotPieChart_S8PtrPlotFormatter(ids.data, &i8(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S8PtrPlotFormatter(ids.data, &i8(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is u8 {
-		C.ImPlot_PlotPieChart_U8PtrPlotFormatter(ids.data, &u8(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U8PtrPlotFormatter(ids.data, &u8(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is i16 {
-		C.ImPlot_PlotPieChart_S16PtrPlotFormatter(ids.data, &i16(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S16PtrPlotFormatter(ids.data, &i16(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is u16 {
-		C.ImPlot_PlotPieChart_U16PtrPlotFormatter(ids.data, &u16(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U16PtrPlotFormatter(ids.data, &u16(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is i32 {
-		C.ImPlot_PlotPieChart_S32PtrPlotFormatter(ids.data, &i32(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S32PtrPlotFormatter(ids.data, &i32(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is u32 {
-		C.ImPlot_PlotPieChart_U32PtrPlotFormatter(ids.data, &u32(values.data), i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U32PtrPlotFormatter(ids.data, &u32(values.data), i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is i64 {
-		C.ImPlot_PlotPieChart_S64PtrPlotFormatter(ids.data, values.data, i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S64PtrPlotFormatter(ids.data, values.data, i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is u64 {
-		C.ImPlot_PlotPieChart_U64PtrPlotFormatter(ids.data, values.data, i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_U64PtrPlotFormatter(ids.data, values.data, i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else $if T is int {
-		C.ImPlot_PlotPieChart_S64PtrPlotFormatter(ids.data, values.data, i32(n), x, y, radius, fn_ptr(formatter), cfg.fmt_data, cfg.angle0, cfg.item_spec(n, u32(cfg.flags)))
+		C.ImPlot_PlotPieChart_S64PtrPlotFormatter(ids.data, values.data, i32(n), x, y, radius, formatter, fmt_data, angle0, spec)
 	} $else {
 		$compile_error('imgui.plot: plot_pie_chart_formatter takes []f32, []f64, []i8, []u8, []i16, []u16, []i32, []u32, []i64, []u64 or []int')
 	}
@@ -736,28 +773,38 @@ pub fn plot_heatmap[T](label_id string, values []T, rows int, cols int, cfg Plot
 pub fn plot_histogram[T](label_id string, values []T, cfg PlotHistogramCfg) f64 {
 	n := item_count(values.len, int(sizeof(T)), cfg.stride)
 	check_bins(cfg.Spec, cfg.bins)
+	// ImPlot draws the bins with PlotBars and this Spec, whose offset and stride would
+	// then apply to its own arrays of bin centres and counts: select the values here.
+	data := if cfg.offset == 0 && (cfg.stride == -1 || cfg.stride == int(sizeof(T))) {
+		values
+	} else {
+		gather(values, n, cfg.offset, cfg.stride)
+	}
+	mut spec := cfg.item_spec(0, u32(cfg.flags))
+	spec.Offset = 0
+	spec.Stride = -1
 	$if T is f32 {
-		return C.ImPlot_PlotHistogram_FloatPtr(cstr(label_id), &f32(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_FloatPtr(cstr(label_id), &f32(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is f64 {
-		return C.ImPlot_PlotHistogram_doublePtr(cstr(label_id), &f64(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_doublePtr(cstr(label_id), &f64(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is i8 {
-		return C.ImPlot_PlotHistogram_S8Ptr(cstr(label_id), &i8(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_S8Ptr(cstr(label_id), &i8(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is u8 {
-		return C.ImPlot_PlotHistogram_U8Ptr(cstr(label_id), &u8(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_U8Ptr(cstr(label_id), &u8(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is i16 {
-		return C.ImPlot_PlotHistogram_S16Ptr(cstr(label_id), &i16(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_S16Ptr(cstr(label_id), &i16(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is u16 {
-		return C.ImPlot_PlotHistogram_U16Ptr(cstr(label_id), &u16(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_U16Ptr(cstr(label_id), &u16(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is i32 {
-		return C.ImPlot_PlotHistogram_S32Ptr(cstr(label_id), &i32(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_S32Ptr(cstr(label_id), &i32(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is u32 {
-		return C.ImPlot_PlotHistogram_U32Ptr(cstr(label_id), &u32(values.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_U32Ptr(cstr(label_id), &u32(data.data), i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is i64 {
-		return C.ImPlot_PlotHistogram_S64Ptr(cstr(label_id), values.data, i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_S64Ptr(cstr(label_id), data.data, i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is u64 {
-		return C.ImPlot_PlotHistogram_U64Ptr(cstr(label_id), values.data, i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_U64Ptr(cstr(label_id), data.data, i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else $if T is int {
-		return C.ImPlot_PlotHistogram_S64Ptr(cstr(label_id), values.data, i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), cfg.item_spec(0, u32(cfg.flags)))
+		return C.ImPlot_PlotHistogram_S64Ptr(cstr(label_id), data.data, i32(n), i32(cfg.bins), cfg.bar_scale, cfg.range.c(), spec)
 	} $else {
 		$compile_error('imgui.plot: plot_histogram takes []f32, []f64, []i8, []u8, []i16, []u16, []i32, []u32, []i64, []u64 or []int')
 	}

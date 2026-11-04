@@ -176,6 +176,53 @@ fn test_spec_defaults_are_implot_defaults() {
 	assert v.LineColors == cpp.LineColors && v.MarkerSizes == cpp.MarkerSizes
 }
 
+// Every field of Spec reaches its own field of ImPlotSpec (distinct values for all).
+fn test_spec_c_maps_every_field() {
+	gray := imgui.Vec4{0.5, 0.5, 0.5, 1}
+	lc := [u32(1), 2]
+	fc := [u32(3), 4]
+	ms := [f32(5), 6]
+	mlc := [u32(7), 8]
+	mfc := [u32(9), 10]
+	s := plot.Spec{
+		line_color:         red
+		line_colors:        lc
+		line_weight:        2
+		fill_color:         green
+		fill_colors:        fc
+		fill_alpha:         0.25
+		marker:             .diamond
+		marker_size:        7
+		marker_sizes:       ms
+		marker_line_color:  blue
+		marker_line_colors: mlc
+		marker_fill_color:  gray
+		marker_fill_colors: mfc
+		size:               9
+		offset:             3
+		stride:             24
+		item_flags:         .no_legend | .no_fit
+	}
+	c := s.c()
+	assert imgui.Vec4.from_c(c.LineColor) == red
+	assert voidptr(c.LineColors) == lc.data
+	assert c.LineWeight == 2
+	assert imgui.Vec4.from_c(c.FillColor) == green
+	assert voidptr(c.FillColors) == fc.data
+	assert c.FillAlpha == 0.25
+	assert c.Marker == .diamond
+	assert c.MarkerSize == 7
+	assert voidptr(c.MarkerSizes) == ms.data
+	assert imgui.Vec4.from_c(c.MarkerLineColor) == blue
+	assert voidptr(c.MarkerLineColors) == mlc.data
+	assert imgui.Vec4.from_c(c.MarkerFillColor) == gray
+	assert voidptr(c.MarkerFillColors) == mfc.data
+	assert c.Size == 9
+	assert c.Offset == 3
+	assert c.Stride == 24
+	assert c.Flags == .no_legend | .no_fit
+}
+
 fn test_spec_set_prop() {
 	mut s := plot.Spec{}
 	s.set_prop(.line_weight, f32(2.5))
@@ -360,7 +407,22 @@ fn setup_ui(mut p SetupProbe) testing.UiFn {
 			plot.setup_axis_limits_constraints(.x1, 0, 5)
 			plot.setup_axis_limits(.y1, 0, 10, cond: .always)
 			plot.setup_axis_zoom_constraints(.y1, 1, 2)
+			// too small a range grows to the lower bound
+			plot.setup_axis(.y2)
+			plot.setup_axis_limits(.y2, 0, 0.5, cond: .always)
+			plot.setup_axis_zoom_constraints(.y2, 1, 2)
 			p.limits['constraints'] = plot.plot_limits()
+			p.limits['constraints_y2'] = plot.plot_limits(y_axis: .y2)
+			plot.end_plot()
+		}
+		if plot.begin_plot('keep', size: imgui.vec2(300, 200)) {
+			plot.setup_axis_limits(.x1, 0, 10, cond: .always)
+			plot.setup_axis_ticks(.x1, [2.5], labels: ['mark'], keep_default: true)
+			plot.setup_axis_limits(.y1, 0, 10, cond: .always)
+			plot.setup_axis_ticks_range(.y1, 0, 10, 2, labels: ['lo', 'hi'], keep_default: true)
+			plot.setup_finish()
+			p.ticks['keep_x'] = tick_labels(.x1)
+			p.ticks['keep_y'] = tick_labels(.y1)
 			plot.end_plot()
 		}
 	}
@@ -408,7 +470,11 @@ fn test_setup_and_set_next() {
 	assert p.transformed > 0
 	assert close(p.pix['t25'].x, (p.pix['t0'].x + p.pix['t100'].x) / 2, 1)
 	assert p.limits['constraints'].x.min >= 0 && p.limits['constraints'].x.max <= 5, '${p.limits['constraints']}'
-	assert p.limits['constraints'].y.size() <= 2.0001, '${p.limits['constraints']}'
+	assert close(p.limits['constraints'].y.size(), 2, 1e-4), '${p.limits['constraints']}'
+	assert close(p.limits['constraints_y2'].y.size(), 1, 1e-4), '${p.limits['constraints_y2']}'
+	// keep_default: the custom ticks and the automatic ones
+	assert 'mark' in p.ticks['keep_x'] && '4' in p.ticks['keep_x'], '${p.ticks['keep_x']}'
+	assert 'lo' in p.ticks['keep_y'] && 'hi' in p.ticks['keep_y'] && '4' in p.ticks['keep_y'], '${p.ticks['keep_y']}'
 	// the legend is south-east: right of and below the plot's centre
 	assert p.legend.x > p.plot_center.x && p.legend.y > p.plot_center.y, '${p.legend} ${p.plot_center}'
 }
@@ -508,6 +574,14 @@ mut:
 	limits  map[string]plot.Rect
 	present map[string]bool
 	color   imgui.Vec4
+	pie     []f64 // the values the pie chart formatter got, in order
+}
+
+// record_value is a Formatter that records the values of the slices it labels.
+fn record_value(value f64, buff &char, size i32, user_data voidptr) i32 {
+	mut p := unsafe { &ItemProbe(user_data) }
+	p.pie << value
+	return plot.format_into(buff, size, '')
 }
 
 fn test_getter_items_and_others() {
@@ -581,6 +655,23 @@ fn test_spec_offset_stride_and_flags() {
 			p.limits['offset'] = plot.plot_limits()
 			plot.end_plot()
 		}
+		// the order ImPlot reads the values in: the pie chart labels the slices in order
+		p.pie = []f64{}
+		if plot.begin_plot('order', size: imgui.vec2(200, 150)) {
+			// offset 1: 2, 3, 1
+			plot.plot_pie_chart_formatter(['a', 'b', 'c'], [1.0, 2, 3], 0.5, 0.5, 0.4, record_value,
+				fmt_data: voidptr(p)
+				offset:   1
+			)
+			// stride 16 and offset 2: every second value (4, 5, 6), from the third one
+			plot.plot_pie_chart_formatter(['d', 'e', 'f'], [4.0, 100, 5, 100, 6], 0.5, 0.5, 0.4,
+				record_value,
+				fmt_data: voidptr(p)
+				stride:   16
+				offset:   2
+			)
+			plot.end_plot()
+		}
 		// horizontal bars: the values are on x
 		if plot.begin_plot('horizontal', size: imgui.vec2(200, 150)) {
 			plot.plot_bars('b', [1.0, 2, 3], flags: .horizontal, fill_color: red)
@@ -597,10 +688,89 @@ fn test_spec_offset_stride_and_flags() {
 	})
 	assert p.limits['stride'] == plot.rect(0, 2, 1, 3)
 	assert p.limits['offset'] == plot.rect(0, 2, 5, 7)
+	assert p.pie == [2.0, 3, 1, 6, 4, 5], '${p.pie}'
 	assert p.limits['horizontal'].x == plot.Range{0, 3}
 	assert p.limits['horizontal'].y.contains(-0.3) && p.limits['horizontal'].y.contains(2.3)
 	assert p.color == red
 	assert p.limits['no_fit'] == plot.rect(0, 1, 0, 1)
+}
+
+// colors_since is the set of colours of the vertices added to the plot's draw list since
+// it had `start` of them.
+fn colors_since(start int) []u32 {
+	dl := plot.plot_draw_list()
+	mut out := []u32{}
+	for i in start .. int(dl.VtxBuffer.Size) {
+		col := unsafe { dl.VtxBuffer.Data[i].col }
+		if col !in out {
+			out << col
+		}
+	}
+	return out
+}
+
+fn vtx_count() int {
+	return int(plot.plot_draw_list().VtxBuffer.Size)
+}
+
+struct ColorProbe {
+mut:
+	cols map[string][]u32
+}
+
+// The per-point colour arrays of Spec and its scalar colours, in the vertices the items
+// draw.
+fn test_spec_colors_reach_items() {
+	mut e := new_env()
+	defer {
+		e.free()
+	}
+	mut p := &ColorProbe{}
+	rgb := [red.u32(), green.u32(), blue.u32()]
+	e.h.run(2, fn [mut p, rgb] (mut h testing.Harness) {
+		if plot.begin_plot('colors', size: imgui.vec2(400, 300), flags: .no_legend) {
+			plot.setup_axes_limits(-1, 4, -1, 4, cond: .always)
+			plot.setup_finish()
+			mut start := vtx_count()
+			plot.plot_line('line', [1.0, 2, 3], line_colors: rgb)
+			p.cols['line'] = colors_since(start)
+			start = vtx_count()
+			plot.plot_bars('bars', [1.0, 2, 3], fill_colors: rgb, fill_alpha: 0.5, line_weight: 0)
+			p.cols['bars'] = colors_since(start)
+			start = vtx_count()
+			plot.plot_scatter('markers', [1.0, 2, 3],
+				marker:             .square
+				marker_line_colors: rgb
+				marker_fill_colors: [blue.u32(), blue.u32(), blue.u32()]
+			)
+			p.cols['markers'] = colors_since(start)
+			start = vtx_count()
+			plot.plot_scatter('marker', [1.0, 2, 3],
+				marker:            .square
+				marker_line_color: red
+				marker_fill_color: green
+				fill_alpha:        0.5
+			)
+			p.cols['marker'] = colors_since(start)
+			plot.end_plot()
+		}
+	})
+	half := fn (c imgui.Vec4) u32 {
+		return imgui.Vec4{c.x, c.y, c.z, 0.5}.u32()
+	}
+	// a colour per segment
+	assert red.u32() in p.cols['line'] && green.u32() in p.cols['line'], '${p.cols['line']}'
+	// a fill colour per bar, times fill_alpha
+	for c in [red, green, blue] {
+		assert half(c) in p.cols['bars'], '${p.cols['bars']}'
+	}
+	// an edge colour per marker and the fill colours
+	for c in rgb {
+		assert c in p.cols['markers'], '${p.cols['markers']}'
+	}
+	// the scalar marker colours: edges and faces (times fill_alpha)
+	assert red.u32() in p.cols['marker'] && half(green) in p.cols['marker'], '${p.cols['marker']}'
+	assert green.u32() !in p.cols['marker']
 }
 
 // ---- tools, driven by the mouse
@@ -622,8 +792,10 @@ mut:
 	clicked  int
 	others   int
 	ann      []string
+	clamp    []bool
 	tags     []string
-	ann_base int
+	tag_axes []plot.Axis
+	point    plot.DragToolResult // drag_point's result in the last frame
 }
 
 fn tools_ui(mut p ToolProbe) testing.UiFn {
@@ -631,6 +803,7 @@ fn tools_ui(mut p ToolProbe) testing.UiFn {
 		if plot.begin_plot('tools', size: imgui.vec2(600, 400), flags: .no_legend | .no_menus) {
 			plot.setup_axes_limits(0, 10, 0, 10, cond: .always)
 			r := plot.drag_point(1, &p.x, &p.y, plot.auto_col, size: 6)
+			p.point = r
 			if r.changed {
 				p.changed++
 			}
@@ -659,20 +832,24 @@ fn tools_ui(mut p ToolProbe) testing.UiFn {
 			// annotations and tags keep their text until the plot ends
 			ctx := C.ImPlot_GetCurrentContext()
 			base := ctx.Annotations.Size
-			plot.annotation(2, 2, red, imgui.vec2(10, -10), true, round: true)
+			plot.annotation(2.123456, 2, red, imgui.vec2(10, -10), true, round: true)
 			plot.annotation_text(3, 3, plot.auto_col, imgui.vec2(0, 0), false, '100% %s %n')
 			p.ann = []string{}
+			p.clamp = []bool{}
 			for i in base .. ctx.Annotations.Size {
 				p.ann << unsafe { cstring_to_vstring(C.ImPlotAnnotationCollection_GetText(&ctx.Annotations, i)) }
+				p.clamp << unsafe { ctx.Annotations.Annotations.Data[i].Clamp }
 			}
 			tbase := ctx.Tags.Size
-			plot.tag_x(2.5, red, round: true)
+			plot.tag_x(2.123456, red, round: true)
 			plot.tag_x_text(4, green, 'x%d')
-			plot.tag_y(7.25, blue)
+			plot.tag_y(7.123456, blue)
 			plot.tag_y_text(8, red, 'y%s')
 			p.tags = []string{}
+			p.tag_axes = []plot.Axis{}
 			for i in tbase .. ctx.Tags.Size {
 				p.tags << unsafe { cstring_to_vstring(C.ImPlotTagCollection_GetText(&ctx.Tags, i)) }
+				p.tag_axes << unsafe { ctx.Tags.Tags.Data[i].Axis }
 			}
 			plot.end_plot()
 		}
@@ -688,6 +865,20 @@ fn test_drag_tools() {
 	ui := tools_ui(mut p)
 	e.h.frame(ui)
 	e.h.frame(ui)
+	assert !p.point.hovered && !p.point.clicked && !p.point.held
+	// the flags of each frame: hovered, then held while pressed, clicked on release
+	hover(mut e.h, p.pix['point'], ui)
+	assert p.point.hovered && !p.point.clicked && !p.point.held && !p.point.changed
+	e.h.mouse_down(.left)
+	e.h.frame(ui)
+	assert p.point.held && p.point.hovered && !p.point.clicked
+	e.h.mouse_up(.left)
+	e.h.frame(ui)
+	assert p.point.clicked && !p.point.held
+	e.h.frame(ui)
+	assert !p.point.clicked && p.point.hovered
+	assert p.changed == 0 && p.clicked == 1 && p.x == 5 && p.y == 5
+	p.held, p.hovered, p.clicked = 0, 0, 0
 	// drag the point from (5, 5) to (7, 3)
 	e.h.drag(p.pix['point'], p.pix['target'], ui)
 	assert p.changed > 0 && p.held > 0 && p.hovered > 0
@@ -710,9 +901,13 @@ fn test_drag_tools() {
 	assert p.others >= 3
 	// annotations and tags: the texts are drawn as given, never as formats
 	assert p.ann.len == 2 && p.ann[1] == '100% %s %n', '${p.ann}'
-	assert p.ann[0].contains('2'), p.ann[0]
+	// round: the value is rounded to the axis' precision (unrounded: 2.12346)
+	assert p.ann[0].starts_with('2') && !p.ann[0].contains('2.12346'), p.ann[0]
+	assert p.clamp == [true, false]
 	assert p.tags.len == 4 && p.tags[1] == 'x%d' && p.tags[3] == 'y%s', '${p.tags}'
-	assert p.tags[2].contains('7.25'), p.tags[2]
+	assert p.tags[0].starts_with('2') && !p.tags[0].contains('2.12346'), p.tags[0]
+	assert p.tags[2] == '7.12346', p.tags[2]
+	assert p.tag_axes == [plot.Axis.x1, .x1, .y1, .y1]
 }
 
 // ---- hovering, conversions, selection
@@ -988,6 +1183,8 @@ mut:
 	slider_col   imgui.Vec4
 	button       bool
 	selectors    int
+	current_name string
+	editor_h     f32
 }
 
 fn test_style_colors_and_vars() {
@@ -995,7 +1192,7 @@ fn test_style_colors_and_vars() {
 	defer {
 		e.free()
 	}
-	s := plot.style()
+	mut s := plot.style()
 	frame_bg := int(plot.Col.frame_bg)
 	assert s.Colors[frame_bg].w == -1 // auto by default
 	plot.style_colors_dark()
@@ -1012,6 +1209,18 @@ fn test_style_colors_and_vars() {
 	plot.style_colors_auto(dst: &other)
 	assert other.Colors[frame_bg].w == -1
 	plot.style_colors_auto()
+	// default_style: ImPlot's defaults, whatever the current style is
+	s.PlotDefaultSize = C.ImVec2_c{123, 45}
+	s.Colors[frame_bg] = red.c()
+	def := plot.default_style()
+	assert imgui.Vec2.from_c(def.PlotDefaultSize) == imgui.vec2(400, 300)
+	assert imgui.Vec2.from_c(def.PlotPadding) == imgui.vec2(10, 10)
+	assert def.PlotBorderSize == 1 && def.Colormap == .deep && def.Colors[frame_bg].w == -1
+	unsafe {
+		*s = def
+	}
+	assert imgui.Vec2.from_c(s.PlotDefaultSize) == imgui.vec2(400, 300)
+	assert s.Colors[frame_bg].w == -1
 	assert plot.style_color_name(.frame_bg) == 'FrameBg'
 	assert plot.marker_name(.circle) == 'Circle'
 	mut p := &StyleProbe{}
@@ -1062,6 +1271,11 @@ fn test_colormaps() {
 	n := plot.colormap_count()
 	assert n >= 16
 	assert plot.colormap_name(.viridis) == 'Viridis'
+	// colormap_auto names the current colormap; other negative values name none
+	assert plot.colormap_name(plot.colormap_auto) == 'Deep'
+	for v in [i32(-2), 1000] {
+		assert plot.colormap_name(unsafe { plot.Colormap(v) }) == '', '${v}'
+	}
 	assert plot.colormap_index('Jet') == .jet
 	assert plot.colormap_index('no such colormap') == plot.colormap_auto
 	mine := plot.add_colormap('mine', [red, green, blue])
@@ -1078,6 +1292,7 @@ fn test_colormaps() {
 	mut p := &StyleProbe{}
 	ui := fn [mut p, mine] (mut h testing.Harness) {
 		plot.push_colormap(mine)
+		p.current_name = plot.colormap_name(plot.colormap_auto)
 		if plot.begin_plot('cmap', size: imgui.vec2(300, 200)) {
 			p.colormap = [plot.next_colormap_color(), plot.next_colormap_color(),
 				plot.sample_colormap(0)]
@@ -1109,6 +1324,7 @@ fn test_colormaps() {
 	}
 	e.h.run(2, ui)
 	assert p.colormap == [red, green, red]
+	assert p.current_name == 'mine'
 	assert e.h.item('scale').size().y == 200
 	line := imgui.text_line_height()
 	for name in ['icon', 'icon_u32', 'colormap_icon'] {
@@ -1166,8 +1382,11 @@ fn test_tool_windows() {
 		if plot.show_input_map_selector('input') {
 			p.selectors++
 		}
+		y0 := imgui.cursor_pos().y
 		plot.show_style_editor()
-		plot.show_style_editor(ref: plot.style())
+		p.editor_h = imgui.cursor_pos().y - y0
+		def := plot.default_style()
+		plot.show_style_editor(ref: &def)
 		plot.show_user_guide()
 		plot.show_metrics_window()
 		plot.show_metrics_window_closable(&open.metrics)
@@ -1179,4 +1398,43 @@ fn test_tool_windows() {
 	assert C.igFindWindowByName(c'ImPlot Demo') != unsafe { nil }
 	assert C.igFindWindowByName(c'ImPlot Metrics') != unsafe { nil }
 	assert open.metrics && open.demo
+	// the editor drew its widgets into the window
+	assert p.editor_h > 100, '${p.editor_h}'
+}
+
+// show_metrics_window_closable and show_demo_window_closable: their close buttons set
+// `open` to false.
+fn test_tool_windows_close() {
+	mut e := new_env()
+	defer {
+		e.free()
+	}
+	mut open := &Windows{}
+	// the metrics window appears last, on top of the demo window
+	ui := fn [mut open] (mut h testing.Harness) {
+		if open.demo {
+			plot.show_demo_window_closable(&open.demo)
+		}
+		if open.metrics {
+			plot.show_metrics_window_closable(&open.metrics)
+		}
+	}
+	e.h.run(2, ui)
+	click(mut e.h, close_button(c'ImPlot Metrics'), ui)
+	assert !open.metrics && open.demo
+	click(mut e.h, close_button(c'ImPlot Demo'), ui)
+	assert !open.demo
+}
+
+// close_button is the centre of the close button of window `name`, at the right end of
+// its title bar.
+fn close_button(name &char) imgui.Vec2 {
+	w := C.igFindWindowByName(name)
+	assert w != unsafe { nil }
+	pos := imgui.Vec2.from_c(w.Pos)
+	size := imgui.Vec2.from_c(w.Size)
+	st := imgui.style()
+	fs := imgui.font_size()
+	return imgui.vec2(pos.x + size.x - st.FramePadding.x - fs / 2, pos.y + st.FramePadding.y +
+		fs / 2)
 }

@@ -33,10 +33,9 @@ ImPlotRect_destroy                literal
 ImPlotSpec_ImPlotSpec             literal
 ImPlotSpec_destroy                literal
 
-# Owned by the ImPlot context and handed out by plot.style() and plot.input_map(); a
-# separate copy for style_colors_*(dst:), show_style_editor(ref:) or
-# map_input_*(dst:) is a V value copy (`mut s := *plot.style()`).
-ImPlotStyle_ImPlotStyle           owned
-ImPlotStyle_destroy               owned
+# Owned by the ImPlot context and handed out by plot.input_map(); a separate copy for
+# map_input_*(dst:) is a V value copy (`mut m := *plot.input_map()`), and the
+# constructor only calls MapInputDefault, which map_input_default(dst:) does. (The
+# ImPlotStyle constructor gives the default sizes, so plot.default_style() wraps it.)
 ImPlotInputMap_ImPlotInputMap     owned
 ImPlotInputMap_destroy            owned

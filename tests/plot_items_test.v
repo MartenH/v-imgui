@@ -1,25 +1,46 @@
 // The generic plot items of module imgui.plot (plot/items.v) for every element type:
 // each item kind is drawn alone in a cell of a subplot grid, and the axes fitted to it
-// show that the values reached ImPlot through the C function of that type. Every type
-// must give the same limits as f64, and f64 the limits the data implies.
+// and the vertices it drew show that the values reached ImPlot through the C function
+// of that type. Every type must give the same limits and vertices as f64, and f64 the
+// limits (and for some kinds the shapes) the data implies.
 module main
 
 import imgui
 import imgui.plot
 import imgui.testing
+import math
 
 const kinds = ['line', 'line_xy', 'scatter', 'scatter_xy', 'bubbles', 'bubbles_xy', 'polygon',
 	'stairs', 'stairs_xy', 'shaded', 'shaded_xy', 'shaded_between', 'bars', 'bars_xy', 'bar_groups',
 	'error_bars', 'error_bars_neg_pos', 'stems', 'stems_xy', 'inf_lines', 'pie_chart',
-	'pie_chart_formatter', 'heatmap', 'histogram', 'histogram_2d', 'digital']
+	'pie_chart_formatter', 'pie_chart_no_labels', 'heatmap', 'histogram', 'histogram_stride',
+	'histogram_2d', 'digital']
 
 struct ItemsProbe {
 mut:
 	limits     map[string]plot.Rect
 	colors     map[string]imgui.Vec4
+	verts      map[string][]Vert
 	hist_max   f64
 	hist2d_max f64
 	formatted  int
+}
+
+// Vert is a vertex an item drew: its position in pixels and its colour.
+struct Vert {
+	x   f32
+	y   f32
+	col u32
+}
+
+// vertices returns the vertices added to `dl` since it had `start` of them.
+fn vertices(dl &C.ImDrawList, start int) []Vert {
+	mut out := []Vert{}
+	for i in start .. int(dl.VtxBuffer.Size) {
+		v := unsafe { dl.VtxBuffer.Data[i] }
+		out << Vert{v.pos.x, v.pos.y, v.col}
+	}
+	return out
 }
 
 // pie_label is a Formatter: it labels a slice with its value as an integer.
@@ -44,6 +65,14 @@ fn draw_items[T](mut p ItemsProbe) {
 		if !plot.begin_plot('##${kind}', flags: .no_legend) {
 			continue
 		}
+		if kind == 'digital' {
+			// digital data is not fitted: show it
+			plot.setup_axes_limits(0, 6, 0, 1, cond: .always)
+		}
+		// set up (and draw the frame) now, so that the draw list grows by the item only
+		plot.setup_finish()
+		dl := plot.plot_draw_list()
+		start := int(dl.VtxBuffer.Size)
 		match kind {
 			'line' {
 				plot.plot_line(kind, values, xscale: 2, xstart: 10)
@@ -113,6 +142,9 @@ fn draw_items[T](mut p ItemsProbe) {
 					fmt_data: voidptr(p)
 				)
 			}
+			'pie_chart_no_labels' {
+				plot.plot_pie_chart(['a', 'b', 'c', 'd'], values, 10, 20, 2, label_fmt: '')
+			}
 			'heatmap' {
 				plot.plot_heatmap(kind, grid, 2, 3,
 					bounds_min: plot.point(10, 20)
@@ -123,8 +155,18 @@ fn draw_items[T](mut p ItemsProbe) {
 			'histogram' {
 				p.hist_max = plot.plot_histogram(kind, [T(1), 2, 2, 3, 3, 3], bins: 3)
 			}
+			'histogram_stride' {
+				// every second value (1, 2, 2, 3, 3, 3; the 100s are skipped), starting at
+				// the second of them; bars half as wide as the bins
+				plot.plot_histogram(kind, [T(1), 100, 2, 100, 2, 100, 3, 100, 3, 100, 3, 100],
+					bins:      3
+					bar_scale: 0.5
+					stride:    2 * int(sizeof(T))
+					offset:    1
+				)
+			}
 			'histogram_2d' {
-				p.hist2d_max = plot.plot_histogram_2d(kind, [T(1), 2, 2, 3], [T(1), 2, 2, 3],
+				p.hist2d_max = plot.plot_histogram_2d(kind, [T(1), 2, 2, 3], [T(10), 20, 20, 40],
 					x_bins: 2
 					y_bins: 2
 				)
@@ -134,6 +176,7 @@ fn draw_items[T](mut p ItemsProbe) {
 			}
 			else {}
 		}
+		p.verts[kind] = vertices(dl, start)
 		p.colors[kind] = plot.last_item_color()
 		p.limits[kind] = plot.plot_limits()
 		plot.end_plot()
@@ -191,10 +234,21 @@ const expected = {
 	'inf_lines':           [2.0, 5, 0, 1] // vertical lines: y keeps its default range
 	'pie_chart':           [8.0, 12, 18, 22]
 	'pie_chart_formatter': [8.0, 12, 18, 22]
+	'pie_chart_no_labels': [8.0, 12, 18, 22]
 	'heatmap':             [10.0, 12, 20, 23]
 	'histogram':           [1.0, 3, 0, 3]
-	'histogram_2d':        [1.0, 3, 1, 3]
-	'digital':             [0.0, 1, 0, 1] // digital data is not fitted
+	'histogram_stride':    [7.0 / 6, 17.0 / 6, 0, 3] // bars of half the bin width 2/3
+	'histogram_2d':        [1.0, 3, 10, 40]
+	'digital':             [0.0, 6, 0, 1] // digital data is not fitted: the limits set
+}
+
+// distinct is the number of different values in `a`, to half a pixel.
+fn distinct(a []f32) int {
+	mut seen := map[int]bool{}
+	for v in a {
+		seen[int(math.round(v * 2))] = true
+	}
+	return seen.len
 }
 
 fn test_items_f64_fit_their_data() {
@@ -207,8 +261,21 @@ fn test_items_f64_fit_their_data() {
 		assert p.colors[kind].w > 0, kind
 	}
 	assert p.hist_max == 3 // three 3s in the last of 3 bins
-	assert p.hist2d_max == 3 // 2, 2 and 3 in the upper bin of both axes
+	assert p.hist2d_max == 2 // (2, 20) twice, in the upper x and lower y bin
 	assert p.formatted == 8 // 4 slices, 2 frames
+	// label_fmt '' draws the slices without the labels' glyphs
+	assert p.verts['pie_chart_no_labels'].len > 0
+	assert p.verts['pie_chart_no_labels'].len < p.verts['pie_chart'].len
+	// the heatmap's 2 rows x 3 columns of cells come first, 4 vertices each: 4 distinct
+	// x and 3 distinct y edges
+	cells := p.verts['heatmap'][..24]
+	assert distinct(cells.map(it.x)) == 4 && distinct(cells.map(it.y)) == 3
+	// digital: a rectangle per run of equal values (0, 1, 0), 1 pixel (line_weight) plus
+	// `size` (4) pixels per unit high
+	digital := p.verts['digital']
+	assert digital.len == 12, '${digital.len}'
+	heights := [0, 4, 8].map(math.abs(digital[it].y - digital[it + 2].y))
+	assert heights == [f32(1), 5, 1], '${heights}'
 }
 
 fn check_same_as_f64[T](reference &ItemsProbe) {
@@ -216,6 +283,7 @@ fn check_same_as_f64[T](reference &ItemsProbe) {
 	for kind in kinds {
 		assert same_rect(p.limits[kind], reference.limits[kind]), '${typeof(T{}).name} ${kind}'
 		assert p.colors[kind] == reference.colors[kind], '${typeof(T{}).name} ${kind}'
+		assert p.verts[kind] == reference.verts[kind], '${typeof(T{}).name} ${kind}'
 	}
 	assert p.hist_max == reference.hist_max
 	assert p.hist2d_max == reference.hist2d_max

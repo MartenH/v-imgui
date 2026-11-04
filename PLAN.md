@@ -63,7 +63,7 @@ ImPlot through cimplot as an optional submodule, with the same rigor as the core
   `tests/gen_plot_*_test.v`, and `tests/plot_raw_test.v` renders a plot headless.
 - An idiomatic layer (`plot.begin_plot(...)`, `plot.plot_line(...)` with V slices, ...)
   following CONTRIBUTING.md, and headless tests through `imgui.testing`. Done: `plot/*.v`
-  wraps all 435 public overloads (410 wrapped, 25 raw-only with reasons); the plot items
+  wraps all 435 public overloads (412 wrapped, 23 raw-only with reasons); the plot items
   are generic over the 10 element types cimplot instantiates (and V's `int`);
   `tests/plot_test.v` and `tests/plot_items_test.v` call every wrapper, and
   `examples/plot` runs it in a window.
