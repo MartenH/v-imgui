@@ -414,3 +414,15 @@ fn test_tiny_font_files_are_rejected_not_fatal() {
 	path := testing.system_font('sans-serif', 'add_font_file of a system font') or { return }
 	assert imgui.add_font_file(path) != none
 }
+
+// test_generic_font_families: every generic family name finds a font, also where
+// fontconfig is not there (Windows, macOS: the well-known files of each OS), and the
+// aliases find what their families find.
+fn test_generic_font_families() {
+	for family in ['sans-serif', 'sans', 'serif', 'monospace', 'mono', 'Mono', 'SANS'] {
+		path := testing.system_font(family, 'find_font of a generic family') or { continue }
+		assert os.is_file(path), family
+	}
+	assert imgui.find_font('sans') == imgui.find_font('sans-serif')
+	assert imgui.find_font('mono') == imgui.find_font('monospace')
+}

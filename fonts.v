@@ -7,9 +7,10 @@ import os
 // and at any time later.
 
 // The files of the generic families where fontconfig cannot tell: the first one that
-// exists is used. Linux distributions (DejaVu, Noto), Windows (Segoe UI, Consolas; in
-// %WINDIR%\Fonts) and macOS (Helvetica, Menlo, then the San Francisco fonts; a .ttc
-// file is loaded as its first face).
+// exists is used. Linux distributions (DejaVu, Noto), Windows (Segoe UI, Times New
+// Roman, Consolas; in %WINDIR%\Fonts) and macOS (Helvetica, Times, Menlo, then the San
+// Francisco fonts; a .ttc file is loaded as its first face). Every name of
+// generic_families has a list, through generic_aliases.
 const fallback_font_paths = {
 	'sans-serif': ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
 		'/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf', '/usr/share/fonts/TTF/DejaVuSans.ttf',
@@ -23,9 +24,27 @@ const fallback_font_paths = {
 		'%WINDIR%/Fonts/consola.ttf', '%WINDIR%/Fonts/cour.ttf', '/System/Library/Fonts/Menlo.ttc',
 		'/System/Library/Fonts/SFNSMono.ttf', '/System/Library/Fonts/Monaco.ttf',
 		'/System/Library/Fonts/Supplemental/Courier New.ttf']
+	'serif':      ['/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
+		'/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf', '/usr/share/fonts/TTF/DejaVuSerif.ttf',
+		'/usr/share/fonts/dejavu/DejaVuSerif.ttf', '%WINDIR%/Fonts/times.ttf',
+		'%WINDIR%/Fonts/georgia.ttf', '/System/Library/Fonts/Times.ttc',
+		'/System/Library/Fonts/Supplemental/Times New Roman.ttf', '/Library/Fonts/Times New Roman.ttf']
 }
 
 const generic_families = ['sans-serif', 'sans', 'serif', 'monospace', 'mono']
+
+// The other names of the generic families (fontconfig's aliases).
+const generic_aliases = {
+	'sans': 'sans-serif'
+	'mono': 'monospace'
+}
+
+// generic_fallbacks returns the well-known files of generic family `family` ('sans',
+// 'monospace', ...), in order; none for a family that is not generic.
+fn generic_fallbacks(family string) []string {
+	f := family.to_lower()
+	return fallback_font_paths[generic_aliases[f] or { f }] or { []string{} }
+}
 
 // font_dirs returns the directories where installed font files are, for families that
 // fontconfig cannot resolve (it is usually not there on Windows and macOS).
@@ -113,7 +132,7 @@ fn fc_match(family string) string {
 // or a path that already is a file. It asks fontconfig (`fc-match`) where it is
 // installed (Linux), then looks for a file named after the family in the system's font
 // directories (C:\Windows\Fonts, /System/Library/Fonts, ...); the generic families
-// (sans-serif, monospace) fall back to well-known files of each OS. It returns '' when
+// (sans-serif or sans, serif, monospace or mono) fall back to well-known files of each OS. It returns '' when
 // the family is not installed.
 pub fn find_font(family string) string {
 	if family == '' {
@@ -130,7 +149,7 @@ pub fn find_font(family string) string {
 	if family.to_lower() !in generic_families {
 		return find_font_file(family)
 	}
-	for p in fallback_font_paths[family.to_lower()] or { []string{} } {
+	for p in generic_fallbacks(family) {
 		path := p.replace('%WINDIR%', windows_dir())
 		if os.is_file(path) {
 			return path
