@@ -1,0 +1,37 @@
+# Group color_style: colour edit, picker, button and conversions, GetColorU32 and PushStyleColor variants, PushStyleVarX/Y, style colour names, ImGuiStyle, ImColor, style editor and selectors, the Show* tool windows.
+# The functions this group owns: every one must end up wrapped or raw-only
+# (coverage/raw_only/color_style.txt). Lower max_missing as functions are wrapped; keep
+# max_unexercised at 0: every new wrapper is called by a test. See CONTRIBUTING.md.
+max_missing 30
+max_unexercised 0
+
+igShowDebugLogWindow
+igShowIDStackToolWindow
+igShowAboutWindow
+igShowStyleEditor
+igShowStyleSelector
+igShowUserGuide
+igPushStyleColor_U32
+igPushStyleVarX
+igPushStyleVarY
+igGetColorU32_Vec4
+igGetColorU32_U32
+igColorEdit3
+igColorPicker3
+igColorPicker4
+igColorButton
+igSetColorEditOptions
+igGetStyleColorName
+igColorConvertU32ToFloat4
+igColorConvertRGBtoHSV
+igColorConvertHSVtoRGB
+ImColor_ImColor_Nil
+ImColor_destroy
+ImColor_ImColor_Float
+ImColor_ImColor_Vec4
+ImColor_ImColor_Int
+ImColor_ImColor_U32
+ImColor_SetHSV
+ImColor_HSV
+ImGuiStyle_ImGuiStyle
+ImGuiStyle_destroy

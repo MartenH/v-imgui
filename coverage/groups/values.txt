@@ -1,0 +1,50 @@
+# Group values: drag, slider, vertical slider and input variants (N components, scalar, range, double), CheckboxFlags, RadioButton int pointer, Value, PlotLines, PlotHistogram.
+# The functions this group owns: every one must end up wrapped or raw-only
+# (coverage/raw_only/values.txt). Lower max_missing as functions are wrapped; keep
+# max_unexercised at 0: every new wrapper is called by a test. See CONTRIBUTING.md.
+max_missing 43
+max_unexercised 0
+
+igCheckboxFlags_IntPtr
+igCheckboxFlags_UintPtr
+igRadioButton_IntPtr
+igDragFloat2
+igDragFloat3
+igDragFloat4
+igDragFloatRange2
+igDragInt
+igDragInt2
+igDragInt3
+igDragInt4
+igDragIntRange2
+igDragScalar
+igDragScalarN
+igSliderFloat2
+igSliderFloat3
+igSliderFloat4
+igSliderAngle
+igSliderInt2
+igSliderInt3
+igSliderInt4
+igSliderScalar
+igSliderScalarN
+igVSliderFloat
+igVSliderInt
+igVSliderScalar
+igInputFloat2
+igInputFloat3
+igInputFloat4
+igInputInt2
+igInputInt3
+igInputInt4
+igInputDouble
+igInputScalar
+igInputScalarN
+igPlotLines_FloatPtr
+igPlotLines_FnFloatPtr
+igPlotHistogram_FloatPtr
+igPlotHistogram_FnFloatPtr
+igValue_Bool
+igValue_Int
+igValue_Uint
+igValue_Float

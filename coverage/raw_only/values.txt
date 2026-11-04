@@ -1,0 +1,2 @@
+# Raw-only functions of group values: `cimgui_name  reason`, one per line.
+# The reasons are listed in CONTRIBUTING.md.

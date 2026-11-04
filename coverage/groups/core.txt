@@ -1,0 +1,6 @@
+# Group core: every public function that no other group lists (what was wrapped or
+# raw-only when coverage became measurable, and anything a new Dear ImGui adds until
+# it is assigned to a group). Raw-only entries go to coverage/raw_only/core.txt.
+# max_unexercised counts the wrappers of core functions that no test calls yet.
+max_missing 0
+max_unexercised 0

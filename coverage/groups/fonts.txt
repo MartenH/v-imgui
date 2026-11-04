@@ -1,0 +1,63 @@
+# Group fonts: ImFontAtlas, ImFont, ImFontBaked, ImFontGlyph, ImFontGlyphRangesBuilder, the FreeType loader, GetFont/GetFontBaked, font selector.
+# The functions this group owns: every one must end up wrapped or raw-only
+# (coverage/raw_only/fonts.txt). Lower max_missing as functions are wrapped; keep
+# max_unexercised at 0: every new wrapper is called by a test. See CONTRIBUTING.md.
+max_missing 56
+max_unexercised 0
+
+igShowFontSelector
+igGetFont
+igGetFontBaked
+ImFont_ImFont
+ImFont_destroy
+ImFont_IsGlyphInFont
+ImFont_IsLoaded
+ImFont_GetDebugName
+ImFont_GetFontBaked
+ImFont_CalcTextSizeA
+ImFont_CalcWordWrapPosition
+ImFont_RenderChar
+ImFont_RenderText
+ImFont_ClearOutputData
+ImFont_AddRemapChar
+ImFont_IsGlyphRangeUnused
+ImFontAtlas_ImFontAtlas
+ImFontAtlas_destroy
+ImFontAtlas_AddFont
+ImFontAtlas_AddFontDefaultVector
+ImFontAtlas_AddFontDefaultBitmap
+ImFontAtlas_AddFontFromMemoryTTF
+ImFontAtlas_AddFontFromMemoryCompressedTTF
+ImFontAtlas_AddFontFromMemoryCompressedBase85TTF
+ImFontAtlas_RemoveFont
+ImFontAtlas_Clear
+ImFontAtlas_ClearFonts
+ImFontAtlas_CompactCache
+ImFontAtlas_ClearInputData
+ImFontAtlas_ClearTexData
+ImFontAtlas_GetGlyphRangesDefault
+ImFontAtlas_AddCustomRect
+ImFontAtlas_RemoveCustomRect
+ImFontAtlas_GetCustomRect
+ImFontAtlasRect_ImFontAtlasRect
+ImFontAtlasRect_destroy
+ImFontBaked_ImFontBaked
+ImFontBaked_destroy
+ImFontBaked_ClearOutputData
+ImFontBaked_FindGlyph
+ImFontBaked_FindGlyphNoFallback
+ImFontBaked_GetCharAdvance
+ImFontBaked_IsGlyphLoaded
+ImFontGlyph_ImFontGlyph
+ImFontGlyph_destroy
+ImFontGlyphRangesBuilder_ImFontGlyphRangesBuilder
+ImFontGlyphRangesBuilder_destroy
+ImFontGlyphRangesBuilder_Clear
+ImFontGlyphRangesBuilder_GetBit
+ImFontGlyphRangesBuilder_SetBit
+ImFontGlyphRangesBuilder_AddChar
+ImFontGlyphRangesBuilder_AddText
+ImFontGlyphRangesBuilder_AddRanges
+ImFontGlyphRangesBuilder_BuildRanges
+ImGuiFreeType_SetAllocatorFunctions
+ImGuiFreeType_DebugEditFontLoaderFlags

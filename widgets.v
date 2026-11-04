@@ -579,34 +579,39 @@ pub fn clipboard_text() string {
 //   clip.free()
 pub struct ListClipper {
 mut:
-	c &C.ImGuiListClipper
+	ptr &C.ImGuiListClipper
 }
 
 // ListClipper.new starts clipping `count` rows of height `row_height` (<=0: measured
 // from the first row).
 pub fn ListClipper.new(count int, row_height f32) ListClipper {
-	c := C.ImGuiListClipper_ImGuiListClipper()
-	C.ImGuiListClipper_Begin(c, i32(count), if row_height > 0 { row_height } else { -1 })
-	return ListClipper{c}
+	ptr := C.ImGuiListClipper_ImGuiListClipper()
+	C.ImGuiListClipper_Begin(ptr, i32(count), if row_height > 0 { row_height } else { -1 })
+	return ListClipper{ptr}
+}
+
+// raw returns the ImGuiListClipper, for calling cimgui directly.
+pub fn (l &ListClipper) raw() &C.ImGuiListClipper {
+	return l.ptr
 }
 
 pub fn (mut l ListClipper) step() bool {
-	return C.ImGuiListClipper_Step(l.c)
+	return C.ImGuiListClipper_Step(l.ptr)
 }
 
 pub fn (l &ListClipper) start() int {
-	return int(l.c.DisplayStart)
+	return int(l.ptr.DisplayStart)
 }
 
 pub fn (l &ListClipper) end() int {
-	return int(l.c.DisplayEnd)
+	return int(l.ptr.DisplayEnd)
 }
 
 // free ends the clipper and frees it.
 pub fn (mut l ListClipper) free() {
-	if l.c != unsafe { nil } {
-		C.ImGuiListClipper_End(l.c)
-		C.ImGuiListClipper_destroy(l.c)
-		l.c = unsafe { nil }
+	if l.ptr != unsafe { nil } {
+		C.ImGuiListClipper_End(l.ptr)
+		C.ImGuiListClipper_destroy(l.ptr)
+		l.ptr = unsafe { nil }
 	}
 }

@@ -1,0 +1,71 @@
+# Raw-only functions of the core group (functions no other group owns).
+# Format: `cimgui_name  reason`; the reasons are listed in CONTRIBUTING.md.
+
+# Format-string functions: the idiomatic functions draw V strings unformatted.
+igText                      printf:text
+igTextV                     va_list:text
+igTextColored               printf:text_colored
+igTextColoredV              va_list:text_colored
+igTextDisabled              printf:text_disabled
+igTextDisabledV             va_list:text_disabled
+igTextWrapped               printf:text_wrapped
+igTextWrappedV              va_list:text_wrapped
+igLabelTextV                va_list:label_text
+igBulletTextV               va_list:bullet_text
+igSetItemTooltip            printf:set_item_tooltip
+igSetItemTooltipV           va_list:set_item_tooltip
+
+# V strings carry their length: push_id and get_id pass (begin, end).
+igPushID_Str                overload:push_id
+igGetID_Str                 overload:get_id
+
+# ImVec2 and ImVec4 are Vec2{} and Vec4{} (vec2(), vec4()) in V.
+ImVec2_ImVec2_Nil           literal
+ImVec2_ImVec2_Float         literal
+ImVec2_destroy              literal
+ImVec4_ImVec4_Nil           literal
+ImVec4_ImVec4_Float         literal
+ImVec4_destroy              literal
+
+# ImVector<T> is a C++ template; cimgui declares no C function for its methods.
+# Fields of type ImVector_T are read through .Data and .Size; V code uses arrays.
+ImVector_ImVector_Nil       template
+ImVector_ImVector_Vector_T_ template
+ImVector__grow_capacity     template
+ImVector_back_Nil           template
+ImVector_back__const        template
+ImVector_begin_Nil          template
+ImVector_begin__const       template
+ImVector_capacity           template
+ImVector_clear              template
+ImVector_clear_delete       template
+ImVector_clear_destruct     template
+ImVector_contains           template
+ImVector_destroy            template
+ImVector_empty              template
+ImVector_end_Nil            template
+ImVector_end__const         template
+ImVector_erase_Nil          template
+ImVector_erase_TPtr         template
+ImVector_erase_unsorted     template
+ImVector_find_Nil           template
+ImVector_find__const        template
+ImVector_find_erase         template
+ImVector_find_erase_unsorted template
+ImVector_find_index         template
+ImVector_front_Nil          template
+ImVector_front__const       template
+ImVector_index_from_ptr     template
+ImVector_insert             template
+ImVector_max_size           template
+ImVector_pop_back           template
+ImVector_push_back          template
+ImVector_push_front         template
+ImVector_reserve            template
+ImVector_reserve_discard    template
+ImVector_resize_Nil         template
+ImVector_resize_T           template
+ImVector_shrink             template
+ImVector_size               template
+ImVector_size_in_bytes      template
+ImVector_swap               template

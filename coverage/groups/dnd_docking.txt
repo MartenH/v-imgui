@@ -1,0 +1,48 @@
+# Group dnd_docking: drag and drop and ImGuiPayload, dock spaces, window class, dock ids, viewports, platform windows (multi-viewport), ImGuiPlatformIO.
+# The functions this group owns: every one must end up wrapped or raw-only
+# (coverage/raw_only/dnd_docking.txt). Lower max_missing as functions are wrapped; keep
+# max_unexercised at 0: every new wrapper is called by a test. See CONTRIBUTING.md.
+max_missing 41
+max_unexercised 0
+
+igGetWindowViewport
+igSetNextWindowViewport
+igDockSpace
+igDockSpaceOverViewport
+igSetNextWindowDockID
+igSetNextWindowClass
+igGetWindowDockID
+igIsWindowDocked
+igBeginDragDropSource
+igSetDragDropPayload
+igEndDragDropSource
+igBeginDragDropTarget
+igAcceptDragDropPayload
+igEndDragDropTarget
+igGetDragDropPayload
+igUpdatePlatformWindows
+igRenderPlatformWindowsDefault
+igDestroyPlatformWindows
+igFindViewportByID
+igFindViewportByPlatformHandle
+ImGuiPayload_ImGuiPayload
+ImGuiPayload_destroy
+ImGuiPayload_Clear
+ImGuiPayload_IsDataType
+ImGuiPayload_IsPreview
+ImGuiPayload_IsDelivery
+ImGuiPlatformIO_ImGuiPlatformIO
+ImGuiPlatformIO_destroy
+ImGuiPlatformIO_ClearPlatformHandlers
+ImGuiPlatformIO_ClearRendererHandlers
+ImGuiPlatformImeData_ImGuiPlatformImeData
+ImGuiPlatformImeData_destroy
+ImGuiPlatformMonitor_ImGuiPlatformMonitor
+ImGuiPlatformMonitor_destroy
+ImGuiViewport_ImGuiViewport
+ImGuiViewport_destroy
+ImGuiViewport_GetCenter
+ImGuiViewport_GetWorkCenter
+ImGuiViewport_GetDebugName
+ImGuiWindowClass_ImGuiWindowClass
+ImGuiWindowClass_destroy
