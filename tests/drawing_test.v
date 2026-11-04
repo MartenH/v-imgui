@@ -452,6 +452,14 @@ fn test_texture_refs() {
 	assert ar.tex_data == atlas && ar.id == 0
 	assert ar.tex_id() == atlas.tex_id()
 	assert imgui.TextureRef.from_c(imgui.io().Fonts.TexRef).tex_data == atlas
+	// host textures are TextureRefs to their OpenGL name
+	t := imgui.Texture{
+		id:     7
+		width:  3
+		height: 2
+	}
+	assert t.ref() == imgui.texture_ref(7)
+	assert t.size() == imgui.vec2(3, 2)
 }
 
 fn test_texture_data() {
