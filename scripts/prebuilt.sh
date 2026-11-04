@@ -107,7 +107,8 @@ manifest_value() { # file key
 fetch() { # source dest
 	case "$1" in
 		http://* | https://*)
-			curl -fsSL --retry 2 --connect-timeout 20 -o "$2" "$1"
+			# quiet: install() says what failed
+			curl -fsL --retry 2 --connect-timeout 20 -o "$2" "$1" 2> /dev/null
 			;;
 		file://*)
 			cp "${1#file://}" "$2"
@@ -118,14 +119,35 @@ fetch() { # source dest
 	esac
 }
 
+# installed_ok reports whether build/prebuilt.txt says that the package of platform $1
+# with fingerprint $2 is installed, and the libraries in build/ are the ones it installed
+# (their SHA-256 is in the stamp).
+installed_ok() { # platform fingerprint
+	[ -f "$STAMP" ] || return 1
+	[ "$(manifest_value "$STAMP" fingerprint)" = "$2" ] || return 1
+	[ "$(manifest_value "$STAMP" platform)" = "$1" ] || return 1
+	for l in $(libs_of "$1"); do
+		[ -f "$BUILD/$l" ] || return 1
+		want="$(manifest_value "$STAMP" "installed_sha256_$l")"
+		[ -n "$want" ] && [ "$want" = "$(sha256 "$BUILD/$l")" ] || return 1
+	done
+	return 0
+}
+
+# install installs the package, or returns 1 (and `make` builds from source). The stamp
+# build/prebuilt.txt says that the libraries in build/ are the package's: it is removed
+# whenever they are not, or may soon not be (a source build follows any failure), and
+# written only after the package is in place.
 install() {
 	case "${VIMGUI_PREBUILT:-}" in
 		0)
+			rm -f "$STAMP"
 			say "VIMGUI_PREBUILT=0: building the native libraries from source"
 			return 1
 			;;
 		'' | 1) ;;
 		*)
+			rm -f "$STAMP"
 			say "VIMGUI_PREBUILT must be 0, 1 or unset (it is '${VIMGUI_PREBUILT}')"
 			return 1
 			;;
@@ -136,21 +158,17 @@ install() {
 	fi
 	plat="$(platform)"
 	if [ -z "$plat" ]; then
+		rm -f "$STAMP"
 		say "no prebuilt libraries for this platform ($(uname -sm)); $fb"
 		return 1
 	fi
 	ver="$(version)"
 	fp="$(fingerprint)"
-	if [ -f "$STAMP" ] && [ "$(manifest_value "$STAMP" fingerprint)" = "$fp" ] \
-		&& [ "$(manifest_value "$STAMP" platform)" = "$plat" ]; then
-		ok=1
-		for l in $(libs_of "$plat"); do
-			[ -f "$BUILD/$l" ] || ok=0
-		done
-		if [ $ok = 1 ]; then
-			return 0 # already installed
-		fi
+	if installed_ok "$plat" "$fp"; then
+		return 0 # already installed
 	fi
+	# The libraries in build/ are not (or no longer) the package that fits this checkout.
+	rm -f "$STAMP"
 	if [ -z "${VIMGUI_PREBUILT:-}" ] && [ -d "$BUILD/obj" ]; then
 		# Built from source before: keep doing so (incrementally). `make clean` undoes it.
 		return 1
@@ -206,7 +224,15 @@ install() {
 	cp -R "$tmp/$name/include" "$BUILD/include"
 	rm -rf "$BUILD/licenses"
 	cp -R "$tmp/$name/licenses" "$BUILD/licenses"
-	cp "$man" "$STAMP"
+	# the stamp: the manifest and the SHA-256 of the libraries as installed, written
+	# last (under set -e a failed copy above ends the script without one)
+	{
+		cat "$man"
+		for l in $(libs_of "$plat"); do
+			echo "installed_sha256_$l=$(sha256 "$BUILD/$l")"
+		done
+	} > "$STAMP.tmp"
+	mv "$STAMP.tmp" "$STAMP"
 	rm -rf "$tmp"
 	say "installed the prebuilt libraries $name (built by $(manifest_value "$STAMP" compiler))"
 }
@@ -230,6 +256,21 @@ package() { # outdir
 		fi
 		cp "$BUILD/$l" "$stage/$l"
 	done
+	case "$plat" in
+		linux-*)
+			# Dear ImGui's GLFW backend compiles its X11 and Wayland code only when their
+			# headers are installed (libx11-dev, libxrandr-dev, libwayland-dev; README).
+			# Without it the library behaves differently from a source build (the content
+			# scale on Wayland, the X11 window types of viewports): no such package.
+			und="$(nm -u "$BUILD/libvimgui.a" 2> /dev/null || true)"
+			if ! echo "$und" | grep -q 'glfwGetX11Display$' \
+				|| ! echo "$und" | grep -Eq 'glfw(GetVersionString|GetPlatform)$'; then
+				say "build/libvimgui.a was built without the GLFW backend's X11 and Wayland support:"
+				say "install libx11-dev, libxrandr-dev and libwayland-dev and run \`make clean native\`"
+				exit 1
+			fi
+			;;
+	esac
 	cp -R "$BUILD/include" "$stage/include"
 	cp "$ROOT/LICENSE" "$stage/licenses/v-imgui.txt"
 	cp "$ROOT/THIRD_PARTY_NOTICES.md" "$stage/licenses/THIRD_PARTY_NOTICES.md"
@@ -263,6 +304,10 @@ package() { # outdir
 			linux-*)
 				echo "glfw=system"
 				echo "freetype=system"
+				# the headers the libraries were compiled against
+				echo "glfw_headers=$(pkg-config --modversion glfw3 2> /dev/null || echo unknown)"
+				echo "freetype_headers=$(pkg-config --modversion freetype2 2> /dev/null || echo unknown)"
+				echo "glfw_backend=x11 wayland"
 				;;
 			*)
 				echo "glfw=$(pin fetch_deps.sh GLFW_REV)"

@@ -53,12 +53,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # With the X11 and Wayland headers (README's list, as ci.yml installs them): Dear
+      # ImGui's GLFW backend compiles its X11 and Wayland code only when they are there,
+      # and `prebuilt.sh package` refuses a library without it.
       - name: Install the Linux packages
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends build-essential git pkg-config \
-            libglfw3-dev libfreetype-dev libgl-dev
+            libglfw3-dev libfreetype-dev libgl-dev libx11-dev libxrandr-dev libwayland-dev
 
       - uses: msys2/setup-msys2@v2
         if: runner.os == 'Windows'
@@ -232,6 +235,16 @@ jobs:
       - name: Build the examples against the package (make examples)
         run: VIMGUI_PREBUILT=1 make examples
 
+      - name: The examples need no MinGW DLLs (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          objdump -p build/hello.exe build/demo.exe build/plot.exe | grep 'DLL Name' | sort | uniq -c
+          if objdump -p build/hello.exe build/demo.exe build/plot.exe | grep 'DLL Name' \
+            | grep -iE 'lib(winpthread|stdc\+\+|gcc)|mingw'; then
+            echo '::error::an example imports a MinGW DLL'
+            exit 1
+          fi
+
       - name: Run the hello example (Linux, under xvfb)
         if: runner.os == 'Linux'
         env:
@@ -250,6 +263,8 @@ jobs:
       - name: A modified checkout does not use the package, and builds from source
         run: |
           make clean
+          VIMGUI_PREBUILT=1 make
+          test -f build/prebuilt.txt
           echo '// a local change' >> c/vimgui_config.h
           out="$(make 2>&1)" && { echo "$out"; echo 'make succeeded without sources'; exit 1; }
           echo "$out"
@@ -259,6 +274,8 @@ jobs:
           out="$(VIMGUI_PREBUILT=1 make 2>&1)" && { echo "$out"; exit 1; }
           echo "$out" | grep -q 'built from other native sources than this checkout'
           if echo "$out" | grep -q 'fetching cimgui'; then echo "$out"; exit 1; fi
+          # the libraries in build/ are no longer the package's: no stamp says they are
+          test ! -e build/prebuilt.txt
           git checkout c/vimgui_config.h
 
       - name: VIMGUI_PREBUILT=0 builds from source

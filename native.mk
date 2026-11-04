@@ -137,10 +137,17 @@ FT_OBJS := $(addprefix $(OBJ)/freetype/,$(notdir $(FT_SRC:.c=.o)))
 # The headers of build/include.
 HEADERS := $(INC)/cimgui.h $(INC)/cimgui_impl.h $(INC)/cimplot.h $(DEP_HEADERS)
 
-.PHONY: native fetch
+.PHONY: native fetch unstamp
 
 # The libraries and headers, from source.
 native: $(LIB) $(PLOT_LIB) $(DEP_LIBS) $(HEADERS)
+	@rm -f $(BUILD)/prebuilt.txt
+
+# build/prebuilt.txt says that the libraries in build/ are a prebuilt package's
+# (scripts/prebuilt.sh): it goes before anything of a source build is written, so that
+# a source build, even one that fails halfway, never leaves a library under it. Every
+# object, library and header rule has it as an order-only prerequisite.
+unstamp:
 	@rm -f $(BUILD)/prebuilt.txt
 
 fetch: $(CIMGUI)/.fetched $(CIMPLOT)/.fetched $(if $(DEP_LIBS),$(BUILD)/.deps-fetched)
@@ -166,7 +173,7 @@ $(GLFW_SRC_FILES) $(FT_SRC_FILES) $(GLFW)/include/GLFW/glfw3.h $(GLFW)/include/G
 # On Windows and macOS the backends and c/vimgui_host.cpp include the bundled GLFW's
 # header, and imgui_freetype.cpp the bundled FreeType's: fetch them first.
 define cxx_rule
-$(OBJ)/$(notdir $(1:.cpp=.o)): $(1) c/vimgui_config.h $(CIMGUI)/.fetched $(if $(DEP_LIBS),$(BUILD)/.deps-fetched) | $(OBJ)
+$(OBJ)/$(notdir $(1:.cpp=.o)): $(1) c/vimgui_config.h $(CIMGUI)/.fetched $(if $(DEP_LIBS),$(BUILD)/.deps-fetched) | $(OBJ) unstamp
 	$$(CXX) $$(CPPFLAGS) $$(CXXFLAGS) -c $$< -o $$@
 endef
 $(foreach f,$(SRC) $(PLOT_SRC),$(eval $(call cxx_rule,$(f))))
@@ -176,46 +183,46 @@ $(PLOT_OBJS): $(CIMPLOT)/.fetched
 $(OBJ) $(OBJ)/glfw $(OBJ)/freetype $(INC)/GLFW:
 	mkdir -p $@
 
-$(LIB): $(OBJS)
+$(LIB): $(OBJS) | unstamp
 	rm -f $@
 	ar rcs $@ $(OBJS)
 	@echo "built $@"
 
-$(PLOT_LIB): $(PLOT_OBJS)
+$(PLOT_LIB): $(PLOT_OBJS) | unstamp
 	rm -f $@
 	ar rcs $@ $(PLOT_OBJS)
 	@echo "built $@"
 
-$(OBJ)/glfw/%.o: $(GLFW)/src/%.c $(BUILD)/.deps-fetched | $(OBJ)/glfw
+$(OBJ)/glfw/%.o: $(GLFW)/src/%.c $(BUILD)/.deps-fetched | $(OBJ)/glfw unstamp
 	$(CC) $(CFLAGS) $(GLFW_DEFS) -I$(GLFW)/include -c $< -o $@
 
-$(OBJ)/glfw/%.o: $(GLFW)/src/%.m $(BUILD)/.deps-fetched | $(OBJ)/glfw
+$(OBJ)/glfw/%.o: $(GLFW)/src/%.m $(BUILD)/.deps-fetched | $(OBJ)/glfw unstamp
 	$(CC) $(CFLAGS) $(GLFW_DEFS) -I$(GLFW)/include -c $< -o $@
 
-$(GLFW_LIB): $(GLFW_OBJS)
+$(GLFW_LIB): $(GLFW_OBJS) | unstamp
 	rm -f $@
 	ar rcs $@ $(GLFW_OBJS)
 	@echo "built $@"
 
 # FreeType's sources are in several directories: one pattern rule per object, by name.
 define ft_rule
-$(OBJ)/freetype/$(notdir $(1:.c=.o)): $(FREETYPE)/$(1) $(BUILD)/.deps-fetched | $(OBJ)/freetype
+$(OBJ)/freetype/$(notdir $(1:.c=.o)): $(FREETYPE)/$(1) $(BUILD)/.deps-fetched | $(OBJ)/freetype unstamp
 	$$(CC) $$(CFLAGS) $$(FT_DEFS) -I$(FREETYPE)/include -c $$< -o $$@
 endef
 $(foreach f,$(FT_SRC),$(eval $(call ft_rule,$(f))))
 
-$(FT_LIB): $(FT_OBJS)
+$(FT_LIB): $(FT_OBJS) | unstamp
 	rm -f $@
 	ar rcs $@ $(FT_OBJS)
 	@echo "built $@"
 
-$(INC)/cimgui.h $(INC)/cimgui_impl.h: $(INC)/%: $(CIMGUI)/.fetched
+$(INC)/cimgui.h $(INC)/cimgui_impl.h: $(INC)/%: $(CIMGUI)/.fetched | unstamp
 	mkdir -p $(INC)
 	cp $(CIMGUI)/$* $@
 
-$(INC)/cimplot.h: $(CIMPLOT)/.fetched
+$(INC)/cimplot.h: $(CIMPLOT)/.fetched | unstamp
 	mkdir -p $(INC)
 	cp $(CIMPLOT)/cimplot.h $@
 
-$(INC)/GLFW/%.h: $(BUILD)/.deps-fetched | $(INC)/GLFW
+$(INC)/GLFW/%.h: $(BUILD)/.deps-fetched | $(INC)/GLFW unstamp
 	cp $(GLFW)/include/GLFW/$*.h $@
