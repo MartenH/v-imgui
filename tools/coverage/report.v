@@ -132,6 +132,7 @@ fn (a &Analysis) markdown() string {
 		b.writeln('| ${g.name} | ${g.functions} | ${g.wrapped} | ${g.raw_only} | ${g.missing} | ${g.max_missing} | ${g.wrappers} | ${g.unexercised} | ${g.max_unexercised} |')
 	}
 	b.writeln('')
+	a.write_defaults(mut b, .imgui, '##')
 	a.write_sections(mut b, .imgui, '##')
 	a.write_functions(mut b, .imgui, '##')
 	a.write_wrappers(mut b, .imgui, '##')
@@ -158,6 +159,7 @@ fn (a &Analysis) markdown() string {
 	b.writeln('')
 	b.writeln('Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): ${pws.len}, of which ${pex} (${pct(pex, pws.len)}) are tested.')
 	b.writeln('')
+	a.write_defaults(mut b, .plot, '###')
 	a.write_sections(mut b, .plot, '###')
 	a.write_functions(mut b, .plot, '###')
 	a.write_wrappers(mut b, .plot, '###')
@@ -249,6 +251,11 @@ fn (a &Analysis) report() string {
 	_, _, _, pall := a.totals(.plot)
 	b.writeln('plot_total ${pall.total} wrapped ${pall.wrapped} raw_only ${pall.raw_only} missing ${pall.missing}')
 	b.writeln('plot_wrappers ${a.wrappers_of(.plot).len} exercised ${a.exercised_count(.plot)}')
+	for api in [Api.imgui, Api.plot] {
+		c := a.default_counts(api)
+		prefix := if api == .plot { 'plot_defaults' } else { 'defaults' }
+		b.writeln('${prefix} ${c.total} option ${c.option} rule ${c.rule} allowed ${c.allowed} violations ${c.violations}')
+	}
 	for g in a.groups {
 		b.writeln('group ${g.name} functions ${g.functions} wrapped ${g.wrapped} raw_only ${g.raw_only} missing ${g.missing} max_missing ${g.max_missing} wrappers ${g.wrappers} unexercised ${g.unexercised} max_unexercised ${g.max_unexercised}')
 	}
@@ -256,10 +263,88 @@ fn (a &Analysis) report() string {
 		b.writeln('error: ${e}')
 	}
 	for f in a.failures {
-		b.writeln('threshold: ${f}')
+		// a defaults violation is printed as `defaults: <file>:<line>: ...`
+		b.writeln(if f.starts_with('defaults: ') { f } else { 'threshold: ${f}' })
 	}
 	for n in a.notes {
 		b.writeln('note: ${n}')
 	}
 	return b.str()
+}
+
+struct DefaultCounts {
+mut:
+	total      int
+	option     int
+	rule       int
+	allowed    int
+	violations int
+}
+
+fn (a &Analysis) default_counts(api Api) DefaultCounts {
+	mut c := DefaultCounts{}
+	for u in a.defaults {
+		if u.api != api {
+			continue
+		}
+		c.total++
+		if u.kind == .option {
+			c.option++
+		} else if u.kind == .rule {
+			c.rule++
+		} else if u.allow != '' {
+			c.allowed++
+		} else {
+			c.violations++
+		}
+	}
+	return c
+}
+
+fn md_cell(s string) string {
+	return s.replace('|', '\\|').replace('\n', ' ')
+}
+
+// write_defaults writes the result of the C++-defaults check (defaults.v): the counts
+// and every argument that is not an option.
+fn (a &Analysis) write_defaults(mut b strings.Builder, api Api, level string) {
+	c := a.default_counts(api)
+	b.writeln('${level} ${section_title(api, 'Defaults')}')
+	b.writeln('')
+	if api == .imgui {
+		b.writeln('Every C++ parameter with a default must be an option of the wrapper, with the same')
+		b.writeln('default ([CONTRIBUTING.md](CONTRIBUTING.md#parameters)). For every call of the public')
+		b.writeln('API in the hand-written files, the argument of each such parameter is traced (through')
+		b.writeln('private helpers and local variables) to what the pub fn passes: an **option** (a')
+		b.writeln('field of an `@[params]` struct whose V default is the C++ default), accepted by a')
+		b.writeln('documented **rule** (`cend(s)` for a string end, `&x` for an `out` pointer whose value')
+		b.writeln('the wrapper returns), or **allow-listed** with a reason in')
+		b.writeln('`${defaults_allow_path}`. Anything else (a positional parameter, a constant, a')
+		b.writeln('computed value, a different default) is a violation, and `make test` fails. One row')
+		b.writeln('per call, defaulted parameter and pub fn.')
+		b.writeln('')
+	}
+	b.writeln('| defaulted arguments | option | rule | allow-listed | violations |')
+	b.writeln('|---:|---:|---:|---:|---:|')
+	b.writeln('| ${c.total} | ${c.option} | ${c.rule} | ${c.allowed} | ${c.violations} |')
+	b.writeln('')
+	wrapper := if api == .plot { 'cimplot' } else { 'cimgui' }
+	b.writeln('The arguments that are not options:')
+	b.writeln('')
+	b.writeln('| ${wrapper} | parameter | C++ default | pub fn | call | passed | accepted by |')
+	b.writeln('|---|---|---|---|---|---|---|')
+	for u in a.defaults {
+		if u.api != api || u.kind == .option {
+			continue
+		}
+		verdict := if u.kind == .rule {
+			'rule'
+		} else if u.allow != '' {
+			'allow-list: ${u.allow}'
+		} else {
+			'**violation** (${u.kind.label()})'
+		}
+		b.writeln('| `${u.cfn}` | `${u.param}` | `${md_cell(u.cpp_default)}` | `${u.wrapper}` | ${u.file}:${u.line} | ${md_cell(u.detail)}${via_text(u.via)} | ${md_cell(verdict)} |')
+	}
+	b.writeln('')
 }

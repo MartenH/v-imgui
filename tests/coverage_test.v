@@ -106,6 +106,26 @@ fn test_groups_meet_their_thresholds() {
 	}
 }
 
+// Every argument passed for a C++ parameter with a default is an option with that
+// default, accepted by a rule, or allow-listed (coverage/defaults_allow.txt), in both
+// modules; the allow-list has no stale line (an error above).
+fn test_defaults_rule_has_no_violations() {
+	if skip() {
+		return
+	}
+	violations := run.report.filter(it.starts_with('defaults: '))
+	assert violations == [], violations.join('\n')
+	for prefix in ['defaults ', 'plot_defaults '] {
+		lines := run.report.filter(it.starts_with(prefix))
+		assert lines.len == 1, run.report.join('\n')
+		f := lines[0].fields()
+		// defaults N option N rule N allowed N violations N
+		assert f.len == 10 && f[9] == '0', lines[0]
+		assert f[1].int() > 100 && f[3].int() > f[7].int(), lines[0]
+		assert f[1].int() == f[3].int() + f[5].int() + f[7].int(), lines[0]
+	}
+}
+
 // figures returns the numbers of the report by line: 'total' -> {'total': 751, 'wrapped':
 // 618, ...}, 'wrappers' -> {'wrappers': 636, 'exercised': 636}, 'group core' ->
 // {'functions': 233, ...}.

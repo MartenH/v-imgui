@@ -115,9 +115,12 @@ gen: $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
 	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/gen .
 
 # Which public Dear ImGui functions the idiomatic layer wraps, which are raw-only (with a
-# reason) and which are missing, and which wrappers the tests call: writes COVERAGE.md
-# (only when it changed) and fails when coverage/ is invalid or a group is over its
-# thresholds. See CONTRIBUTING.md; tests/coverage_test.v checks the committed report.
+# reason) and which are missing, which wrappers the tests call, and whether every C++
+# parameter with a default is an option with that default: writes COVERAGE.md (only
+# when it changed) and fails when coverage/ is invalid, a group is over its thresholds
+# or an argument breaks the defaults rule without an entry in
+# coverage/defaults_allow.txt. See CONTRIBUTING.md; tests/coverage_test.v checks the
+# committed report.
 coverage: $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
 	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/coverage .
 
@@ -156,7 +159,7 @@ test-strict: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
 
 test: test-strict
 	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v tests/gen_plot_binding_test.v,$(wildcard tests/*_test.v)) \
-		tools/coverage/coverage_test.v
+		tools/coverage/coverage_test.v tools/coverage/defaults_test.v
 
 examples: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/hello examples/hello

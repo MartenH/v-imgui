@@ -27,6 +27,7 @@ struct FuncDef {
 	templated     bool
 	isvararg      string
 	args_t        []Arg @[json: 'argsT']
+	defaults      map[string]string // parameter -> its C++ default, as written in the header
 }
 
 // public_headers maps cimgui's location prefix to the header it stands for.
@@ -78,6 +79,10 @@ struct ApiFn {
 	templated bool
 	printf    bool // variadic with a format string
 	va_list   bool // takes a va_list
+	// the C parameters (with `self` first for methods) and the C++ defaults of those
+	// that have one: parameter name -> default as written in the header
+	args     []Arg
+	defaults map[string]string
 }
 
 // load_api reads the public API from cimgui's (cimplot's) definitions.json.
@@ -123,6 +128,8 @@ fn api_fn(d FuncDef, api Api) ?ApiFn {
 		templated: d.templated
 		printf:    d.isvararg != ''
 		va_list:   d.args_t.any(it.typ == 'va_list')
+		args:      d.args_t
+		defaults:  d.defaults
 	}
 }
 
