@@ -906,8 +906,9 @@ v-imgui is MIT licensed (see `LICENSE`).
   Victor Bombí). All are downloaded at build time.
 - On Linux, FreeType (FreeType License or GPLv2) and GLFW (zlib) are linked dynamically
   from the system. On Windows and macOS they are built from source and linked
-  statically: GLFW under the zlib licence, FreeType under the FreeType License, whose
-  credit requirement applies to programs built with v-imgui there (see the notices).
+  statically: GLFW under the zlib licence (with SDL_GameControllerDB's gamepad mappings,
+  zlib, Sam Lantinga), FreeType under the FreeType License, whose credit requirement
+  applies to programs built with v-imgui there (see the notices).
 
 See `THIRD_PARTY_NOTICES.md`.
 
