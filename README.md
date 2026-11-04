@@ -274,8 +274,11 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   - C converts scalars silently (a `float` return assigned to a V `bool` compiles), so
     the test also compares the size, float-ness and signedness of every scalar
     parameter, return value and field (about 3000) with its C type
-    (`c/vimgui_typecheck.h`). Signedness is not compared for enums: V flag enums are
-    `u32`, C's flag typedefs `int`.
+    (`c/vimgui_typecheck.h`). The V side of that comparison is the generator's type
+    table, i.e. the types it writes into the declarations; a hand edit of a generated
+    file is caught by `tests/gen_tool_test.v` instead, which requires the committed
+    files to equal fresh generator output. Signedness is not compared for enums: V flag
+    enums are `u32`, C's flag typedefs `int`.
   - The program links, so every function exists in the library.
   - gcc must not warn about anything in this module's code or headers, here or when
     all of the module is compiled with `-cstrict -no-skip-unused` (through
