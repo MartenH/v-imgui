@@ -11,10 +11,15 @@ import stbi
 fn C.glIsTexture(texture u32) u8
 fn C.glBindTexture(target u32, texture u32)
 fn C.glGetTexImage(target u32, level i32, format u32, typ u32, pixels voidptr)
+fn C.glGetTexParameteriv(target u32, pname u32, params &i32)
 
 const gl_texture_2d = u32(0x0DE1)
 const gl_rgba = u32(0x1908)
 const gl_unsigned_byte = u32(0x1401)
+const gl_texture_mag_filter = u32(0x2800)
+const gl_texture_min_filter = u32(0x2801)
+const gl_nearest = i32(0x2600)
+const gl_linear = i32(0x2601)
 
 // read_texture reads the RGBA pixels of OpenGL texture `t` back.
 fn read_texture(t imgui.Texture) []u8 {
@@ -23,6 +28,17 @@ fn read_texture(t imgui.Texture) []u8 {
 	C.glGetTexImage(gl_texture_2d, 0, gl_rgba, gl_unsigned_byte, out.data)
 	C.glBindTexture(gl_texture_2d, 0)
 	return out
+}
+
+// tex_filters returns the minification and magnification filters of texture `t`.
+fn tex_filters(t imgui.Texture) (i32, i32) {
+	mut min := i32(0)
+	mut mag := i32(0)
+	C.glBindTexture(gl_texture_2d, t.id)
+	C.glGetTexParameteriv(gl_texture_2d, gl_texture_min_filter, &min)
+	C.glGetTexParameteriv(gl_texture_2d, gl_texture_mag_filter, &mag)
+	C.glBindTexture(gl_texture_2d, 0)
+	return min, mag
 }
 
 struct RenderLog {
@@ -58,7 +74,7 @@ fn test_host_textures_and_draw_callbacks() {
 	}
 	// 2x2 RGBA: red, green / blue, white
 	px := [u8(255), 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255]
-	tex := app.create_texture(px, 2, 2)!
+	mut tex := app.create_texture(px, 2, 2)!
 	assert tex.id != 0 && tex.width == 2 && tex.height == 2
 	assert C.glIsTexture(tex.id) != 0
 	assert read_texture(tex) == px
@@ -75,8 +91,13 @@ fn test_host_textures_and_draw_callbacks() {
 	if _ := app.update_texture(tex, px2[..8]) {
 		assert false, 'accepted 8 bytes for a 2x2 update'
 	}
-	nearest := app.create_texture(px, 2, 2, filter: .nearest)!
+	mut nearest := app.create_texture(px, 2, 2, filter: .nearest)!
 	assert nearest.id != tex.id
+	// the filter: linear by default, nearest when asked for
+	min_l, mag_l := tex_filters(tex)
+	assert min_l == gl_linear && mag_l == gl_linear
+	min_n, mag_n := tex_filters(nearest)
+	assert min_n == gl_nearest && mag_n == gl_nearest
 
 	// image files through stbi: a 3x2 PNG
 	dir := os.join_path(os.vtmp_dir(), 'vimgui_drawing_host_test_${os.getpid()}')
@@ -87,10 +108,10 @@ fn test_host_textures_and_draw_callbacks() {
 	png := os.join_path(dir, 'img.png')
 	img_px := []u8{len: 3 * 2 * 4, init: u8(index * 7)}
 	stbi.stbi_write_png(png, 3, 2, 4, img_px.data, 3 * 4)!
-	loaded := app.load_texture(png)!
+	mut loaded := app.load_texture(png)!
 	assert loaded.width == 3 && loaded.height == 2
 	assert read_texture(loaded) == img_px
-	from_mem := app.load_texture_from_memory(os.read_bytes(png)!)!
+	mut from_mem := app.load_texture_from_memory(os.read_bytes(png)!)!
 	assert from_mem.width == 3 && read_texture(from_mem) == img_px
 	if _ := app.load_texture(os.join_path(dir, 'missing.png')) {
 		assert false, 'loaded a missing file'
@@ -143,17 +164,40 @@ fn test_host_textures_and_draw_callbacks() {
 	assert log.frames == 3
 	assert log.calls == 3
 	assert log.errors == []
-	for t in textures {
-		app.destroy_texture(t)
-		assert C.glIsTexture(t.id) == 0
+	// destroy_texture deletes the texture and zeroes the variable
+	tex_id := tex.id
+	app.destroy_texture(mut tex)
+	assert C.glIsTexture(tex_id) == 0
+	assert tex == imgui.Texture{}
+	ids := [nearest.id, loaded.id, from_mem.id]
+	app.destroy_texture(mut nearest)
+	app.destroy_texture(mut loaded)
+	app.destroy_texture(mut from_mem)
+	for id in ids {
+		assert C.glIsTexture(id) == 0
 	}
-	// destroying twice or a zero texture does nothing
-	app.destroy_texture(tex)
-	app.destroy_texture(imgui.Texture{})
+	assert nearest.id == 0 && loaded.id == 0 && from_mem.id == 0
+	// OpenGL reuses texture names: destroying the (zeroed) variable again must not
+	// delete a texture created since, even one that got the same name
+	mut fresh := app.create_texture(px, 2, 2)!
+	app.destroy_texture(mut tex)
+	assert C.glIsTexture(fresh.id) != 0
+	assert read_texture(fresh) == px
+	mut zero := imgui.Texture{}
+	app.destroy_texture(mut zero)
+	assert C.glIsTexture(fresh.id) != 0
+	fresh_id := fresh.id
+	app.destroy_texture(mut fresh)
+	assert C.glIsTexture(fresh_id) == 0
 	app.shutdown()
 	// after shutdown there is no OpenGL context: an error, not a crash
 	if _ := app.create_texture(px, 2, 2) {
 		assert false, 'created a texture after shutdown'
 	}
-	app.destroy_texture(tex)
+	mut stale := imgui.Texture{
+		id:     fresh_id
+		width:  2
+		height: 2
+	}
+	app.destroy_texture(mut stale)
 }

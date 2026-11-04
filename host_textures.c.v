@@ -6,10 +6,10 @@ import stbi
 // image files (PNG, JPEG, BMP, TGA, GIF, ... through vlib's stbi), shown with image(),
 // image_button() or a draw list's add_image():
 //
-//	tex := app.load_texture('logo.png')!
+//	mut tex := app.load_texture('logo.png')!
 //	imgui.image(tex.ref(), imgui.vec2(tex.width, tex.height))
 //	...
-//	app.destroy_texture(tex)
+//	app.destroy_texture(mut tex)
 //
 // The functions need the app's OpenGL context, so call them on the thread that runs
 // the app (e.g. inside the frame function), after App.new() and before shutdown().
@@ -130,15 +130,20 @@ pub fn (app &App) update_texture(tex Texture, pixels []u8) ! {
 	C.glBindTexture(gl_texture_2d, u32(last))
 }
 
-// destroy_texture deletes the OpenGL texture. Do not draw it afterwards; commands of
-// the current frame that use it must have been rendered.
-pub fn (app &App) destroy_texture(tex Texture) {
+// destroy_texture deletes the OpenGL texture and zeroes `tex` (id 0, size 0x0), so
+// calling it again with the same variable does nothing. Do not draw it afterwards;
+// commands of the current frame that use it must have been rendered. Copies of the
+// Texture value made before keep the old id: OpenGL reuses texture names, so destroying
+// such a copy later can delete an unrelated texture created since. Destroy each texture
+// once, through one variable.
+pub fn (app &App) destroy_texture(mut tex Texture) {
 	if tex.id == 0 {
 		return
 	}
 	app.check_gl() or { return }
 	id := tex.id
 	C.glDeleteTextures(1, &id)
+	tex = Texture{}
 }
 
 // load_texture reads an image file (any format stb_image reads: PNG, JPEG, BMP, TGA,
