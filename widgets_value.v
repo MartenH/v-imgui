@@ -56,15 +56,24 @@ pub fn value_u32(prefix string, v u32) {
 @[params]
 pub struct ValueF32Cfg {
 pub:
-	float_format string // printf format of the float, e.g. '%.1f' ('': '%.3f'); never untrusted input
+	format string // printf format of the float, e.g. '%.1f' ('': '%.3f'); never untrusted input
 }
 
 // value_f32 draws "prefix: v".
 pub fn value_f32(prefix string, v f32, cfg ValueF32Cfg) {
-	C.igValue_Float(cstr(prefix), v, opt_cstr(cfg.float_format))
+	C.igValue_Float(cstr(prefix), v, opt_cstr(cfg.format))
 }
 
 // ---- plots
+//
+// Dear ImGui draws value `(i + values_offset) % count` at position i; the wrappers take
+// `values_offset` modulo the count first (so a negative offset counts from the end, and
+// the getter only ever sees an index in 0 .. count-1) and draw at most
+// `max_plot_count` values.
+
+// max_plot_count is the most values a plot draws: Dear ImGui adds the offset to an
+// index in C int arithmetic, which must not overflow.
+pub const max_plot_count = int(max_i32 / 2)
 
 // PlotGetter returns value `idx` (0 .. values_count-1) of a plot; `data` is the
 // pointer given to plot_lines_getter / plot_histogram_getter. It must be a top-level
@@ -74,7 +83,7 @@ pub type PlotGetter = fn (data voidptr, idx i32) f32
 @[params]
 pub struct PlotCfg {
 pub:
-	values_offset int    // index of the first value drawn (for ring buffers)
+	values_offset int    // index of the first value drawn (for ring buffers), modulo the count
 	overlay_text  string // text drawn over the plot
 	scale_min     f32 = math.max_f32 // max_f32: the smallest value
 	scale_max     f32 = math.max_f32 // max_f32: the largest value
@@ -85,7 +94,7 @@ pub:
 @[params]
 pub struct PlotGetterCfg {
 pub:
-	values_offset int    // index of the first value drawn (for ring buffers)
+	values_offset int    // index of the first value drawn (for ring buffers), modulo the count
 	overlay_text  string // text drawn over the plot
 	scale_min     f32 = math.max_f32 // max_f32: the smallest value
 	scale_max     f32 = math.max_f32 // max_f32: the largest value
@@ -93,39 +102,66 @@ pub:
 }
 
 // plot_count is the number of values of `values` that a plot with `stride` bytes per
-// value reads.
+// value reads (the values at 0, step, 2 * step, ... below values.len), at most
+// max_plot_count. It panics when `stride` is not a positive multiple of 4 that fits a C
+// int.
 fn plot_count(values []f32, stride int) int {
-	if stride <= 0 || stride % 4 != 0 {
+	if stride <= 0 || stride % 4 != 0 || stride > max_i32 {
 		panic('imgui: plot stride must be a positive multiple of 4, not ${stride}')
 	}
 	step := stride / 4
-	return (values.len + step - 1) / step
+	return clamp_plot_count((values.len + step - 1) / step)
 }
 
-// plot_lines draws `values` as a line graph.
+// clamp_plot_count limits `count` to 0 .. max_plot_count.
+fn clamp_plot_count(count int) int {
+	return if count < 0 {
+		0
+	} else if count > max_plot_count {
+		max_plot_count
+	} else {
+		count
+	}
+}
+
+// plot_offset is `offset` modulo `count`, in 0 .. count-1 (0 when count is 0).
+fn plot_offset(offset int, count int) int {
+	if count <= 0 {
+		return 0
+	}
+	return ((offset % count) + count) % count
+}
+
+// plot_lines draws `values` as a line graph. It panics when `cfg.stride` is not a
+// positive multiple of 4.
 pub fn plot_lines(label string, values []f32, cfg PlotCfg) {
-	C.igPlotLines_FloatPtr(cstr(label), values.data, i32(plot_count(values, cfg.stride)),
-		i32(cfg.values_offset), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max,
-		cfg.graph_size.c(), i32(cfg.stride))
+	n := plot_count(values, cfg.stride)
+	C.igPlotLines_FloatPtr(cstr(label), values.data, i32(n), i32(plot_offset(cfg.values_offset,
+		n)), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max, cfg.graph_size.c(),
+		i32(cfg.stride))
 }
 
-// plot_lines_getter draws `values_count` values returned by `getter` as a line graph.
+// plot_lines_getter draws `values_count` values (at most max_plot_count) returned by
+// `getter` as a line graph.
 pub fn plot_lines_getter(label string, getter PlotGetter, data voidptr, values_count int, cfg PlotGetterCfg) {
-	C.igPlotLines_FnFloatPtr(cstr(label), voidptr(getter), data, i32(values_count),
-		i32(cfg.values_offset), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max,
-		cfg.graph_size.c())
+	n := clamp_plot_count(values_count)
+	C.igPlotLines_FnFloatPtr(cstr(label), voidptr(getter), data, i32(n), i32(plot_offset(cfg.values_offset,
+		n)), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max, cfg.graph_size.c())
 }
 
-// plot_histogram draws `values` as a bar graph (the values are the bar heights).
+// plot_histogram draws `values` as a bar graph (the values are the bar heights). It
+// panics when `cfg.stride` is not a positive multiple of 4.
 pub fn plot_histogram(label string, values []f32, cfg PlotCfg) {
-	C.igPlotHistogram_FloatPtr(cstr(label), values.data, i32(plot_count(values, cfg.stride)),
-		i32(cfg.values_offset), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max,
-		cfg.graph_size.c(), i32(cfg.stride))
+	n := plot_count(values, cfg.stride)
+	C.igPlotHistogram_FloatPtr(cstr(label), values.data, i32(n), i32(plot_offset(cfg.values_offset,
+		n)), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max, cfg.graph_size.c(),
+		i32(cfg.stride))
 }
 
-// plot_histogram_getter draws `values_count` values returned by `getter` as a bar graph.
+// plot_histogram_getter draws `values_count` values (at most max_plot_count) returned by
+// `getter` as a bar graph.
 pub fn plot_histogram_getter(label string, getter PlotGetter, data voidptr, values_count int, cfg PlotGetterCfg) {
-	C.igPlotHistogram_FnFloatPtr(cstr(label), voidptr(getter), data, i32(values_count),
-		i32(cfg.values_offset), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max,
-		cfg.graph_size.c())
+	n := clamp_plot_count(values_count)
+	C.igPlotHistogram_FnFloatPtr(cstr(label), voidptr(getter), data, i32(n), i32(plot_offset(cfg.values_offset,
+		n)), opt_cstr(cfg.overlay_text), cfg.scale_min, cfg.scale_max, cfg.graph_size.c())
 }
