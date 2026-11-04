@@ -106,3 +106,36 @@ fn test_window_renders_frames_and_wakes_from_other_threads() {
 	// Without wake() this would take 10 x 30 s.
 	assert elapsed < 10 * time.second, 'frames took ${elapsed}'
 }
+
+fn test_custom_frame_loop() {
+	if os.getenv('VIMGUI_SKIP_HOST_TEST') == '1' || !imgui.display_available() {
+		eprintln('no display or VIMGUI_SKIP_HOST_TEST=1; skipping the custom loop test')
+		return
+	}
+	mut app := imgui.App.new(
+		title:      'v-imgui custom loop'
+		width:      320
+		height:     240
+		hidden:     true
+		max_frames: 3
+	) or {
+		if err is imgui.NoDisplayError {
+			eprintln('${err.msg()}; skipping the custom loop test')
+			return
+		}
+		assert false, 'a display is available but the host failed: ${err.msg()}'
+		return
+	}
+	mut frames := 0
+	for app.begin_frame() {
+		if imgui.begin('loop') {
+			imgui.text('frame ${frames}')
+		}
+		imgui.end()
+		app.end_frame()
+		frames++
+	}
+	app.shutdown()
+	assert frames == 3
+	assert app.frames == 3
+}

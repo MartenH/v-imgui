@@ -161,7 +161,8 @@ pub fn begin_popup_modal(name string, cfg WindowCfg) bool {
 	return C.igBeginPopupModal(cstr(name), unsafe { nil }, cfg.flags)
 }
 
-// begin_popup_modal_closable is begin_popup_modal() with a close button.
+// begin_popup_modal_closable is begin_popup_modal() with a close button. Dear ImGui
+// sets `open` to false while the popup is not open: set it to true when you open it.
 pub fn begin_popup_modal_closable(name string, open &bool, cfg WindowCfg) bool {
 	return C.igBeginPopupModal(cstr(name), open, cfg.flags)
 }
