@@ -1,6 +1,9 @@
 # v-imgui native build, code generation and tests.
 #
 #   make          fetch the pinned cimgui + Dear ImGui and build build/libvimgui.a
+#   make gen      regenerate the raw binding from cimgui's JSON (deterministic)
+#   make test     run the V tests (strict binding check, headless frames, host smoke test)
+#   make examples build the examples into build/
 #   make clean    remove build/ objects and the library (keeps the cimgui checkout)
 #
 # Every C++ file is compiled with the same flags, and the Dear ImGui configuration
@@ -31,13 +34,13 @@ IMGUI_SRC := $(IMGUI)/imgui.cpp $(IMGUI)/imgui_draw.cpp $(IMGUI)/imgui_tables.cp
 	$(IMGUI)/misc/freetype/imgui_freetype.cpp
 CIMGUI_SRC_FILES := $(CIMGUI)/cimgui.cpp
 BACKEND_SRC := $(IMGUI)/backends/imgui_impl_glfw.cpp $(IMGUI)/backends/imgui_impl_opengl3.cpp
-VIMGUI_SRC :=
+VIMGUI_SRC := c/vimgui_layout.cpp
 SRC := $(IMGUI_SRC) $(CIMGUI_SRC_FILES) $(BACKEND_SRC) $(VIMGUI_SRC)
 OBJS := $(addprefix $(OBJ)/,$(notdir $(SRC:.cpp=.o)))
 
 vpath %.cpp $(IMGUI) $(IMGUI)/misc/freetype $(IMGUI)/backends $(CIMGUI) c
 
-.PHONY: all fetch clean distclean
+.PHONY: all fetch gen test test-strict examples clean distclean
 
 all: $(LIB)
 
@@ -60,8 +63,35 @@ $(LIB): $(OBJS)
 	ar rcs $@ $(OBJS)
 	@echo "built $@"
 
+# V runs with a private module path whose only entry is this checkout (as `imgui`),
+# so the tests and examples use this copy even if another one is in ~/.vmodules.
+VMODS    := $(BUILD)/vmodules
+VENV     := VMODULES=$(abspath $(VMODS)) V_MACOS_V3_NO_FALLBACK=1
+STRICT_CFLAGS := -Werror=incompatible-pointer-types -Werror=int-conversion
+
+$(VMODS)/imgui:
+	mkdir -p $(VMODS)
+	ln -sfn $(CURDIR) $@
+
+# Regenerate the raw binding (gen_*.v, c/vimgui_layout.cpp, c/vimgui_bitfields.h,
+# tests/gen_*_test.v) from build/cimgui/generator/output/*.json.
+gen: $(CIMGUI)/.fetched
+	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/gen .
+
+# The strict binding check: every generated declaration is used with typed arguments
+# and compiled by gcc with -Wall -Wextra and pointer/integer mismatches as errors.
+test-strict: $(LIB) $(VMODS)/imgui
+	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -cflags '$(STRICT_CFLAGS)' test tests/gen_binding_test.v
+
+test: test-strict
+	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v,$(wildcard tests/*_test.v))
+
+examples: $(LIB) $(VMODS)/imgui
+	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/hello examples/hello
+	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/demo examples/demo
+
 clean:
-	rm -rf $(OBJ) $(LIB)
+	rm -rf $(OBJ) $(LIB) $(BUILD)/hello $(BUILD)/demo
 
 distclean:
 	rm -rf $(BUILD)
