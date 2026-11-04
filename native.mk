@@ -137,8 +137,6 @@ FT_OBJS := $(addprefix $(OBJ)/freetype/,$(notdir $(FT_SRC:.c=.o)))
 # The headers of build/include.
 HEADERS := $(INC)/cimgui.h $(INC)/cimgui_impl.h $(INC)/cimplot.h $(DEP_HEADERS)
 
-vpath %.cpp $(IMGUI) $(IMGUI)/misc/freetype $(IMGUI)/backends $(CIMGUI) $(CIMPLOT) $(IMPLOT) c
-
 .PHONY: native fetch
 
 # The libraries and headers, from source.
@@ -163,10 +161,15 @@ $(SRC): | $(CIMGUI)/.fetched
 $(PLOT_SRC): | $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
 $(GLFW_SRC_FILES) $(FT_SRC_FILES) $(GLFW)/include/GLFW/glfw3.h $(GLFW)/include/GLFW/glfw3native.h: | $(BUILD)/.deps-fetched
 
+# One rule per object, with the source's full path (no vpath: the sources do not exist
+# before they are fetched, and make 3.81, macOS's, does not search for them then).
 # On Windows and macOS the backends and c/vimgui_host.cpp include the bundled GLFW's
 # header, and imgui_freetype.cpp the bundled FreeType's: fetch them first.
-$(OBJ)/%.o: %.cpp c/vimgui_config.h $(CIMGUI)/.fetched $(if $(DEP_LIBS),$(BUILD)/.deps-fetched) | $(OBJ)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+define cxx_rule
+$(OBJ)/$(notdir $(1:.cpp=.o)): $(1) c/vimgui_config.h $(CIMGUI)/.fetched $(if $(DEP_LIBS),$(BUILD)/.deps-fetched) | $(OBJ)
+	$$(CXX) $$(CPPFLAGS) $$(CXXFLAGS) -c $$< -o $$@
+endef
+$(foreach f,$(SRC) $(PLOT_SRC),$(eval $(call cxx_rule,$(f))))
 
 $(PLOT_OBJS): $(CIMPLOT)/.fetched
 

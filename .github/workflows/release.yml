@@ -180,9 +180,11 @@ jobs:
           fi
 
       # The same cache as ci.yml's.
-      - name: Cache V
+      # Restored here and saved right after the build, so that a failing job does not
+      # build V again next time.
+      - name: Restore V
         id: vcache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: ${{ steps.vref.outputs.dir }}
           key: ${{ steps.vref.outputs.key }}
@@ -190,6 +192,13 @@ jobs:
       - name: Build V
         if: steps.vcache.outputs.cache-hit != 'true'
         run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' '${{ steps.vref.outputs.dir }}'
+
+      - name: Save V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.vref.outputs.dir }}
+          key: ${{ steps.vref.outputs.key }}
 
       - name: Put V on the PATH
         run: |

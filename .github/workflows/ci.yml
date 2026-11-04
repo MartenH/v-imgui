@@ -80,9 +80,11 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "V ${{ matrix.v }}: $sha"
 
-      - name: Cache V
+      # Restored here and saved right after the build, so that a failing job does not
+      # build V again next time.
+      - name: Restore V
         id: vcache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: ${{ env.V_DIR }}
           key: v-${{ runner.os }}-${{ runner.arch }}-${{ steps.vref.outputs.sha }}
@@ -91,13 +93,21 @@ jobs:
         if: steps.vcache.outputs.cache-hit != 'true'
         run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' "$V_DIR"
 
+      - name: Save V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.V_DIR }}
+          key: v-${{ runner.os }}-${{ runner.arch }}-${{ steps.vref.outputs.sha }}
+
       - name: Put V on the PATH
         run: |
           echo "$V_DIR" >> "$GITHUB_PATH"
           "$V_DIR/v" version
 
-      - name: Cache the pinned native sources
-        uses: actions/cache@v5
+      - name: Restore the pinned native sources
+        id: nsrc
+        uses: actions/cache/restore@v5
         with:
           path: |
             build/cimgui
@@ -106,6 +116,15 @@ jobs:
 
       - name: Build Dear ImGui and ImPlot (make)
         run: make -j"$(nproc)"
+
+      - name: Save the pinned native sources
+        if: steps.nsrc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            build/cimgui
+            build/cimplot
+          key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
 
       - name: The generated binding is current (make gen)
         run: |
@@ -206,9 +225,11 @@ jobs:
           echo "dir=$(cygpath -m "$RUNNER_TEMP")/vlang" >> "$GITHUB_OUTPUT"
           echo "V ${{ matrix.v }}: $sha"
 
-      - name: Cache V
+      # Restored here and saved right after the build, so that a failing job does not
+      # build V again next time.
+      - name: Restore V
         id: vcache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: ${{ steps.vref.outputs.dir }}
           key: v-${{ runner.os }}-${{ runner.arch }}-ucrt64-${{ steps.vref.outputs.sha }}
@@ -217,6 +238,13 @@ jobs:
         if: steps.vcache.outputs.cache-hit != 'true'
         run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' '${{ steps.vref.outputs.dir }}'
 
+      - name: Save V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.vref.outputs.dir }}
+          key: v-${{ runner.os }}-${{ runner.arch }}-ucrt64-${{ steps.vref.outputs.sha }}
+
       - name: Put V on the PATH
         run: |
           echo "export PATH=\"$(cygpath -u '${{ steps.vref.outputs.dir }}'):\$PATH\"" > /etc/profile.d/vlang.sh
@@ -224,8 +252,9 @@ jobs:
           v version
           gcc --version | head -n 1
 
-      - name: Cache the pinned native sources
-        uses: actions/cache@v5
+      - name: Restore the pinned native sources
+        id: nsrc
+        uses: actions/cache/restore@v5
         with:
           path: |
             build/cimgui
@@ -236,6 +265,17 @@ jobs:
 
       - name: Build Dear ImGui, ImPlot, GLFW and FreeType (make)
         run: make -j"$(nproc)"
+
+      - name: Save the pinned native sources
+        if: steps.nsrc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            build/cimgui
+            build/cimplot
+            build/glfw
+            build/freetype
+          key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
 
       - name: Tests (make test)
         run: make test
@@ -284,9 +324,11 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "V ${{ matrix.v }}: $sha"
 
-      - name: Cache V
+      # Restored here and saved right after the build, so that a failing job does not
+      # build V again next time.
+      - name: Restore V
         id: vcache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: ${{ env.V_DIR }}
           key: v-${{ runner.os }}-${{ runner.arch }}-${{ steps.vref.outputs.sha }}
@@ -295,14 +337,22 @@ jobs:
         if: steps.vcache.outputs.cache-hit != 'true'
         run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' "$V_DIR"
 
+      - name: Save V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ env.V_DIR }}
+          key: v-${{ runner.os }}-${{ runner.arch }}-${{ steps.vref.outputs.sha }}
+
       - name: Put V on the PATH
         run: |
           echo "$V_DIR" >> "$GITHUB_PATH"
           "$V_DIR/v" version
           cc --version | head -n 1
 
-      - name: Cache the pinned native sources
-        uses: actions/cache@v5
+      - name: Restore the pinned native sources
+        id: nsrc
+        uses: actions/cache/restore@v5
         with:
           path: |
             build/cimgui
@@ -313,6 +363,17 @@ jobs:
 
       - name: Build Dear ImGui, ImPlot, GLFW and FreeType (make)
         run: make -j"$(sysctl -n hw.ncpu)"
+
+      - name: Save the pinned native sources
+        if: steps.nsrc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            build/cimgui
+            build/cimplot
+            build/glfw
+            build/freetype
+          key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
 
       - name: Tests (make test)
         run: make test
