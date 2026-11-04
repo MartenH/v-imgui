@@ -68,8 +68,9 @@ pub fn color_button(desc_id string, col Vec4, cfg ColorButtonCfg) bool {
 
 // set_color_edit_options sets the default display, data type, picker and input options of
 // the colour widgets (the options a user can also pick from their context menu), e.g.
-// `.display_hsv | .float`. Unset groups keep Dear ImGui's defaults; ColorEditFlags.no_options
-// hides the context menu.
+// `.display_hsv | .float`. Each group (display, data type, picker, input) that `flags`
+// leaves unset is reset to Dear ImGui's default, replacing an earlier call's choice; set at
+// most one flag per group. ColorEditFlags.no_options hides the context menu.
 pub fn set_color_edit_options(flags ColorEditFlags) {
 	C.igSetColorEditOptions(flags)
 }

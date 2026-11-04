@@ -65,6 +65,32 @@ fn test_color_edit3_drag_changes_red() {
 	assert near(p.col[1], 0.5) && near(p.col[2], 0.5)
 }
 
+struct Edit3Sizes {
+mut:
+	col   [3]f32
+	plain imgui.Vec2
+	bare  imgui.Vec2
+}
+
+fn test_color_edit3_flags_reach_imgui() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &Edit3Sizes{
+		col: [f32(0.2), 0.5, 0.5]!
+	}
+	h.frame(fn [mut p] (mut h testing.Harness) {
+		imgui.color_edit3('plain', &p.col)
+		p.plain = imgui.item_rect_size()
+		imgui.color_edit3('bare', &p.col, flags: .no_inputs | .no_label)
+		p.bare = imgui.item_rect_size()
+	})
+	// without inputs and label only the colour square is left: the frame height square
+	assert p.bare == imgui.vec2(13 + 2 * 3, 13 + 2 * 3)
+	assert p.plain.x > 100
+}
+
 fn test_set_color_edit_options_switches_to_hsv() {
 	mut h := testing.Harness.new()
 	defer {
@@ -93,6 +119,37 @@ fn test_set_color_edit_options_switches_to_hsv() {
 	assert near(p.col[2], 0)
 }
 
+fn test_set_color_edit_options_resets_unset_groups() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &Rgb{
+		col: [f32(0.2), 0.5, 0.5]!
+	}
+	ui := fn [mut p] (mut h testing.Harness) {
+		if imgui.color_edit3('opt', &p.col, flags: .no_label) {
+			p.changed++
+		}
+		h.record('opt')
+	}
+	// the display group is not set by the second call: it goes back to RGB, the default
+	h.frame(fn (mut h testing.Harness) {
+		imgui.set_color_edit_options(.display_hsv | .uint8)
+	})
+	h.frame(fn (mut h testing.Harness) {
+		imgui.set_color_edit_options(.float)
+	})
+	h.frame(ui)
+	r := h.item('opt')
+	from := imgui.vec2(r.min.x + 15, r.center().y)
+	// the first input is red again (as a float): dragging it only changes red
+	h.drag(from, from + imgui.vec2(80, 0), ui)
+	assert p.changed > 0
+	assert p.col[0] > 0.3
+	assert near(p.col[1], 0.5) && near(p.col[2], 0.5)
+}
+
 fn test_color_picker3_click_picks_saturation_value() {
 	mut h := testing.Harness.new()
 	defer {
@@ -115,6 +172,34 @@ fn test_color_picker3_click_picks_saturation_value() {
 	h.click(r.min + imgui.vec2(2, 2), ui)
 	assert p.changed > 0
 	assert p.col[0] > 0.95 && p.col[1] > 0.95 && p.col[2] > 0.95
+}
+
+struct Pick3Widths {
+mut:
+	col     [3]f32
+	preview f32
+	none    f32
+}
+
+fn test_color_picker3_no_side_preview_is_narrower() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut p := &Pick3Widths{
+		col: [f32(1), 0, 0]!
+	}
+	h.frame(fn [mut p] (mut h testing.Harness) {
+		imgui.push_item_width(200)
+		imgui.color_picker3('preview', &p.col, flags: .no_label | .no_inputs)
+		p.preview = imgui.item_rect_size().x
+		imgui.color_picker3('none', &p.col, flags: .no_label | .no_inputs | .no_side_preview)
+		p.none = imgui.item_rect_size().x
+		imgui.pop_item_width()
+	})
+	// the side preview is a 3 frame heights wide swatch to the right of the bars
+	assert p.none == 200
+	assert p.preview == 200 + 4 + 3 * (13 + 2 * 3)
 }
 
 struct Rgba {
@@ -157,6 +242,13 @@ fn test_color_picker4_alpha_bar_and_ref_col() {
 	h.click(pos, ui)
 	assert p.changed == 2
 	assert near4(p.col, original)
+	// with alpha_bar the item width (200) holds the square (200 - 2 * (19 + 4) = 154), the
+	// hue bar at 158 and the alpha bar at 181, each 19 wide; the bottom of the alpha bar
+	// is alpha 0 (without alpha_bar, x 190 would be the bottom of the hue bar)
+	h.click(r.min + imgui.vec2(190, 153), ui)
+	assert p.changed == 3
+	assert p.col.w < 0.02
+	assert near(p.col.x, original.x) && near(p.col.y, original.y) && near(p.col.z, original.z)
 	// without ref_col there is no such swatch
 	ui2 := fn [mut p] (mut h testing.Harness) {
 		imgui.color_picker4('pick4', &p.col, flags: .alpha_bar | .no_label)
@@ -194,6 +286,21 @@ fn test_color_button_size_and_click() {
 	h.click_item('sized', ui)
 	assert c.n == 1
 	assert h.overlaps() == []
+
+	// hovering shows a tooltip after a short delay, except with ColorEditFlags.no_tooltip
+	h.mouse_move(h.item('default').center())
+	h.run(30, ui)
+	assert C.igGetHoveredID() != 0
+	assert !tooltip_active()
+	h.mouse_move(h.item('sized').center())
+	h.run(30, ui)
+	assert tooltip_active()
+}
+
+// tooltip_active reports whether Dear ImGui showed a tooltip window in the last frame.
+fn tooltip_active() bool {
+	w := C.igFindWindowByName(c'##Tooltip_00')
+	return w != unsafe { nil } && w.Active
 }
 
 struct Conv {
@@ -437,7 +544,7 @@ fn test_show_style_selector_applies_theme() {
 	assert imgui.style_color(.window_bg).x > 0.8
 }
 
-// ---- tool_windows.v
+// ---- tool_window.v
 
 struct ToolProbe {
 mut:

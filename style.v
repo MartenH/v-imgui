@@ -54,6 +54,8 @@ pub fn push_style_var_y(idx StyleVar, val_y f32) {
 
 // Style is an ImGuiStyle created by V code, e.g. to save the current style and restore it
 // later, or as the reference style of show_style_editor(). Free it with free().
+// The context's own ImGuiStyle (style()) is owned by Dear ImGui and used as a
+// `&C.ImGuiStyle`; ImGuiStyle methods take that type, so call them on Style.raw() too.
 pub struct Style {
 mut:
 	ptr &C.ImGuiStyle = unsafe { nil }
