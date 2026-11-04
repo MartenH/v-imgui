@@ -64,7 +64,8 @@ fn test_raw_only_and_group_files_are_valid() {
 }
 
 // Each group's missing functions and untested wrappers are at most its thresholds
-// (coverage/groups/<group>.txt). The final state (PLAN.md, M2) is 0 everywhere.
+// (coverage/groups/<group>.txt), and both are 0 for every group: the final state of
+// PLAN.md (M2 for Dear ImGui, M3 for ImPlot).
 fn test_groups_meet_their_thresholds() {
 	if skip() {
 		return
@@ -83,16 +84,23 @@ fn test_groups_meet_their_thresholds() {
 		}
 		assert v('missing') <= v('max_missing'), g
 		assert v('unexercised') <= v('max_unexercised'), g
-		// every group lists its thresholds; core is complete now
-		if f[1] == 'core' {
-			assert v('max_missing') == 0
-			assert v('max_unexercised') == 0
-		}
+		// every group is complete (PLAN.md, M2 and M3): nothing missing, every wrapper
+		// tested, and the thresholds cannot be raised again
+		assert v('missing') == 0, g
+		assert v('unexercised') == 0, g
+		assert v('max_missing') == 0, g
+		assert v('max_unexercised') == 0, g
 	}
 	// every public function is counted once, Dear ImGui's and ImPlot's separately
 	for prefix in ['total ', 'plot_total '] {
 		total := run.report.filter(it.starts_with(prefix))[0].fields()
 		assert total[1].int() == total[3].int() + total[5].int() + total[7].int()
 		assert total[1].int() > 400, prefix
+		assert total[7].int() == 0, 'missing: ${total}'
+	}
+	// every wrapper is called by a test
+	for prefix in ['wrappers ', 'plot_wrappers '] {
+		w := run.report.filter(it.starts_with(prefix))[0].fields()
+		assert w[1].int() > 0 && w[1].int() == w[3].int(), w.join(' ')
 	}
 }
