@@ -50,6 +50,19 @@ else
 VENV     := VMODULES=$(abspath $(VMODS)) V_MACOS_V3_NO_FALLBACK=1
 endif
 STRICT_CFLAGS := -Werror=incompatible-pointer-types -Werror=int-conversion
+ifeq ($(PLATFORM_OS),macos)
+# clang counts a discarded const among the incompatible pointer types (gcc warns about it
+# separately), and V's own runtime has such conversions. clang's messages do not name
+# the C function they are in, so check_c_warnings.sh can only check the headers there.
+STRICT_CFLAGS += -Wno-error=incompatible-pointer-types-discards-qualifiers
+endif
+ifeq ($(PLATFORM_OS),windows)
+# V's Windows runtime passes a handler of another pointer type to
+# AddVectoredExceptionHandler. Such a mismatch stays a warning there, and
+# check_c_warnings.sh fails on every one in this module's functions and headers (gcc
+# names the function), so v-imgui's code is held to the same rule.
+STRICT_CFLAGS := -Wno-error=incompatible-pointer-types -Werror=int-conversion
+endif
 # C functions that come from this module or the binding tests, for check_c_warnings.sh:
 # imgui__* and plot__* (functions and methods of imgui and imgui.plot: V names a
 # submodule's functions after its last part), static methods (V hex-encodes their

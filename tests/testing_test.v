@@ -191,3 +191,14 @@ fn test_system_font_skip_decisions() {
 		assert res.output.contains('VIMGUI_REQUIRE_FONTS=1 but no `no such font family 7c1e` font is installed'), res.output
 	}
 }
+
+// Dear ImGui's macOS input behaviour (Cmd for Ctrl, ...) is off in a harness unless asked
+// for, on every platform, so that injected input means the same everywhere.
+fn test_macos_behaviors_option() {
+	mut h := testing.Harness.new()
+	assert !imgui.io().ConfigMacOSXBehaviors
+	h.free()
+	mut m := testing.Harness.new(macos_behaviors: true)
+	assert imgui.io().ConfigMacOSXBehaviors
+	m.free()
+}

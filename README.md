@@ -252,29 +252,44 @@ every part of the API.
 ## Building
 
 ```sh
-make            # fetch the pinned cimgui + Dear ImGui into build/cimgui and cimplot + ImPlot
-                # into build/cimplot, build build/libvimgui.a and build/libvimplot.a
+make            # the native libraries: the prebuilt package when it matches, else make native
+make native     # from source: fetch the pinned cimgui + Dear ImGui into build/cimgui and
+                # cimplot + ImPlot into build/cimplot (on Windows and macOS also GLFW and
+                # FreeType), build build/libvimgui.a and build/libvimplot.a
+make prebuilt   # install the prebuilt package, or fail
 make gen        # regenerate the raw bindings from cimgui's and cimplot's JSON (no diff unless
                 # they changed; files whose content is unchanged are not rewritten, so make
                 # rebuilds nothing)
 make coverage   # classify the public API (wrapped, raw-only, missing) and write COVERAGE.md
 make test       # strict binding and scalar type check, layout check, enum values,
                 # coverage report, headless frame tests, host smoke test
+make test-headless  # the tests that need neither a window nor the source checkouts
 make examples   # build/hello, build/demo and build/plot
 make fmt-check  # v fmt -verify on the hand-written V files
 ```
 
-- `make` runs `scripts/fetch_cimgui.sh`, which checks out cimgui at the pinned commit
-  with its Dear ImGui submodule, and `scripts/fetch_cimplot.sh`, which does the same for
-  cimplot and its ImPlot submodule. To fetch from local clones instead of GitHub, set
-  `CIMGUI_SRC=/path/to/cimgui` and `CIMPLOT_SRC=/path/to/cimplot`.
+- The native build is in `native.mk`. `make native` runs `scripts/fetch_cimgui.sh`,
+  which checks out cimgui at the pinned commit with its Dear ImGui submodule, and
+  `scripts/fetch_cimplot.sh`, which does the same for cimplot and its ImPlot submodule;
+  on Windows and macOS `scripts/fetch_deps.sh` checks out GLFW and FreeType. To fetch
+  from local clones instead of GitHub, set `CIMGUI_SRC=/path/to/cimgui`,
+  `CIMPLOT_SRC=/path/to/cimplot`, `GLFW_SRC` and `FREETYPE_SRC`.
+- The headers V compiles against besides `c/` are copied to `build/include/`
+  (`cimgui.h`, `cimgui_impl.h`, `cimplot.h`, and GLFW's on Windows and macOS), exactly
+  what a prebuilt package contains.
+- C++ is compiled as `-std=gnu++17` without exceptions and RTTI; on macOS for
+  macOS 11 and later (`-mmacosx-version-min=11.0`).
 - Everything is compiled with the same flags. The Dear ImGui configuration lives only in
   `c/vimgui_config.h`: `IMGUI_DISABLE_OBSOLETE_FUNCTIONS`, FreeType and stb_truetype,
   and C linkage for the backends. Dear ImGui aborts with "Mismatched struct layout"
   when translation units disagree about it, so the V side includes the same header.
 - The library holds Dear ImGui (core, tables, widgets, demo), the FreeType font loader,
-  cimgui, and the GLFW, OpenGL 3 and null backends. The V module links it with
-  `-lglfw -lGL -lfreetype -lstdc++ -lm`.
+  cimgui, and the GLFW, OpenGL 3 and null backends. The V module (`imgui.c.v`) links it
+  - on Linux with `-lglfw -lGL -lfreetype -lstdc++ -lm`;
+  - on Windows with `build/libglfw3.a build/libfreetype.a -static-libgcc` and a static
+    `libstdc++`, `-lopengl32 -lgdi32 -luser32 -lshell32 -limm32 -lkernel32`;
+  - on macOS with `build/libglfw3.a build/libfreetype.a -lc++` and the frameworks Cocoa,
+    IOKit, CoreFoundation, CoreVideo, QuartzCore and OpenGL.
 - ImPlot (core, items, demo) and cimplot go into a second library, `build/libvimplot.a`,
   compiled with the same flags and `c/vimgui_config.h`. Only module `imgui.plot` links
   it, so a program that does not import `imgui.plot` contains nothing of ImPlot.
@@ -580,14 +595,16 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   reads the result. It is also safe while and after the app shuts down (then it does
   nothing): a lock serialises it with `glfwTerminate`.
 - **Scale.** The window size, style sizes and fonts are multiplied by the primary
-  monitor's content scale, once. (GLFW's `GLFW_SCALE_TO_MONITOR` is not used: on X11 it
+  monitor's content scale, once (on macOS that scale is 1: sizes are in points, and a
+  Retina framebuffer is handled by the backends). (GLFW's `GLFW_SCALE_TO_MONITOR` is not used: on X11 it
   would scale the size a second time.) `scale:` or the environment variable
   `VIMGUI_SCALE` overrides it.
 - **Popups.** `begin_popup_context_item`/`_window` open on a right-click; for another
   button pass e.g. `flags: imgui.popup_flags_mouse_button_left`.
 - **Fonts.** FreeType renders all fonts.
   - The main font is `font_path`, or else the installed `font_family` (`sans-serif`,
-    found with `fc-match`).
+    found with `fc-match` or in the system's font directories, see
+    [Platforms](#platforms)).
   - `merge_fonts` add their glyphs to the main font, e.g. a symbol font.
   - `mono_family` is loaded as `app.mono_font`; use it with
     `imgui.push_font(app.mono_font, 0)`.
@@ -601,8 +618,8 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   `tex.ref()` is the `TextureRef` for `imgui.image`, `image_button` and draw lists.
   Free them with `app.destroy_texture(mut tex)` before `app.shutdown()`.
 - **Multi-viewport.** With `docking: true, viewports: true`, a window dragged out of the
-  main window gets an OS window of its own (X11; Wayland does not let applications
-  place windows, and Dear ImGui turns it off there).
+  main window gets an OS window of its own (X11, Windows, macOS; Wayland does not let
+  applications place windows, and Dear ImGui turns it off there).
 - Other options: `vsync`, `theme`, `clear_color`, `docking`, `keyboard_nav`, `ini_path`
   (`''` means the window layout is not saved), and `max_frames` (or `VIMGUI_MAX_FRAMES`).
 
@@ -785,22 +802,47 @@ path := testing.system_font('sans-serif', 'my font test') or { return }
 
 ### CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on Ubuntu 24.04 (`ubuntu-24.04`,
-pinned rather than `ubuntu-latest`, so that a new runner image cannot change the build)
-for each [supported V version](#supported-v-versions), on every push and pull request
-and weekly (so that a V master change that breaks v-imgui shows up):
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push and pull
+request and weekly (so that a V master change that breaks v-imgui shows up), for each
+[supported V version](#supported-v-versions) on each platform:
 
-1. installs the apt packages and builds V with `scripts/install_v.sh` (cached per V
-   commit);
-2. `make` (the cimgui and cimplot checkouts are cached per pinned revision);
-3. `make gen` and `make coverage`, each followed by `git diff --exit-code`: the
-   committed binding and COVERAGE.md must be what the tools produce;
-4. `make fmt-check`;
-5. `make test` under `xvfb-run` with Mesa's llvmpipe (software OpenGL 4.5) and
-   `VIMGUI_REQUIRE_HOST_TEST=1` and `VIMGUI_REQUIRE_FONTS=1`, so the host tests and the
-   tests that need a system font really run;
-6. `make examples`, and runs each example for a few frames under xvfb
-   (`VIMGUI_MAX_FRAMES`), the demo also through every tab (`VIMGUI_DEMO_TOUR=1`).
+- **Linux** (`ubuntu-24.04`, pinned rather than `ubuntu-latest`, so that a new runner
+  image cannot change the build):
+  1. installs the apt packages and builds V with `scripts/install_v.sh` (cached per V
+     commit);
+  2. `make` from source (the cimgui and cimplot checkouts are cached per pinned
+     revision);
+  3. `make gen` and `make coverage`, each followed by `git diff --exit-code`: the
+     committed binding and COVERAGE.md must be what the tools produce;
+  4. `make fmt-check`;
+  5. `make test` under `xvfb-run` with Mesa's llvmpipe (software OpenGL 4.5) and
+     `VIMGUI_REQUIRE_HOST_TEST=1` and `VIMGUI_REQUIRE_FONTS=1`, so the host tests and the
+     tests that need a system font really run;
+  6. `make examples`, and runs each example for a few frames under xvfb
+     (`VIMGUI_MAX_FRAMES`), the demo also through every tab (`VIMGUI_DEMO_TOUR=1`).
+- **Windows** (`windows-2025`, MSYS2 UCRT64 with its MinGW-w64 gcc): builds V from source
+  with that gcc (`scripts/install_v.sh` runs V's own makefile, which supports MSYS2),
+  installs [Mesa for Windows](https://github.com/pal1000/mesa-dist-win) system-wide
+  (llvmpipe, `GALLIUM_DRIVER=llvmpipe`) for OpenGL 3+, then `make`, `make test` with
+  the host tests required, `make examples` and runs the examples.
+- **macOS** (`macos-14`, arm64, Apple clang): builds V, then `make`, `make test` with the
+  host tests required (the runner's OpenGL), `make examples` and runs the examples.
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) builds and tests the
+[prebuilt packages](#prebuilt-libraries) on every push (a dry run that uploads them as
+workflow artifacts), and for a tag `v*` publishes them as the release:
+
+1. builds each package from source on its platform (Linux on `ubuntu-22.04`, so that the
+   libraries work with its glibc and newer ones), `scripts/prebuilt.sh package`;
+2. writes `SHA256SUMS` over the three packages;
+3. on each platform (Linux on `ubuntu-24.04`), in a fresh checkout whose source fetches
+   fail on purpose, installs the package with `VIMGUI_PREBUILT=1
+   VIMGUI_PREBUILT_URL=<the artifacts>`, runs `make test-headless` and builds the
+   examples against it; then checks the fallbacks: without a package to download, with
+   a modified `c/` file (fingerprint mismatch; with `VIMGUI_PREBUILT=1` that fails
+   instead) and with `VIMGUI_PREBUILT=0`, `make` turns to building from source;
+4. for a tag: checks that it is the version in `v.mod`, attests the packages' build
+   provenance and creates the GitHub release with the packages and `SHA256SUMS`.
 
 ## Pinned versions
 
@@ -810,9 +852,13 @@ and weekly (so that a V master change that breaks v-imgui shows up):
 | Dear ImGui | 1.92.8 docking, `b61e56346a92cfcaf1f43a545ca37b0b32239654` |
 | cimplot | `999ce3e173aa0d7b5a3d08d6727dda028b7e8e25` |
 | ImPlot | 1.1 WIP, `1351ab2c46d7a05a60f3533047bfba8a953520a1` |
+| GLFW (Windows, macOS) | 3.5.1, `d9d6f0f1f967807ffade6598ea9a631ebaf37a56` |
+| FreeType (Windows, macOS) | 2.14.3, `0a0221a1347e2f1e07c395263540026e9a0aa7c7` |
 
-They are set in `scripts/fetch_cimgui.sh` and `scripts/fetch_cimplot.sh`. cimplot is
-generated against cimgui, so upgrade them together. To upgrade:
+They are set in `scripts/fetch_cimgui.sh`, `scripts/fetch_cimplot.sh` and
+`scripts/fetch_deps.sh`. cimplot is generated against cimgui, so upgrade them together.
+A new pin changes the source fingerprint, so a release made before it is no longer
+used as a prebuilt package. To upgrade:
 1. Change the pins.
 2. Run `make`, `make gen` and `make test`.
 3. Fix what the strict check reports in the idiomatic layer.
@@ -823,8 +869,10 @@ v-imgui is MIT licensed (see `LICENSE`).
 - The library it builds contains Dear ImGui (MIT, Omar Cornut) and cimgui (MIT, Stephan
   Dilly); the ImPlot library contains ImPlot (MIT, Evan Pezent) and cimplot (MIT,
   Victor Bombí). All are downloaded at build time.
-- FreeType (FreeType License or GPLv2) and GLFW (zlib) are linked dynamically from the
-  system.
+- On Linux, FreeType (FreeType License or GPLv2) and GLFW (zlib) are linked dynamically
+  from the system. On Windows and macOS they are built from source and linked
+  statically: GLFW under the zlib licence, FreeType under the FreeType License, whose
+  credit requirement applies to programs built with v-imgui there (see the notices).
 
 See `THIRD_PARTY_NOTICES.md`.
 

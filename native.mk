@@ -111,26 +111,25 @@ endif
 GLFW_SRC_FILES := $(addprefix $(GLFW)/src/,$(GLFW_COMMON) $(GLFW_OS_SRC))
 GLFW_OBJS := $(addprefix $(OBJ)/glfw/,$(addsuffix .o,$(basename $(GLFW_COMMON) $(GLFW_OS_SRC))))
 
-# FreeType 2.14 with its default configuration (include/freetype/config/ftoption.h):
-# no HarfBuzz, libpng, Brotli or bzip2; zlib (for WOFF and gzip-compressed fonts) is the
-# copy inside FreeType's own sources. All the modules of its CMake build, which is
-# also what the default ftmodule.h lists.
+# FreeType 2.14 with its default options (include/freetype/config/ftoption.h): no
+# HarfBuzz, libpng, Brotli or bzip2; zlib (for WOFF fonts) is the copy inside FreeType's
+# own sources. The modules are those of c/vimgui_ftmodule.h: the outline formats, the
+# hinters and the renderers Dear ImGui uses.
 FT_SRC := src/autofit/autofit.c src/base/ftbase.c src/base/ftbbox.c src/base/ftbdf.c \
 	src/base/ftbitmap.c src/base/ftcid.c src/base/ftfstype.c src/base/ftgasp.c \
 	src/base/ftglyph.c src/base/ftgxval.c src/base/ftinit.c src/base/ftmm.c \
 	src/base/ftotval.c src/base/ftpatent.c src/base/ftpfr.c src/base/ftstroke.c \
-	src/base/ftsynth.c src/base/fttype1.c src/base/ftwinfnt.c src/bdf/bdf.c \
-	src/bzip2/ftbzip2.c src/cache/ftcache.c src/cff/cff.c src/cid/type1cid.c \
-	src/gzip/ftgzip.c src/lzw/ftlzw.c src/pcf/pcf.c src/pfr/pfr.c src/psaux/psaux.c \
-	src/pshinter/pshinter.c src/psnames/psnames.c src/raster/raster.c src/sdf/sdf.c \
-	src/sfnt/sfnt.c src/smooth/smooth.c src/svg/svg.c src/truetype/truetype.c \
-	src/type1/type1.c src/type42/type42.c src/winfonts/winfnt.c
+	src/base/ftsynth.c src/base/fttype1.c src/base/ftwinfnt.c src/cff/cff.c \
+	src/cid/type1cid.c src/gzip/ftgzip.c src/psaux/psaux.c src/pshinter/pshinter.c \
+	src/psnames/psnames.c src/raster/raster.c src/sfnt/sfnt.c src/smooth/smooth.c \
+	src/truetype/truetype.c src/type1/type1.c src/type42/type42.c
+FT_CONFIG := -DFT2_BUILD_LIBRARY -DFT_CONFIG_MODULES_H='"vimgui_ftmodule.h"' -Ic
 ifeq ($(PLATFORM_OS),windows)
 FT_SRC += builds/windows/ftsystem.c builds/windows/ftdebug.c
-FT_DEFS := -DFT2_BUILD_LIBRARY -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS
+FT_DEFS := $(FT_CONFIG) -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS
 else
 FT_SRC += src/base/ftsystem.c src/base/ftdebug.c
-FT_DEFS := -DFT2_BUILD_LIBRARY -fvisibility=hidden
+FT_DEFS := $(FT_CONFIG) -fvisibility=hidden
 endif
 FT_SRC_FILES := $(addprefix $(FREETYPE)/,$(FT_SRC))
 FT_OBJS := $(addprefix $(OBJ)/freetype/,$(notdir $(FT_SRC:.c=.o)))

@@ -22,7 +22,10 @@ module imgui
 #flag windows @VMODROOT/build/libglfw3.a
 #flag windows @VMODROOT/build/libfreetype.a
 #flag windows -static-libgcc -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic
-#flag windows -lopengl32 -lgdi32 -luser32 -lshell32 -limm32 -lkernel32
+// gdi32 is passed through -Wl: V turns a program that links `-lgdi32` into a GUI
+// (`-mwindows`) program without a console, whose println output is lost. Programs stay
+// console programs; build with `v -subsystem windows` for one without a console window.
+#flag windows -lopengl32 -Wl,-lgdi32 -luser32 -lshell32 -limm32 -lkernel32
 // macOS: GLFW and FreeType are bundled; OpenGL and the windowing come from frameworks.
 #flag darwin -DGL_SILENCE_DEPRECATION
 #flag darwin @VMODROOT/build/libvimgui.a

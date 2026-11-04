@@ -134,8 +134,40 @@ has a plot tab.
 
 Done when: the CI workflow is green on both V versions on the tagged commit.
 
+## M5: Platforms and prebuilt releases (in progress)
+
+v-imgui on Linux x86-64, Windows x86-64 (MinGW-w64 gcc, UCRT: MSYS2's UCRT64) and macOS
+arm64, with prebuilt native libraries for each release.
+
+- The native build per platform (`native.mk`). Done: Linux keeps the system's GLFW and
+  FreeType; Windows and macOS build the pinned GLFW 3.5.1 and FreeType 2.14.3
+  (`scripts/fetch_deps.sh`, FreeType's default options with the modules of
+  `c/vimgui_ftmodule.h`) into static libraries, so programs need nothing but the
+  compiler. The headers V needs go to `build/include/`. MSVC is out of scope.
+- The host and the module on every platform. Done: OpenGL 3.2 core with GLSL 150 on
+  macOS (3.0 and GLSL 130 elsewhere), Retina framebuffers through the backends' scale,
+  system fonts found in the font directories of Windows and macOS, an SRW lock instead
+  of pthreads on Windows, `#flag windows`/`darwin` lines.
+- Prebuilt packages. Done: `scripts/prebuilt.sh` packs `vimgui-<version>-<platform>.tar.gz`
+  (libraries, `include/`, licences, `manifest.txt` with the source fingerprint), and
+  `make` installs the package of the version in `v.mod` when its fingerprint matches
+  the checkout, after checking its SHA-256, else builds from source
+  (`VIMGUI_PREBUILT=0/1`, `VIMGUI_PREBUILT_URL`). `.github/workflows/release.yml`
+  builds the three packages (Linux on Ubuntu 22.04), tests each in a fresh checkout that
+  cannot fetch the sources (headless tests, examples, and the fallbacks: no package,
+  fingerprint mismatch, `VIMGUI_PREBUILT=0`), and for a tag `v*` publishes them with
+  `SHA256SUMS` and build provenance attestations; on other pushes it is a dry run that
+  uploads them as workflow artifacts.
+- CI on the three platforms (`.github/workflows/ci.yml`): build from source, `make test`
+  with the host tests in a real window (Windows: Mesa's llvmpipe for Windows; macOS: the
+  runner's OpenGL), the examples built and run, for the pinned V and V master. Done on
+  branch `platforms`: see the README for the state of each job.
+
+Done when: all CI jobs are green on main; the release workflow publishes the 3
+packages for v0.1.0; a fresh install on each platform uses the prebuilt package.
+
 ## Later
 
 - Wrappers for the internal API (`imgui_internal.h`) only on demand; the raw layer
   already declares it.
-- A Windows (MinGW) build when someone needs it.
+- MSVC and Windows on ARM, Linux on ARM, macOS on Intel: when someone needs them.

@@ -38,6 +38,11 @@ pub:
 	config_flags imgui.ConfigFlags
 	// freetype makes the font atlas rasterise with FreeType, as the host does.
 	freetype bool
+	// macos_behaviors sets io.ConfigMacOSXBehaviors, which Dear ImGui turns on by default
+	// when it runs on macOS (Cmd instead of Ctrl for shortcuts and multi-selection, Alt to
+	// move by words, ...). It is off by default, so that a test's injected input means
+	// the same on every platform; turn it on to test the macOS behaviour.
+	macos_behaviors bool
 	// window wraps the ui of every frame in a window named window_name at (0, 0), of
 	// size window_size (0: the display size), so widgets can be drawn directly.
 	window       bool   = true
@@ -127,6 +132,7 @@ pub fn Harness.new(cfg HarnessCfg) &Harness {
 	io.DeltaTime = cfg.delta_time
 	io.IniFilename = unsafe { nil }
 	io.ConfigFlags = io.ConfigFlags | cfg.config_flags
+	io.ConfigMacOSXBehaviors = cfg.macos_behaviors
 	h.nb = imgui.NullBackend.init()
 	if cfg.freetype {
 		imgui.use_freetype()

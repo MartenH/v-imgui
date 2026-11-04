@@ -37,6 +37,12 @@ CIMGUI_API void ImGui_ImplNullRender_Shutdown(void);
 CIMGUI_API void ImGui_ImplNullRender_NewFrame(void);
 CIMGUI_API void ImGui_ImplNullRender_RenderDrawData(ImDrawData* draw_data);
 
+// The struct layout as the C++ compiler sees it (c/vimgui_layout.cpp, generated), for
+// tests/gen_layout_test.v. Declared here because C99 and later have no implicit
+// declarations (an error in clang and gcc 14+).
+long long vimgui_cpp_layout(const char* name);
+int vimgui_cpp_layout_count(void);
+
 // Last: its macros rename the const-returning functions declared above.
 #include "vimgui_unconst.h"
 
