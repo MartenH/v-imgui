@@ -1825,7 +1825,10 @@ fn (mut g Gen) write_typecheck() ! {
 	h.writeln('')
 	h.writeln('#pragma GCC diagnostic push')
 	h.writeln('#pragma GCC diagnostic ignored "-Wtype-limits"')
+	// clang (macOS) has no -Wbool-compare, and warns about an unknown one
+	h.writeln('#ifndef __clang__')
 	h.writeln('#pragma GCC diagnostic ignored "-Wbool-compare"')
+	h.writeln('#endif')
 	h.writeln('static const long long ${g.p}_typecheck_table[][3] = {')
 	for e in g.typecheck_entries() {
 		h.writeln('\t${g.pu}_TC(${e.ctyp}), // ${e.what}')

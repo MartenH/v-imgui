@@ -10,6 +10,7 @@
 #   make gen      regenerate the raw bindings from cimgui's and cimplot's JSON (deterministic)
 #   make test     run the V tests (strict binding check, coverage, no V warnings, headless frames,
 #                 host smoke test)
+#   make test-strict, make test-main  the two halves of make test
 #   make test-headless  the tests that need neither a window nor the cimgui/cimplot
 #                 checkouts (what CI runs against a prebuilt package)
 #   make coverage measure the public API coverage and write COVERAGE.md (deterministic)
@@ -27,7 +28,7 @@ VFLAGS   ?= -cc gcc
 .DEFAULT_GOAL := all
 include native.mk
 
-.PHONY: all prebuilt gen coverage test test-strict test-headless examples fmt-check fmt-files \
+.PHONY: all prebuilt gen coverage test test-strict test-main test-headless examples fmt-check fmt-files \
 	clean distclean
 
 # The libraries: the prebuilt package of this version when it matches this checkout
@@ -56,12 +57,16 @@ ifeq ($(PLATFORM_OS),macos)
 # the C function they are in, so check_c_warnings.sh can only check the headers there.
 STRICT_CFLAGS += -Wno-error=incompatible-pointer-types-discards-qualifiers
 endif
+# For all of the module (examples/demo, examples/plot): these as warnings.
+STRICT_MODULE_CFLAGS := -Wincompatible-pointer-types -Wint-conversion
 ifeq ($(PLATFORM_OS),windows)
 # V's Windows runtime passes a handler of another pointer type to
 # AddVectoredExceptionHandler. Such a mismatch stays a warning there, and
 # check_c_warnings.sh fails on every one in this module's functions and headers (gcc
 # names the function), so v-imgui's code is held to the same rule.
 STRICT_CFLAGS := -Wno-error=incompatible-pointer-types -Werror=int-conversion
+# (gcc 14 and later make it an error by default)
+STRICT_MODULE_CFLAGS += -Wno-error=incompatible-pointer-types
 endif
 # C functions that come from this module or the binding tests, for check_c_warnings.sh:
 # imgui__* and plot__* (functions and methods of imgui and imgui.plot: V names a
@@ -114,11 +119,11 @@ test-strict: all $(VMODS)/imgui
 	@tail -n 1 $(BUILD)/strict-plot-binding.log
 	./scripts/check_c_warnings.sh $(BUILD)/strict-plot-binding.log '$(OWN_C_FUNCS)'
 	$(VENV) $(V) $(VFLAGS) -cstrict -no-skip-unused -show-c-output \
-		-cflags '-Wincompatible-pointer-types -Wint-conversion' -o $(BUILD)/demo-strict examples/demo \
+		-cflags '$(STRICT_MODULE_CFLAGS)' -o $(BUILD)/demo-strict examples/demo \
 		> $(BUILD)/strict-module.log 2>&1 || { cat $(BUILD)/strict-module.log; exit 1; }
 	./scripts/check_c_warnings.sh $(BUILD)/strict-module.log '$(OWN_C_FUNCS)'
 	$(VENV) $(V) $(VFLAGS) -cstrict -no-skip-unused -show-c-output \
-		-cflags '-Wincompatible-pointer-types -Wint-conversion' -o $(BUILD)/plot-strict examples/plot \
+		-cflags '$(STRICT_MODULE_CFLAGS)' -o $(BUILD)/plot-strict examples/plot \
 		> $(BUILD)/strict-plot.log 2>&1 || { cat $(BUILD)/strict-plot.log; exit 1; }
 	./scripts/check_c_warnings.sh $(BUILD)/strict-plot.log '$(OWN_C_FUNCS)'
 	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -show-c-output -cflags '$(STRICT_CFLAGS)' \
@@ -127,6 +132,10 @@ test-strict: all $(VMODS)/imgui
 	./scripts/check_c_warnings.sh $(BUILD)/strict-plot-items.log '$(OWN_C_FUNCS)'
 
 test: test-strict
+	$(MAKE) --no-print-directory test-main
+
+# Every test but the strict ones (test-strict runs those).
+test-main: all $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v tests/gen_plot_binding_test.v,$(wildcard tests/*_test.v)) \
 		tools/coverage/coverage_test.v
 

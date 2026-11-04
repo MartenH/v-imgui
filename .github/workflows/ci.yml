@@ -277,13 +277,20 @@ jobs:
             build/freetype
           key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
 
-      - name: Tests (make test)
-        run: make test
+      # The two halves of make test, each run even when the other fails.
+      - name: Strict binding checks (make test-strict)
+        run: make test-strict
+
+      - name: Tests (make test-main)
+        if: ${{ !cancelled() }}
+        run: make test-main
 
       - name: Build the examples (make examples)
+        if: ${{ !cancelled() }}
         run: make examples
 
       - name: Run the examples
+        if: ${{ !cancelled() }}
         run: |
           for e in hello demo plot; do
             echo "== $e"
@@ -375,13 +382,19 @@ jobs:
             build/freetype
           key: native-src-${{ runner.os }}-${{ hashFiles('scripts/fetch_*.sh') }}
 
-      - name: Tests (make test)
-        run: make test
+      - name: Strict binding checks (make test-strict)
+        run: make test-strict
+
+      - name: Tests (make test-main)
+        if: ${{ !cancelled() }}
+        run: make test-main
 
       - name: Build the examples (make examples)
+        if: ${{ !cancelled() }}
         run: make examples
 
       - name: Run the examples
+        if: ${{ !cancelled() }}
         run: |
           for e in hello demo plot; do
             echo "== $e"

@@ -10,7 +10,9 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wtype-limits"
+#ifndef __clang__
 #pragma GCC diagnostic ignored "-Wbool-compare"
+#endif
 static const long long vimplot_typecheck_table[][3] = {
 	VIMPLOT_TC(ImU32), // ImPlotAnnotationCollection_Append parameter 4
 	VIMPLOT_TC(ImU32), // ImPlotAnnotationCollection_Append parameter 5

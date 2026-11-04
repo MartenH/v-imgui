@@ -10,7 +10,9 @@
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wtype-limits"
+#ifndef __clang__
 #pragma GCC diagnostic ignored "-Wbool-compare"
+#endif
 static const long long vimgui_typecheck_table[][3] = {
 	VIMGUI_TC(int), // ImBitVector_ClearBit parameter 2
 	VIMGUI_TC(int), // ImBitVector_Create parameter 2

@@ -129,7 +129,8 @@ make -C "$(cygpath -u "$USERPROFILE")/.vmodules/imgui" -j"$(nproc)"
 
 V's module path on Windows is `%USERPROFILE%\.vmodules` (MSYS2's `~` is another
 directory). Build V with the same gcc (in V's checkout: `make`, in the UCRT64 shell) and
-compile your programs with `v -cc gcc`. GLFW and FreeType are compiled into
+compile your programs with `v -cc gcc`. They are console programs (`println` works);
+`v -cc gcc -subsystem windows` makes one without a console window. GLFW and FreeType are compiled into
 `build/libglfw3.a` and `build/libfreetype.a`; nothing else needs to be installed.
 
 ### macOS (arm64)
@@ -664,8 +665,11 @@ fn test_ok_button() {
 ```
 
 - `Harness.new(cfg)`: `display_size`, `delta_time`, `config_flags`, `freetype`,
-  `window`, `window_size`, `window_flags`. One harness is current at a time; `free()`
-  destroys its context.
+  `window`, `window_size`, `window_flags`, `macos_behaviors`. One harness is current at
+  a time; `free()` destroys its context. Dear ImGui's macOS input behaviour (Cmd for
+  Ctrl in shortcuts and multi-selection, Alt to move by words), which it turns on by
+  default on macOS, is off unless `macos_behaviors: true`, so a test's input means the
+  same on every platform.
 - Frames: `frame(ui)`, `run(n, ui)`.
 - Input for the next frame: `mouse_move`, `mouse_down`, `mouse_up`, `mouse_wheel`,
   `key_down`, `key_up`, `input_chars` (text is never a format string).
@@ -731,6 +735,11 @@ path := testing.system_font('sans-serif', 'my font test') or { return }
     files to equal fresh generator output. Signedness is not compared for enums: V flag
     enums are `u32`, C's flag typedefs `int`.
   - The program links, so every function exists in the library.
+  - On Windows, `-Werror=incompatible-pointer-types` is left out (V's own Windows
+    runtime has such a mismatch) and on macOS clang's discarded-const variant of it;
+    both are still warnings, which the next point turns into failures for v-imgui's
+    code. clang's messages do not name the C function they are in, so on macOS only
+    the module's headers are checked that way.
   - gcc must not warn about anything in this module's code or headers, here or when
     all of the module is compiled with `-cstrict -no-skip-unused` (through
     `examples/demo`, and `examples/plot` for `imgui.plot`). `scripts/check_c_warnings.sh` reads the C compiler output
