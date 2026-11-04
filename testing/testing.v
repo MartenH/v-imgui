@@ -119,6 +119,8 @@ pub fn Harness.new(cfg HarnessCfg) &Harness {
 		cfg: cfg
 	}
 	h.ctx = imgui.create_context()
+	// CreateContext keeps an existing current context current
+	imgui.set_current_context(h.ctx)
 	mut io := imgui.io()
 	io.DisplaySize = cfg.display_size.c()
 	io.DeltaTime = cfg.delta_time
@@ -136,7 +138,7 @@ pub fn (mut h Harness) free() {
 	if h.ctx == unsafe { nil } {
 		return
 	}
-	C.igSetCurrentContext(h.ctx)
+	imgui.set_current_context(h.ctx)
 	h.nb.shutdown()
 	imgui.destroy_context(h.ctx)
 	h.ctx = unsafe { nil }
@@ -145,7 +147,7 @@ pub fn (mut h Harness) free() {
 // frame runs one complete frame: new_frame, `ui` (inside the test window, see
 // HarnessCfg.window), render, and the null renderer.
 pub fn (mut h Harness) frame(ui UiFn) {
-	C.igSetCurrentContext(h.ctx)
+	imgui.set_current_context(h.ctx)
 	mut io := imgui.io()
 	io.DeltaTime = h.cfg.delta_time
 	io.DisplaySize = h.cfg.display_size.c()
@@ -236,38 +238,38 @@ pub fn (h &Harness) clipped(names ...string) []string {
 
 // mouse_move moves the mouse to `pos` (screen coordinates).
 pub fn (mut h Harness) mouse_move(pos imgui.Vec2) {
-	C.ImGuiIO_AddMousePosEvent(imgui.io(), pos.x, pos.y)
+	imgui.io().add_mouse_pos_event(pos.x, pos.y)
 }
 
 // mouse_down presses mouse button `button`.
 pub fn (mut h Harness) mouse_down(button imgui.MouseButton) {
-	C.ImGuiIO_AddMouseButtonEvent(imgui.io(), i32(button), true)
+	imgui.io().add_mouse_button_event(button, true)
 }
 
 // mouse_up releases mouse button `button`.
 pub fn (mut h Harness) mouse_up(button imgui.MouseButton) {
-	C.ImGuiIO_AddMouseButtonEvent(imgui.io(), i32(button), false)
+	imgui.io().add_mouse_button_event(button, false)
 }
 
 // mouse_wheel turns the wheel: `delta.y` > 0 scrolls up, `delta.x` > 0 left.
 pub fn (mut h Harness) mouse_wheel(delta imgui.Vec2) {
-	C.ImGuiIO_AddMouseWheelEvent(imgui.io(), delta.x, delta.y)
+	imgui.io().add_mouse_wheel_event(delta.x, delta.y)
 }
 
 // key_down presses `key` (a modifier such as .mod_ctrl works too).
 pub fn (mut h Harness) key_down(key imgui.Key) {
-	C.ImGuiIO_AddKeyEvent(imgui.io(), key, true)
+	imgui.io().add_key_event(key, true)
 }
 
 // key_up releases `key`.
 pub fn (mut h Harness) key_up(key imgui.Key) {
-	C.ImGuiIO_AddKeyEvent(imgui.io(), key, false)
+	imgui.io().add_key_event(key, false)
 }
 
 // input_chars types the UTF-8 text `s` into the focused text field. It is passed as
 // characters, never as a format string.
 pub fn (mut h Harness) input_chars(s string) {
-	C.ImGuiIO_AddInputCharactersUTF8(imgui.io(), &char(s.str))
+	imgui.io().add_input_characters_utf8(s)
 }
 
 // ---- interactions: queue input and run the frames it takes

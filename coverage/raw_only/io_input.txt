@@ -1,2 +1,18 @@
 # Raw-only functions of group io_input: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
+
+# va_list variants: V cannot build a va_list; the wrappers pass V strings through the
+# constant format "%.*s".
+igLogTextV                  va_list:log_text
+igDebugLogV                 va_list:debug_log
+
+# Only Dear ImGui creates and frees these: io() returns the context's ImGuiIO, and the
+# callback data is passed to an InputTextCallback.
+ImGuiIO_ImGuiIO             owned
+ImGuiIO_destroy             owned
+ImGuiInputTextCallbackData_ImGuiInputTextCallbackData owned
+ImGuiInputTextCallbackData_destroy owned
+
+# ImGuiOnceUponAFrame is the V struct OnceUponAFrame (a literal, with first()).
+ImGuiOnceUponAFrame_ImGuiOnceUponAFrame literal
+ImGuiOnceUponAFrame_destroy literal
