@@ -318,7 +318,26 @@ The same rules apply to module `imgui.plot`, with these differences:
   `_S32PtrInt`, ...) are overloads of one C++ function. A generic V function that calls
   the instance of its element type (`$if T is f32 { C.ImPlot_PlotLine_FloatPtrInt(...) }`)
   wraps every instance it names; instances left out are raw-only `overload:<fn>`.
-- ImPlot needs its own context (`C.ImPlot_CreateContext()`) next to Dear ImGui's.
+- ImPlot needs its own context (`plot.create_context()`) next to Dear ImGui's.
+- Item functions (`PlotLine`, ...) keep `plot_` (`plot.plot_line`). Overloads that take
+  `(values, ...)` get the plain name, those that take `(xs, ys, ...)` the suffix `_xy`
+  (`plot_line_xy`); other data shapes are named after what they take
+  (`plot_shaded_between`: two lines, `plot_error_bars_neg_pos`). The `G` (getter)
+  functions keep it (`plot_line_g`), and cimplot's `G_LJ` variants are raw-only
+  `overload:`. `PlotHistogram2D` is `plot_histogram_2d`. Overloads on `double` get
+  `_f64` (`plot_to_pixels_f64`), like `_Float` -> `_f32`.
+- The option struct of an item function embeds `Spec` (`ImPlotSpec`: style, offset,
+  stride, `item_flags`) and adds the C++ function's defaulted parameters and a `flags`
+  field of the item's own flags enum (`LineFlags`, `BarsFlags`, ...), which is combined
+  with `Spec.item_flags`. Pass the spec with `cfg.item_spec(n, u32(cfg.flags))`, which
+  checks that its per-point arrays cover the `n` points; compute `n` with
+  `item_count()`, so that a stride never makes ImPlot read past a slice.
+- Callbacks (`Getter`, `Formatter`, `Transform`) go to C through `fn_ptr(f)`: V drops a
+  `voidptr(f)` cast, and gcc rejects `plot.Point` as the return type of an
+  `ImPlotGetter`.
+- `plot/items.v` repeats one dispatch per element type in every function; keep its
+  branches in the same order (`f32`, `f64`, `i8`, `u8`, `i16`, `u16`, `i32`, `u32`,
+  `i64`, `u64`, `int`) and add a type to all of them, and to `tests/plot_items_test.v`.
 
 ## Style
 

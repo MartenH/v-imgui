@@ -19,8 +19,8 @@ GLFW + OpenGL 3 window host.
   event-driven frame loop that sleeps while idle, with a thread-safe `wake()`.
 
 Status: usable for windows built from the common widgets. Linux only, WSLg included.
-[ImPlot](https://github.com/epezent/implot) is available as module `imgui.plot`, so far
-as a raw binding only ([ImPlot](#implot-imguiplot)). See [PLAN.md](PLAN.md) for the milestones,
+[ImPlot](https://github.com/epezent/implot) is available as module `imgui.plot`, all of
+its public API wrapped ([ImPlot](#implot-imguiplot)). See [PLAN.md](PLAN.md) for the milestones,
 [COVERAGE.md](COVERAGE.md) for what is wrapped and [CONTRIBUTING.md](CONTRIBUTING.md)
 for the binding conventions.
 
@@ -55,7 +55,7 @@ make gen        # regenerate the raw bindings from cimgui's and cimplot's JSON (
 make coverage   # classify the public API (wrapped, raw-only, missing) and write COVERAGE.md
 make test       # strict binding and scalar type check, layout check, enum values,
                 # coverage report, headless frame tests, host smoke test
-make examples   # build/hello and build/demo
+make examples   # build/hello, build/demo and build/plot
 ```
 
 - `make` runs `scripts/fetch_cimgui.sh`, which checks out cimgui at the pinned commit
@@ -118,6 +118,12 @@ be 0 after `app.run()` returns.
 - a worker thread that wakes the UI
 - Dear ImGui's demo window
 
+`examples/plot` shows ImPlot (`imgui.plot`): lines, scatter, shaded regions, bar
+groups with tick labels, a heatmap with its colour scale, a histogram, a pie chart,
+draggable tools with annotations, and ImPlot's demo window. Its frame loop is
+`app.run()` written out, so that it can destroy the ImPlot context before
+`app.shutdown()` destroys Dear ImGui's.
+
 `VIMGUI_MAX_FRAMES=N` makes any app exit after N frames:
 
 ```sh
@@ -140,7 +146,7 @@ the test harness (`imgui.testing`).
 | `gen_bitfields.c.v` | generated: accessors for C bit-fields and narrow-enum fields |
 | `types.v`, `context.v`, `text.v`, `widgets.v`, `containers.v`, `input_text.v`, `fonts.v` | the idiomatic layer |
 | `host.c.v` | the GLFW + OpenGL 3 host |
-| `plot/` | module `imgui.plot`: ImPlot's raw binding (`plot/gen_*.v`, generated) and `plot.c.v` (what it links and includes) |
+| `plot/` | module `imgui.plot`: ImPlot's raw binding (`plot/gen_*.v`, generated), `plot.c.v` (what it links and includes) and the idiomatic layer (`types.v`, `context.v`, `begin.v`, `setup.v`, `items.v` and `item_cfgs.v` (the generic items and their options), `items_g.v`, `tools.v`, `utils.v`, `style.v`) |
 | `testing/` | module `imgui.testing`, the headless test harness |
 | `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimplot.h` (what `imgui.plot` includes), `vimgui_host.cpp` (`wake()`, the GLFW error callback), generated helpers (`vimgui_*`, `vimplot_*`) |
 | `tools/gen/` | the generator |
@@ -208,9 +214,67 @@ the test harness (`imgui.testing`).
 
 ### ImPlot (`imgui.plot`)
 
-`import imgui.plot` adds ImPlot's raw binding, generated from
-[cimplot](https://github.com/cimgui/cimplot) the same way and checked by the same kind
-of tests (`tests/gen_plot_*_test.v`):
+`import imgui.plot` adds [ImPlot](https://github.com/epezent/implot): every public
+function of `implot.h` has a V function (COVERAGE.md, part ImPlot), following the same
+conventions as module imgui (option structs with ImPlot's defaults, V strings, enums
+for flags, no format strings).
+
+```v
+import imgui
+import imgui.plot
+
+// ImPlot has its own context: create it after Dear ImGui's (imgui.App.new() or
+// imgui.create_context()) and destroy it before Dear ImGui's.
+//   ctx := plot.create_context()  ...  plot.destroy_context(ctx)
+
+fn charts(xs []f64, ys []f64, counts []i32) {
+	if plot.begin_plot('Signal', size: imgui.vec2(-1, 300)) {
+		plot.setup_axes('time [s]', 'value')
+		plot.setup_axes_limits(0, 10, -1, 1)
+		plot.plot_line_xy('sin', xs, ys, line_weight: 2, marker: .circle)
+		plot.plot_shaded_xy('area', xs, ys, yref: -1, fill_alpha: 0.25)
+		plot.end_plot()
+	}
+	if plot.begin_plot('Counts') {
+		plot.setup_axis_ticks(.x1, [0.0, 1, 2], labels: ['a', 'b', 'c'])
+		plot.plot_bars('n', counts, bar_size: 0.5)
+		plot.end_plot()
+	}
+}
+```
+
+- **Plot items are generic** over the element type of their slices: `f32`, `f64`,
+  `i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64` and `int`. Each calls cimplot's
+  instance for that type (`plot_line[f32]` calls `ImPlot_PlotLine_FloatPtrInt`).
+  `plot_line(label, values)` plots values against their index (`xscale`, `xstart`),
+  `plot_line_xy(label, xs, ys)` against xs; likewise scatter, stairs, stems, bars,
+  bubbles, shaded (`plot_shaded_between` for two lines), error bars, polygons,
+  infinite lines, pie charts, heatmaps, histograms (`plot_histogram`,
+  `plot_histogram_2d`) and digital signals. `plot_*_g` take a `plot.Getter` callback,
+  `plot_image`, `plot_text` and `plot_dummy` complete the set.
+- **Style and data layout** are ImPlot's `ImPlotSpec`, the V struct `plot.Spec`, which
+  every item's option struct embeds: `line_color`, `fill_color`, `marker`,
+  `marker_size`, per-point colour and size arrays, `offset`, `stride` (bytes) and
+  `item_flags`, next to the item's own `flags` (`plot.LineFlags.shaded`, ...). The
+  number of points is the length of the shortest slice, and with a stride it is
+  limited so that ImPlot never reads past a slice.
+- **Setup and tools**: `setup_axis*`, `setup_axes*`, `setup_legend`, the `set_next_*`
+  functions, subplots and aligned plots, drag tools that update `&f64` values and
+  return what the user did (`drag_point`, `drag_line_x`/`_y`, `drag_rect`),
+  annotations and axis tags (`annotation_text`, `tag_x_text`: drawn as given),
+  conversions (`plot_to_pixels`, `pixels_to_plot`), queries (`plot_limits`,
+  `is_plot_hovered`, `plot_selection`, ...), legend popups, drag and drop, style
+  colours and variables, colormaps (built-in and `add_colormap`), and ImPlot's demo,
+  metrics, style editor and selectors.
+- **Values**: `plot.Point`, `plot.Range` and `plot.Rect` are V structs (with `.c()`
+  and `from_c()` for the raw layer). `plot.axis_auto`, `plot.colormap_auto` and
+  `plot.auto_col` are ImPlot's `IMPLOT_AUTO` and `IMPLOT_AUTO_COL`.
+- **Callbacks** (`Getter`, `Formatter`, `Transform`) must be top-level V functions,
+  not closures; `plot.format_into` writes a V string into a formatter's buffer.
+
+`examples/plot` shows several plot kinds, drag tools and the demo window. The raw
+binding is generated from [cimplot](https://github.com/cimgui/cimplot) the same way
+as module imgui's and checked by the same kind of tests (`tests/gen_plot_*_test.v`):
 
 - **Functions** keep cimplot's names, including the per-type instances of ImPlot's
   templates: `C.ImPlot_BeginPlot`, `C.ImPlot_PlotLine_FloatPtrInt`,
@@ -218,34 +282,12 @@ of tests (`tests/gen_plot_*_test.v`):
   (`S8`..`U64`, `Float`, `double`). Pointers to `ImS64`/`ImU64` data are `voidptr`.
 - **Structs** are `C.ImPlotStyle`, `C.ImPlotContext`, ...; cimplot renames its value
   types in C like cimgui: `C.ImPlotPoint_c`, `C.ImPlotRange_c`, `C.ImPlotRect_c`,
-  `C.ImPlotSpec_c` (the item style that every `Plot*` function takes by value),
-  `C.ImPlotTime_c`. The Dear ImGui types they use are module imgui's (`C.ImVec2_c`).
+  `C.ImPlotSpec_c` (`plot.Spec{}.c()`), `C.ImPlotTime_c`. The Dear ImGui types they
+  use are module imgui's (`C.ImVec2_c`).
 - **Enums** drop `ImPlot`: `ImPlotFlags_NoLegend` is `plot.Flags.no_legend`,
   `ImPlotAxisFlags_LockMin` is `plot.AxisFlags.lock_min`, `ImAxis_Y1` is `plot.Axis.y1`,
   `ImPlotCol_Line` is `plot.Col.line`. Parameters of a Dear ImGui enum type take
   module imgui's enum (`imgui.MouseButton`).
-- ImPlot has its own context: create it after Dear ImGui's and destroy it before.
-
-```v
-import imgui
-import imgui.plot
-
-// after imgui.create_context(): ctx := C.ImPlot_CreateContext()
-// before imgui.destroy_context(): C.ImPlot_DestroyContext(ctx)
-
-fn squares(ys []f32) {
-	p := C.ImPlotSpec_ImPlotSpec() // ImPlotSpec's defaults (a heap copy)
-	spec := *p
-	C.ImPlotSpec_destroy(p)
-	if C.ImPlot_BeginPlot(c'squares', imgui.vec2(400, 300).c(), plot.Flags.no_legend) {
-		C.ImPlot_PlotLine_FloatPtrInt(c'y', ys.data, i32(ys.len), 1.0, 0.0, spec)
-		C.ImPlot_EndPlot()
-	}
-}
-```
-
-The idiomatic layer for ImPlot (`plot.begin_plot(...)`, `plot.line(...)` with V slices)
-is next (PLAN.md, M3).
 
 ### The idiomatic layer
 
@@ -398,7 +440,7 @@ clicking its items.
   - The program links, so every function exists in the library.
   - gcc must not warn about anything in this module's code or headers, here or when
     all of the module is compiled with `-cstrict -no-skip-unused` (through
-    `examples/demo`). `scripts/check_c_warnings.sh` reads the C compiler output
+    `examples/demo`, and `examples/plot` for `imgui.plot`). `scripts/check_c_warnings.sh` reads the C compiler output
     (`-show-c-output`, kept in `build/strict-*.log`) and ignores only the warnings in
     V's own runtime, which `-Werror` would otherwise turn into errors.
 - `tests/gen_layout_test.v` (generated) compares the layout of every struct with what
@@ -413,6 +455,13 @@ clicking its items.
   layout against `c/vimplot_layout.cpp`, enum values), and `tests/plot_raw_test.v` runs
   headless frames with an ImPlot context next to the Dear ImGui one: a plot with a line,
   its size and fitted axes.
+- `tests/plot_items_test.v` draws every generic plot item for every element type and
+  checks the axes fitted to the data (all types must agree with `f64`);
+  `tests/plot_test.v` covers the rest of `imgui.plot`: setup, subplots and aligned
+  plots, drag tools moved by injected mouse drags, the legend (hiding items, popups),
+  hovering, box selection, pixel/plot conversions, drag and drop, styles, colormaps and
+  the tool windows. `make test-strict` also compiles `examples/plot` (all of the
+  module) and `tests/plot_items_test.v` (every instance) without gcc warnings.
 - `tests/gen_tool_test.v` runs the generator into an empty directory and checks that
   its output equals the committed files, that a second run writes nothing and leaves
   every modification time alone, and that after one file is edited only that one is
@@ -472,6 +521,6 @@ See `THIRD_PARTY_NOTICES.md`.
 
 ## Next steps
 
-[PLAN.md](PLAN.md): wrappers for the whole public API (M2), the idiomatic layer of
-`imgui.plot` (M3), CI and v0.1.0 (M4). Multi-viewport (platform windows) is available in the docking
+[PLAN.md](PLAN.md): wrappers for the whole public API (M2), CI and v0.1.0 (M4); the
+ImPlot layer (M3) is done. Multi-viewport (platform windows) is available in the docking
 branch, but the host does not enable it yet (M2, group dnd_docking).

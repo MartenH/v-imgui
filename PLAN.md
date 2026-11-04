@@ -50,7 +50,7 @@ Done when: every `coverage/groups/*.txt` has `max_missing 0` and `max_unexercise
 `tests/coverage_test.v` requires 0 for every group (not only `core`), and `make test`
 passes. COVERAGE.md then shows no missing function and 100% of the wrappers tested.
 
-## M3: ImPlot as `imgui.plot`
+## M3: ImPlot as `imgui.plot` (done)
 
 ImPlot through cimplot as an optional submodule, with the same rigor as the core.
 
@@ -61,8 +61,12 @@ ImPlot through cimplot as an optional submodule, with the same rigor as the core
 - Generate its raw binding from cimplot's JSON with `tools/gen` into `plot/` (module
   `imgui.plot`), with its own binding, layout and enum tests. Done:
   `tests/gen_plot_*_test.v`, and `tests/plot_raw_test.v` renders a plot headless.
-- An idiomatic layer (`plot.begin_plot(...)`, `plot.line(...)` with V slices, ...)
-  following CONTRIBUTING.md, and headless tests through `imgui.testing`.
+- An idiomatic layer (`plot.begin_plot(...)`, `plot.plot_line(...)` with V slices, ...)
+  following CONTRIBUTING.md, and headless tests through `imgui.testing`. Done: `plot/*.v`
+  wraps all 435 public overloads (410 wrapped, 25 raw-only with reasons); the plot items
+  are generic over the 10 element types cimplot instantiates (and V's `int`);
+  `tests/plot_test.v` and `tests/plot_items_test.v` call every wrapper, and
+  `examples/plot` runs it in a window.
 - Coverage of `implot.h` in COVERAGE.md, with its own groups. Done: the ImPlot part of
   COVERAGE.md, group `plot` (the default group of every ImPlot function, thresholds in
   `coverage/groups/plot.txt`) and `coverage/raw_only/plot.txt`; more groups can split
