@@ -14,6 +14,10 @@ Programs that use the module link `libvimgui.a` statically, and programs that im
 | [ImPlot](https://github.com/epezent/implot) | 1.1 WIP (`1351ab2`) | MIT | Evan Pezent |
 | [cimplot](https://github.com/cimgui/cimplot) | `999ce3e` | MIT | Victor Bombí |
 
+The host's image loading (`app.load_texture`, `host_textures.c.v`) uses V's `stbi`
+module, which compiles [stb_image](https://github.com/nothings/stb) (MIT or public
+domain, Sean Barrett) from V's own `thirdparty/` directory into programs that use it.
+
 The generated files (`gen_*.v`, `c/vimgui_layout.cpp`, `c/vimgui_bitfields.h`,
 `tests/gen_*_test.v`) are derived from cimgui's description of the Dear ImGui API, and
 `plot/gen_*.v`, `c/vimplot_*` and `tests/gen_plot_*_test.v` from cimplot's description

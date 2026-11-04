@@ -24,13 +24,35 @@ Done when: `make coverage` run twice changes nothing; `make test` passes, includ
 `tests/coverage_test.v` (COVERAGE.md current, coverage/ valid, thresholds met) and the
 unit tests of the tool; group `core` has 0 missing functions and 0 untested wrappers.
 
-## M2: the whole public Dear ImGui API
+## M2: the whole public Dear ImGui API (done)
 
 Idiomatic wrappers for every public function and struct method of `imgui.h` and
 `imgui_freetype.h`, each called by a test, following CONTRIBUTING.md. A function stays
 without a wrapper only with a documented raw-only reason.
 
-The groups (owned functions in `coverage/groups/<group>.txt`, counts as of M1):
+Result (COVERAGE.md): all 751 public overloads are covered, 617 wrapped and 134
+raw-only with a reason, 0 missing; all 631 wrappers are called by tests.
+
+| group | functions | wrapped | raw-only | missing | wrappers (all tested) | tests |
+|---|---:|---:|---:|---:|---:|---|
+| core | 233 | 173 | 60 | 0 | 187 | `tests/core_test.v`, `tests/core_options_test.v`, `tests/headless_test.v`, `tests/host_test.v` |
+| values | 43 | 43 | 0 | 0 | 43 | `tests/values_test.v` |
+| color_style | 30 | 24 | 6 | 0 | 27 | `tests/color_style_test.v` |
+| trees_lists | 84 | 70 | 14 | 0 | 74 | `tests/trees_lists_test.v` |
+| dnd_docking | 41 | 26 | 15 | 0 | 26 | `tests/dnd_docking_test.v`, `tests/dnd_docking_host_test.v` |
+| drawing | 115 | 99 | 16 | 0 | 98 | `tests/drawing_test.v`, `tests/drawing_host_test.v`, `tests/drawing_panics_test.v` |
+| windows_layout | 75 | 69 | 6 | 0 | 69 | `tests/windows_layout_test.v` |
+| io_input | 74 | 66 | 8 | 0 | 66 | `tests/io_input_test.v` |
+| fonts | 56 | 47 | 9 | 0 | 47 | `tests/fonts_test.v` |
+
+(A wrapper counts for every group whose functions it calls, so the wrapper column adds
+up to more than 631.) The groups were written in parallel branches and merged; the
+merge brought the core wrappers in line with the conventions (doc comments on every
+`pub fn`, the missing options as trailing option structs, contexts that share a font
+atlas) and made `tests/coverage_test.v` require 0 for every group.
+
+The scope of each group, as planned (owned functions in `coverage/groups/<group>.txt`,
+missing counts as of M1):
 
 | group | missing | scope and host/C changes |
 |---|---:|---|
@@ -49,6 +71,10 @@ windows_layout, io_input, trees_lists, values, fonts, color_style, drawing, dnd_
 Done when: every `coverage/groups/*.txt` has `max_missing 0` and `max_unexercised 0`,
 `tests/coverage_test.v` requires 0 for every group (not only `core`), and `make test`
 passes. COVERAGE.md then shows no missing function and 100% of the wrappers tested.
+
+Evidence: every `coverage/groups/*.txt` has `max_missing 0` and `max_unexercised 0`;
+`tests/coverage_test.v` asserts 0 missing and 0 untested for every group and for the
+totals; `make coverage` and `make gen` run twice change nothing; `make test` passes.
 
 ## M3: ImPlot as `imgui.plot` (done)
 
@@ -76,7 +102,13 @@ Done when: `make` builds ImPlot, `make gen` is deterministic for it, its coverag
 missing and 0 untested wrappers, and `make test` passes; a program that does not import
 `imgui.plot` is unaffected.
 
-## M4: a public module
+Evidence: `make` builds `build/libvimplot.a`; `make gen` reports `0 of 26 files
+changed` on a second run; the ImPlot part of COVERAGE.md has 435 overloads, 412
+wrapped, 23 raw-only, 0 missing, and 170 of 170 wrappers tested (group `plot`, required
+by `tests/coverage_test.v`); `examples/hello` links no ImPlot code, `examples/demo`
+has a plot tab.
+
+## M4: a public module (next)
 
 - Works with the pinned V `92cf0f5` and with current V master.
 - GitHub Actions CI: build, `make gen` and `make coverage` with no diff, the strict,

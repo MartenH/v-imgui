@@ -9,20 +9,35 @@ GLFW + OpenGL 3 window host.
   compiler's layout of every struct, and the tests check every declaration against
   `cimgui.h` and the compiled C++.
   Upgrading Dear ImGui means regenerating, not editing a hand-written copy.
-- **An idiomatic layer** on top: V strings, `Vec2`/`Vec4`, option structs with Dear
-  ImGui's defaults, `&bool` out-parameters and growable text buffers. How much of the
-  public API it wraps is measured, not guessed: [COVERAGE.md](COVERAGE.md) is generated
-  and checked by the tests. The goal is all of it ([PLAN.md](PLAN.md)).
+- **An idiomatic layer** on top, for the whole public API: V strings, `Vec2`/`Vec4`,
+  option structs with Dear ImGui's defaults, enums for flags, `&bool` out-parameters,
+  slices and growable text buffers, and never a V string as a format string. Coverage
+  is measured, not guessed: [COVERAGE.md](COVERAGE.md) is generated, and the tests fail
+  when a public function has no wrapper (or documented reason) or a wrapper is not
+  tested.
 - **A test harness**, `imgui.testing`: Dear ImGui frames without a window, with injected
   mouse and keyboard input and layout checks, for this module's tests and yours.
 - **A host:** a GLFW + OpenGL 3 window, FreeType fonts scaled for the monitor, and an
   event-driven frame loop that sleeps while idle, with a thread-safe `wake()`.
 
-Status: usable for windows built from the common widgets. Linux only, WSLg included.
-[ImPlot](https://github.com/epezent/implot) is available as module `imgui.plot`, all of
-its public API wrapped ([ImPlot](#implot-imguiplot)). See [PLAN.md](PLAN.md) for the milestones,
+Status: every public function and struct method of Dear ImGui 1.92.8 (`imgui.h`,
+`imgui_freetype.h`) and of [ImPlot](https://github.com/epezent/implot) (`implot.h`,
+module `imgui.plot`, see [ImPlot](#implot-imguiplot)) has an idiomatic wrapper, or a
+documented reason why it is left to the raw layer, and every wrapper is called by a
+test. Linux only, WSLg included. See [PLAN.md](PLAN.md) for the milestones,
 [COVERAGE.md](COVERAGE.md) for what is wrapped and [CONTRIBUTING.md](CONTRIBUTING.md)
 for the binding conventions.
+
+| [COVERAGE.md](COVERAGE.md) | functions | wrapped | raw-only | missing | wrappers tested |
+|---|---:|---:|---:|---:|---:|
+| Dear ImGui (`ImGui::`, struct methods, `ImGuiFreeType::`) | 751 | 617 | 134 | 0 | 631 of 631 |
+| ImPlot (`ImPlot::`, struct methods, template instances) | 435 | 412 | 23 | 0 | 170 of 170 |
+
+Raw-only means: printf-style and `va_list` variants (a V string is never a format;
+the unformatted wrapper does the same), overloads that another wrapper covers,
+`ImVector<T>` templates, constructors and destructors of types that Dear ImGui owns or
+that V writes as struct literals, allocator and backend hooks, and a few internal
+helpers; each with its reason in `coverage/raw_only/`.
 
 ## Install
 
@@ -117,6 +132,15 @@ be 0 after `app.run()` returns.
 - shortcuts and a monospace font
 - a worker thread that wakes the UI
 - Dear ImGui's demo window
+- a tab per part of the API: value widgets (drags, sliders, number fields, flags, plots),
+  colours and style, trees, combo and list boxes, multi-select and text filters;
+  layout (columns, tables, scrolling, popups, tooltips); custom drawing with
+  `ImDrawList` and an OpenGL texture as an image and image button; mouse and keyboard
+  state, an input text callback, ini settings and logging; the font atlas and font
+  metrics; drag and drop between two lists, a dock space with docked windows; and a
+  plot tab (`imgui.plot`)
+
+`VIMGUI_DEMO_TOUR=1` makes the demo show every tab in turn (30 frames each).
 
 `examples/plot` shows ImPlot (`imgui.plot`): lines, scatter, shaded regions, bar
 groups with tick labels, a heatmap with its colour scale, a histogram, a pie chart,
@@ -128,6 +152,7 @@ draggable tools with annotations, and ImPlot's demo window. Its frame loop is
 
 ```sh
 make examples && VIMGUI_MAX_FRAMES=60 build/demo
+VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 build/demo   # every tab of the demo
 ```
 
 ## Layout
@@ -144,8 +169,8 @@ the test harness (`imgui.testing`).
 | `gen_structs.c.v` | generated: every struct as `C.ImGuiIO`, `C.ImDrawList`, `C.ImVector_ImWchar`, ... |
 | `gen_enums.v` | generated: every enum as a V enum, plus the multi-bit flag constants |
 | `gen_bitfields.c.v` | generated: accessors for C bit-fields and narrow-enum fields |
-| `types.v`, `context.v`, `text.v`, `widgets.v`, `containers.v`, `input_text.v`, `fonts.v` | the idiomatic layer |
-| `host.c.v` | the GLFW + OpenGL 3 host |
+| every other `*.v` in the root | the idiomatic layer, one file per area (see [the overview](#the-idiomatic-layer)) |
+| `host.c.v`, `host_textures.c.v` | the GLFW + OpenGL 3 host, and OpenGL textures for images |
 | `plot/` | module `imgui.plot`: ImPlot's raw binding (`plot/gen_*.v`, generated), `plot.c.v` (what it links and includes) and the idiomatic layer (`types.v`, `context.v`, `begin.v`, `setup.v`, `items.v` and `item_cfgs.v` (the generic items and their options), `items_g.v`, `tools.v`, `utils.v`, `style.v`) |
 | `testing/` | module `imgui.testing`, the headless test harness |
 | `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimplot.h` (what `imgui.plot` includes), `vimgui_host.cpp` (`wake()`, the GLFW error callback), generated helpers (`vimgui_*`, `vimplot_*`) |
@@ -313,19 +338,29 @@ imgui.checkbox('Draft', &draft)                           // &bool out-parameter
 if imgui.shortcut(imgui.chord(.mod_ctrl, .enter)) { ... } // Ctrl+Enter
 ```
 
-The idiomatic layer covers (function by function: [COVERAGE.md](COVERAGE.md)):
-- windows and child windows, layout and ids
-- text and wrapping
-- buttons, checkboxes, radio buttons, selectables, combos, sliders, drags, int/float
-  input and colour edit
-- trees and headers, and tooltips
-- tables (with sort specs) and tab bars
-- popups, context menus, modals and menu bars
-- keyboard chords and shortcuts, and item and mouse queries
-- scrolling, the clipboard, and a list clipper for long lists
-- fonts and themes
+Struct types follow three patterns ([CONTRIBUTING.md](CONTRIBUTING.md#struct-types)):
+objects that Dear ImGui owns get methods on the C type
+(`imgui.window_draw_list().add_line(...)`, `imgui.io().add_key_event(...)`), objects
+that V code creates are V structs with `T.new()`, `free()` and `raw()`
+(`imgui.TextFilter.new()`, `imgui.ListClipper.new(n, 0)`), and value types are V structs
+(`Vec2`, `Vec4`, `TextureRef`, `WindowClass`).
 
-For anything else, call the raw function.
+The API by area (the groups of [COVERAGE.md](COVERAGE.md); function by function there):
+
+| area | files | what |
+|---|---|---|
+| core | `context.v`, `widgets.v`, `containers.v`, `text.v`, `input_text.v`, `fonts.v`, `types.v` | contexts and frames, windows and child windows, layout and ids, text, buttons, checkboxes, selectables, sliders, drags, number fields, trees and headers, tooltips, tables (with sort specs), tab bars, popups, modals and menus, keyboard chords and shortcuts, scrolling, the clipboard, the list clipper, themes, fonts from files |
+| values | `widgets_drag.v`, `widgets_slider.v`, `widgets_input.v`, `widgets_value.v`, `values.v` | drags, sliders and number fields with 2, 3 and 4 components (`&[3]f32`), ranges, vertical sliders, angles, `f64`, generic scalars of every number type (`drag_scalar[u8]`), flag checkboxes, int radio buttons, `value_*`, `plot_lines` / `plot_histogram` of `[]f32` or a getter |
+| color_style | `color.v`, `style.v`, `tool_window.v` | colour edits and pickers, colour buttons, RGB/HSV/`u32` conversions, colour options, `color_u32_*` and `push_style_*` variants, style colour names, `Style` (a V-owned ImGuiStyle to save and restore), the style editor and selectors, the about, user guide, debug log and ID stack windows |
+| trees_lists | `trees.v`, `combo_list.v`, `multi_select.v`, `storage.v`, `text_filter.v` | tree nodes with separate ids, tree push, closable headers, tree open state, combo and list boxes (slices or getters), multi-select with `SelectionBasicStorage` / `SelectionExternalStorage`, `ImGuiStorage` and state storage, `TextFilter`, text ranges, `GuiTextBuffer` |
+| windows_layout | `windows.v`, `layout.v`, `items.v`, `popups.v`, `tooltips.v`, `tables.v`, `columns.v` | window position, size, constraints, scroll and focus (also by name), cursor and scrolling in X and Y, item flags and queries, ids from pointers and ints, popups by id and on item click, `set_tooltip`, table queries and colours, angled headers, legacy columns |
+| io_input | `io.v`, `input.v`, `input_text_callback.v`, `clipper.v`, `settings.v`, `logging.v`, `debug_tools.v`, `memory.v` | ImGuiIO input events (as methods of `&C.ImGuiIO`), mouse and keyboard queries, key names and owners, mouse cursor, input text callbacks, the rest of the list clipper, ini settings on disk and in memory, logging, debug tools, contexts and the allocator |
+| fonts | `font_atlas.v`, `font.v`, `font_glyphs.v`, `fonts.v` | `FontAtlas` (fonts from files, memory and compressed data, custom rectangles, removal, sharing between contexts), `ImFont` and `ImFontBaked` (text size, word wrap, glyphs, rendering), glyph range builders, the FreeType loader flags, the font selector |
+| drawing | `draw_list.v`, `draw_data.v`, `images.v`, `host_textures.c.v` | every `ImDrawList` primitive and path method, clip rectangles, channels and splitters, draw data and commands, window/background/foreground draw lists, `DrawList` for V-built geometry, `image` / `image_button` with a `TextureRef`, texture data; the host creates OpenGL textures from RGBA pixels or image files (`app.load_texture`) |
+| dnd_docking | `drag_drop.v`, `docking.v`, `viewports.v` | drag and drop with payloads as bytes or plain values, dock spaces, window classes and dock ids, viewports, platform windows (multi-viewport: `AppConfig.viewports`) |
+| plot | `plot/` | ImPlot, see [ImPlot](#implot-imguiplot) |
+
+The raw layer stays available for everything, including Dear ImGui's internal API.
 
 ### The host
 
@@ -358,6 +393,13 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   - Without any font file, Dear ImGui's built-in font is used. A font file that cannot
     be loaded (missing, empty, not a font) falls back the same way.
   - To load more fonts, use `imgui.add_font('Noto Sans', size: 15)`.
+- **Textures.** `app.create_texture(pixels, w, h)`, `app.load_texture(path)` (PNG,
+  JPEG, ... through stb_image) and `app.update_texture` make OpenGL textures;
+  `tex.ref()` is the `TextureRef` for `imgui.image`, `image_button` and draw lists.
+  Free them with `app.destroy_texture(mut tex)` before `app.shutdown()`.
+- **Multi-viewport.** With `docking: true, viewports: true`, a window dragged out of the
+  main window gets an OS window of its own (X11; Wayland does not let applications
+  place windows, and Dear ImGui turns it off there).
 - Other options: `vsync`, `theme`, `clear_color`, `docking`, `keyboard_nav`, `ini_path`
   (`''` means the window layout is not saved), and `max_frames` (or `VIMGUI_MAX_FRAMES`).
 
@@ -472,8 +514,16 @@ clicking its items.
   and that every group is within its thresholds. `tools/coverage/coverage_test.v` tests
   the tool itself (call graphs through private helpers, raw-only parsing, rejected
   names). See [CONTRIBUTING.md](CONTRIBUTING.md).
-- `tests/core_test.v` calls every wrapper of the `core` group and checks its effect;
-  `tests/testing_test.v` checks the harness (input, overlap and clipping detection).
+- `tests/core_test.v` and `tests/core_options_test.v` call every wrapper of the `core`
+  group and check its effect; `tests/<group>_test.v` do the same for each group
+  (`values`, `color_style`, `trees_lists`, `windows_layout`, `io_input`, `fonts`,
+  `drawing`, `dnd_docking`), driving the widgets with injected mouse and keyboard input
+  and checking values, layout, draw-list vertices and rendered text.
+  `tests/drawing_host_test.v` and `tests/dnd_docking_host_test.v` need a display: OpenGL
+  textures and image files, and multi-viewport platform windows. Argument checks that
+  panic run in a copy of the test binary (`tests/drawing_panics_test.v`,
+  `tests/plot_checks_test.v`, ...). `tests/testing_test.v` checks the harness (input,
+  overlap and clipping detection).
 - `tests/headless_test.v` runs frames without a window through `imgui.testing`. It
   checks that:
   - a button reports a click exactly on the release frame
@@ -521,6 +571,6 @@ See `THIRD_PARTY_NOTICES.md`.
 
 ## Next steps
 
-[PLAN.md](PLAN.md): wrappers for the whole public API (M2), CI and v0.1.0 (M4); the
-ImPlot layer (M3) is done. Multi-viewport (platform windows) is available in the docking
-branch, but the host does not enable it yet (M2, group dnd_docking).
+[PLAN.md](PLAN.md): coverage is measured (M1), the whole public Dear ImGui API (M2) and
+ImPlot (M3) are wrapped and tested. Next is M4: testing against current V master as
+well as the pinned V, CI on GitHub Actions, and the v0.1.0 tag.
