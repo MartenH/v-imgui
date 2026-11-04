@@ -200,8 +200,10 @@ pub fn set_ini_filename(path string) {
 // ini_filename returns the file that window positions are saved to ('': none), i.e.
 // io().IniFilename.
 pub fn ini_filename() string {
-	// IniFilename is a `const char*`: the cast drops the const for vstring
-	return vstring(&char(voidptr(io().IniFilename)))
+	// IniFilename is a `const char*`: the cast drops the const for vstring (only the
+	// pointer type changes; vstring copies the string and handles nil)
+	name := unsafe { &char(voidptr(io().IniFilename)) }
+	return vstring(name)
 }
 
 // NullBackend is Dear ImGui's null renderer: it accepts font textures without drawing

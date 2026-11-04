@@ -32,8 +32,8 @@ for the binding conventions.
 
 | [COVERAGE.md](COVERAGE.md) | functions | wrapped | raw-only | missing | wrappers tested |
 |---|---:|---:|---:|---:|---:|
-| Dear ImGui (`ImGui::`, struct methods, `ImGuiFreeType::`) | 751 | 617 | 134 | 0 | 631 of 631 |
-| ImPlot (`ImPlot::`, struct methods, template instances) | 435 | 412 | 23 | 0 | 170 of 170 |
+| Dear ImGui (`ImGui::`, struct methods, `ImGuiFreeType::`) | 751 | 618 | 133 | 0 | 636 of 636 |
+| ImPlot (`ImPlot::`, struct methods, template instances) | 435 | 412 | 23 | 0 | 171 of 171 |
 
 Raw-only means: printf-style and `va_list` variants (a V string is never a format;
 the unformatted wrapper does the same), overloads that another wrapper covers,
@@ -623,9 +623,12 @@ path := testing.system_font('sans-serif', 'my font test') or { return }
 - `tests/coverage_test.v` runs `tools/coverage` and checks that `COVERAGE.md` is
   current, that every entry of `coverage/` is valid (no unknown function, nothing both
   wrapped and raw-only, raw-only reasons that apply, every entry in its owner's file)
-  and that every group is within its thresholds. `tools/coverage/coverage_test.v` tests
-  the tool itself (call graphs through private helpers, raw-only parsing, rejected
-  names). See [CONTRIBUTING.md](CONTRIBUTING.md).
+  and that every group is within its thresholds; also that the coverage figures quoted
+  by hand in this README and in PLAN.md are the current ones.
+  `tools/coverage/coverage_test.v` tests the tool itself (call graphs through private
+  helpers, raw-only parsing, rejected names). See [CONTRIBUTING.md](CONTRIBUTING.md).
+- `tests/warnings_test.v` runs V's checker with `-W` (warnings are errors) on every
+  example, test and tool, so V reports no warning about this module's code.
 - `tests/core_test.v` and `tests/core_options_test.v` call every wrapper of the `core`
   group and check its effect; `tests/<group>_test.v` do the same for each group
   (`values`, `color_style`, `trees_lists`, `windows_layout`, `io_input`, `fonts`,

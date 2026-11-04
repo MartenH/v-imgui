@@ -3,7 +3,8 @@
 #   make          fetch the pinned cimgui + Dear ImGui and cimplot + ImPlot, and build
 #                 build/libvimgui.a (Dear ImGui) and build/libvimplot.a (ImPlot)
 #   make gen      regenerate the raw bindings from cimgui's and cimplot's JSON (deterministic)
-#   make test     run the V tests (strict binding check, coverage, headless frames, host smoke test)
+#   make test     run the V tests (strict binding check, coverage, no V warnings, headless frames,
+#                 host smoke test)
 #   make coverage measure the public API coverage and write COVERAGE.md (deterministic)
 #   make examples build the examples into build/
 #   make fmt-check  check that the hand-written V files are formatted (v fmt -verify)

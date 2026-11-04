@@ -35,7 +35,8 @@ and run `make coverage`.
 `make test` fails when `COVERAGE.md` is stale, when a raw-only or group file is invalid
 (unknown function, a raw-only function that is also wrapped, an entry in another group's
 file, a bad reason), or when a group has more missing functions or untested wrappers
-than its thresholds.
+than its thresholds. It also fails when README.md or PLAN.md quote a coverage figure
+that is not the current one: update them in the same change as COVERAGE.md.
 
 ### What counts
 
