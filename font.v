@@ -50,15 +50,58 @@ pub fn (f &C.ImFont) debug_name() string {
 @[params]
 pub struct FontFontBakedCfg {
 pub:
-	density f32 = -1 // rasterizer density; < 0: the font's current one
+	density f32 = -1 // rasterizer density, > 0; < 0: the font's current one
 }
 
-// font_baked returns the font baked at `font_size` pixels (rounded like push_font does),
-// creating it when needed (ImFont::GetFontBaked). It is valid for the current frame
-// only. none when `font_size` is not > 0, the font is not loaded, or its sizes are
-// locked (FontFlags.lock_baked_sizes) and this one is not baked.
+// font_size_max is the largest font size Dear ImGui can round (IM_ROUND converts it to
+// a 32-bit int).
+const font_size_max = f32(2147483520)
+
+// rounded_font_size is ImGui::GetRoundedFontSize: the size GetFontBaked uses.
+@[inline]
+fn rounded_font_size(size f32) f32 {
+	return f32(int(size + f32(0.5)))
+}
+
+// can_bake reports whether ImFont::GetFontBaked(size, density) returns a baked font
+// without asserting: the size rounds to at least 1 (0.5 <= size <= font_size_max, not
+// NaN), the density is < 0 (the current one) or > 0, the font belongs to an atlas, and
+// when the atlas is locked (a renderer without dynamic textures, during a frame), a
+// baked size exists that Dear ImGui can use instead of baking a new one.
+fn (f &C.ImFont) can_bake(size f32, density f32) bool {
+	if !(size >= 0.5 && size <= font_size_max) || !(density < 0 || density > 0) {
+		return false
+	}
+	atlas := f.OwnerAtlas
+	if atlas == unsafe { nil } || atlas.Builder == unsafe { nil } {
+		return false
+	}
+	if !atlas.Locked {
+		return true
+	}
+	// ImFontAtlasBakedGetOrAdd: the exact size and density, else the closest other size
+	rs := rounded_font_size(size)
+	rd := if density < 0 { f.CurrentRasterizerDensity } else { density }
+	pool := &atlas.Builder.BakedPool
+	for i in 0 .. int(pool.Size) {
+		b := unsafe { &pool.Blocks.Data[i / 32][i % 32] }
+		if b.OwnerFont == f && b.get_want_destroy() == 0
+			&& (b.Size != rs || b.RasterizerDensity == rd) {
+			return true
+		}
+	}
+	return false
+}
+
+// font_baked returns the font baked at `font_size` pixels (rounded to whole pixels like
+// push_font does), creating it when needed (ImFont::GetFontBaked). It is valid for the
+// current frame only. With FontFlags.lock_baked_sizes, or while the atlas is locked (a
+// renderer without dynamic textures, during a frame), it may return the closest size
+// already baked. none when `font_size` does not round to at least 1 pixel (below 0.5,
+// NaN), `density` is 0 or NaN, the font is not loaded, or the atlas is locked and the
+// font has no baked size to use instead.
 pub fn (f &C.ImFont) font_baked(font_size f32, cfg FontFontBakedCfg) ?&C.ImFontBaked {
-	if !(font_size > 0) || f.OwnerAtlas == unsafe { nil } {
+	if !f.can_bake(font_size, cfg.density) {
 		return none
 	}
 	b := C.ImFont_GetFontBaked(f, font_size, cfg.density)
@@ -72,7 +115,12 @@ pub fn (f &C.ImFont) font_baked(font_size f32, cfg FontFontBakedCfg) ?&C.ImFontB
 // Lines are wrapped at `wrap_width` pixels (0: no wrapping), and measuring stops at a
 // line wider than `max_width` (math.max_f32: never). It returns the size and the byte
 // offset in `text` where measuring stopped (`text.len` when all of it was measured).
+// When the font cannot be used at `size` (the cases where font_baked() returns none,
+// e.g. a size below 0.5), the text has a zero size: (0, 0) and `text.len`.
 pub fn (f &C.ImFont) calc_text_size_a(size f32, max_width f32, wrap_width f32, text string) (Vec2, int) {
+	if !f.can_bake(size, -1) {
+		return Vec2{}, text.len
+	}
 	mut remaining := &char(unsafe { nil })
 	v := C.ImFont_CalcTextSizeA(f, size, max_width, wrap_width, cstr(text), cend(text),
 		voidptr(&remaining))
@@ -86,7 +134,11 @@ pub fn (f &C.ImFont) calc_text_size_a(size f32, max_width f32, wrap_width f32, t
 
 // calc_word_wrap_position returns the byte offset in `text` where the first line of
 // `text` drawn at `size` pixels wraps at `wrap_width` pixels (`text.len` when it fits).
+// When the font cannot be used at `size` (see calc_text_size_a) it returns `text.len`.
 pub fn (f &C.ImFont) calc_word_wrap_position(size f32, text string, wrap_width f32) int {
+	if !f.can_bake(size, -1) {
+		return text.len
+	}
 	p := C.ImFont_CalcWordWrapPosition(f, size, cstr(text), cend(text), wrap_width)
 	return int(unsafe { &u8(p) - text.str })
 }
@@ -99,8 +151,12 @@ pub:
 
 // render_char draws character `c` at `size` pixels with its top-left corner at `pos`,
 // in colour `col` (ImU32), into `draw_list`; it adds nothing for invisible glyphs such
-// as space.
+// as space, for a nil `draw_list`, or when the font cannot be used at `size` (see
+// calc_text_size_a).
 pub fn (f &C.ImFont) render_char(draw_list &C.ImDrawList, size f32, pos Vec2, col u32, c rune, cfg FontRenderCharCfg) {
+	if draw_list == unsafe { nil } || !f.can_bake(size, -1) {
+		return
+	}
 	w := wchar_or_replacement(c)
 	if clip := cfg.cpu_fine_clip {
 		cc := clip.c()
@@ -118,8 +174,13 @@ pub:
 }
 
 // render_text draws `text` (never a format string) at `size` pixels from `pos`, in
-// colour `col` (ImU32), clipped to `clip_rect` (x1, y1, x2, y2), into `draw_list`.
+// colour `col` (ImU32), clipped to `clip_rect` (x1, y1, x2, y2), into `draw_list`. It
+// draws nothing for a nil `draw_list` or when the font cannot be used at `size` (see
+// calc_text_size_a).
 pub fn (f &C.ImFont) render_text(draw_list &C.ImDrawList, size f32, pos Vec2, col u32, clip_rect Vec4, text string, cfg FontRenderTextCfg) {
+	if draw_list == unsafe { nil } || !f.can_bake(size, -1) {
+		return
+	}
 	C.ImFont_RenderText(f, draw_list, size, pos.c(), col, clip_rect.c(), cstr(text), cend(text),
 		cfg.wrap_width, cfg.flags)
 }

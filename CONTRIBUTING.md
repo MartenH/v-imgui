@@ -233,7 +233,8 @@ Three patterns, chosen by who creates and frees the C++ object:
    destructors are raw-only `owned`.
 2. **Created and freed by V code** (`ImGuiTextFilter`, `ImGuiListClipper`,
    `ImDrawListSplitter`, `ImGuiSelectionBasicStorage`, `ImGuiSelectionExternalStorage`,
-   `ImFontGlyphRangesBuilder`, `ImGuiTextBuffer`, a V-created `ImGuiStorage`): a V struct
+   `ImFontGlyphRangesBuilder`, `ImGuiTextBuffer`, a V-created `ImGuiStorage` or
+   `ImFontAtlas`): a V struct
    holding the pointer, created by `T.new(...)` (the cimgui constructor), freed by
    `free()` (the destructor; safe to call twice), with `raw()` for raw calls. This is
    `ListClipper`:

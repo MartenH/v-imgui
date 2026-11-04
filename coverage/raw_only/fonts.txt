@@ -1,15 +1,13 @@
 # Raw-only functions of group fonts: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
 
-# Dear ImGui creates and frees fonts, baked fonts and atlases (io().Fonts); V code gets
-# them as pointers from font(), font_baked(), ImFont.font_baked() and the atlas add_*
-# methods.
+# Dear ImGui creates and frees fonts and baked fonts; V code gets them as pointers from
+# font(), font_baked(), ImFont.font_baked() and the atlas add_* methods. (Atlases are
+# created by V code too: FontAtlas.new() and free().)
 ImFont_ImFont  owned
 ImFont_destroy  owned
 ImFontBaked_ImFontBaked  owned
 ImFontBaked_destroy  owned
-ImFontAtlas_ImFontAtlas  owned
-ImFontAtlas_destroy  owned
 
 # Plain values: V copies them into FontGlyph (FontGlyph.from_c) and FontAtlasRect
 # (C.ImFontAtlasRect{} and FontAtlasRect.from_c).

@@ -4,9 +4,12 @@ module imgui
 //
 // A glyph range list is pairs of inclusive [first, last] code points: [0x20, 0x7E,
 // 0xA0, 0xFF] is printable ASCII and Latin-1. In V it is a []u16 without Dear ImGui's
-// terminating 0 (the wrappers add it). Since Dear ImGui 1.92 glyphs are loaded on
-// demand, so ranges only matter for renderers without dynamic textures
-// (BackendFlags.renderer_has_textures), and for building lists of characters.
+// terminating 0 (the wrappers add it), so a 0 in it is code point U+0000, not the end;
+// an incomplete last pair is ignored. U+0000 is never drawn and no font has a glyph for
+// it: the font configuration drops it from its lists (a 0 would end them in C). Since
+// Dear ImGui 1.92 glyphs are loaded on demand, so ranges only matter for renderers
+// without dynamic textures (BackendFlags.renderer_has_textures), and for building lists
+// of characters.
 //
 // ImWchar is 16 bits in this build: code points above U+FFFF cannot be stored in a
 // range, and Dear ImGui's text functions show them as U+FFFD.
@@ -32,18 +35,32 @@ fn wchar_or_replacement(c rune) u16 {
 	return wchar(c) or { u16(0xFFFD) }
 }
 
-// ranges_with_terminator returns the complete pairs of `ranges` (up to a 0, if there is
-// one), followed by the terminating 0 Dear ImGui expects.
+// ranges_with_terminator returns the complete pairs of `ranges`, followed by the
+// terminating 0 Dear ImGui expects. U+0000 cannot be in a 0-terminated list: a pair that
+// starts at 0 starts at 1 instead (and is dropped when it is [0, 0]).
 fn ranges_with_terminator(ranges []u16) []u16 {
 	mut out := []u16{cap: ranges.len + 1}
-	mut i := 0
-	for i + 1 < ranges.len && ranges[i] != 0 {
-		out << ranges[i]
-		out << ranges[i + 1]
-		i += 2
+	for i := 0; i + 1 < ranges.len; i += 2 {
+		first := if ranges[i] == 0 { u16(1) } else { ranges[i] }
+		last := ranges[i + 1]
+		if ranges[i] == 0 && last == 0 {
+			continue
+		}
+		out << first
+		out << last
 	}
 	out << 0
 	return out
+}
+
+// has_range_at_zero reports whether a complete pair of `ranges` starts at U+0000.
+fn has_range_at_zero(ranges []u16) bool {
+	for i := 0; i + 1 < ranges.len; i += 2 {
+		if ranges[i] == 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // ranges_from_c copies a 0-terminated ImWchar range list (without the 0).
@@ -131,21 +148,31 @@ pub fn (mut b FontGlyphRangesBuilder) add_text(text string) {
 }
 
 // add_ranges adds every character of the glyph range list `ranges` (pairs of inclusive
-// [first, last] code points, e.g. FontAtlas glyph_ranges_default()).
+// [first, last] code points, e.g. FontAtlas glyph_ranges_default() or build_ranges();
+// an incomplete last pair is ignored).
 pub fn (mut b FontGlyphRangesBuilder) add_ranges(ranges []u16) {
+	if has_range_at_zero(ranges) {
+		// a 0 ends the list in C: add U+0000 here, the rest of the pair from 1
+		C.ImFontGlyphRangesBuilder_SetBit(b.ptr, 0)
+	}
 	r := ranges_with_terminator(ranges)
 	C.ImFontGlyphRangesBuilder_AddRanges(b.ptr, r.data)
 }
 
 // build_ranges returns the set as a glyph range list: pairs of inclusive [first, last]
-// code points, in ascending order, without a terminating 0.
+// code points, in ascending order, without a terminating 0. When U+0000 is in the set
+// (add_text() adds it for a 0 byte), the list starts with 0.
 pub fn (b &FontGlyphRangesBuilder) build_ranges() []u16 {
 	mut v := C.ImVector_ImWchar{
 		Data: unsafe { nil }
 	}
 	C.ImVector_ImWchar_Init(&v)
 	C.ImFontGlyphRangesBuilder_BuildRanges(b.ptr, &v)
-	out := ranges_from_c(v.Data)
+	// every value but the terminating 0: a pair may start at U+0000
+	mut out := []u16{len: int(v.Size) - 1}
+	if out.len > 0 {
+		unsafe { vmemcpy(out.data, v.Data, out.len * 2) }
+	}
 	C.ImVector_ImWchar_UnInit(&v)
 	return out
 }

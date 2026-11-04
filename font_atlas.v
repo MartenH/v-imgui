@@ -16,6 +16,41 @@ fn C.vimgui_fonts_memdup(src voidptr, size uint) voidptr
 // it when the font is removed or the atlas is cleared: the V bytes can be dropped as
 // soon as the call returns.
 
+// FontAtlas is a font atlas created by V code (ImFontAtlas's constructor), for a renderer
+// that builds its own atlas or to share one atlas between contexts
+// (igCreateContext(atlas.raw())). The context's own atlas is io().Fonts; do not wrap it
+// in a FontAtlas. Call the atlas methods on raw(): `a.raw().add_font_default_vector()`.
+pub struct FontAtlas {
+mut:
+	ptr &C.ImFontAtlas = unsafe { nil }
+}
+
+// FontAtlas.new creates an empty font atlas (ImFontAtlas's constructor). Without
+// BackendFlags.renderer_has_textures it is a legacy atlas (its RendererHasTextures is
+// false until a context with such a renderer uses it).
+pub fn FontAtlas.new() FontAtlas {
+	return FontAtlas{
+		ptr: C.ImFontAtlas_ImFontAtlas()
+	}
+}
+
+// raw returns the ImFontAtlas, for its methods and raw calls (nil after free()).
+pub fn (a &FontAtlas) raw() &C.ImFontAtlas {
+	return a.ptr
+}
+
+// free destroys the atlas with its fonts and textures; it is safe to call twice. It does
+// nothing while a context uses the atlas (RefCount > 0, or the atlas is locked): that
+// context would keep a dangling pointer. Dear ImGui itself deletes a shared atlas when
+// the last context using it is destroyed (igDestroyContext): do not call free() then.
+pub fn (mut a FontAtlas) free() {
+	if a.ptr == unsafe { nil } || a.ptr.RefCount > 0 || a.ptr.Locked {
+		return
+	}
+	C.ImFontAtlas_destroy(a.ptr)
+	a.ptr = unsafe { nil }
+}
+
 // FontConfig is ImFontConfig: the settings of a font source, for the FontAtlas add_*
 // methods. The zero value (with the defaults below) is ImFontConfig().
 @[params]
@@ -263,14 +298,137 @@ fn stb_compressed_len(h []u8) i64 {
 	return i64(u32(h[8]) << 24 | u32(h[9]) << 16 | u32(h[10]) << 8 | u32(h[11]))
 }
 
+// stb_be reads `n` bytes of `data` at `i` as a big-endian number; the caller checks
+// that they are in `data`.
+@[inline]
+fn stb_be(data []u8, i int, n int) u32 {
+	mut v := u32(0)
+	for k in 0 .. n {
+		v = v << 8 | data[i + k]
+	}
+	return v
+}
+
+// stb_decompressed decompresses stb_compress data (stb_decompress in imgui_draw.cpp)
+// with every read checked against `data` and every write against the size in the
+// header; none when the data does not hold one complete stream whose Adler-32 checksum
+// matches (bytes after its end are ignored, as Dear ImGui does). Dear ImGui's decoder trusts its input (it reads past the end of truncated
+// data and asserts on corrupt data), so the data is checked here first.
+fn stb_decompressed(data []u8) ?[]u8 {
+	n := stb_compressed_len(data)
+	if n < 0 || n > max_i32 || data.len > max_i32 {
+		return none
+	}
+	olen := int(n)
+	// grown as the stream is decoded: the header alone does not allocate its size
+	mut out := []u8{cap: math.min(olen, 1 << 20)}
+	mut i := 16 // input position
+	for {
+		if i >= data.len {
+			return none
+		}
+		t := data[i]
+		// token length, distance back into the output for a match (0: a literal run
+		// that follows the token), and number of bytes it writes
+		mut tlen := 0
+		mut dist := 0
+		mut count := 0
+		if t >= 0x80 {
+			tlen = 2
+		} else if t >= 0x40 {
+			tlen = 3
+		} else if t >= 0x20 {
+			tlen = 1
+		} else if t >= 0x18 {
+			tlen = 4
+		} else if t >= 0x10 {
+			tlen = 5
+		} else if t >= 0x08 {
+			tlen = 2
+		} else if t == 0x07 {
+			tlen = 3
+		} else if t == 0x06 {
+			tlen = 5
+		} else if t == 0x04 {
+			tlen = 6
+		} else if t == 0x05 && i + 6 <= data.len && data[i + 1] == 0xfa {
+			// end of stream: all of the output is written and the checksum follows
+			// (the tool pads its base85 and u32 output with zeros after it)
+			if out.len != olen {
+				return none
+			}
+			mut s1 := u32(1)
+			mut s2 := u32(0)
+			for b in out {
+				s1 = (s1 + b) % 65521
+				s2 = (s2 + s1) % 65521
+			}
+			if s2 << 16 | s1 != stb_be(data, i + 2, 4) {
+				return none
+			}
+			return out
+		} else {
+			return none
+		}
+		if i + tlen > data.len {
+			return none
+		}
+		if t >= 0x80 {
+			dist, count = int(data[i + 1]) + 1, int(t) - 0x80 + 1
+		} else if t >= 0x40 {
+			dist, count = int(stb_be(data, i, 2)) - 0x4000 + 1, int(data[i + 2]) + 1
+		} else if t >= 0x20 {
+			count = int(t) - 0x20 + 1
+		} else if t >= 0x18 {
+			dist, count = int(stb_be(data, i, 3)) - 0x180000 + 1, int(data[i + 3]) + 1
+		} else if t >= 0x10 {
+			dist, count = int(stb_be(data, i, 3)) - 0x100000 + 1, int(stb_be(data, i + 3, 2)) + 1
+		} else if t >= 0x08 {
+			count = int(stb_be(data, i, 2)) - 0x0800 + 1
+		} else if t == 0x07 {
+			count = int(stb_be(data, i + 1, 2)) + 1
+		} else if t == 0x06 {
+			dist, count = int(stb_be(data, i + 1, 3)) + 1, int(data[i + 4]) + 1
+		} else {
+			dist, count = int(stb_be(data, i + 1, 3)) + 1, int(stb_be(data, i + 4, 2)) + 1
+		}
+		if out.len + count > olen {
+			return none
+		}
+		if dist == 0 {
+			// a literal run of `count` bytes after the token
+			if i + tlen + count > data.len {
+				return none
+			}
+			out << data[i + tlen..i + tlen + count]
+			i += tlen + count
+		} else {
+			// a copy of `count` bytes from `dist` bytes back (may overlap itself)
+			if dist > out.len {
+				return none
+			}
+			for _ in 0 .. count {
+				out << out[out.len - dist]
+			}
+			i += tlen
+		}
+	}
+	return none
+}
+
 // add_font_from_memory_compressed_ttf adds a font from TTF/OTF data compressed with
 // Dear ImGui's binary_to_compressed_c tool (stb_compress). The compressed data is only
 // read during the call; Dear ImGui owns the decompressed copy. `cfg.data` is ignored.
-// none when `data` does not start like such data, or `cfg` is not valid; the data
-// must otherwise be complete.
+// The data is checked completely first: none when it is not one complete stb_compress
+// stream (truncated, corrupt, a wrong checksum), when it does not
+// decompress to more than 100 bytes, or when `cfg` is not valid. Like every font data,
+// the decompressed bytes are none when they are not a font.
 pub fn (atlas &C.ImFontAtlas) add_font_from_memory_compressed_ttf(data []u8, cfg FontConfig) ?&C.ImFont {
-	n := stb_compressed_len(data)
-	if n <= 100 || n > max_i32 || data.len > max_i32 || !cfg.valid(atlas, true) {
+	if !cfg.valid(atlas, true) {
+		return none
+	}
+	decompressed := stb_decompressed(data) or { return none }
+	if decompressed.len <= 100 {
 		return none
 	}
 	mut c := cfg.new_c()
@@ -281,14 +439,11 @@ pub fn (atlas &C.ImFontAtlas) add_font_from_memory_compressed_ttf(data []u8, cfg
 		i32(data.len), cfg.size_pixels, c.ptr, unsafe { nil }))
 }
 
-// decode85_header decodes the first 16 bytes of Dear ImGui's base85 text (5
-// characters per 4 bytes, little-endian); none when a character is not base85.
-fn decode85_header(s string) ?[]u8 {
-	if s.len < 20 {
-		return none
-	}
-	mut out := []u8{cap: 16}
-	for g in 0 .. 4 {
+// decode85 decodes Dear ImGui's base85 text (Decode85: 5 characters per 4 bytes,
+// little-endian); `s` must pass is_base85().
+fn decode85(s string) []u8 {
+	mut out := []u8{cap: s.len / 5 * 4}
+	for g in 0 .. s.len / 5 {
 		mut v := u64(0)
 		for k := 4; k >= 0; k-- {
 			ch := s[g * 5 + k]
@@ -317,15 +472,15 @@ fn is_base85(s string) bool {
 
 // add_font_from_memory_compressed_base85_ttf adds a font from the base85 text that
 // Dear ImGui's binary_to_compressed_c tool writes with -base85. The text is only read
-// during the call. `cfg.data` is ignored. none when `data` is not such text (or not
-// complete), or `cfg` is not valid.
+// during the call. `cfg.data` is ignored. none when `data` is not such text, or the
+// data it encodes is refused by add_font_from_memory_compressed_ttf (it is checked the
+// same way), or `cfg` is not valid.
 pub fn (atlas &C.ImFontAtlas) add_font_from_memory_compressed_base85_ttf(data string, cfg FontConfig) ?&C.ImFont {
 	if !is_base85(data) || !cfg.valid(atlas, true) {
 		return none
 	}
-	header := decode85_header(data) or { return none }
-	n := stb_compressed_len(header)
-	if n <= 100 || n > max_i32 {
+	decompressed := stb_decompressed(decode85(data)) or { return none }
+	if decompressed.len <= 100 {
 		return none
 	}
 	mut c := cfg.new_c()
@@ -338,23 +493,38 @@ pub fn (atlas &C.ImFontAtlas) add_font_from_memory_compressed_base85_ttf(data st
 
 // remove_font removes `font` from the atlas and frees it (and its data). Do not remove
 // a font that is pushed (push_font) in the current frame. Fonts of other atlases are
-// ignored.
-pub fn (atlas &C.ImFontAtlas) remove_font(font &C.ImFont) {
-	if font == unsafe { nil } || font.OwnerAtlas != atlas {
-		return
+// ignored, and so is the call while the atlas is locked (with a renderer without
+// BackendFlags.renderer_has_textures, during a frame); it returns whether the font was
+// removed.
+pub fn (atlas &C.ImFontAtlas) remove_font(font &C.ImFont) bool {
+	if font == unsafe { nil } || font.OwnerAtlas != atlas || atlas.Locked {
+		return false
 	}
 	C.ImFontAtlas_RemoveFont(atlas, font)
+	return true
 }
 
-// clear removes every font and the texture data. Not during a frame.
-pub fn (atlas &C.ImFontAtlas) clear() {
+// clear removes every font and the texture data. Not during a frame: it does nothing
+// and returns false while the atlas is locked (with a renderer without
+// BackendFlags.renderer_has_textures, during a frame).
+pub fn (atlas &C.ImFontAtlas) clear() bool {
+	if atlas.Locked {
+		return false
+	}
 	C.ImFontAtlas_Clear(atlas)
+	return true
 }
 
 // clear_fonts removes every font (their data and glyphs). It may be called during a
-// frame when new fonts are added before anything else is drawn.
-pub fn (atlas &C.ImFontAtlas) clear_fonts() {
+// frame when new fonts are added before anything else is drawn. It does nothing and
+// returns false while the atlas is locked (with a renderer without
+// BackendFlags.renderer_has_textures, during a frame).
+pub fn (atlas &C.ImFontAtlas) clear_fonts() bool {
+	if atlas.Locked {
+		return false
+	}
 	C.ImFontAtlas_ClearFonts(atlas)
+	return true
 }
 
 // compact_cache discards the glyphs that were not used recently and packs the texture
@@ -364,17 +534,24 @@ pub fn (atlas &C.ImFontAtlas) compact_cache() {
 }
 
 // clear_input_data frees the font sources (TTF data, configurations); the glyphs loaded
-// so far stay usable but no new ones can be loaded. Obsolete in Dear ImGui.
-pub fn (atlas &C.ImFontAtlas) clear_input_data() {
+// so far stay usable but no new ones can be loaded. Obsolete in Dear ImGui. It does
+// nothing and returns false while the atlas is locked (with a renderer without
+// BackendFlags.renderer_has_textures, during a frame).
+pub fn (atlas &C.ImFontAtlas) clear_input_data() bool {
+	if atlas.Locked {
+		return false
+	}
 	C.ImFontAtlas_ClearInputData(atlas)
+	return true
 }
 
 // clear_tex_data frees the CPU copy of the texture, for legacy renderers that uploaded
-// it once. Dear ImGui does not support it for dynamic atlases (with
-// BackendFlags.renderer_has_textures, as with the host and NullBackend): then it does
-// nothing and returns false (use clear()). Obsolete in Dear ImGui.
+// it once; call it outside a frame (after the texture was uploaded). Dear ImGui does
+// not support it for dynamic atlases (with BackendFlags.renderer_has_textures, as with
+// the host and NullBackend), and it cannot change a locked atlas (a legacy renderer's
+// atlas during a frame): then it does nothing and returns false. Obsolete in Dear ImGui.
 pub fn (atlas &C.ImFontAtlas) clear_tex_data() bool {
-	if atlas.RendererHasTextures {
+	if atlas.RendererHasTextures || atlas.Locked {
 		return false
 	}
 	C.ImFontAtlas_ClearTexData(atlas)
