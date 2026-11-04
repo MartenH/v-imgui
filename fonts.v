@@ -116,3 +116,11 @@ pub fn set_default_font(font &C.ImFont) {
 	mut i := io()
 	i.FontDefault = font
 }
+
+// debug_edit_font_loader_flags draws a checkbox for every FreeType loader flag and
+// edits `flags` (ImGuiFreeType::DebugEditFontLoaderFlags); returns true when one
+// changed. Use it on FontConfig.font_loader_flags or io().Fonts.FontLoaderFlags, then
+// clear_output_data() the fonts so that their glyphs are loaded again.
+pub fn debug_edit_font_loader_flags(flags &FreeTypeLoaderFlags) bool {
+	return C.ImGuiFreeType_DebugEditFontLoaderFlags(unsafe { &u32(flags) })
+}
