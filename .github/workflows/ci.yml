@@ -1,10 +1,12 @@
 # CI: on Linux, Windows (MSYS2 UCRT64, MinGW-w64 gcc) and macOS (arm64), once with the V
 # version v-imgui is pinned to and once with V master: build the native libraries from
 # source, run every test (the host tests in a real window: Linux under xvfb with Mesa's
-# llvmpipe, Windows with Mesa's llvmpipe for Windows, macOS with the runner's OpenGL),
-# and build and run the examples. Linux also checks that the generated binding and
-# COVERAGE.md are current and the formatting. The prebuilt packages are built and
-# tested by release.yml.
+# llvmpipe, Windows with Mesa's llvmpipe for Windows), and build and run the examples.
+# On macOS the host tests and the example runs need a hardware-accelerated OpenGL
+# renderer (scripts/macos_gl_probe.c), which GitHub's macOS runners lack: there they are
+# skipped with a warning, and everything else runs. Linux also checks that the generated
+# binding and COVERAGE.md are current and the formatting. The prebuilt packages are
+# built and tested by release.yml.
 name: CI
 
 on:
@@ -185,10 +187,7 @@ jobs:
       # Mesa for Windows (https://github.com/pal1000/mesa-dist-win), pinned.
       MESA_VERSION: '26.2.6'
     steps:
-      - name: Check out with LF line endings
-        shell: pwsh
-        run: git config --global core.autocrlf false
-
+      # (LF line endings come from .gitattributes, as in the README's Windows install)
       - uses: actions/checkout@v5
 
       - uses: msys2/setup-msys2@v2
@@ -295,15 +294,29 @@ jobs:
         if: ${{ !cancelled() }}
         run: make examples
 
-      - name: Run the examples
+      # Programs link libgcc, libstdc++ and winpthreads statically: they import no MinGW
+      # DLL, and run without MSYS2 on the PATH (where libwinpthread-1.dll would be found).
+      - name: The examples need no MinGW DLLs
         if: ${{ !cancelled() }}
         run: |
+          objdump -p build/hello.exe build/demo.exe build/plot.exe | grep 'DLL Name' | sort | uniq -c
+          if objdump -p build/hello.exe build/demo.exe build/plot.exe | grep 'DLL Name' \
+            | grep -iE 'lib(winpthread|stdc\+\+|gcc)|mingw'; then
+            echo '::error::an example imports a MinGW DLL'
+            exit 1
+          fi
+
+      - name: Run the examples (without MSYS2 on the PATH)
+        if: ${{ !cancelled() }}
+        run: |
+          sys="$(cygpath -u "$SYSTEMROOT")"
+          winpath="$sys/System32:$sys:$sys/System32/Wbem"
           for e in hello demo plot; do
             echo "== $e"
-            VIMGUI_MAX_FRAMES=30 timeout 120 "build/$e.exe"
+            VIMGUI_MAX_FRAMES=30 timeout 120 env PATH="$winpath" "build/$e.exe"
           done
           echo "== demo tour"
-          VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 timeout 300 build/demo.exe
+          VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 timeout 300 env PATH="$winpath" build/demo.exe
 
   macos:
     name: macOS arm64, V ${{ matrix.v }}

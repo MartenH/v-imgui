@@ -16,12 +16,13 @@ module imgui
 // Linux: the system's GLFW, FreeType and OpenGL.
 #flag linux @VMODROOT/build/libvimgui.a
 #flag linux -lglfw -lGL -lfreetype -lstdc++ -lm
-// Windows (MinGW-w64 gcc, UCRT): GLFW and FreeType are bundled; the C++ runtime and
-// libgcc are linked statically, so programs need no MinGW DLLs.
+// Windows (MinGW-w64 gcc, UCRT): GLFW and FreeType are bundled; the C++ runtime, libgcc
+// and winpthreads (which MSYS2's libstdc++ uses, e.g. in operator new[]) are linked
+// statically, so programs need no MinGW DLLs.
 #flag windows @VMODROOT/build/libvimgui.a
 #flag windows @VMODROOT/build/libglfw3.a
 #flag windows @VMODROOT/build/libfreetype.a
-#flag windows -static-libgcc -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic
+#flag windows -static-libgcc -Wl,-Bstatic -lstdc++ -lwinpthread -Wl,-Bdynamic
 // gdi32 is passed through -Wl: V turns a program that links `-lgdi32` into a GUI
 // (`-mwindows`) program without a console, whose println output is lost. Programs stay
 // console programs; build with `v -subsystem windows` for one without a console window.

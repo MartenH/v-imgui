@@ -27,7 +27,7 @@ module plot
 #flag windows @VMODROOT/build/libvimgui.a
 #flag windows @VMODROOT/build/libglfw3.a
 #flag windows @VMODROOT/build/libfreetype.a
-#flag windows -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic
+#flag windows -Wl,-Bstatic -lstdc++ -lwinpthread -Wl,-Bdynamic
 #flag darwin @VMODROOT/build/libvimplot.a
 #flag darwin @VMODROOT/build/libvimgui.a
 #flag darwin @VMODROOT/build/libglfw3.a
