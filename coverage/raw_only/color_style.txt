@@ -1,2 +1,11 @@
 # Raw-only functions of group color_style: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
+
+# ImColor is a value type: V uses Vec4 (vec4(), rgba(), hex(), hsv()) and packed u32
+# colours (Vec4.u32(), color_convert_u32_to_float4()) instead.
+ImColor_ImColor_Nil         literal
+ImColor_ImColor_Float       literal
+ImColor_ImColor_Vec4        literal
+ImColor_ImColor_Int         literal
+ImColor_ImColor_U32         literal
+ImColor_destroy             literal

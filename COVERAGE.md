@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 204 | 14 | 195 | 52.8% |
-| struct methods | 335 | 11 | 46 | 278 | 17.0% |
+| `ImGui::` functions | 413 | 224 | 14 | 175 | 57.6% |
+| struct methods | 335 | 15 | 52 | 268 | 20.0% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 216 | 60 | 475 | 36.8% |
+| **all** | 751 | 240 | 66 | 445 | 40.7% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 220, of which 220 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 249, of which 249 (100.0%) are tested.
 
 ## Groups
 
@@ -36,8 +36,8 @@ than its maximum.
 
 | group | functions | wrapped | raw-only | missing | max missing | wrappers | untested | max untested |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| core | 233 | 173 | 60 | 0 | 0 | 177 | 0 | 0 |
-| color_style | 30 | 0 | 0 | 30 | 30 | 0 | 0 | 0 |
+| core | 233 | 173 | 60 | 0 | 0 | 179 | 0 | 0 |
+| color_style | 30 | 24 | 6 | 0 | 0 | 27 | 0 | 0 |
 | dnd_docking | 41 | 0 | 0 | 41 | 41 | 0 | 0 | 0 |
 | drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
@@ -50,8 +50,8 @@ than its maximum.
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 204 | 14 | 195 | 52.8% |
-| `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
+| `ImGui::` functions | 413 | 224 | 14 | 175 | 57.6% |
+| `ImColor` | 8 | 2 | 6 | 0 | 100.0% |
 | `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
 | `ImDrawList` | 73 | 0 | 0 | 73 | 0.0% |
@@ -75,7 +75,7 @@ than its maximum.
 | `ImGuiSelectionExternalStorage` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImGuiStorage` | 15 | 0 | 0 | 15 | 0.0% |
 | `ImGuiStoragePair` | 4 | 0 | 0 | 4 | 0.0% |
-| `ImGuiStyle` | 3 | 1 | 0 | 2 | 33.3% |
+| `ImGuiStyle` | 3 | 3 | 0 | 0 | 100.0% |
 | `ImGuiTableColumnSortSpecs` | 2 | 0 | 0 | 2 | 0.0% |
 | `ImGuiTableSortSpecs` | 2 | 0 | 0 | 2 | 0.0% |
 | `ImGuiTextBuffer` | 13 | 0 | 0 | 13 | 0.0% |
@@ -102,20 +102,20 @@ than its maximum.
 | `igSetCurrentContext` | `ImGui::SetCurrentContext` | imgui.h:402 | io_input | **missing** |  |
 | `igGetIO_Nil` | `ImGui::GetIO` | imgui.h:405 | core | wrapped | `io` |
 | `igGetPlatformIO_Nil` | `ImGui::GetPlatformIO` | imgui.h:406 | core | wrapped | `platform_io` |
-| `igGetStyle` | `ImGui::GetStyle` | imgui.h:407 | core | wrapped | `style` |
+| `igGetStyle` | `ImGui::GetStyle` | imgui.h:407 | core | wrapped | `Style.restore`, `Style.save`, `style` |
 | `igNewFrame` | `ImGui::NewFrame` | imgui.h:408 | core | wrapped | `App.begin_frame`, `new_frame` |
 | `igEndFrame` | `ImGui::EndFrame` | imgui.h:409 | core | wrapped | `end_frame` |
 | `igRender` | `ImGui::Render` | imgui.h:410 | core | wrapped | `App.end_frame`, `render` |
 | `igGetDrawData` | `ImGui::GetDrawData` | imgui.h:411 | core | wrapped | `App.end_frame`, `draw_data` |
 | `igShowDemoWindow` | `ImGui::ShowDemoWindow` | imgui.h:414 | core | wrapped | `show_demo_window` |
 | `igShowMetricsWindow` | `ImGui::ShowMetricsWindow` | imgui.h:415 | core | wrapped | `show_metrics_window` |
-| `igShowDebugLogWindow` | `ImGui::ShowDebugLogWindow` | imgui.h:416 | color_style | **missing** |  |
-| `igShowIDStackToolWindow` | `ImGui::ShowIDStackToolWindow` | imgui.h:417 | color_style | **missing** |  |
-| `igShowAboutWindow` | `ImGui::ShowAboutWindow` | imgui.h:418 | color_style | **missing** |  |
-| `igShowStyleEditor` | `ImGui::ShowStyleEditor` | imgui.h:419 | color_style | **missing** |  |
-| `igShowStyleSelector` | `ImGui::ShowStyleSelector` | imgui.h:420 | color_style | **missing** |  |
+| `igShowDebugLogWindow` | `ImGui::ShowDebugLogWindow` | imgui.h:416 | color_style | wrapped | `show_debug_log_window`, `show_debug_log_window_closable` |
+| `igShowIDStackToolWindow` | `ImGui::ShowIDStackToolWindow` | imgui.h:417 | color_style | wrapped | `show_id_stack_tool_window`, `show_id_stack_tool_window_closable` |
+| `igShowAboutWindow` | `ImGui::ShowAboutWindow` | imgui.h:418 | color_style | wrapped | `show_about_window`, `show_about_window_closable` |
+| `igShowStyleEditor` | `ImGui::ShowStyleEditor` | imgui.h:419 | color_style | wrapped | `show_style_editor` |
+| `igShowStyleSelector` | `ImGui::ShowStyleSelector` | imgui.h:420 | color_style | wrapped | `show_style_selector` |
 | `igShowFontSelector` | `ImGui::ShowFontSelector` | imgui.h:421 | fonts | **missing** |  |
-| `igShowUserGuide` | `ImGui::ShowUserGuide` | imgui.h:422 | color_style | **missing** |  |
+| `igShowUserGuide` | `ImGui::ShowUserGuide` | imgui.h:422 | color_style | wrapped | `show_user_guide` |
 | `igGetVersion` | `ImGui::GetVersion` | imgui.h:423 | core | wrapped | `check_version`, `version` |
 | `igStyleColorsDark` | `ImGui::StyleColorsDark` | imgui.h:426 | core | wrapped | `set_theme` |
 | `igStyleColorsLight` | `ImGui::StyleColorsLight` | imgui.h:427 | core | wrapped | `set_theme` |
@@ -168,13 +168,13 @@ than its maximum.
 | `igGetFont` | `ImGui::GetFont` | imgui.h:533 | fonts | **missing** |  |
 | `igGetFontSize` | `ImGui::GetFontSize` | imgui.h:534 | core | wrapped | `font_size` |
 | `igGetFontBaked` | `ImGui::GetFontBaked` | imgui.h:535 | fonts | **missing** |  |
-| `igPushStyleColor_U32` | `ImGui::PushStyleColor` | imgui.h:538 | color_style | **missing** |  |
+| `igPushStyleColor_U32` | `ImGui::PushStyleColor` | imgui.h:538 | color_style | wrapped | `push_style_color_u32` |
 | `igPushStyleColor_Vec4` | `ImGui::PushStyleColor` | imgui.h:539 | core | wrapped | `push_style_color`, `text_colored`, `text_disabled` |
 | `igPopStyleColor` | `ImGui::PopStyleColor` | imgui.h:540 | core | wrapped | `pop_style_color`, `text_colored`, `text_disabled` |
 | `igPushStyleVar_Float` | `ImGui::PushStyleVar` | imgui.h:541 | core | wrapped | `push_style_var` |
 | `igPushStyleVar_Vec2` | `ImGui::PushStyleVar` | imgui.h:542 | core | wrapped | `push_style_var_vec2` |
-| `igPushStyleVarX` | `ImGui::PushStyleVarX` | imgui.h:543 | color_style | **missing** |  |
-| `igPushStyleVarY` | `ImGui::PushStyleVarY` | imgui.h:544 | color_style | **missing** |  |
+| `igPushStyleVarX` | `ImGui::PushStyleVarX` | imgui.h:543 | color_style | wrapped | `push_style_var_x` |
+| `igPushStyleVarY` | `ImGui::PushStyleVarY` | imgui.h:544 | color_style | wrapped | `push_style_var_y` |
 | `igPopStyleVar` | `ImGui::PopStyleVar` | imgui.h:545 | core | wrapped | `pop_style_var` |
 | `igPushItemFlag` | `ImGui::PushItemFlag` | imgui.h:546 | windows_layout | **missing** |  |
 | `igPopItemFlag` | `ImGui::PopItemFlag` | imgui.h:547 | windows_layout | **missing** |  |
@@ -186,8 +186,8 @@ than its maximum.
 | `igPopTextWrapPos` | `ImGui::PopTextWrapPos` | imgui.h:555 | core | wrapped | `pop_text_wrap_pos`, `text_wrapped`, `text_wrapped_at` |
 | `igGetFontTexUvWhitePixel` | `ImGui::GetFontTexUvWhitePixel` | imgui.h:559 | drawing | **missing** |  |
 | `igGetColorU32_Col` | `ImGui::GetColorU32` | imgui.h:560 | core | wrapped | `color_u32` |
-| `igGetColorU32_Vec4` | `ImGui::GetColorU32` | imgui.h:561 | color_style | **missing** |  |
-| `igGetColorU32_U32` | `ImGui::GetColorU32` | imgui.h:562 | color_style | **missing** |  |
+| `igGetColorU32_Vec4` | `ImGui::GetColorU32` | imgui.h:561 | color_style | wrapped | `color_u32_vec4` |
+| `igGetColorU32_U32` | `ImGui::GetColorU32` | imgui.h:562 | color_style | wrapped | `color_u32_u32` |
 | `igGetStyleColorVec4` | `ImGui::GetStyleColorVec4` | imgui.h:563 | core | wrapped | `style_color`, `text_disabled` |
 | `igGetCursorScreenPos` | `ImGui::GetCursorScreenPos` | imgui.h:575 | core | wrapped | `cursor_screen_pos` |
 | `igSetCursorScreenPos` | `ImGui::SetCursorScreenPos` | imgui.h:576 | core | wrapped | `set_cursor_screen_pos` |
@@ -297,12 +297,12 @@ than its maximum.
 | `igInputDouble` | `ImGui::InputDouble` | imgui.h:735 | values | wrapped | `input_double` |
 | `igInputScalar` | `ImGui::InputScalar` | imgui.h:736 | values | wrapped | `input_scalar` |
 | `igInputScalarN` | `ImGui::InputScalarN` | imgui.h:737 | values | wrapped | `input_scalar_n` |
-| `igColorEdit3` | `ImGui::ColorEdit3` | imgui.h:742 | color_style | **missing** |  |
+| `igColorEdit3` | `ImGui::ColorEdit3` | imgui.h:742 | color_style | wrapped | `color_edit3` |
 | `igColorEdit4` | `ImGui::ColorEdit4` | imgui.h:743 | core | wrapped | `color_edit4` |
-| `igColorPicker3` | `ImGui::ColorPicker3` | imgui.h:744 | color_style | **missing** |  |
-| `igColorPicker4` | `ImGui::ColorPicker4` | imgui.h:745 | color_style | **missing** |  |
-| `igColorButton` | `ImGui::ColorButton` | imgui.h:746 | color_style | **missing** |  |
-| `igSetColorEditOptions` | `ImGui::SetColorEditOptions` | imgui.h:747 | color_style | **missing** |  |
+| `igColorPicker3` | `ImGui::ColorPicker3` | imgui.h:744 | color_style | wrapped | `color_picker3` |
+| `igColorPicker4` | `ImGui::ColorPicker4` | imgui.h:745 | color_style | wrapped | `color_picker4` |
+| `igColorButton` | `ImGui::ColorButton` | imgui.h:746 | color_style | wrapped | `color_button` |
+| `igSetColorEditOptions` | `ImGui::SetColorEditOptions` | imgui.h:747 | color_style | wrapped | `set_color_edit_options` |
 | `igTreeNode_Str` | `ImGui::TreeNode` | imgui.h:751 | core | wrapped | `tree_node` |
 | `igTreeNode_StrStr` | `ImGui::TreeNode` | imgui.h:752 | trees_lists | **missing** |  |
 | `igTreeNode_Ptr` | `ImGui::TreeNode` | imgui.h:753 | trees_lists | **missing** |  |
@@ -453,14 +453,14 @@ than its maximum.
 | `igGetTime` | `ImGui::GetTime` | imgui.h:1077 | core | wrapped | `time` |
 | `igGetFrameCount` | `ImGui::GetFrameCount` | imgui.h:1078 | core | wrapped | `frame_count` |
 | `igGetDrawListSharedData` | `ImGui::GetDrawListSharedData` | imgui.h:1079 | drawing | **missing** |  |
-| `igGetStyleColorName` | `ImGui::GetStyleColorName` | imgui.h:1080 | color_style | **missing** |  |
+| `igGetStyleColorName` | `ImGui::GetStyleColorName` | imgui.h:1080 | color_style | wrapped | `style_color_name` |
 | `igSetStateStorage` | `ImGui::SetStateStorage` | imgui.h:1081 | trees_lists | **missing** |  |
 | `igGetStateStorage` | `ImGui::GetStateStorage` | imgui.h:1082 | trees_lists | **missing** |  |
 | `igCalcTextSize` | `ImGui::CalcTextSize` | imgui.h:1085 | core | wrapped | `calc_text_size` |
-| `igColorConvertU32ToFloat4` | `ImGui::ColorConvertU32ToFloat4` | imgui.h:1088 | color_style | **missing** |  |
+| `igColorConvertU32ToFloat4` | `ImGui::ColorConvertU32ToFloat4` | imgui.h:1088 | color_style | wrapped | `color_convert_u32_to_float4` |
 | `igColorConvertFloat4ToU32` | `ImGui::ColorConvertFloat4ToU32` | imgui.h:1089 | core | wrapped | `Vec4.u32` |
-| `igColorConvertRGBtoHSV` | `ImGui::ColorConvertRGBtoHSV` | imgui.h:1090 | color_style | **missing** |  |
-| `igColorConvertHSVtoRGB` | `ImGui::ColorConvertHSVtoRGB` | imgui.h:1091 | color_style | **missing** |  |
+| `igColorConvertRGBtoHSV` | `ImGui::ColorConvertRGBtoHSV` | imgui.h:1090 | color_style | wrapped | `color_convert_rgb_to_hsv` |
+| `igColorConvertHSVtoRGB` | `ImGui::ColorConvertHSVtoRGB` | imgui.h:1091 | color_style | wrapped | `color_convert_hsv_to_rgb` |
 | `igIsKeyDown_Nil` | `ImGui::IsKeyDown` | imgui.h:1097 | core | wrapped | `is_key_down` |
 | `igIsKeyPressed_Bool` | `ImGui::IsKeyPressed` | imgui.h:1098 | core | wrapped | `is_key_pressed` |
 | `igIsKeyReleased_Nil` | `ImGui::IsKeyReleased` | imgui.h:1099 | io_input | **missing** |  |
@@ -514,14 +514,14 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImColor_ImColor_Nil` | `ImColor::ImColor` | imgui.h:3109 | color_style | **missing** |  |
-| `ImColor_destroy` | `ImColor::~ImColor` | imgui.h:3109 | color_style | **missing** |  |
-| `ImColor_ImColor_Float` | `ImColor::ImColor` | imgui.h:3110 | color_style | **missing** |  |
-| `ImColor_ImColor_Vec4` | `ImColor::ImColor` | imgui.h:3111 | color_style | **missing** |  |
-| `ImColor_ImColor_Int` | `ImColor::ImColor` | imgui.h:3112 | color_style | **missing** |  |
-| `ImColor_ImColor_U32` | `ImColor::ImColor` | imgui.h:3113 | color_style | **missing** |  |
-| `ImColor_SetHSV` | `ImColor::SetHSV` | imgui.h:3118 | color_style | **missing** |  |
-| `ImColor_HSV` | `ImColor::HSV` | imgui.h:3119 | color_style | **missing** |  |
+| `ImColor_ImColor_Nil` | `ImColor::ImColor` | imgui.h:3109 | color_style | raw-only: literal |  |
+| `ImColor_destroy` | `ImColor::~ImColor` | imgui.h:3109 | color_style | raw-only: literal |  |
+| `ImColor_ImColor_Float` | `ImColor::ImColor` | imgui.h:3110 | color_style | raw-only: literal |  |
+| `ImColor_ImColor_Vec4` | `ImColor::ImColor` | imgui.h:3111 | color_style | raw-only: literal |  |
+| `ImColor_ImColor_Int` | `ImColor::ImColor` | imgui.h:3112 | color_style | raw-only: literal |  |
+| `ImColor_ImColor_U32` | `ImColor::ImColor` | imgui.h:3113 | color_style | raw-only: literal |  |
+| `ImColor_SetHSV` | `ImColor::SetHSV` | imgui.h:3118 | color_style | wrapped | `Vec4.set_hsv` |
+| `ImColor_HSV` | `ImColor::HSV` | imgui.h:3119 | color_style | wrapped | `hsv` |
 
 ### `ImDrawCmd`
 
@@ -868,8 +868,8 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImGuiStyle_ImGuiStyle` | `ImGuiStyle::ImGuiStyle` | imgui.h:2458 | color_style | **missing** |  |
-| `ImGuiStyle_destroy` | `ImGuiStyle::~ImGuiStyle` | imgui.h:2458 | color_style | **missing** |  |
+| `ImGuiStyle_ImGuiStyle` | `ImGuiStyle::ImGuiStyle` | imgui.h:2458 | color_style | wrapped | `Style.new` |
+| `ImGuiStyle_destroy` | `ImGuiStyle::~ImGuiStyle` | imgui.h:2458 | color_style | wrapped | `Style.free` |
 | `ImGuiStyle_ScaleAllSizes` | `ImGuiStyle::ScaleAllSizes` | imgui.h:2459 | core | wrapped | `App.new` |
 
 ### `ImGuiTableColumnSortSpecs`
@@ -1042,6 +1042,16 @@ than its maximum.
 
 | pub fn | file | wraps | tested |
 |---|---|---|---|
+| `color_edit3` | color.v:19 | `igColorEdit3` | yes |
+| `color_picker3` | color.v:32 | `igColorPicker3` | yes |
+| `color_picker4` | color.v:48 | `igColorPicker4` | yes |
+| `color_button` | color.v:65 | `igColorButton` | yes |
+| `set_color_edit_options` | color.v:74 | `igSetColorEditOptions` | yes |
+| `color_convert_u32_to_float4` | color.v:82 | `igColorConvertU32ToFloat4` | yes |
+| `color_convert_rgb_to_hsv` | color.v:88 | `igColorConvertRGBtoHSV` | yes |
+| `color_convert_hsv_to_rgb` | color.v:96 | `igColorConvertHSVtoRGB` | yes |
+| `hsv` | color.v:112 | `ImColor_HSV` | yes |
+| `Vec4.set_hsv` | color.v:117 | `ImColor_SetHSV` | yes |
 | `begin_table` | containers.v:17 | `igBeginTable` | yes |
 | `end_table` | containers.v:21 | `igEndTable` | yes |
 | `table_setup_column` | containers.v:33 | `igTableSetupColumn` | yes |
@@ -1101,6 +1111,18 @@ than its maximum.
 | `App.shutdown` | host.c.v:334 | `igDestroyContext` | yes |
 | `input_text` | input_text.v:75 | `igInputText`, `igInputTextWithHint` | yes |
 | `input_text_multiline` | input_text.v:94 | `igInputTextMultiline` | yes |
+| `color_u32_vec4` | style.v:17 | `igGetColorU32_Vec4` | yes |
+| `color_u32_u32` | style.v:23 | `igGetColorU32_U32` | yes |
+| `push_style_color_u32` | style.v:29 | `igPushStyleColor_U32` | yes |
+| `style_color_name` | style.v:35 | `igGetStyleColorName` | yes |
+| `push_style_var_x` | style.v:43 | `igPushStyleVarX` | yes |
+| `push_style_var_y` | style.v:49 | `igPushStyleVarY` | yes |
+| `Style.new` | style.v:66 | `ImGuiStyle_ImGuiStyle` | yes |
+| `Style.save` | style.v:85 | `igGetStyle` | yes |
+| `Style.restore` | style.v:93 | `igGetStyle` | yes |
+| `Style.free` | style.v:101 | `ImGuiStyle_destroy` | yes |
+| `show_style_editor` | style.v:121 | `igShowStyleEditor` | yes |
+| `show_style_selector` | style.v:127 | `igShowStyleSelector` | yes |
 | `text` | text.v:8 | `igTextUnformatted` | yes |
 | `text_wrapped` | text.v:13 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
 | `text_wrapped_at` | text.v:20 | `igPopTextWrapPos`, `igPushTextWrapPos`, `igTextUnformatted` | yes |
@@ -1119,6 +1141,13 @@ than its maximum.
 | `font_size` | text.v:96 | `igGetFontSize` | yes |
 | `push_font` | text.v:102 | `igPushFont` | yes |
 | `pop_font` | text.v:106 | `igPopFont` | yes |
+| `show_about_window` | tool_window.v:10 | `igShowAboutWindow` | yes |
+| `show_about_window_closable` | tool_window.v:16 | `igShowAboutWindow` | yes |
+| `show_debug_log_window` | tool_window.v:22 | `igShowDebugLogWindow` | yes |
+| `show_debug_log_window_closable` | tool_window.v:28 | `igShowDebugLogWindow` | yes |
+| `show_id_stack_tool_window` | tool_window.v:34 | `igShowIDStackToolWindow` | yes |
+| `show_id_stack_tool_window_closable` | tool_window.v:40 | `igShowIDStackToolWindow` | yes |
+| `show_user_guide` | tool_window.v:46 | `igShowUserGuide` | yes |
 | `Vec4.u32` | types.v:79 | `igColorConvertFloat4ToU32` | yes |
 | `begin` | widgets.v:16 | `igBegin` | yes |
 | `begin_closable` | widgets.v:21 | `igBegin` | yes |
