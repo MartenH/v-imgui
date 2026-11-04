@@ -1,10 +1,12 @@
 // Host test of the drawing group: OpenGL textures made from pixels and image files,
 // drawn with image() and add_image(), and draw callbacks called by the OpenGL 3
 // renderer. Skipped without a display (no DISPLAY / WAYLAND_DISPLAY, or GLFW cannot
-// connect to it) or with VIMGUI_SKIP_HOST_TEST=1; with a display, any failure fails.
+// connect to it) or with VIMGUI_SKIP_HOST_TEST=1, and with VIMGUI_REQUIRE_HOST_TEST=1
+// (CI) never; with a display, any failure fails.
 module main
 
 import imgui
+import imgui.testing
 import os
 import stbi
 
@@ -54,8 +56,7 @@ fn on_render(_ &C.ImDrawList, cmd &C.ImDrawCmd) {
 }
 
 fn test_host_textures_and_draw_callbacks() {
-	if os.getenv('VIMGUI_SKIP_HOST_TEST') == '1' || !imgui.display_available() {
-		eprintln('no display or VIMGUI_SKIP_HOST_TEST=1; skipping the host texture test')
+	if testing.skip_host_test('the host texture test') {
 		return
 	}
 	mut app := imgui.App.new(
@@ -65,8 +66,7 @@ fn test_host_textures_and_draw_callbacks() {
 		hidden:     true
 		max_frames: 3
 	) or {
-		if err is imgui.NoDisplayError {
-			eprintln('${err.msg()}; skipping the host texture test')
+		if testing.skip_on_no_display(err, 'the host texture test') {
 			return
 		}
 		assert false, 'a display is available but the host failed: ${err.msg()}'

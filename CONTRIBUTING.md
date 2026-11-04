@@ -23,7 +23,8 @@ wrapped.
    with a reason (see [Raw-only functions](#raw-only-functions)).
 5. `make coverage`, then lower `max_missing` in `coverage/groups/<group>.txt` to the
    number it reports for your group. Keep `max_unexercised` at 0.
-6. `v fmt -w` your files, `make test`, commit.
+6. `v fmt -w` your files, `make fmt-check` and `make test`, commit. CI runs the same
+   (and `make gen`/`make coverage` with no diff) with the pinned V and with V master.
 
 Only edit your own group's files under `coverage/`, your own `.v` files and your own
 tests.
@@ -381,4 +382,7 @@ The same rules apply to module `imgui.plot`, with these differences:
 - `v fmt -w` every V file you write (the generated `gen_*` files come formatted from the
   generator; never edit them, change `tools/gen` and run `make gen`).
 - gcc must not warn about this module's code (`make test-strict` checks it).
+- The code must work with both [supported V versions](README.md#supported-v-versions)
+  (the pinned one and master) without version checks; where one is unavoidable, use
+  `$if` with a comment that says which V needs it.
 - Commit messages: imperative, one logical change per commit.

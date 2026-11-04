@@ -108,13 +108,29 @@ wrapped, 23 raw-only, 0 missing, and 170 of 170 wrappers tested (group `plot`, r
 by `tests/coverage_test.v`); `examples/hello` links no ImPlot code, `examples/demo`
 has a plot tab.
 
-## M4: a public module (next)
+## M4: a public module (in progress: CI added, tag pending)
 
-- Works with the pinned V `92cf0f5` and with current V master.
-- GitHub Actions CI: build, `make gen` and `make coverage` with no diff, the strict,
-  layout and enum tests, the headless tests and the host smoke test under xvfb; for
-  both V versions.
-- `v.mod` version 0.1.0 and the tag `v0.1.0`.
+- Works with the pinned V `92cf0f5` and with current V master. Done: the whole suite
+  (`make`, `make gen`, `make coverage`, `make test`, `make examples`, `make fmt-check`)
+  passes unchanged with V master `213eb9b920b91bcbb2d24c5b98a48d3f49137a42`
+  (2026-11-04); no version-specific code was needed. README.md lists the supported V
+  versions and `scripts/install_v.sh` builds any V commit (from the matching vc
+  snapshot) into a directory of its own.
+- GitHub Actions CI: build, `make gen` and `make coverage` with no diff, `v fmt
+  -verify`, the strict, layout and enum tests, the headless tests and the host tests
+  under xvfb (Mesa llvmpipe), the examples built and run for a few frames; for both V
+  versions, on every push and weekly. Done: `.github/workflows/ci.yml`. The host tests
+  cannot be skipped there: `VIMGUI_REQUIRE_HOST_TEST=1` turns "no display" into a
+  failure (`imgui.testing.skip_host_test`), and on X11 the multi-viewport test then
+  requires real platform windows. Every step was run locally for both V versions,
+  under Xvfb with llvmpipe, from a fresh clone that fetched cimgui and cimplot from
+  GitHub; the workflow itself has not run on GitHub yet.
+- `v.mod` version 0.1.0 and the tag `v0.1.0`. Pending: `v.mod` says 0.1.0; the tag
+  waits for the first green CI run on GitHub.
+- Publishing on [vpm](https://vpm.vlang.io): a manual step for the owner, who has to
+  log in there and register the repository. The registered name decides the install
+  path, and the module is imported as `imgui`, so check that `v install` puts it where
+  `import imgui` finds it.
 
 Done when: the CI workflow is green on both V versions on the tagged commit.
 

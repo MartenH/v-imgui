@@ -1,0 +1,136 @@
+# CI: build the native libraries, check that the generated binding and COVERAGE.md are
+# current, check formatting, run every test (the host tests in a real X server, xvfb,
+# with Mesa's llvmpipe software OpenGL) and build and run the examples. Once with the
+# V version v-imgui is pinned to and once with V master.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, so that a change in V master that breaks v-imgui shows up without a push.
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Linux, V ${{ matrix.v }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The pinned V: the version v-imgui is developed and tested with (README.md).
+          - v: pinned
+            v_ref: 92cf0f51a5b5f1c6004084aad5bc6b17151f18e6
+          - v: master
+            v_ref: master
+    env:
+      # The host tests (a real GLFW window with OpenGL 3) must run: without a display
+      # they fail instead of being skipped (imgui.testing.skip_host_test).
+      VIMGUI_REQUIRE_HOST_TEST: '1'
+      # No GPU: Mesa's llvmpipe renders OpenGL in software.
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      # Where V is built (and cached), outside the checkout.
+      V_DIR: /home/runner/vlang
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install the system packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            build-essential git pkg-config \
+            libglfw3-dev libfreetype-dev libgl-dev libgl1-mesa-dri libglx-mesa0 mesa-utils \
+            libx11-dev libxrandr-dev libwayland-dev \
+            xvfb xauth fonts-dejavu-core fonts-dejavu-mono fontconfig
+
+      - name: Find the V commit
+        id: vref
+        run: |
+          if [ '${{ matrix.v_ref }}' = master ]; then
+            sha="$(git ls-remote https://github.com/vlang/v refs/heads/master | cut -f1)"
+          else
+            sha='${{ matrix.v_ref }}'
+          fi
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "V ${{ matrix.v }}: $sha"
+
+      - name: Cache V
+        id: vcache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.V_DIR }}
+          key: v-${{ runner.os }}-${{ steps.vref.outputs.sha }}
+
+      - name: Build V
+        if: steps.vcache.outputs.cache-hit != 'true'
+        run: ./scripts/install_v.sh '${{ steps.vref.outputs.sha }}' "$V_DIR"
+
+      - name: Put V on the PATH
+        run: |
+          echo "$V_DIR" >> "$GITHUB_PATH"
+          "$V_DIR/v" version
+
+      - name: Find the pinned cimgui and cimplot revisions
+        id: deps
+        run: |
+          rev() { sed -n "s/^$1=\([0-9a-f]*\).*/\1/p" "$2"; }
+          key="cimgui-$(rev CIMGUI_REV scripts/fetch_cimgui.sh)-imgui-$(rev IMGUI_REV scripts/fetch_cimgui.sh)"
+          key="$key-cimplot-$(rev CIMPLOT_REV scripts/fetch_cimplot.sh)-implot-$(rev IMPLOT_REV scripts/fetch_cimplot.sh)"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "$key"
+
+      - name: Cache cimgui and cimplot
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/cimgui
+            build/cimplot
+          key: deps-${{ steps.deps.outputs.key }}
+
+      - name: Build Dear ImGui and ImPlot (make)
+        run: make -j"$(nproc)"
+
+      - name: The generated binding is current (make gen)
+        run: |
+          make gen
+          git diff --exit-code
+          test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
+
+      - name: COVERAGE.md is current (make coverage)
+        run: |
+          make coverage
+          git diff --exit-code
+          test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
+
+      - name: Formatting (v fmt -verify)
+        run: make fmt-check
+
+      - name: OpenGL under xvfb
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' glxinfo -B
+
+      - name: Tests (make test, the host tests under xvfb)
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' make test
+
+      - name: Build the examples (make examples)
+        run: make examples
+
+      - name: Run the examples under xvfb
+        run: |
+          for e in hello demo plot; do
+            echo "== $e"
+            VIMGUI_MAX_FRAMES=30 timeout 120 xvfb-run -a -s '-screen 0 1280x1024x24' "build/$e"
+          done
+          echo "== demo tour"
+          VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 timeout 300 \
+            xvfb-run -a -s '-screen 0 1280x1024x24' build/demo

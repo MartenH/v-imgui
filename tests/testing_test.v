@@ -4,6 +4,7 @@ module main
 
 import imgui
 import imgui.testing
+import os
 
 struct Events {
 mut:
@@ -113,4 +114,33 @@ fn test_without_the_test_window() {
 	assert e.frames == 2
 	assert e.scroll == 20
 	assert imgui.io().DisplaySize.x == 640
+}
+
+// The host-test skip decisions without a panic (VIMGUI_REQUIRE_HOST_TEST unset); with it
+// set, a missing display panics, which CI relies on (see .github/workflows/ci.yml).
+fn test_host_test_skip_decisions() {
+	saved := ['VIMGUI_SKIP_HOST_TEST', 'VIMGUI_REQUIRE_HOST_TEST', 'DISPLAY', 'WAYLAND_DISPLAY'].map(fn (k string) []string {
+		return [k, os.getenv(k)]
+	})
+	defer {
+		for kv in saved {
+			os.setenv(kv[0], kv[1], true)
+		}
+	}
+	os.setenv('VIMGUI_REQUIRE_HOST_TEST', '', true)
+	assert !testing.host_test_required()
+	os.setenv('VIMGUI_SKIP_HOST_TEST', '1', true)
+	os.setenv('DISPLAY', ':99', true)
+	assert testing.skip_host_test('a test')
+	os.setenv('VIMGUI_SKIP_HOST_TEST', '', true)
+	assert !testing.skip_host_test('a test')
+	os.setenv('DISPLAY', '', true)
+	os.setenv('WAYLAND_DISPLAY', '', true)
+	assert testing.skip_host_test('a test')
+	assert testing.skip_on_no_display(imgui.NoDisplayError{}, 'a test')
+	assert !testing.skip_on_no_display(error('no OpenGL 3 context'), 'a test')
+	os.setenv('VIMGUI_REQUIRE_HOST_TEST', '1', true)
+	assert testing.host_test_required()
+	// any other error is never a reason to skip
+	assert !testing.skip_on_no_display(error('no OpenGL 3 context'), 'a test')
 }

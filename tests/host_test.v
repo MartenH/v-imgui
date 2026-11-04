@@ -1,11 +1,12 @@
 // Host smoke test: opens a real GLFW window with OpenGL 3, renders frames and exits.
 // Skipped only when there is no display (no DISPLAY / WAYLAND_DISPLAY, or GLFW cannot
-// connect to it) or VIMGUI_SKIP_HOST_TEST=1. With a display, failing to create the
-// window, the OpenGL context or the backends fails the test.
+// connect to it) or VIMGUI_SKIP_HOST_TEST=1; with VIMGUI_REQUIRE_HOST_TEST=1 (CI) a
+// missing display fails instead (see imgui.testing.skip_host_test). With a display,
+// failing to create the window, the OpenGL context or the backends fails the test.
 module main
 
 import imgui
-import os
+import imgui.testing
 import time
 
 struct WakeState {
@@ -35,12 +36,7 @@ mut:
 }
 
 fn test_window_renders_frames_and_wakes_from_other_threads() {
-	if os.getenv('VIMGUI_SKIP_HOST_TEST') == '1' {
-		eprintln('VIMGUI_SKIP_HOST_TEST=1; skipping the host smoke test')
-		return
-	}
-	if !imgui.display_available() {
-		eprintln('no display; skipping the host smoke test')
+	if testing.skip_host_test('the host smoke test') {
 		return
 	}
 	mut app := imgui.App.new(
@@ -54,8 +50,7 @@ fn test_window_renders_frames_and_wakes_from_other_threads() {
 		idle_timeout:  30
 		settle_frames: 0
 	) or {
-		if err is imgui.NoDisplayError {
-			eprintln('${err.msg()}; skipping the host smoke test')
+		if testing.skip_on_no_display(err, 'the host smoke test') {
 			return
 		}
 		assert false, 'a display is available but the host failed: ${err.msg()}'
@@ -108,8 +103,7 @@ fn test_window_renders_frames_and_wakes_from_other_threads() {
 }
 
 fn test_custom_frame_loop() {
-	if os.getenv('VIMGUI_SKIP_HOST_TEST') == '1' || !imgui.display_available() {
-		eprintln('no display or VIMGUI_SKIP_HOST_TEST=1; skipping the custom loop test')
+	if testing.skip_host_test('the custom loop test') {
 		return
 	}
 	mut app := imgui.App.new(
@@ -119,8 +113,7 @@ fn test_custom_frame_loop() {
 		hidden:     true
 		max_frames: 3
 	) or {
-		if err is imgui.NoDisplayError {
-			eprintln('${err.msg()}; skipping the custom loop test')
+		if testing.skip_on_no_display(err, 'the custom loop test') {
 			return
 		}
 		assert false, 'a display is available but the host failed: ${err.msg()}'

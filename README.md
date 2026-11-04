@@ -1,5 +1,7 @@
 # v-imgui
 
+[![CI](https://github.com/MartenH/v-imgui/actions/workflows/ci.yml/badge.svg)](https://github.com/MartenH/v-imgui/actions/workflows/ci.yml)
+
 [Dear ImGui](https://github.com/ocornut/imgui) (docking branch) for V, with a
 GLFW + OpenGL 3 window host.
 
@@ -39,25 +41,91 @@ the unformatted wrapper does the same), overloads that another wrapper covers,
 that V writes as struct literals, allocator and backend hooks, and a few internal
 helpers; each with its reason in `coverage/raw_only/`.
 
+## Supported V versions
+
+v-imgui is tested with two V versions, by [CI](.github/workflows/ci.yml) on every push
+and weekly:
+
+| V | commit | |
+|---|---|---|
+| pinned | V 0.5.2 [`92cf0f5`](https://github.com/vlang/v/commit/92cf0f51a5b5f1c6004084aad5bc6b17151f18e6) (2026-10-31) | the version v-imgui is developed with |
+| master | the newest commit at the time of each CI run; last tested locally: V 0.5.2 [`213eb9b`](https://github.com/vlang/v/commit/213eb9b920b91bcbb2d24c5b98a48d3f49137a42) (2026-11-04) | |
+
+The same code works with both: there are no version-specific branches. Other recent V
+versions probably work too; older ones may lack what the generated binding relies on.
+`scripts/install_v.sh <commit> <dir>` builds any V commit into a directory of its own,
+which is how CI installs both.
+
 ## Install
 
-Requirements: Linux, V (tested with V 0.5.2 `92cf0f5`), gcc/g++, git, make,
+Requirements: Linux (x86-64; WSLg works), V (see above), gcc/g++, git, make,
 pkg-config, and the development packages of GLFW 3, FreeType and OpenGL.
 `fc-match` (fontconfig) is used to find fonts when it is installed.
 
+On Ubuntu or Debian (tested on Ubuntu 24.04):
+
 ```sh
-sudo apt install build-essential git pkg-config libglfw3-dev libfreetype-dev libgl-dev fontconfig
+sudo apt install build-essential git pkg-config libglfw3-dev libfreetype-dev libgl-dev \
+	libx11-dev libxrandr-dev libwayland-dev fontconfig fonts-dejavu-core
+```
+
+`libx11-dev`, `libxrandr-dev` and `libwayland-dev` give the GLFW backend its native X11
+and Wayland features (it compiles without them); the DejaVu fonts are the default sans
+and monospace fonts. If you do not have V yet:
+
+```sh
+git clone https://github.com/vlang/v ~/v
+make -C ~/v
+sudo ~/v/v symlink      # or put ~/v on your PATH
 ```
 
 The module is named `imgui`. Clone it as `imgui` into a module path, then build the
-native library there:
+native libraries there (this downloads the pinned cimgui, Dear ImGui, cimplot and
+ImPlot from GitHub and compiles them, about a minute):
 
 ```sh
 git clone https://github.com/MartenH/v-imgui ~/.vmodules/imgui
-make -C ~/.vmodules/imgui
+make -C ~/.vmodules/imgui -j"$(nproc)"
 ```
 
 You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vmodules/imgui`.
+
+v-imgui is not on [vpm](https://vpm.vlang.io) yet: publishing it needs the owner to log
+in there and register the repository, which has not been done. Once it is, `v install`
+will do the clone step; vpm does not run `make`, so build the native libraries with
+`make -C ~/.vmodules/imgui` afterwards all the same.
+
+## Quick start
+
+After installing, put this into `hello/main.v`:
+
+```v
+import imgui
+
+fn main() {
+	mut app := imgui.App.new(title: 'Hello', width: 480, height: 240)!
+	app.run(fn (mut app imgui.App) {
+		if imgui.begin('Hello') {
+			imgui.text('Hello from V!')
+			if imgui.button('Quit') {
+				app.close()
+			}
+		}
+		imgui.end()
+	})
+}
+```
+
+and run it with gcc (V's default compiler, tcc, cannot link the C++ library; V would
+retry with `cc` after a warning):
+
+```sh
+v -cc gcc run hello
+```
+
+A window with a "Hello" panel opens; "Quit" closes it. [Usage](#usage) explains the
+frame function and the app state, and `examples/` has more: `examples/demo` shows
+every part of the API.
 
 ## Building
 
@@ -71,6 +139,7 @@ make coverage   # classify the public API (wrapped, raw-only, missing) and write
 make test       # strict binding and scalar type check, layout check, enum values,
                 # coverage report, headless frame tests, host smoke test
 make examples   # build/hello, build/demo and build/plot
+make fmt-check  # v fmt -verify on the hand-written V files
 ```
 
 - `make` runs `scripts/fetch_cimgui.sh`, which checks out cimgui at the pinned commit
@@ -461,6 +530,28 @@ fn test_ok_button() {
 A popup is positioned on its second frame: run one more frame after opening it before
 clicking its items.
 
+Tests that open a real window (`imgui.App`) can use the same skip rules as v-imgui's
+own host tests:
+
+```v
+fn test_my_window() {
+	if testing.skip_host_test('my window test') { // VIMGUI_SKIP_HOST_TEST=1, or no display
+		return
+	}
+	mut app := imgui.App.new(title: 'test', hidden: true, max_frames: 3) or {
+		if testing.skip_on_no_display(err, 'my window test') { // GLFW found no display
+			return
+		}
+		assert false, err.msg()
+		return
+	}
+	// ...
+}
+```
+
+With `VIMGUI_REQUIRE_HOST_TEST=1` (for CI) both panic instead of skipping, so a test
+cannot pass without having run.
+
 ## Tests
 
 `make test` runs:
@@ -541,7 +632,26 @@ clicking its items.
   through the shutdown. It also checks that the window size is scaled once. It is
   skipped only when there is no display (no `DISPLAY`/`WAYLAND_DISPLAY`, or GLFW cannot
   connect) or with `VIMGUI_SKIP_HOST_TEST=1`; any other failure to open the window
-  fails it.
+  fails it. With `VIMGUI_REQUIRE_HOST_TEST=1` a missing display fails the host tests
+  instead of skipping them (`imgui.testing.skip_host_test`), and on X11 the
+  multi-viewport test also requires multi-viewport support.
+
+### CI
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on Ubuntu (`ubuntu-latest`)
+for each [supported V version](#supported-v-versions), on every push and pull request
+and weekly (so that a V master change that breaks v-imgui shows up):
+
+1. installs the apt packages and builds V with `scripts/install_v.sh` (cached per V
+   commit);
+2. `make` (the cimgui and cimplot checkouts are cached per pinned revision);
+3. `make gen` and `make coverage`, each followed by `git diff --exit-code`: the
+   committed binding and COVERAGE.md must be what the tools produce;
+4. `make fmt-check`;
+5. `make test` under `xvfb-run` with Mesa's llvmpipe (software OpenGL 4.5) and
+   `VIMGUI_REQUIRE_HOST_TEST=1`, so the host tests really run;
+6. `make examples`, and runs each example for a few frames under xvfb
+   (`VIMGUI_MAX_FRAMES`), the demo also through every tab (`VIMGUI_DEMO_TOUR=1`).
 
 ## Pinned versions
 
@@ -572,5 +682,6 @@ See `THIRD_PARTY_NOTICES.md`.
 ## Next steps
 
 [PLAN.md](PLAN.md): coverage is measured (M1), the whole public Dear ImGui API (M2) and
-ImPlot (M3) are wrapped and tested. Next is M4: testing against current V master as
-well as the pinned V, CI on GitHub Actions, and the v0.1.0 tag.
+ImPlot (M3) are wrapped and tested. M4, a public module: v-imgui works with V master as
+well as the pinned V and has CI on GitHub Actions; the v0.1.0 tag follows the first
+green CI run, and publishing on vpm is a manual step for the owner.

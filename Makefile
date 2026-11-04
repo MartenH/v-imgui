@@ -6,6 +6,7 @@
 #   make test     run the V tests (strict binding check, coverage, headless frames, host smoke test)
 #   make coverage measure the public API coverage and write COVERAGE.md (deterministic)
 #   make examples build the examples into build/
+#   make fmt-check  check that the hand-written V files are formatted (v fmt -verify)
 #   make clean    remove build/ objects and the library (keeps the cimgui checkout)
 #
 # Every C++ file (ImPlot's included) is compiled with the same flags, and the Dear ImGui
@@ -53,7 +54,7 @@ PLOT_OBJS := $(addprefix $(OBJ)/,$(notdir $(PLOT_SRC:.cpp=.o)))
 
 vpath %.cpp $(IMGUI) $(IMGUI)/misc/freetype $(IMGUI)/backends $(CIMGUI) $(CIMPLOT) $(IMPLOT) c
 
-.PHONY: all fetch gen coverage test test-strict examples clean distclean
+.PHONY: all fetch gen coverage test test-strict examples fmt-check clean distclean
 
 all: $(LIB) $(PLOT_LIB)
 
@@ -160,6 +161,10 @@ examples: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/hello examples/hello
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/demo examples/demo
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/plot examples/plot
+
+# The generated files (they say "DO NOT EDIT") are formatted by tools/gen already.
+fmt-check:
+	$(V) fmt -verify $$(git ls-files '*.v' | xargs grep -L 'DO NOT EDIT')
 
 clean:
 	rm -rf $(OBJ) $(LIB) $(PLOT_LIB) $(BUILD)/hello $(BUILD)/demo $(BUILD)/plot $(BUILD)/demo-strict \

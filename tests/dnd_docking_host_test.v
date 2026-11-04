@@ -6,6 +6,7 @@
 module main
 
 import imgui
+import imgui.testing
 import os
 
 struct HostViewportProbe {
@@ -25,8 +26,7 @@ mut:
 }
 
 fn test_multi_viewport_platform_windows() {
-	if os.getenv('VIMGUI_SKIP_HOST_TEST') == '1' || !imgui.display_available() {
-		eprintln('no display or VIMGUI_SKIP_HOST_TEST=1; skipping the multi-viewport host test')
+	if testing.skip_host_test('the multi-viewport host test') {
 		return
 	}
 	mut app := imgui.App.new(
@@ -39,8 +39,7 @@ fn test_multi_viewport_platform_windows() {
 		viewports: true
 		ini_path:  ''
 	) or {
-		if err is imgui.NoDisplayError {
-			eprintln('${err.msg()}; skipping the multi-viewport host test')
+		if testing.skip_on_no_display(err, 'the multi-viewport host test') {
 			return
 		}
 		assert false, 'a display is available but the host failed: ${err.msg()}'
@@ -49,6 +48,8 @@ fn test_multi_viewport_platform_windows() {
 	io := imgui.io()
 	if !io.ConfigFlags.has(.viewports_enable) || !io.BackendFlags.has(.platform_has_viewports) {
 		// GLFW on Wayland cannot place windows; Dear ImGui then turns multi-viewport off.
+		// On X11 (as under xvfb in CI) it has no such excuse.
+		assert !testing.host_test_required() || os.getenv('WAYLAND_DISPLAY') != '', 'VIMGUI_REQUIRE_HOST_TEST=1 on X11 but multi-viewport is off'
 		eprintln('the platform has no multi-viewport support; checking single-viewport frames only')
 	}
 	main_window := voidptr(app.window)
