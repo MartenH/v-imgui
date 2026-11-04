@@ -1407,6 +1407,36 @@ fn C.ImGui_ImplGlfw_Sleep(milliseconds i32)
 // void ImGui_ImplGlfw_WindowFocusCallback(GLFWwindow* window,int focused) [imgui_impl_glfw:58]
 fn C.ImGui_ImplGlfw_WindowFocusCallback(window &C.GLFWwindow, focused i32)
 
+// bool ImGui_ImplNullPlatform_Init(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullPlatform_Init() bool
+
+// void ImGui_ImplNullPlatform_NewFrame(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullPlatform_NewFrame()
+
+// void ImGui_ImplNullPlatform_Shutdown(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullPlatform_Shutdown()
+
+// bool ImGui_ImplNullRender_Init(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullRender_Init() bool
+
+// void ImGui_ImplNullRender_NewFrame(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullRender_NewFrame()
+
+// void ImGui_ImplNullRender_RenderDrawData(ImDrawData* draw_data) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullRender_RenderDrawData(draw_data &C.ImDrawData)
+
+// void ImGui_ImplNullRender_Shutdown(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNullRender_Shutdown()
+
+// bool ImGui_ImplNull_Init(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNull_Init() bool
+
+// void ImGui_ImplNull_NewFrame(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNull_NewFrame()
+
+// void ImGui_ImplNull_Shutdown(void) [imgui_impl_null (declared in c/vimgui.h)]
+fn C.ImGui_ImplNull_Shutdown()
+
 // bool ImGui_ImplOpenGL3_CreateDeviceObjects() [imgui_impl_opengl3:41]
 fn C.ImGui_ImplOpenGL3_CreateDeviceObjects() bool
 

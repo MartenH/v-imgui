@@ -21,4 +21,18 @@
 #include "cimgui_impl.h"
 #include "vimgui_bitfields.h"
 
+// Dear ImGui's null backend (backends/imgui_impl_null.cpp, built with C linkage):
+// a renderer that accepts textures without drawing, for headless use and tests.
+// cimgui does not wrap it, so it is declared here.
+CIMGUI_API bool ImGui_ImplNull_Init(void);
+CIMGUI_API void ImGui_ImplNull_Shutdown(void);
+CIMGUI_API void ImGui_ImplNull_NewFrame(void);
+CIMGUI_API bool ImGui_ImplNullPlatform_Init(void);
+CIMGUI_API void ImGui_ImplNullPlatform_Shutdown(void);
+CIMGUI_API void ImGui_ImplNullPlatform_NewFrame(void);
+CIMGUI_API bool ImGui_ImplNullRender_Init(void);
+CIMGUI_API void ImGui_ImplNullRender_Shutdown(void);
+CIMGUI_API void ImGui_ImplNullRender_NewFrame(void);
+CIMGUI_API void ImGui_ImplNullRender_RenderDrawData(ImDrawData* draw_data);
+
 #endif // VIMGUI_H

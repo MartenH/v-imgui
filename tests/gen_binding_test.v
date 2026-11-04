@@ -14,7 +14,7 @@ const flag_type_check = imgui.WindowFlags.no_title_bar
 
 fn call_every_function(really bool) int {
 	if !really {
-		return 1610
+		return 1620
 	}
 	z_ppc_imguiwindow := unsafe { &&C.ImGuiWindow(nil) }
 	z_pc_glfwmonitor := unsafe { &C.GLFWmonitor(nil) }
@@ -864,11 +864,24 @@ fn call_every_function(really bool) int {
 	C.ImGui_ImplGlfw_Shutdown()
 	C.ImGui_ImplGlfw_Sleep(z_i32)
 	C.ImGui_ImplGlfw_WindowFocusCallback(z_pc_glfwwindow, z_i32)
-	r467 := C.ImGui_ImplOpenGL3_CreateDeviceObjects()
+	r467 := C.ImGui_ImplNullPlatform_Init()
 	_ = r467
+	C.ImGui_ImplNullPlatform_NewFrame()
+	C.ImGui_ImplNullPlatform_Shutdown()
+	r470 := C.ImGui_ImplNullRender_Init()
+	_ = r470
+	C.ImGui_ImplNullRender_NewFrame()
+	C.ImGui_ImplNullRender_RenderDrawData(z_pc_imdrawdata)
+	C.ImGui_ImplNullRender_Shutdown()
+	r474 := C.ImGui_ImplNull_Init()
+	_ = r474
+	C.ImGui_ImplNull_NewFrame()
+	C.ImGui_ImplNull_Shutdown()
+	r477 := C.ImGui_ImplOpenGL3_CreateDeviceObjects()
+	_ = r477
 	C.ImGui_ImplOpenGL3_DestroyDeviceObjects()
-	r469 := C.ImGui_ImplOpenGL3_Init(z_pchar)
-	_ = r469
+	r479 := C.ImGui_ImplOpenGL3_Init(z_pchar)
+	_ = r479
 	C.ImGui_ImplOpenGL3_NewFrame()
 	C.ImGui_ImplOpenGL3_RenderDrawData(z_pc_imdrawdata)
 	C.ImGui_ImplOpenGL3_Shutdown()
@@ -877,203 +890,203 @@ fn call_every_function(really bool) int {
 	C.ImRect_AddY(z_pc_imrect_c, z_f32)
 	C.ImRect_Add_Rect(z_pc_imrect_c, z_c_imrect_c)
 	C.ImRect_Add_Vec2(z_pc_imrect_c, z_c_imvec2_c)
-	r478 := C.ImRect_AsVec4(z_pc_imrect_c)
-	_ = r478
+	r488 := C.ImRect_AsVec4(z_pc_imrect_c)
+	_ = r488
 	C.ImRect_ClipWith(z_pc_imrect_c, z_c_imrect_c)
 	C.ImRect_ClipWithFull(z_pc_imrect_c, z_c_imrect_c)
-	r481 := C.ImRect_ContainsWithPad(z_pc_imrect_c, z_c_imvec2_c, z_c_imvec2_c)
-	_ = r481
-	r482 := C.ImRect_Contains_Rect(z_pc_imrect_c, z_c_imrect_c)
-	_ = r482
-	r483 := C.ImRect_Contains_Vec2(z_pc_imrect_c, z_c_imvec2_c)
-	_ = r483
+	r491 := C.ImRect_ContainsWithPad(z_pc_imrect_c, z_c_imvec2_c, z_c_imvec2_c)
+	_ = r491
+	r492 := C.ImRect_Contains_Rect(z_pc_imrect_c, z_c_imrect_c)
+	_ = r492
+	r493 := C.ImRect_Contains_Vec2(z_pc_imrect_c, z_c_imvec2_c)
+	_ = r493
 	C.ImRect_Expand_Float(z_pc_imrect_c, z_f32)
 	C.ImRect_Expand_Vec2(z_pc_imrect_c, z_c_imvec2_c)
-	r486 := C.ImRect_GetArea(z_pc_imrect_c)
-	_ = r486
-	r487 := C.ImRect_GetBL(z_pc_imrect_c)
-	_ = r487
-	r488 := C.ImRect_GetBR(z_pc_imrect_c)
-	_ = r488
-	r489 := C.ImRect_GetCenter(z_pc_imrect_c)
-	_ = r489
-	r490 := C.ImRect_GetHeight(z_pc_imrect_c)
-	_ = r490
-	r491 := C.ImRect_GetSize(z_pc_imrect_c)
-	_ = r491
-	r492 := C.ImRect_GetTL(z_pc_imrect_c)
-	_ = r492
-	r493 := C.ImRect_GetTR(z_pc_imrect_c)
-	_ = r493
-	r494 := C.ImRect_GetWidth(z_pc_imrect_c)
-	_ = r494
-	r495 := C.ImRect_ImRect_Float(z_f32, z_f32, z_f32, z_f32)
-	_ = r495
-	r496 := C.ImRect_ImRect_Nil()
+	r496 := C.ImRect_GetArea(z_pc_imrect_c)
 	_ = r496
-	r497 := C.ImRect_ImRect_Vec2(z_c_imvec2_c, z_c_imvec2_c)
+	r497 := C.ImRect_GetBL(z_pc_imrect_c)
 	_ = r497
-	r498 := C.ImRect_ImRect_Vec4(z_c_imvec4_c)
+	r498 := C.ImRect_GetBR(z_pc_imrect_c)
 	_ = r498
-	r499 := C.ImRect_IsInverted(z_pc_imrect_c)
+	r499 := C.ImRect_GetCenter(z_pc_imrect_c)
 	_ = r499
-	r500 := C.ImRect_Overlaps(z_pc_imrect_c, z_c_imrect_c)
+	r500 := C.ImRect_GetHeight(z_pc_imrect_c)
 	_ = r500
-	r501 := C.ImRect_ToVec4(z_pc_imrect_c)
+	r501 := C.ImRect_GetSize(z_pc_imrect_c)
 	_ = r501
+	r502 := C.ImRect_GetTL(z_pc_imrect_c)
+	_ = r502
+	r503 := C.ImRect_GetTR(z_pc_imrect_c)
+	_ = r503
+	r504 := C.ImRect_GetWidth(z_pc_imrect_c)
+	_ = r504
+	r505 := C.ImRect_ImRect_Float(z_f32, z_f32, z_f32, z_f32)
+	_ = r505
+	r506 := C.ImRect_ImRect_Nil()
+	_ = r506
+	r507 := C.ImRect_ImRect_Vec2(z_c_imvec2_c, z_c_imvec2_c)
+	_ = r507
+	r508 := C.ImRect_ImRect_Vec4(z_c_imvec4_c)
+	_ = r508
+	r509 := C.ImRect_IsInverted(z_pc_imrect_c)
+	_ = r509
+	r510 := C.ImRect_Overlaps(z_pc_imrect_c, z_c_imrect_c)
+	_ = r510
+	r511 := C.ImRect_ToVec4(z_pc_imrect_c)
+	_ = r511
 	C.ImRect_Translate(z_pc_imrect_c, z_c_imvec2_c)
 	C.ImRect_TranslateX(z_pc_imrect_c, z_f32)
 	C.ImRect_TranslateY(z_pc_imrect_c, z_f32)
 	C.ImRect_destroy(z_pc_imrect_c)
 	C.ImTextureData_Create(z_pc_imtexturedata, z_textureformat, z_i32, z_i32)
 	C.ImTextureData_DestroyPixels(z_pc_imtexturedata)
-	r508 := C.ImTextureData_GetPitch(z_pc_imtexturedata)
-	_ = r508
-	r509 := C.ImTextureData_GetPixels(z_pc_imtexturedata)
-	_ = r509
-	r510 := C.ImTextureData_GetPixelsAt(z_pc_imtexturedata, z_i32, z_i32)
-	_ = r510
-	r511 := C.ImTextureData_GetSizeInBytes(z_pc_imtexturedata)
-	_ = r511
-	r512 := C.ImTextureData_GetTexID(z_pc_imtexturedata)
-	_ = r512
-	r513 := C.ImTextureData_GetTexRef(z_pc_imtexturedata)
-	_ = r513
-	r514 := C.ImTextureData_ImTextureData()
-	_ = r514
+	r518 := C.ImTextureData_GetPitch(z_pc_imtexturedata)
+	_ = r518
+	r519 := C.ImTextureData_GetPixels(z_pc_imtexturedata)
+	_ = r519
+	r520 := C.ImTextureData_GetPixelsAt(z_pc_imtexturedata, z_i32, z_i32)
+	_ = r520
+	r521 := C.ImTextureData_GetSizeInBytes(z_pc_imtexturedata)
+	_ = r521
+	r522 := C.ImTextureData_GetTexID(z_pc_imtexturedata)
+	_ = r522
+	r523 := C.ImTextureData_GetTexRef(z_pc_imtexturedata)
+	_ = r523
+	r524 := C.ImTextureData_ImTextureData()
+	_ = r524
 	C.ImTextureData_SetStatus(z_pc_imtexturedata, z_texturestatus)
 	C.ImTextureData_SetTexID(z_pc_imtexturedata, z_u64)
 	C.ImTextureData_destroy(z_pc_imtexturedata)
-	r518 := C.ImTextureRef_GetTexID(z_pc_imtextureref_c)
-	_ = r518
-	r519 := C.ImTextureRef_ImTextureRef_Nil()
-	_ = r519
-	r520 := C.ImTextureRef_ImTextureRef_TextureID(z_u64)
-	_ = r520
-	C.ImTextureRef_destroy(z_pc_imtextureref_c)
-	r522 := C.ImVec1_ImVec1_Float(z_f32)
-	_ = r522
-	r523 := C.ImVec1_ImVec1_Nil()
-	_ = r523
-	C.ImVec1_destroy(z_pc_imvec1)
-	r525 := C.ImVec2_ImVec2_Float(z_f32, z_f32)
-	_ = r525
-	r526 := C.ImVec2_ImVec2_Nil()
-	_ = r526
-	C.ImVec2_destroy(z_pc_imvec2_c)
-	r528 := C.ImVec2i_ImVec2i_Int(z_i32, z_i32)
+	r528 := C.ImTextureRef_GetTexID(z_pc_imtextureref_c)
 	_ = r528
-	r529 := C.ImVec2i_ImVec2i_Nil()
+	r529 := C.ImTextureRef_ImTextureRef_Nil()
 	_ = r529
-	C.ImVec2i_destroy(z_pc_imvec2i_c)
-	r531 := C.ImVec2ih_ImVec2ih_Nil()
-	_ = r531
-	r532 := C.ImVec2ih_ImVec2ih_Vec2(z_c_imvec2_c)
+	r530 := C.ImTextureRef_ImTextureRef_TextureID(z_u64)
+	_ = r530
+	C.ImTextureRef_destroy(z_pc_imtextureref_c)
+	r532 := C.ImVec1_ImVec1_Float(z_f32)
 	_ = r532
-	r533 := C.ImVec2ih_ImVec2ih_short(z_i16, z_i16)
+	r533 := C.ImVec1_ImVec1_Nil()
 	_ = r533
-	C.ImVec2ih_destroy(z_pc_imvec2ih)
-	r535 := C.ImVec4_ImVec4_Float(z_f32, z_f32, z_f32, z_f32)
+	C.ImVec1_destroy(z_pc_imvec1)
+	r535 := C.ImVec2_ImVec2_Float(z_f32, z_f32)
 	_ = r535
-	r536 := C.ImVec4_ImVec4_Nil()
+	r536 := C.ImVec2_ImVec2_Nil()
 	_ = r536
+	C.ImVec2_destroy(z_pc_imvec2_c)
+	r538 := C.ImVec2i_ImVec2i_Int(z_i32, z_i32)
+	_ = r538
+	r539 := C.ImVec2i_ImVec2i_Nil()
+	_ = r539
+	C.ImVec2i_destroy(z_pc_imvec2i_c)
+	r541 := C.ImVec2ih_ImVec2ih_Nil()
+	_ = r541
+	r542 := C.ImVec2ih_ImVec2ih_Vec2(z_c_imvec2_c)
+	_ = r542
+	r543 := C.ImVec2ih_ImVec2ih_short(z_i16, z_i16)
+	_ = r543
+	C.ImVec2ih_destroy(z_pc_imvec2ih)
+	r545 := C.ImVec4_ImVec4_Float(z_f32, z_f32, z_f32, z_f32)
+	_ = r545
+	r546 := C.ImVec4_ImVec4_Nil()
+	_ = r546
 	C.ImVec4_destroy(z_pc_imvec4_c)
 	C.ImVector_ImWchar_Init(z_pc_imvector_imwchar)
 	C.ImVector_ImWchar_UnInit(z_pc_imvector_imwchar)
-	r540 := C.ImVector_ImWchar_create()
-	_ = r540
+	r550 := C.ImVector_ImWchar_create()
+	_ = r550
 	C.ImVector_ImWchar_destroy(z_pc_imvector_imwchar)
-	r542 := C.igAcceptDragDropPayload(z_pchar, z_dragdropflags)
-	_ = r542
+	r552 := C.igAcceptDragDropPayload(z_pchar, z_dragdropflags)
+	_ = r552
 	C.igActivateItemByID(z_u32)
-	r544 := C.igAddContextHook(z_pc_imguicontext, z_pc_imguicontexthook)
-	_ = r544
+	r554 := C.igAddContextHook(z_pc_imguicontext, z_pc_imguicontexthook)
+	_ = r554
 	C.igAddDrawListToDrawDataEx(z_pc_imdrawdata, z_pc_imvector_imdrawlistptr, z_pc_imdrawlist)
 	C.igAddSettingsHandler(z_pc_imguisettingshandler)
 	C.igAlignTextToFramePadding()
-	r548 := C.igArrowButton(z_pchar, z_dir)
-	_ = r548
-	r549 := C.igArrowButtonEx(z_pchar, z_dir, z_c_imvec2_c, z_buttonflags)
-	_ = r549
-	r550 := C.igBegin(z_pchar, z_pbool, z_windowflags)
-	_ = r550
-	r551 := C.igBeginBoxSelect(z_c_imrect_c, z_pc_imguiwindow, z_u32, z_multiselectflags)
-	_ = r551
-	r552 := C.igBeginChildEx(z_pchar, z_u32, z_c_imvec2_c, z_childflags, z_windowflags)
-	_ = r552
-	r553 := C.igBeginChild_ID(z_u32, z_c_imvec2_c, z_childflags, z_windowflags)
-	_ = r553
-	r554 := C.igBeginChild_Str(z_pchar, z_c_imvec2_c, z_childflags, z_windowflags)
-	_ = r554
-	C.igBeginColumns(z_pchar, z_i32, z_oldcolumnflags)
-	r556 := C.igBeginCombo(z_pchar, z_pchar, z_comboflags)
-	_ = r556
-	r557 := C.igBeginComboPopup(z_u32, z_c_imrect_c, z_comboflags)
-	_ = r557
-	r558 := C.igBeginComboPreview()
+	r558 := C.igArrowButton(z_pchar, z_dir)
 	_ = r558
+	r559 := C.igArrowButtonEx(z_pchar, z_dir, z_c_imvec2_c, z_buttonflags)
+	_ = r559
+	r560 := C.igBegin(z_pchar, z_pbool, z_windowflags)
+	_ = r560
+	r561 := C.igBeginBoxSelect(z_c_imrect_c, z_pc_imguiwindow, z_u32, z_multiselectflags)
+	_ = r561
+	r562 := C.igBeginChildEx(z_pchar, z_u32, z_c_imvec2_c, z_childflags, z_windowflags)
+	_ = r562
+	r563 := C.igBeginChild_ID(z_u32, z_c_imvec2_c, z_childflags, z_windowflags)
+	_ = r563
+	r564 := C.igBeginChild_Str(z_pchar, z_c_imvec2_c, z_childflags, z_windowflags)
+	_ = r564
+	C.igBeginColumns(z_pchar, z_i32, z_oldcolumnflags)
+	r566 := C.igBeginCombo(z_pchar, z_pchar, z_comboflags)
+	_ = r566
+	r567 := C.igBeginComboPopup(z_u32, z_c_imrect_c, z_comboflags)
+	_ = r567
+	r568 := C.igBeginComboPreview()
+	_ = r568
 	C.igBeginDisabled(z_bool)
 	C.igBeginDisabledOverrideReenable()
 	C.igBeginDockableDragDropSource(z_pc_imguiwindow)
 	C.igBeginDockableDragDropTarget(z_pc_imguiwindow)
 	C.igBeginDocked(z_pc_imguiwindow, z_pbool)
-	r564 := C.igBeginDragDropSource(z_dragdropflags)
-	_ = r564
-	r565 := C.igBeginDragDropTarget()
-	_ = r565
-	r566 := C.igBeginDragDropTargetCustom(z_c_imrect_c, z_u32)
-	_ = r566
-	r567 := C.igBeginDragDropTargetViewport(z_pc_imguiviewport, z_pc_imrect_c)
-	_ = r567
-	r568 := C.igBeginErrorTooltip()
-	_ = r568
-	C.igBeginGroup()
-	r570 := C.igBeginItemTooltip()
-	_ = r570
-	r571 := C.igBeginListBox(z_pchar, z_c_imvec2_c)
-	_ = r571
-	r572 := C.igBeginMainMenuBar()
-	_ = r572
-	r573 := C.igBeginMenu(z_pchar, z_bool)
-	_ = r573
-	r574 := C.igBeginMenuBar()
+	r574 := C.igBeginDragDropSource(z_dragdropflags)
 	_ = r574
-	r575 := C.igBeginMenuEx(z_pchar, z_pchar, z_bool)
+	r575 := C.igBeginDragDropTarget()
 	_ = r575
-	r576 := C.igBeginMultiSelect(z_multiselectflags, z_i32, z_i32)
+	r576 := C.igBeginDragDropTargetCustom(z_c_imrect_c, z_u32)
 	_ = r576
-	r577 := C.igBeginPopup(z_pchar, z_windowflags)
+	r577 := C.igBeginDragDropTargetViewport(z_pc_imguiviewport, z_pc_imrect_c)
 	_ = r577
-	r578 := C.igBeginPopupContextItem(z_pchar, z_popupflags)
+	r578 := C.igBeginErrorTooltip()
 	_ = r578
-	r579 := C.igBeginPopupContextVoid(z_pchar, z_popupflags)
-	_ = r579
-	r580 := C.igBeginPopupContextWindow(z_pchar, z_popupflags)
+	C.igBeginGroup()
+	r580 := C.igBeginItemTooltip()
 	_ = r580
-	r581 := C.igBeginPopupEx(z_u32, z_windowflags)
+	r581 := C.igBeginListBox(z_pchar, z_c_imvec2_c)
 	_ = r581
-	r582 := C.igBeginPopupMenuEx(z_u32, z_pchar, z_windowflags)
+	r582 := C.igBeginMainMenuBar()
 	_ = r582
-	r583 := C.igBeginPopupModal(z_pchar, z_pbool, z_windowflags)
+	r583 := C.igBeginMenu(z_pchar, z_bool)
 	_ = r583
-	r584 := C.igBeginTabBar(z_pchar, z_tabbarflags)
+	r584 := C.igBeginMenuBar()
 	_ = r584
-	r585 := C.igBeginTabBarEx(z_pc_imguitabbar, z_c_imrect_c, z_tabbarflags)
+	r585 := C.igBeginMenuEx(z_pchar, z_pchar, z_bool)
 	_ = r585
-	r586 := C.igBeginTabItem(z_pchar, z_pbool, z_tabitemflags)
+	r586 := C.igBeginMultiSelect(z_multiselectflags, z_i32, z_i32)
 	_ = r586
-	r587 := C.igBeginTable(z_pchar, z_i32, z_tableflags, z_c_imvec2_c, z_f32)
+	r587 := C.igBeginPopup(z_pchar, z_windowflags)
 	_ = r587
-	r588 := C.igBeginTableEx(z_pchar, z_u32, z_i32, z_tableflags, z_c_imvec2_c, z_f32)
+	r588 := C.igBeginPopupContextItem(z_pchar, z_popupflags)
 	_ = r588
-	r589 := C.igBeginTooltip()
+	r589 := C.igBeginPopupContextVoid(z_pchar, z_popupflags)
 	_ = r589
-	r590 := C.igBeginTooltipEx(z_tooltipflags, z_windowflags)
+	r590 := C.igBeginPopupContextWindow(z_pchar, z_popupflags)
 	_ = r590
-	r591 := C.igBeginTooltipHidden()
+	r591 := C.igBeginPopupEx(z_u32, z_windowflags)
 	_ = r591
-	r592 := C.igBeginViewportSideBar(z_pchar, z_pc_imguiviewport, z_dir, z_f32, z_windowflags)
+	r592 := C.igBeginPopupMenuEx(z_u32, z_pchar, z_windowflags)
 	_ = r592
+	r593 := C.igBeginPopupModal(z_pchar, z_pbool, z_windowflags)
+	_ = r593
+	r594 := C.igBeginTabBar(z_pchar, z_tabbarflags)
+	_ = r594
+	r595 := C.igBeginTabBarEx(z_pc_imguitabbar, z_c_imrect_c, z_tabbarflags)
+	_ = r595
+	r596 := C.igBeginTabItem(z_pchar, z_pbool, z_tabitemflags)
+	_ = r596
+	r597 := C.igBeginTable(z_pchar, z_i32, z_tableflags, z_c_imvec2_c, z_f32)
+	_ = r597
+	r598 := C.igBeginTableEx(z_pchar, z_u32, z_i32, z_tableflags, z_c_imvec2_c, z_f32)
+	_ = r598
+	r599 := C.igBeginTooltip()
+	_ = r599
+	r600 := C.igBeginTooltipEx(z_tooltipflags, z_windowflags)
+	_ = r600
+	r601 := C.igBeginTooltipHidden()
+	_ = r601
+	r602 := C.igBeginViewportSideBar(z_pchar, z_pc_imguiviewport, z_dir, z_f32, z_windowflags)
+	_ = r602
 	C.igBringWindowToDisplayBack(z_pc_imguiwindow)
 	C.igBringWindowToDisplayBehind(z_pc_imguiwindow, z_pc_imguiwindow)
 	C.igBringWindowToDisplayFront(z_pc_imguiwindow)
@@ -1081,106 +1094,106 @@ fn call_every_function(really bool) int {
 	C.igBullet()
 	C.igBulletText(z_pchar)
 	C.igBulletTextV(z_pchar, z_voidptr)
-	r600 := C.igButton(z_pchar, z_c_imvec2_c)
-	_ = r600
-	r601 := C.igButtonBehavior(z_c_imrect_c, z_u32, z_pbool, z_pbool, z_buttonflags)
-	_ = r601
-	r602 := C.igButtonEx(z_pchar, z_c_imvec2_c, z_buttonflags)
-	_ = r602
-	C.igCalcClipRectVisibleItemsY(z_c_imrect_c, z_c_imvec2_c, z_f32, z_pi32, z_pi32)
-	r604 := C.igCalcItemSize(z_c_imvec2_c, z_f32, z_f32)
-	_ = r604
-	r605 := C.igCalcItemWidth()
-	_ = r605
-	r606 := C.igCalcRoundingFlagsForRectInRect(z_c_imrect_c, z_c_imrect_c, z_f32)
-	_ = r606
-	r607 := C.igCalcTextSize(z_pchar, z_pchar, z_bool, z_f32)
-	_ = r607
-	r608 := C.igCalcTypematicRepeatAmount(z_f32, z_f32, z_f32, z_f32)
-	_ = r608
-	r609 := C.igCalcWindowNextAutoFitSize(z_pc_imguiwindow)
-	_ = r609
-	r610 := C.igCalcWrapWidthForPos(z_c_imvec2_c, z_f32)
+	r610 := C.igButton(z_pchar, z_c_imvec2_c)
 	_ = r610
-	C.igCallContextHooks(z_pc_imguicontext, z_contexthooktype)
-	r612 := C.igCheckbox(z_pchar, z_pbool)
+	r611 := C.igButtonBehavior(z_c_imrect_c, z_u32, z_pbool, z_pbool, z_buttonflags)
+	_ = r611
+	r612 := C.igButtonEx(z_pchar, z_c_imvec2_c, z_buttonflags)
 	_ = r612
-	r613 := C.igCheckboxFlags_IntPtr(z_pchar, z_pi32, z_i32)
-	_ = r613
-	r614 := C.igCheckboxFlags_S64Ptr(z_pchar, z_voidptr, z_i64)
+	C.igCalcClipRectVisibleItemsY(z_c_imrect_c, z_c_imvec2_c, z_f32, z_pi32, z_pi32)
+	r614 := C.igCalcItemSize(z_c_imvec2_c, z_f32, z_f32)
 	_ = r614
-	r615 := C.igCheckboxFlags_U64Ptr(z_pchar, z_voidptr, z_u64)
+	r615 := C.igCalcItemWidth()
 	_ = r615
-	r616 := C.igCheckboxFlags_UintPtr(z_pchar, z_pu32, z_u32)
+	r616 := C.igCalcRoundingFlagsForRectInRect(z_c_imrect_c, z_c_imrect_c, z_f32)
 	_ = r616
+	r617 := C.igCalcTextSize(z_pchar, z_pchar, z_bool, z_f32)
+	_ = r617
+	r618 := C.igCalcTypematicRepeatAmount(z_f32, z_f32, z_f32, z_f32)
+	_ = r618
+	r619 := C.igCalcWindowNextAutoFitSize(z_pc_imguiwindow)
+	_ = r619
+	r620 := C.igCalcWrapWidthForPos(z_c_imvec2_c, z_f32)
+	_ = r620
+	C.igCallContextHooks(z_pc_imguicontext, z_contexthooktype)
+	r622 := C.igCheckbox(z_pchar, z_pbool)
+	_ = r622
+	r623 := C.igCheckboxFlags_IntPtr(z_pchar, z_pi32, z_i32)
+	_ = r623
+	r624 := C.igCheckboxFlags_S64Ptr(z_pchar, z_voidptr, z_i64)
+	_ = r624
+	r625 := C.igCheckboxFlags_U64Ptr(z_pchar, z_voidptr, z_u64)
+	_ = r625
+	r626 := C.igCheckboxFlags_UintPtr(z_pchar, z_pu32, z_u32)
+	_ = r626
 	C.igClearActiveID()
 	C.igClearDragDrop()
 	C.igClearIniSettings()
 	C.igClearWindowSettings(z_pchar)
-	r621 := C.igCloseButton(z_u32, z_c_imvec2_c)
-	_ = r621
+	r631 := C.igCloseButton(z_u32, z_c_imvec2_c)
+	_ = r631
 	C.igCloseCurrentPopup()
 	C.igClosePopupToLevel(z_i32, z_bool)
 	C.igClosePopupsExceptModals()
 	C.igClosePopupsOverWindow(z_pc_imguiwindow, z_bool)
-	r626 := C.igCollapseButton(z_u32, z_c_imvec2_c, z_pc_imguidocknode)
-	_ = r626
-	r627 := C.igCollapsingHeader_BoolPtr(z_pchar, z_pbool, z_treenodeflags)
-	_ = r627
-	r628 := C.igCollapsingHeader_TreeNodeFlags(z_pchar, z_treenodeflags)
-	_ = r628
-	r629 := C.igColorButton(z_pchar, z_c_imvec4_c, z_coloreditflags, z_c_imvec2_c)
-	_ = r629
-	r630 := C.igColorConvertFloat4ToU32(z_c_imvec4_c)
-	_ = r630
+	r636 := C.igCollapseButton(z_u32, z_c_imvec2_c, z_pc_imguidocknode)
+	_ = r636
+	r637 := C.igCollapsingHeader_BoolPtr(z_pchar, z_pbool, z_treenodeflags)
+	_ = r637
+	r638 := C.igCollapsingHeader_TreeNodeFlags(z_pchar, z_treenodeflags)
+	_ = r638
+	r639 := C.igColorButton(z_pchar, z_c_imvec4_c, z_coloreditflags, z_c_imvec2_c)
+	_ = r639
+	r640 := C.igColorConvertFloat4ToU32(z_c_imvec4_c)
+	_ = r640
 	C.igColorConvertHSVtoRGB(z_f32, z_f32, z_f32, z_pf32, z_pf32, z_pf32)
 	C.igColorConvertRGBtoHSV(z_f32, z_f32, z_f32, z_pf32, z_pf32, z_pf32)
-	r633 := C.igColorConvertU32ToFloat4(z_u32)
-	_ = r633
-	r634 := C.igColorEdit3(z_pchar, z_pf32, z_coloreditflags)
-	_ = r634
-	r635 := C.igColorEdit4(z_pchar, z_pf32, z_coloreditflags)
-	_ = r635
+	r643 := C.igColorConvertU32ToFloat4(z_u32)
+	_ = r643
+	r644 := C.igColorEdit3(z_pchar, z_pf32, z_coloreditflags)
+	_ = r644
+	r645 := C.igColorEdit4(z_pchar, z_pf32, z_coloreditflags)
+	_ = r645
 	C.igColorEditOptionsPopup(z_pf32, z_coloreditflags)
-	r637 := C.igColorPicker3(z_pchar, z_pf32, z_coloreditflags)
-	_ = r637
-	r638 := C.igColorPicker4(z_pchar, z_pf32, z_coloreditflags, z_pf32)
-	_ = r638
+	r647 := C.igColorPicker3(z_pchar, z_pf32, z_coloreditflags)
+	_ = r647
+	r648 := C.igColorPicker4(z_pchar, z_pf32, z_coloreditflags, z_pf32)
+	_ = r648
 	C.igColorPickerOptionsPopup(z_pf32, z_coloreditflags)
 	C.igColorTooltip(z_pchar, z_pf32, z_coloreditflags)
 	C.igColumns(z_i32, z_pchar, z_bool)
-	r642 := C.igCombo_FnStrPtr(z_pchar, z_pi32, z_voidptr, z_voidptr, z_i32, z_i32)
-	_ = r642
-	r643 := C.igCombo_Str(z_pchar, z_pi32, z_pchar, z_i32)
-	_ = r643
-	r644 := C.igCombo_Str_arr(z_pchar, z_pi32, z_voidptr, z_i32, z_i32)
-	_ = r644
-	r645 := C.igConvertSingleModFlagToKey(z_key)
-	_ = r645
-	r646 := C.igCreateContext(z_pc_imfontatlas)
-	_ = r646
-	r647 := C.igCreateNewWindowSettings(z_pchar)
-	_ = r647
-	r648 := C.igDataTypeApplyFromText(z_pchar, z_datatype, z_voidptr, z_pchar, z_voidptr)
-	_ = r648
-	C.igDataTypeApplyOp(z_datatype, z_i32, z_voidptr, z_voidptr, z_voidptr)
-	r650 := C.igDataTypeClamp(z_datatype, z_voidptr, z_voidptr, z_voidptr)
-	_ = r650
-	r651 := C.igDataTypeCompare(z_datatype, z_voidptr, z_voidptr)
-	_ = r651
-	r652 := C.igDataTypeFormatString(z_pchar, z_i32, z_datatype, z_voidptr, z_pchar)
+	r652 := C.igCombo_FnStrPtr(z_pchar, z_pi32, z_voidptr, z_voidptr, z_i32, z_i32)
 	_ = r652
-	r653 := C.igDataTypeGetInfo(z_datatype)
+	r653 := C.igCombo_Str(z_pchar, z_pi32, z_pchar, z_i32)
 	_ = r653
-	r654 := C.igDataTypeIsZero(z_datatype, z_voidptr)
+	r654 := C.igCombo_Str_arr(z_pchar, z_pi32, z_voidptr, z_i32, z_i32)
 	_ = r654
-	C.igDebugAllocHook(z_pc_imguidebugallocinfo, z_i32, z_voidptr, z_uint)
-	r656 := C.igDebugBreakButton(z_pchar, z_pchar)
+	r655 := C.igConvertSingleModFlagToKey(z_key)
+	_ = r655
+	r656 := C.igCreateContext(z_pc_imfontatlas)
 	_ = r656
+	r657 := C.igCreateNewWindowSettings(z_pchar)
+	_ = r657
+	r658 := C.igDataTypeApplyFromText(z_pchar, z_datatype, z_voidptr, z_pchar, z_voidptr)
+	_ = r658
+	C.igDataTypeApplyOp(z_datatype, z_i32, z_voidptr, z_voidptr, z_voidptr)
+	r660 := C.igDataTypeClamp(z_datatype, z_voidptr, z_voidptr, z_voidptr)
+	_ = r660
+	r661 := C.igDataTypeCompare(z_datatype, z_voidptr, z_voidptr)
+	_ = r661
+	r662 := C.igDataTypeFormatString(z_pchar, z_i32, z_datatype, z_voidptr, z_pchar)
+	_ = r662
+	r663 := C.igDataTypeGetInfo(z_datatype)
+	_ = r663
+	r664 := C.igDataTypeIsZero(z_datatype, z_voidptr)
+	_ = r664
+	C.igDebugAllocHook(z_pc_imguidebugallocinfo, z_i32, z_voidptr, z_uint)
+	r666 := C.igDebugBreakButton(z_pchar, z_pchar)
+	_ = r666
 	C.igDebugBreakButtonTooltip(z_bool, z_pchar)
 	C.igDebugBreakClearData()
-	r659 := C.igDebugCheckVersionAndDataLayout(z_pchar, z_uint, z_uint, z_uint, z_uint, z_uint, z_uint)
-	_ = r659
+	r669 := C.igDebugCheckVersionAndDataLayout(z_pchar, z_uint, z_uint, z_uint, z_uint, z_uint, z_uint)
+	_ = r669
 	C.igDebugDrawCursorPos(z_u32)
 	C.igDebugDrawItemRect(z_u32)
 	C.igDebugDrawLineExtents(z_u32)
@@ -1217,38 +1230,38 @@ fn call_every_function(really bool) int {
 	C.igDebugStartItemPicker()
 	C.igDebugTextEncoding(z_pchar)
 	C.igDebugTextUnformattedWithLocateItem(z_pchar, z_pchar)
-	r696 := C.igDebugTextureIDToU64(z_u64)
-	_ = r696
+	r706 := C.igDebugTextureIDToU64(z_u64)
+	_ = r706
 	C.igDemoMarker(z_pchar, z_i32, z_pchar)
 	C.igDestroyContext(z_pc_imguicontext)
 	C.igDestroyPlatformWindow(z_pc_imguiviewportp)
 	C.igDestroyPlatformWindows()
-	r701 := C.igDockBuilderAddNode(z_u32, z_docknodeflags)
-	_ = r701
+	r711 := C.igDockBuilderAddNode(z_u32, z_docknodeflags)
+	_ = r711
 	C.igDockBuilderCopyDockSpace(z_u32, z_u32, z_pc_imvector_const_charptr)
 	C.igDockBuilderCopyNode(z_u32, z_u32, z_pc_imvector_imguiid)
 	C.igDockBuilderCopyWindowSettings(z_pchar, z_pchar)
 	C.igDockBuilderDockWindow(z_pchar, z_u32)
 	C.igDockBuilderFinish(z_u32)
-	r707 := C.igDockBuilderGetCentralNode(z_u32)
-	_ = r707
-	r708 := C.igDockBuilderGetNode(z_u32)
-	_ = r708
+	r717 := C.igDockBuilderGetCentralNode(z_u32)
+	_ = r717
+	r718 := C.igDockBuilderGetNode(z_u32)
+	_ = r718
 	C.igDockBuilderRemoveNode(z_u32)
 	C.igDockBuilderRemoveNodeChildNodes(z_u32)
 	C.igDockBuilderRemoveNodeDockedWindows(z_u32, z_bool)
 	C.igDockBuilderSetNodePos(z_u32, z_c_imvec2_c)
 	C.igDockBuilderSetNodeSize(z_u32, z_c_imvec2_c)
-	r714 := C.igDockBuilderSplitNode(z_u32, z_dir, z_f32, z_pu32, z_pu32)
-	_ = r714
-	r715 := C.igDockContextCalcDropPosForDocking(z_pc_imguiwindow, z_pc_imguidocknode, z_pc_imguiwindow, z_pc_imguidocknode, z_dir, z_bool, z_pc_imvec2_c)
-	_ = r715
+	r724 := C.igDockBuilderSplitNode(z_u32, z_dir, z_f32, z_pu32, z_pu32)
+	_ = r724
+	r725 := C.igDockContextCalcDropPosForDocking(z_pc_imguiwindow, z_pc_imguidocknode, z_pc_imguiwindow, z_pc_imguidocknode, z_dir, z_bool, z_pc_imvec2_c)
+	_ = r725
 	C.igDockContextClearNodes(z_pc_imguicontext, z_u32, z_bool)
 	C.igDockContextEndFrame(z_pc_imguicontext)
-	r718 := C.igDockContextFindNodeByID(z_pc_imguicontext, z_u32)
-	_ = r718
-	r719 := C.igDockContextGenNodeID(z_pc_imguicontext)
-	_ = r719
+	r728 := C.igDockContextFindNodeByID(z_pc_imguicontext, z_u32)
+	_ = r728
+	r729 := C.igDockContextGenNodeID(z_pc_imguicontext)
+	_ = r729
 	C.igDockContextInitialize(z_pc_imguicontext)
 	C.igDockContextNewFrameUpdateDocking(z_pc_imguicontext)
 	C.igDockContextNewFrameUpdateUndocking(z_pc_imguicontext)
@@ -1259,48 +1272,48 @@ fn call_every_function(really bool) int {
 	C.igDockContextQueueUndockWindow(z_pc_imguicontext, z_pc_imguiwindow)
 	C.igDockContextRebuildNodes(z_pc_imguicontext)
 	C.igDockContextShutdown(z_pc_imguicontext)
-	r730 := C.igDockNodeBeginAmendTabBar(z_pc_imguidocknode)
-	_ = r730
-	C.igDockNodeEndAmendTabBar()
-	r732 := C.igDockNodeGetDepth(z_pc_imguidocknode)
-	_ = r732
-	r733 := C.igDockNodeGetRootNode(z_pc_imguidocknode)
-	_ = r733
-	r734 := C.igDockNodeGetWindowMenuButtonId(z_pc_imguidocknode)
-	_ = r734
-	r735 := C.igDockNodeIsInHierarchyOf(z_pc_imguidocknode, z_pc_imguidocknode)
-	_ = r735
-	C.igDockNodeWindowMenuHandler_Default(z_pc_imguicontext, z_pc_imguidocknode, z_pc_imguitabbar)
-	r737 := C.igDockSpace(z_u32, z_c_imvec2_c, z_docknodeflags, z_pc_imguiwindowclass)
-	_ = r737
-	r738 := C.igDockSpaceOverViewport(z_u32, z_pc_imguiviewport, z_docknodeflags, z_pc_imguiwindowclass)
-	_ = r738
-	r739 := C.igDragBehavior(z_u32, z_datatype, z_voidptr, z_f32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
-	_ = r739
-	r740 := C.igDragFloat(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
+	r740 := C.igDockNodeBeginAmendTabBar(z_pc_imguidocknode)
 	_ = r740
-	r741 := C.igDragFloat2(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r741
-	r742 := C.igDragFloat3(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
+	C.igDockNodeEndAmendTabBar()
+	r742 := C.igDockNodeGetDepth(z_pc_imguidocknode)
 	_ = r742
-	r743 := C.igDragFloat4(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
+	r743 := C.igDockNodeGetRootNode(z_pc_imguidocknode)
 	_ = r743
-	r744 := C.igDragFloatRange2(z_pchar, z_pf32, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_pchar, z_sliderflags)
+	r744 := C.igDockNodeGetWindowMenuButtonId(z_pc_imguidocknode)
 	_ = r744
-	r745 := C.igDragInt(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	r745 := C.igDockNodeIsInHierarchyOf(z_pc_imguidocknode, z_pc_imguidocknode)
 	_ = r745
-	r746 := C.igDragInt2(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
-	_ = r746
-	r747 := C.igDragInt3(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	C.igDockNodeWindowMenuHandler_Default(z_pc_imguicontext, z_pc_imguidocknode, z_pc_imguitabbar)
+	r747 := C.igDockSpace(z_u32, z_c_imvec2_c, z_docknodeflags, z_pc_imguiwindowclass)
 	_ = r747
-	r748 := C.igDragInt4(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	r748 := C.igDockSpaceOverViewport(z_u32, z_pc_imguiviewport, z_docknodeflags, z_pc_imguiwindowclass)
 	_ = r748
-	r749 := C.igDragIntRange2(z_pchar, z_pi32, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_pchar, z_sliderflags)
+	r749 := C.igDragBehavior(z_u32, z_datatype, z_voidptr, z_f32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
 	_ = r749
-	r750 := C.igDragScalar(z_pchar, z_datatype, z_voidptr, z_f32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	r750 := C.igDragFloat(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
 	_ = r750
-	r751 := C.igDragScalarN(z_pchar, z_datatype, z_voidptr, z_i32, z_f32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	r751 := C.igDragFloat2(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
 	_ = r751
+	r752 := C.igDragFloat3(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
+	_ = r752
+	r753 := C.igDragFloat4(z_pchar, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_sliderflags)
+	_ = r753
+	r754 := C.igDragFloatRange2(z_pchar, z_pf32, z_pf32, z_f32, z_f32, z_f32, z_pchar, z_pchar, z_sliderflags)
+	_ = r754
+	r755 := C.igDragInt(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r755
+	r756 := C.igDragInt2(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r756
+	r757 := C.igDragInt3(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r757
+	r758 := C.igDragInt4(z_pchar, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r758
+	r759 := C.igDragIntRange2(z_pchar, z_pi32, z_pi32, z_f32, z_i32, z_i32, z_pchar, z_pchar, z_sliderflags)
+	_ = r759
+	r760 := C.igDragScalar(z_pchar, z_datatype, z_voidptr, z_f32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	_ = r760
+	r761 := C.igDragScalarN(z_pchar, z_datatype, z_voidptr, z_i32, z_f32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	_ = r761
 	C.igDummy(z_c_imvec2_c)
 	C.igEnd()
 	C.igEndBoxSelect(z_c_imrect_c, z_multiselectflags)
@@ -1319,8 +1332,8 @@ fn call_every_function(really bool) int {
 	C.igEndMainMenuBar()
 	C.igEndMenu()
 	C.igEndMenuBar()
-	r770 := C.igEndMultiSelect()
-	_ = r770
+	r780 := C.igEndMultiSelect()
+	_ = r780
 	C.igEndPopup()
 	C.igEndTabBar()
 	C.igEndTabItem()
@@ -1328,351 +1341,351 @@ fn call_every_function(really bool) int {
 	C.igEndTooltip()
 	C.igErrorCheckEndFrameFinalizeErrorTooltip()
 	C.igErrorCheckUsingSetCursorPosToExtendParentBoundaries()
-	r778 := C.igErrorLog(z_pchar)
-	_ = r778
+	r788 := C.igErrorLog(z_pchar)
+	_ = r788
 	C.igErrorRecoveryStoreState(z_pc_imguierrorrecoverystate)
 	C.igErrorRecoveryTryToRecoverState(z_pc_imguierrorrecoverystate)
 	C.igErrorRecoveryTryToRecoverWindowState(z_pc_imguierrorrecoverystate)
 	C.igExtendHitBoxWhenNearViewportEdge(z_pc_imguiwindow, z_pc_imrect_c, z_f32, z_axis)
-	r783 := C.igFindBestWindowPosForPopup(z_pc_imguiwindow)
-	_ = r783
-	r784 := C.igFindBestWindowPosForPopupEx(z_c_imvec2_c, z_c_imvec2_c, z_pi32, z_c_imrect_c, z_c_imrect_c, z_popuppositionpolicy)
-	_ = r784
-	r785 := C.igFindBlockingModal(z_pc_imguiwindow)
-	_ = r785
-	r786 := C.igFindBottomMostVisibleWindowWithinBeginStack(z_pc_imguiwindow)
-	_ = r786
-	r787 := C.igFindFrontMostVisibleChildWindow(z_pc_imguiwindow)
-	_ = r787
-	r788 := C.igFindHoveredViewportFromPlatformWindowStack(z_c_imvec2_c)
-	_ = r788
-	C.igFindHoveredWindowEx(z_c_imvec2_c, z_bool, z_ppc_imguiwindow, z_ppc_imguiwindow)
-	r790 := C.igFindOrCreateColumns(z_pc_imguiwindow, z_u32)
-	_ = r790
-	r791 := C.igFindRenderedTextEnd(z_pchar, z_pchar)
-	_ = r791
-	r792 := C.igFindSettingsHandler(z_pchar)
-	_ = r792
-	r793 := C.igFindViewportByID(z_u32)
+	r793 := C.igFindBestWindowPosForPopup(z_pc_imguiwindow)
 	_ = r793
-	r794 := C.igFindViewportByPlatformHandle(z_voidptr)
+	r794 := C.igFindBestWindowPosForPopupEx(z_c_imvec2_c, z_c_imvec2_c, z_pi32, z_c_imrect_c, z_c_imrect_c, z_popuppositionpolicy)
 	_ = r794
-	r795 := C.igFindWindowByID(z_u32)
+	r795 := C.igFindBlockingModal(z_pc_imguiwindow)
 	_ = r795
-	r796 := C.igFindWindowByName(z_pchar)
+	r796 := C.igFindBottomMostVisibleWindowWithinBeginStack(z_pc_imguiwindow)
 	_ = r796
-	r797 := C.igFindWindowDisplayIndex(z_pc_imguiwindow)
+	r797 := C.igFindFrontMostVisibleChildWindow(z_pc_imguiwindow)
 	_ = r797
-	r798 := C.igFindWindowSettingsByID(z_u32)
+	r798 := C.igFindHoveredViewportFromPlatformWindowStack(z_c_imvec2_c)
 	_ = r798
-	r799 := C.igFindWindowSettingsByWindow(z_pc_imguiwindow)
-	_ = r799
-	r800 := C.igFixupKeyChord(z_i32)
+	C.igFindHoveredWindowEx(z_c_imvec2_c, z_bool, z_ppc_imguiwindow, z_ppc_imguiwindow)
+	r800 := C.igFindOrCreateColumns(z_pc_imguiwindow, z_u32)
 	_ = r800
+	r801 := C.igFindRenderedTextEnd(z_pchar, z_pchar)
+	_ = r801
+	r802 := C.igFindSettingsHandler(z_pchar)
+	_ = r802
+	r803 := C.igFindViewportByID(z_u32)
+	_ = r803
+	r804 := C.igFindViewportByPlatformHandle(z_voidptr)
+	_ = r804
+	r805 := C.igFindWindowByID(z_u32)
+	_ = r805
+	r806 := C.igFindWindowByName(z_pchar)
+	_ = r806
+	r807 := C.igFindWindowDisplayIndex(z_pc_imguiwindow)
+	_ = r807
+	r808 := C.igFindWindowSettingsByID(z_u32)
+	_ = r808
+	r809 := C.igFindWindowSettingsByWindow(z_pc_imguiwindow)
+	_ = r809
+	r810 := C.igFixupKeyChord(z_i32)
+	_ = r810
 	C.igFocusItem()
 	C.igFocusTopMostWindowUnderOne(z_pc_imguiwindow, z_pc_imguiwindow, z_pc_imguiviewport, z_focusrequestflags)
 	C.igFocusWindow(z_pc_imguiwindow, z_focusrequestflags)
-	r804 := C.igGET_FLT_MAX()
-	_ = r804
-	r805 := C.igGET_FLT_MIN()
-	_ = r805
+	r814 := C.igGET_FLT_MAX()
+	_ = r814
+	r815 := C.igGET_FLT_MIN()
+	_ = r815
 	C.igGcAwakeTransientWindowBuffers(z_pc_imguiwindow)
 	C.igGcCompactTransientMiscBuffers()
 	C.igGcCompactTransientWindowBuffers(z_pc_imguiwindow)
-	r809 := C.igGetActiveID()
-	_ = r809
-	C.igGetAllocatorFunctions(z_voidptr, z_voidptr, z_pvoidptr)
-	r811 := C.igGetBackgroundDrawList(z_pc_imguiviewport)
-	_ = r811
-	r812 := C.igGetBoxSelectState(z_u32)
-	_ = r812
-	r813 := C.igGetClipboardText()
-	_ = r813
-	r814 := C.igGetColorU32_Col(z_col, z_f32)
-	_ = r814
-	r815 := C.igGetColorU32_U32(z_u32, z_f32)
-	_ = r815
-	r816 := C.igGetColorU32_Vec4(z_c_imvec4_c)
-	_ = r816
-	r817 := C.igGetColumnIndex()
-	_ = r817
-	r818 := C.igGetColumnNormFromOffset(z_pc_imguioldcolumns, z_f32)
-	_ = r818
-	r819 := C.igGetColumnOffset(z_i32)
+	r819 := C.igGetActiveID()
 	_ = r819
-	r820 := C.igGetColumnOffsetFromNorm(z_pc_imguioldcolumns, z_f32)
-	_ = r820
-	r821 := C.igGetColumnWidth(z_i32)
+	C.igGetAllocatorFunctions(z_voidptr, z_voidptr, z_pvoidptr)
+	r821 := C.igGetBackgroundDrawList(z_pc_imguiviewport)
 	_ = r821
-	r822 := C.igGetColumnsCount()
+	r822 := C.igGetBoxSelectState(z_u32)
 	_ = r822
-	r823 := C.igGetColumnsID(z_pchar, z_i32)
+	r823 := C.igGetClipboardText()
 	_ = r823
-	r824 := C.igGetContentRegionAvail()
+	r824 := C.igGetColorU32_Col(z_col, z_f32)
 	_ = r824
-	r825 := C.igGetCurrentContext()
+	r825 := C.igGetColorU32_U32(z_u32, z_f32)
 	_ = r825
-	r826 := C.igGetCurrentFocusScope()
+	r826 := C.igGetColorU32_Vec4(z_c_imvec4_c)
 	_ = r826
-	r827 := C.igGetCurrentTabBar()
+	r827 := C.igGetColumnIndex()
 	_ = r827
-	r828 := C.igGetCurrentTable()
+	r828 := C.igGetColumnNormFromOffset(z_pc_imguioldcolumns, z_f32)
 	_ = r828
-	r829 := C.igGetCurrentWindow()
+	r829 := C.igGetColumnOffset(z_i32)
 	_ = r829
-	r830 := C.igGetCurrentWindowRead()
+	r830 := C.igGetColumnOffsetFromNorm(z_pc_imguioldcolumns, z_f32)
 	_ = r830
-	r831 := C.igGetCursorPos()
+	r831 := C.igGetColumnWidth(z_i32)
 	_ = r831
-	r832 := C.igGetCursorPosX()
+	r832 := C.igGetColumnsCount()
 	_ = r832
-	r833 := C.igGetCursorPosY()
+	r833 := C.igGetColumnsID(z_pchar, z_i32)
 	_ = r833
-	r834 := C.igGetCursorScreenPos()
+	r834 := C.igGetContentRegionAvail()
 	_ = r834
-	r835 := C.igGetCursorStartPos()
+	r835 := C.igGetCurrentContext()
 	_ = r835
-	r836 := C.igGetDefaultFont()
+	r836 := C.igGetCurrentFocusScope()
 	_ = r836
-	r837 := C.igGetDragDropPayload()
+	r837 := C.igGetCurrentTabBar()
 	_ = r837
-	r838 := C.igGetDrawData()
+	r838 := C.igGetCurrentTable()
 	_ = r838
-	r839 := C.igGetDrawListSharedData()
+	r839 := C.igGetCurrentWindow()
 	_ = r839
-	r840 := C.igGetFocusID()
+	r840 := C.igGetCurrentWindowRead()
 	_ = r840
-	r841 := C.igGetFont()
+	r841 := C.igGetCursorPos()
 	_ = r841
-	r842 := C.igGetFontBaked()
+	r842 := C.igGetCursorPosX()
 	_ = r842
-	r843 := C.igGetFontRasterizerDensity()
+	r843 := C.igGetCursorPosY()
 	_ = r843
-	r844 := C.igGetFontSize()
+	r844 := C.igGetCursorScreenPos()
 	_ = r844
-	r845 := C.igGetFontTexUvWhitePixel()
+	r845 := C.igGetCursorStartPos()
 	_ = r845
-	r846 := C.igGetForegroundDrawList_ViewportPtr(z_pc_imguiviewport)
+	r846 := C.igGetDefaultFont()
 	_ = r846
-	r847 := C.igGetForegroundDrawList_WindowPtr(z_pc_imguiwindow)
+	r847 := C.igGetDragDropPayload()
 	_ = r847
-	r848 := C.igGetFrameCount()
+	r848 := C.igGetDrawData()
 	_ = r848
-	r849 := C.igGetFrameHeight()
+	r849 := C.igGetDrawListSharedData()
 	_ = r849
-	r850 := C.igGetFrameHeightWithSpacing()
+	r850 := C.igGetFocusID()
 	_ = r850
-	r851 := C.igGetHoveredID()
+	r851 := C.igGetFont()
 	_ = r851
-	r852 := C.igGetIDWithSeed_Int(z_i32, z_u32)
+	r852 := C.igGetFontBaked()
 	_ = r852
-	r853 := C.igGetIDWithSeed_Str(z_pchar, z_pchar, z_u32)
+	r853 := C.igGetFontRasterizerDensity()
 	_ = r853
-	r854 := C.igGetID_Int(z_i32)
+	r854 := C.igGetFontSize()
 	_ = r854
-	r855 := C.igGetID_Ptr(z_voidptr)
+	r855 := C.igGetFontTexUvWhitePixel()
 	_ = r855
-	r856 := C.igGetID_Str(z_pchar)
+	r856 := C.igGetForegroundDrawList_ViewportPtr(z_pc_imguiviewport)
 	_ = r856
-	r857 := C.igGetID_StrStr(z_pchar, z_pchar)
+	r857 := C.igGetForegroundDrawList_WindowPtr(z_pc_imguiwindow)
 	_ = r857
-	r858 := C.igGetIO_ContextPtr(z_pc_imguicontext)
+	r858 := C.igGetFrameCount()
 	_ = r858
-	r859 := C.igGetIO_Nil()
+	r859 := C.igGetFrameHeight()
 	_ = r859
-	r860 := C.igGetInputTextState(z_u32)
+	r860 := C.igGetFrameHeightWithSpacing()
 	_ = r860
-	r861 := C.igGetItemFlags()
+	r861 := C.igGetHoveredID()
 	_ = r861
-	r862 := C.igGetItemID()
+	r862 := C.igGetIDWithSeed_Int(z_i32, z_u32)
 	_ = r862
-	r863 := C.igGetItemRectMax()
+	r863 := C.igGetIDWithSeed_Str(z_pchar, z_pchar, z_u32)
 	_ = r863
-	r864 := C.igGetItemRectMin()
+	r864 := C.igGetID_Int(z_i32)
 	_ = r864
-	r865 := C.igGetItemRectSize()
+	r865 := C.igGetID_Ptr(z_voidptr)
 	_ = r865
-	r866 := C.igGetItemStatusFlags()
+	r866 := C.igGetID_Str(z_pchar)
 	_ = r866
-	r867 := C.igGetKeyChordName(z_i32)
+	r867 := C.igGetID_StrStr(z_pchar, z_pchar)
 	_ = r867
-	r868 := C.igGetKeyData_ContextPtr(z_pc_imguicontext, z_key)
+	r868 := C.igGetIO_ContextPtr(z_pc_imguicontext)
 	_ = r868
-	r869 := C.igGetKeyData_Key(z_key)
+	r869 := C.igGetIO_Nil()
 	_ = r869
-	r870 := C.igGetKeyMagnitude2d(z_key, z_key, z_key, z_key)
+	r870 := C.igGetInputTextState(z_u32)
 	_ = r870
-	r871 := C.igGetKeyName(z_key)
+	r871 := C.igGetItemFlags()
 	_ = r871
-	r872 := C.igGetKeyOwner(z_key)
+	r872 := C.igGetItemID()
 	_ = r872
-	r873 := C.igGetKeyOwnerData(z_pc_imguicontext, z_key)
+	r873 := C.igGetItemRectMax()
 	_ = r873
-	r874 := C.igGetKeyPressedAmount(z_key, z_f32, z_f32)
+	r874 := C.igGetItemRectMin()
 	_ = r874
-	r875 := C.igGetMainViewport()
+	r875 := C.igGetItemRectSize()
 	_ = r875
-	r876 := C.igGetMouseButtonFromPopupFlags(z_popupflags)
+	r876 := C.igGetItemStatusFlags()
 	_ = r876
-	r877 := C.igGetMouseClickedCount(z_mousebutton)
+	r877 := C.igGetKeyChordName(z_i32)
 	_ = r877
-	r878 := C.igGetMouseCursor()
+	r878 := C.igGetKeyData_ContextPtr(z_pc_imguicontext, z_key)
 	_ = r878
-	r879 := C.igGetMouseDragDelta(z_mousebutton, z_f32)
+	r879 := C.igGetKeyData_Key(z_key)
 	_ = r879
-	r880 := C.igGetMousePos()
+	r880 := C.igGetKeyMagnitude2d(z_key, z_key, z_key, z_key)
 	_ = r880
-	r881 := C.igGetMousePosOnOpeningCurrentPopup()
+	r881 := C.igGetKeyName(z_key)
 	_ = r881
-	r882 := C.igGetMultiSelectState(z_u32)
+	r882 := C.igGetKeyOwner(z_key)
 	_ = r882
-	r883 := C.igGetNavTweakPressedAmount(z_axis)
+	r883 := C.igGetKeyOwnerData(z_pc_imguicontext, z_key)
 	_ = r883
-	r884 := C.igGetPlatformIO_ContextPtr(z_pc_imguicontext)
+	r884 := C.igGetKeyPressedAmount(z_key, z_f32, z_f32)
 	_ = r884
-	r885 := C.igGetPlatformIO_Nil()
+	r885 := C.igGetMainViewport()
 	_ = r885
-	r886 := C.igGetPopupAllowedExtentRect(z_pc_imguiwindow)
+	r886 := C.igGetMouseButtonFromPopupFlags(z_popupflags)
 	_ = r886
-	r887 := C.igGetRoundedFontSize(z_f32)
+	r887 := C.igGetMouseClickedCount(z_mousebutton)
 	_ = r887
-	r888 := C.igGetScale()
+	r888 := C.igGetMouseCursor()
 	_ = r888
-	r889 := C.igGetScrollMaxX()
+	r889 := C.igGetMouseDragDelta(z_mousebutton, z_f32)
 	_ = r889
-	r890 := C.igGetScrollMaxY()
+	r890 := C.igGetMousePos()
 	_ = r890
-	r891 := C.igGetScrollX()
+	r891 := C.igGetMousePosOnOpeningCurrentPopup()
 	_ = r891
-	r892 := C.igGetScrollY()
+	r892 := C.igGetMultiSelectState(z_u32)
 	_ = r892
-	r893 := C.igGetShortcutRoutingData(z_i32)
+	r893 := C.igGetNavTweakPressedAmount(z_axis)
 	_ = r893
-	r894 := C.igGetStateStorage()
+	r894 := C.igGetPlatformIO_ContextPtr(z_pc_imguicontext)
 	_ = r894
-	r895 := C.igGetStyle()
+	r895 := C.igGetPlatformIO_Nil()
 	_ = r895
-	r896 := C.igGetStyleColorName(z_col)
+	r896 := C.igGetPopupAllowedExtentRect(z_pc_imguiwindow)
 	_ = r896
-	r897 := C.igGetStyleColorVec4(z_col)
+	r897 := C.igGetRoundedFontSize(z_f32)
 	_ = r897
-	r898 := C.igGetStyleVarInfo(z_stylevar)
+	r898 := C.igGetScale()
 	_ = r898
-	r899 := C.igGetTextLineHeight()
+	r899 := C.igGetScrollMaxX()
 	_ = r899
-	r900 := C.igGetTextLineHeightWithSpacing()
+	r900 := C.igGetScrollMaxY()
 	_ = r900
-	r901 := C.igGetTime()
+	r901 := C.igGetScrollX()
 	_ = r901
-	r902 := C.igGetTopMostAndVisiblePopupModal()
+	r902 := C.igGetScrollY()
 	_ = r902
-	r903 := C.igGetTopMostPopupModal()
+	r903 := C.igGetShortcutRoutingData(z_i32)
 	_ = r903
-	r904 := C.igGetTreeNodeToLabelSpacing()
+	r904 := C.igGetStateStorage()
 	_ = r904
-	C.igGetTypematicRepeatRate(z_inputflags, z_pf32, z_pf32)
-	r906 := C.igGetTypingSelectRequest(z_typingselectflags)
+	r905 := C.igGetStyle()
+	_ = r905
+	r906 := C.igGetStyleColorName(z_col)
 	_ = r906
-	r907 := C.igGetVersion()
+	r907 := C.igGetStyleColorVec4(z_col)
 	_ = r907
-	r908 := C.igGetViewportPlatformMonitor(z_pc_imguiviewport)
+	r908 := C.igGetStyleVarInfo(z_stylevar)
 	_ = r908
-	r909 := C.igGetWindowAlwaysWantOwnTabBar(z_pc_imguiwindow)
+	r909 := C.igGetTextLineHeight()
 	_ = r909
-	r910 := C.igGetWindowDockID()
+	r910 := C.igGetTextLineHeightWithSpacing()
 	_ = r910
-	r911 := C.igGetWindowDockNode()
+	r911 := C.igGetTime()
 	_ = r911
-	r912 := C.igGetWindowDpiScale()
+	r912 := C.igGetTopMostAndVisiblePopupModal()
 	_ = r912
-	r913 := C.igGetWindowDrawList()
+	r913 := C.igGetTopMostPopupModal()
 	_ = r913
-	r914 := C.igGetWindowHeight()
+	r914 := C.igGetTreeNodeToLabelSpacing()
 	_ = r914
-	r915 := C.igGetWindowPos()
-	_ = r915
-	r916 := C.igGetWindowResizeBorderID(z_pc_imguiwindow, z_dir)
+	C.igGetTypematicRepeatRate(z_inputflags, z_pf32, z_pf32)
+	r916 := C.igGetTypingSelectRequest(z_typingselectflags)
 	_ = r916
-	r917 := C.igGetWindowResizeCornerID(z_pc_imguiwindow, z_i32)
+	r917 := C.igGetVersion()
 	_ = r917
-	r918 := C.igGetWindowScrollbarID(z_pc_imguiwindow, z_axis)
+	r918 := C.igGetViewportPlatformMonitor(z_pc_imguiviewport)
 	_ = r918
-	r919 := C.igGetWindowScrollbarRect(z_pc_imguiwindow, z_axis)
+	r919 := C.igGetWindowAlwaysWantOwnTabBar(z_pc_imguiwindow)
 	_ = r919
-	r920 := C.igGetWindowSize()
+	r920 := C.igGetWindowDockID()
 	_ = r920
-	r921 := C.igGetWindowViewport()
+	r921 := C.igGetWindowDockNode()
 	_ = r921
-	r922 := C.igGetWindowWidth()
+	r922 := C.igGetWindowDpiScale()
 	_ = r922
-	r923 := C.igImAbs_Float(z_f32)
+	r923 := C.igGetWindowDrawList()
 	_ = r923
-	r924 := C.igImAbs_Int(z_i32)
+	r924 := C.igGetWindowHeight()
 	_ = r924
-	r925 := C.igImAbs_double(z_f64)
+	r925 := C.igGetWindowPos()
 	_ = r925
-	r926 := C.igImAlphaBlendColors(z_u32, z_u32)
+	r926 := C.igGetWindowResizeBorderID(z_pc_imguiwindow, z_dir)
 	_ = r926
-	r927 := C.igImBezierCubicCalc(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	r927 := C.igGetWindowResizeCornerID(z_pc_imguiwindow, z_i32)
 	_ = r927
-	r928 := C.igImBezierCubicClosestPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_i32)
+	r928 := C.igGetWindowScrollbarID(z_pc_imguiwindow, z_axis)
 	_ = r928
-	r929 := C.igImBezierCubicClosestPointCasteljau(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	r929 := C.igGetWindowScrollbarRect(z_pc_imguiwindow, z_axis)
 	_ = r929
-	r930 := C.igImBezierQuadraticCalc(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	r930 := C.igGetWindowSize()
 	_ = r930
+	r931 := C.igGetWindowViewport()
+	_ = r931
+	r932 := C.igGetWindowWidth()
+	_ = r932
+	r933 := C.igImAbs_Float(z_f32)
+	_ = r933
+	r934 := C.igImAbs_Int(z_i32)
+	_ = r934
+	r935 := C.igImAbs_double(z_f64)
+	_ = r935
+	r936 := C.igImAlphaBlendColors(z_u32, z_u32)
+	_ = r936
+	r937 := C.igImBezierCubicCalc(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	_ = r937
+	r938 := C.igImBezierCubicClosestPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_i32)
+	_ = r938
+	r939 := C.igImBezierCubicClosestPointCasteljau(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	_ = r939
+	r940 := C.igImBezierQuadraticCalc(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	_ = r940
 	C.igImBitArrayClearAllBits(z_pu32, z_i32)
 	C.igImBitArrayClearBit(z_pu32, z_i32)
-	r933 := C.igImBitArrayGetStorageSizeInBytes(z_i32)
-	_ = r933
+	r943 := C.igImBitArrayGetStorageSizeInBytes(z_i32)
+	_ = r943
 	C.igImBitArraySetBit(z_pu32, z_i32)
 	C.igImBitArraySetBitRange(z_pu32, z_i32, z_i32)
-	r936 := C.igImBitArrayTestBit(z_pu32, z_i32)
-	_ = r936
-	r937 := C.igImCharIsBlankA(z_char)
-	_ = r937
-	r938 := C.igImCharIsBlankW(z_u32)
-	_ = r938
-	r939 := C.igImCharIsXdigitA(z_char)
-	_ = r939
-	r940 := C.igImClamp(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
-	_ = r940
-	r941 := C.igImCountSetBits(z_u32)
-	_ = r941
-	r942 := C.igImDot(z_c_imvec2_c, z_c_imvec2_c)
-	_ = r942
-	r943 := C.igImExponentialMovingAverage(z_f32, z_f32, z_i32)
-	_ = r943
-	r944 := C.igImFileClose(z_voidptr)
-	_ = r944
-	r945 := C.igImFileGetSize(z_voidptr)
-	_ = r945
-	r946 := C.igImFileLoadToMemory(z_pchar, z_pchar, z_puint, z_i32)
+	r946 := C.igImBitArrayTestBit(z_pu32, z_i32)
 	_ = r946
-	r947 := C.igImFileOpen(z_pchar, z_pchar)
+	r947 := C.igImCharIsBlankA(z_char)
 	_ = r947
-	r948 := C.igImFileRead(z_voidptr, z_u64, z_u64, z_voidptr)
+	r948 := C.igImCharIsBlankW(z_u32)
 	_ = r948
-	r949 := C.igImFileWrite(z_voidptr, z_u64, z_u64, z_voidptr)
+	r949 := C.igImCharIsXdigitA(z_char)
 	_ = r949
-	r950 := C.igImFloor_Float(z_f32)
+	r950 := C.igImClamp(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
 	_ = r950
-	r951 := C.igImFloor_Vec2(z_c_imvec2_c)
+	r951 := C.igImCountSetBits(z_u32)
 	_ = r951
-	C.igImFontAtlasAddDrawListSharedData(z_pc_imfontatlas, z_pc_imdrawlistshareddata)
-	r953 := C.igImFontAtlasBakedAdd(z_pc_imfontatlas, z_pc_imfont, z_f32, z_f32, z_u32)
+	r952 := C.igImDot(z_c_imvec2_c, z_c_imvec2_c)
+	_ = r952
+	r953 := C.igImExponentialMovingAverage(z_f32, z_f32, z_i32)
 	_ = r953
-	r954 := C.igImFontAtlasBakedAddFontGlyph(z_pc_imfontatlas, z_pc_imfontbaked, z_pc_imfontconfig, z_pc_imfontglyph)
+	r954 := C.igImFileClose(z_voidptr)
 	_ = r954
+	r955 := C.igImFileGetSize(z_voidptr)
+	_ = r955
+	r956 := C.igImFileLoadToMemory(z_pchar, z_pchar, z_puint, z_i32)
+	_ = r956
+	r957 := C.igImFileOpen(z_pchar, z_pchar)
+	_ = r957
+	r958 := C.igImFileRead(z_voidptr, z_u64, z_u64, z_voidptr)
+	_ = r958
+	r959 := C.igImFileWrite(z_voidptr, z_u64, z_u64, z_voidptr)
+	_ = r959
+	r960 := C.igImFloor_Float(z_f32)
+	_ = r960
+	r961 := C.igImFloor_Vec2(z_c_imvec2_c)
+	_ = r961
+	C.igImFontAtlasAddDrawListSharedData(z_pc_imfontatlas, z_pc_imdrawlistshareddata)
+	r963 := C.igImFontAtlasBakedAdd(z_pc_imfontatlas, z_pc_imfont, z_f32, z_f32, z_u32)
+	_ = r963
+	r964 := C.igImFontAtlasBakedAddFontGlyph(z_pc_imfontatlas, z_pc_imfontbaked, z_pc_imfontconfig, z_pc_imfontglyph)
+	_ = r964
 	C.igImFontAtlasBakedAddFontGlyphAdvancedX(z_pc_imfontatlas, z_pc_imfontbaked, z_pc_imfontconfig, z_u16, z_f32)
 	C.igImFontAtlasBakedDiscard(z_pc_imfontatlas, z_pc_imfont, z_pc_imfontbaked)
 	C.igImFontAtlasBakedDiscardFontGlyph(z_pc_imfontatlas, z_pc_imfont, z_pc_imfontbaked, z_pc_imfontglyph)
-	r958 := C.igImFontAtlasBakedGetClosestMatch(z_pc_imfontatlas, z_pc_imfont, z_f32, z_f32)
-	_ = r958
-	r959 := C.igImFontAtlasBakedGetId(z_u32, z_f32, z_f32)
-	_ = r959
-	r960 := C.igImFontAtlasBakedGetOrAdd(z_pc_imfontatlas, z_pc_imfont, z_f32, z_f32)
-	_ = r960
+	r968 := C.igImFontAtlasBakedGetClosestMatch(z_pc_imfontatlas, z_pc_imfont, z_f32, z_f32)
+	_ = r968
+	r969 := C.igImFontAtlasBakedGetId(z_u32, z_f32, z_f32)
+	_ = r969
+	r970 := C.igImFontAtlasBakedGetOrAdd(z_pc_imfontatlas, z_pc_imfont, z_f32, z_f32)
+	_ = r970
 	C.igImFontAtlasBakedSetFontGlyphBitmap(z_pc_imfontatlas, z_pc_imfontbaked, z_pc_imfontconfig, z_pc_imfontglyph, z_pc_imtexturerect, z_pu8, z_textureformat, z_i32)
 	C.igImFontAtlasBuildClear(z_pc_imfontatlas)
 	C.igImFontAtlasBuildDestroy(z_pc_imfontatlas)
@@ -1690,33 +1703,33 @@ fn call_every_function(really bool) int {
 	C.igImFontAtlasFontDestroyOutput(z_pc_imfontatlas, z_pc_imfont)
 	C.igImFontAtlasFontDestroySourceData(z_pc_imfontatlas, z_pc_imfontconfig)
 	C.igImFontAtlasFontDiscardBakes(z_pc_imfontatlas, z_pc_imfont, z_i32)
-	r978 := C.igImFontAtlasFontInitOutput(z_pc_imfontatlas, z_pc_imfont)
-	_ = r978
+	r988 := C.igImFontAtlasFontInitOutput(z_pc_imfontatlas, z_pc_imfont)
+	_ = r988
 	C.igImFontAtlasFontRebuildOutput(z_pc_imfontatlas, z_pc_imfont)
 	C.igImFontAtlasFontSourceAddToFont(z_pc_imfontatlas, z_pc_imfont, z_pc_imfontconfig)
-	r981 := C.igImFontAtlasFontSourceInit(z_pc_imfontatlas, z_pc_imfontconfig)
-	_ = r981
-	r982 := C.igImFontAtlasGetFontLoaderForStbTruetype()
-	_ = r982
-	r983 := C.igImFontAtlasGetMouseCursorTexData(z_pc_imfontatlas, z_mousecursor, z_pc_imvec2_c, z_pc_imvec2_c, z_pc_imvec2_c, z_pc_imvec2_c)
-	_ = r983
-	r984 := C.igImFontAtlasPackAddRect(z_pc_imfontatlas, z_i32, z_i32, z_pc_imfontatlasrectentry)
-	_ = r984
-	C.igImFontAtlasPackDiscardRect(z_pc_imfontatlas, z_i32)
-	r986 := C.igImFontAtlasPackGetRect(z_pc_imfontatlas, z_i32)
-	_ = r986
-	r987 := C.igImFontAtlasPackGetRectSafe(z_pc_imfontatlas, z_i32)
-	_ = r987
-	C.igImFontAtlasPackInit(z_pc_imfontatlas)
-	r989 := C.igImFontAtlasRectId_GetGeneration(z_i32)
-	_ = r989
-	r990 := C.igImFontAtlasRectId_GetIndex(z_i32)
-	_ = r990
-	r991 := C.igImFontAtlasRectId_Make(z_i32, z_i32)
+	r991 := C.igImFontAtlasFontSourceInit(z_pc_imfontatlas, z_pc_imfontconfig)
 	_ = r991
-	C.igImFontAtlasRemoveDrawListSharedData(z_pc_imfontatlas, z_pc_imdrawlistshareddata)
-	r993 := C.igImFontAtlasTextureAdd(z_pc_imfontatlas, z_i32, z_i32)
+	r992 := C.igImFontAtlasGetFontLoaderForStbTruetype()
+	_ = r992
+	r993 := C.igImFontAtlasGetMouseCursorTexData(z_pc_imfontatlas, z_mousecursor, z_pc_imvec2_c, z_pc_imvec2_c, z_pc_imvec2_c, z_pc_imvec2_c)
 	_ = r993
+	r994 := C.igImFontAtlasPackAddRect(z_pc_imfontatlas, z_i32, z_i32, z_pc_imfontatlasrectentry)
+	_ = r994
+	C.igImFontAtlasPackDiscardRect(z_pc_imfontatlas, z_i32)
+	r996 := C.igImFontAtlasPackGetRect(z_pc_imfontatlas, z_i32)
+	_ = r996
+	r997 := C.igImFontAtlasPackGetRectSafe(z_pc_imfontatlas, z_i32)
+	_ = r997
+	C.igImFontAtlasPackInit(z_pc_imfontatlas)
+	r999 := C.igImFontAtlasRectId_GetGeneration(z_i32)
+	_ = r999
+	r1000 := C.igImFontAtlasRectId_GetIndex(z_i32)
+	_ = r1000
+	r1001 := C.igImFontAtlasRectId_Make(z_i32, z_i32)
+	_ = r1001
+	C.igImFontAtlasRemoveDrawListSharedData(z_pc_imfontatlas, z_pc_imdrawlistshareddata)
+	r1003 := C.igImFontAtlasTextureAdd(z_pc_imfontatlas, z_i32, z_i32)
+	_ = r1003
 	C.igImFontAtlasTextureBlockConvert(z_pu8, z_textureformat, z_i32, z_pu8, z_textureformat, z_i32, z_i32, z_i32)
 	C.igImFontAtlasTextureBlockCopy(z_pc_imtexturedata, z_i32, z_i32, z_pc_imtexturedata, z_i32, z_i32, z_i32, z_i32)
 	C.igImFontAtlasTextureBlockFill(z_pc_imtexturedata, z_i32, z_i32, z_i32, z_i32, z_u32)
@@ -1724,366 +1737,366 @@ fn call_every_function(really bool) int {
 	C.igImFontAtlasTextureBlockPostProcessMultiply(z_pc_imfontatlaspostprocessdata, z_f32)
 	C.igImFontAtlasTextureBlockQueueUpload(z_pc_imfontatlas, z_pc_imtexturedata, z_i32, z_i32, z_i32, z_i32)
 	C.igImFontAtlasTextureCompact(z_pc_imfontatlas)
-	r1001 := C.igImFontAtlasTextureGetSizeEstimate(z_pc_imfontatlas)
-	_ = r1001
+	r1011 := C.igImFontAtlasTextureGetSizeEstimate(z_pc_imfontatlas)
+	_ = r1011
 	C.igImFontAtlasTextureGrow(z_pc_imfontatlas, z_i32, z_i32)
 	C.igImFontAtlasTextureMakeSpace(z_pc_imfontatlas)
 	C.igImFontAtlasTextureRepack(z_pc_imfontatlas, z_i32, z_i32)
 	C.igImFontAtlasUpdateDrawListsSharedData(z_pc_imfontatlas)
 	C.igImFontAtlasUpdateDrawListsTextures(z_pc_imfontatlas, z_c_imtextureref_c, z_c_imtextureref_c)
 	C.igImFontAtlasUpdateNewFrame(z_pc_imfontatlas, z_i32, z_bool)
-	r1008 := C.igImFontCalcTextSizeEx(z_pc_imfont, z_f32, z_f32, z_f32, z_pchar, z_pchar, z_pchar, z_voidptr, z_pc_imvec2_c, z_drawtextflags)
-	_ = r1008
-	r1009 := C.igImFontCalcWordWrapPositionEx(z_pc_imfont, z_f32, z_pchar, z_pchar, z_f32, z_drawtextflags)
-	_ = r1009
-	r1010 := C.igImFormatString(z_pchar, z_uint, z_pchar)
-	_ = r1010
+	r1018 := C.igImFontCalcTextSizeEx(z_pc_imfont, z_f32, z_f32, z_f32, z_pchar, z_pchar, z_pchar, z_voidptr, z_pc_imvec2_c, z_drawtextflags)
+	_ = r1018
+	r1019 := C.igImFontCalcWordWrapPositionEx(z_pc_imfont, z_f32, z_pchar, z_pchar, z_f32, z_drawtextflags)
+	_ = r1019
+	r1020 := C.igImFormatString(z_pchar, z_uint, z_pchar)
+	_ = r1020
 	C.igImFormatStringToTempBuffer(z_voidptr, z_voidptr, z_pchar)
 	C.igImFormatStringToTempBufferV(z_voidptr, z_voidptr, z_pchar, z_voidptr)
-	r1013 := C.igImFormatStringV(z_pchar, z_uint, z_pchar, z_voidptr)
-	_ = r1013
-	r1014 := C.igImHashData(z_voidptr, z_uint, z_u32)
-	_ = r1014
-	r1015 := C.igImHashSkipUncontributingPrefix(z_pchar)
-	_ = r1015
-	r1016 := C.igImHashStr(z_pchar, z_uint, z_u32)
-	_ = r1016
-	r1017 := C.igImInvLength(z_c_imvec2_c, z_f32)
-	_ = r1017
-	r1018 := C.igImIsFloatAboveGuaranteedIntegerPrecision(z_f32)
-	_ = r1018
-	r1019 := C.igImIsPowerOfTwo_Int(z_i32)
-	_ = r1019
-	r1020 := C.igImIsPowerOfTwo_U64(z_u64)
-	_ = r1020
-	r1021 := C.igImLengthSqr_Vec2(z_c_imvec2_c)
-	_ = r1021
-	r1022 := C.igImLengthSqr_Vec4(z_c_imvec4_c)
-	_ = r1022
-	r1023 := C.igImLerp_Vec2Float(z_c_imvec2_c, z_c_imvec2_c, z_f32)
+	r1023 := C.igImFormatStringV(z_pchar, z_uint, z_pchar, z_voidptr)
 	_ = r1023
-	r1024 := C.igImLerp_Vec2Vec2(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	r1024 := C.igImHashData(z_voidptr, z_uint, z_u32)
 	_ = r1024
-	r1025 := C.igImLerp_Vec4(z_c_imvec4_c, z_c_imvec4_c, z_f32)
+	r1025 := C.igImHashSkipUncontributingPrefix(z_pchar)
 	_ = r1025
-	r1026 := C.igImLineClosestPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	r1026 := C.igImHashStr(z_pchar, z_uint, z_u32)
 	_ = r1026
-	r1027 := C.igImLinearRemapClamp(z_f32, z_f32, z_f32, z_f32, z_f32)
+	r1027 := C.igImInvLength(z_c_imvec2_c, z_f32)
 	_ = r1027
-	r1028 := C.igImLinearSweep(z_f32, z_f32, z_f32)
+	r1028 := C.igImIsFloatAboveGuaranteedIntegerPrecision(z_f32)
 	_ = r1028
-	r1029 := C.igImLog_Float(z_f32)
+	r1029 := C.igImIsPowerOfTwo_Int(z_i32)
 	_ = r1029
-	r1030 := C.igImLog_double(z_f64)
+	r1030 := C.igImIsPowerOfTwo_U64(z_u64)
 	_ = r1030
-	r1031 := C.igImLowerBound(z_pc_imguistoragepair, z_pc_imguistoragepair, z_u32)
+	r1031 := C.igImLengthSqr_Vec2(z_c_imvec2_c)
 	_ = r1031
-	r1032 := C.igImMax(z_c_imvec2_c, z_c_imvec2_c)
+	r1032 := C.igImLengthSqr_Vec4(z_c_imvec4_c)
 	_ = r1032
-	r1033 := C.igImMemdup(z_voidptr, z_uint)
+	r1033 := C.igImLerp_Vec2Float(z_c_imvec2_c, z_c_imvec2_c, z_f32)
 	_ = r1033
-	r1034 := C.igImMin(z_c_imvec2_c, z_c_imvec2_c)
+	r1034 := C.igImLerp_Vec2Vec2(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1034
-	r1035 := C.igImModPositive(z_i32, z_i32)
+	r1035 := C.igImLerp_Vec4(z_c_imvec4_c, z_c_imvec4_c, z_f32)
 	_ = r1035
-	r1036 := C.igImMul(z_c_imvec2_c, z_c_imvec2_c)
+	r1036 := C.igImLineClosestPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1036
-	r1037 := C.igImParseFormatFindEnd(z_pchar)
+	r1037 := C.igImLinearRemapClamp(z_f32, z_f32, z_f32, z_f32, z_f32)
 	_ = r1037
-	r1038 := C.igImParseFormatFindStart(z_pchar)
+	r1038 := C.igImLinearSweep(z_f32, z_f32, z_f32)
 	_ = r1038
-	r1039 := C.igImParseFormatPrecision(z_pchar, z_i32)
+	r1039 := C.igImLog_Float(z_f32)
 	_ = r1039
-	C.igImParseFormatSanitizeForPrinting(z_pchar, z_pchar, z_uint)
-	r1041 := C.igImParseFormatSanitizeForScanning(z_pchar, z_pchar, z_uint)
+	r1040 := C.igImLog_double(z_f64)
+	_ = r1040
+	r1041 := C.igImLowerBound(z_pc_imguistoragepair, z_pc_imguistoragepair, z_u32)
 	_ = r1041
-	r1042 := C.igImParseFormatTrimDecorations(z_pchar, z_pchar, z_uint)
+	r1042 := C.igImMax(z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1042
-	r1043 := C.igImPow_Float(z_f32, z_f32)
+	r1043 := C.igImMemdup(z_voidptr, z_uint)
 	_ = r1043
-	r1044 := C.igImPow_double(z_f64, z_f64)
+	r1044 := C.igImMin(z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1044
-	C.igImQsort(z_voidptr, z_uint, z_uint, z_voidptr)
-	r1046 := C.igImRotate(z_c_imvec2_c, z_f32, z_f32)
+	r1045 := C.igImModPositive(z_i32, z_i32)
+	_ = r1045
+	r1046 := C.igImMul(z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1046
-	r1047 := C.igImRound64(z_f32)
+	r1047 := C.igImParseFormatFindEnd(z_pchar)
 	_ = r1047
-	r1048 := C.igImRsqrt_Float(z_f32)
+	r1048 := C.igImParseFormatFindStart(z_pchar)
 	_ = r1048
-	r1049 := C.igImRsqrt_double(z_f64)
+	r1049 := C.igImParseFormatPrecision(z_pchar, z_i32)
 	_ = r1049
-	r1050 := C.igImSaturate(z_f32)
-	_ = r1050
-	r1051 := C.igImSign_Float(z_f32)
+	C.igImParseFormatSanitizeForPrinting(z_pchar, z_pchar, z_uint)
+	r1051 := C.igImParseFormatSanitizeForScanning(z_pchar, z_pchar, z_uint)
 	_ = r1051
-	r1052 := C.igImSign_double(z_f64)
+	r1052 := C.igImParseFormatTrimDecorations(z_pchar, z_pchar, z_uint)
 	_ = r1052
-	r1053 := C.igImStrSkipBlank(z_pchar)
+	r1053 := C.igImPow_Float(z_f32, z_f32)
 	_ = r1053
-	C.igImStrTrimBlanks(z_pchar)
-	r1055 := C.igImStrbol(z_pchar, z_pchar)
-	_ = r1055
-	r1056 := C.igImStrchrRange(z_pchar, z_pchar, z_char)
+	r1054 := C.igImPow_double(z_f64, z_f64)
+	_ = r1054
+	C.igImQsort(z_voidptr, z_uint, z_uint, z_voidptr)
+	r1056 := C.igImRotate(z_c_imvec2_c, z_f32, z_f32)
 	_ = r1056
-	r1057 := C.igImStrdup(z_pchar)
+	r1057 := C.igImRound64(z_f32)
 	_ = r1057
-	r1058 := C.igImStrdupcpy(z_pchar, z_puint, z_pchar)
+	r1058 := C.igImRsqrt_Float(z_f32)
 	_ = r1058
-	r1059 := C.igImStreolRange(z_pchar, z_pchar)
+	r1059 := C.igImRsqrt_double(z_f64)
 	_ = r1059
-	r1060 := C.igImStricmp(z_pchar, z_pchar)
+	r1060 := C.igImSaturate(z_f32)
 	_ = r1060
-	r1061 := C.igImStristr(z_pchar, z_pchar, z_pchar, z_pchar)
+	r1061 := C.igImSign_Float(z_f32)
 	_ = r1061
-	r1062 := C.igImStrlenW(z_pu16)
+	r1062 := C.igImSign_double(z_f64)
 	_ = r1062
-	C.igImStrncpy(z_pchar, z_pchar, z_uint)
-	r1064 := C.igImStrnicmp(z_pchar, z_pchar, z_uint)
-	_ = r1064
-	r1065 := C.igImTextCalcWordWrapNextLineStart(z_pchar, z_pchar, z_drawtextflags)
+	r1063 := C.igImStrSkipBlank(z_pchar)
+	_ = r1063
+	C.igImStrTrimBlanks(z_pchar)
+	r1065 := C.igImStrbol(z_pchar, z_pchar)
 	_ = r1065
-	r1066 := C.igImTextCharFromUtf8(z_pu32, z_pchar, z_pchar)
+	r1066 := C.igImStrchrRange(z_pchar, z_pchar, z_char)
 	_ = r1066
-	r1067 := C.igImTextCharToUtf8(z_pchar, z_u32)
+	r1067 := C.igImStrdup(z_pchar)
 	_ = r1067
+	r1068 := C.igImStrdupcpy(z_pchar, z_puint, z_pchar)
+	_ = r1068
+	r1069 := C.igImStreolRange(z_pchar, z_pchar)
+	_ = r1069
+	r1070 := C.igImStricmp(z_pchar, z_pchar)
+	_ = r1070
+	r1071 := C.igImStristr(z_pchar, z_pchar, z_pchar, z_pchar)
+	_ = r1071
+	r1072 := C.igImStrlenW(z_pu16)
+	_ = r1072
+	C.igImStrncpy(z_pchar, z_pchar, z_uint)
+	r1074 := C.igImStrnicmp(z_pchar, z_pchar, z_uint)
+	_ = r1074
+	r1075 := C.igImTextCalcWordWrapNextLineStart(z_pchar, z_pchar, z_drawtextflags)
+	_ = r1075
+	r1076 := C.igImTextCharFromUtf8(z_pu32, z_pchar, z_pchar)
+	_ = r1076
+	r1077 := C.igImTextCharToUtf8(z_pchar, z_u32)
+	_ = r1077
 	C.igImTextClassifierClear(z_pu32, z_u32, z_u32, z_wcharclass)
 	C.igImTextClassifierSetCharClass(z_pu32, z_u32, z_u32, z_wcharclass, z_u32)
 	C.igImTextClassifierSetCharClassFromStr(z_pu32, z_u32, z_u32, z_wcharclass, z_pchar)
-	r1071 := C.igImTextCountCharsFromUtf8(z_pchar, z_pchar)
-	_ = r1071
-	r1072 := C.igImTextCountLines(z_pchar, z_pchar)
-	_ = r1072
-	r1073 := C.igImTextCountUtf8BytesFromChar(z_pchar, z_pchar)
-	_ = r1073
-	r1074 := C.igImTextCountUtf8BytesFromStr(z_pu16, z_pu16)
-	_ = r1074
-	r1075 := C.igImTextFindPreviousUtf8Codepoint(z_pchar, z_pchar)
-	_ = r1075
-	r1076 := C.igImTextFindValidUtf8CodepointEnd(z_pchar, z_pchar, z_pchar)
-	_ = r1076
-	C.igImTextInitClassifiers()
-	r1078 := C.igImTextStrFromUtf8(z_pu16, z_i32, z_pchar, z_pchar, z_voidptr)
-	_ = r1078
-	r1079 := C.igImTextStrToUtf8(z_pchar, z_i32, z_pu16, z_pu16)
-	_ = r1079
-	r1080 := C.igImTextureDataGetFormatBytesPerPixel(z_textureformat)
-	_ = r1080
-	r1081 := C.igImTextureDataGetFormatName(z_textureformat)
+	r1081 := C.igImTextCountCharsFromUtf8(z_pchar, z_pchar)
 	_ = r1081
-	r1082 := C.igImTextureDataGetStatusName(z_texturestatus)
+	r1082 := C.igImTextCountLines(z_pchar, z_pchar)
 	_ = r1082
-	C.igImTextureDataQueueUpload(z_pc_imtexturedata, z_i32, z_i32, z_i32, z_i32)
-	r1084 := C.igImToUpper(z_char)
+	r1083 := C.igImTextCountUtf8BytesFromChar(z_pchar, z_pchar)
+	_ = r1083
+	r1084 := C.igImTextCountUtf8BytesFromStr(z_pu16, z_pu16)
 	_ = r1084
-	r1085 := C.igImTriangleArea(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	r1085 := C.igImTextFindPreviousUtf8Codepoint(z_pchar, z_pchar)
 	_ = r1085
-	C.igImTriangleBarycentricCoords(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_pf32, z_pf32, z_pf32)
-	r1087 := C.igImTriangleClosestPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
-	_ = r1087
-	r1088 := C.igImTriangleContainsPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	r1086 := C.igImTextFindValidUtf8CodepointEnd(z_pchar, z_pchar, z_pchar)
+	_ = r1086
+	C.igImTextInitClassifiers()
+	r1088 := C.igImTextStrFromUtf8(z_pu16, z_i32, z_pchar, z_pchar, z_voidptr)
 	_ = r1088
-	r1089 := C.igImTriangleIsClockwise(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	r1089 := C.igImTextStrToUtf8(z_pchar, z_i32, z_pu16, z_pu16)
 	_ = r1089
-	r1090 := C.igImTrunc64(z_f32)
+	r1090 := C.igImTextureDataGetFormatBytesPerPixel(z_textureformat)
 	_ = r1090
-	r1091 := C.igImTrunc_Float(z_f32)
+	r1091 := C.igImTextureDataGetFormatName(z_textureformat)
 	_ = r1091
-	r1092 := C.igImTrunc_Vec2(z_c_imvec2_c)
+	r1092 := C.igImTextureDataGetStatusName(z_texturestatus)
 	_ = r1092
-	r1093 := C.igImUpperPowerOfTwo(z_i32)
-	_ = r1093
-	C.igImage(z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
-	r1095 := C.igImageButton(z_pchar, z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec4_c, z_c_imvec4_c)
+	C.igImTextureDataQueueUpload(z_pc_imtexturedata, z_i32, z_i32, z_i32, z_i32)
+	r1094 := C.igImToUpper(z_char)
+	_ = r1094
+	r1095 := C.igImTriangleArea(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1095
-	r1096 := C.igImageButtonEx(z_u32, z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec4_c, z_c_imvec4_c, z_buttonflags)
-	_ = r1096
+	C.igImTriangleBarycentricCoords(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_pf32, z_pf32, z_pf32)
+	r1097 := C.igImTriangleClosestPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	_ = r1097
+	r1098 := C.igImTriangleContainsPoint(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	_ = r1098
+	r1099 := C.igImTriangleIsClockwise(z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	_ = r1099
+	r1100 := C.igImTrunc64(z_f32)
+	_ = r1100
+	r1101 := C.igImTrunc_Float(z_f32)
+	_ = r1101
+	r1102 := C.igImTrunc_Vec2(z_c_imvec2_c)
+	_ = r1102
+	r1103 := C.igImUpperPowerOfTwo(z_i32)
+	_ = r1103
+	C.igImage(z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
+	r1105 := C.igImageButton(z_pchar, z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec4_c, z_c_imvec4_c)
+	_ = r1105
+	r1106 := C.igImageButtonEx(z_u32, z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec4_c, z_c_imvec4_c, z_buttonflags)
+	_ = r1106
 	C.igImageWithBg(z_c_imtextureref_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec4_c, z_c_imvec4_c)
 	C.igIndent(z_f32)
 	C.igInitialize()
-	r1100 := C.igInputDouble(z_pchar, z_pf64, z_f64, z_f64, z_pchar, z_inputtextflags)
-	_ = r1100
-	r1101 := C.igInputFloat(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_inputtextflags)
-	_ = r1101
-	r1102 := C.igInputFloat2(z_pchar, z_pf32, z_pchar, z_inputtextflags)
-	_ = r1102
-	r1103 := C.igInputFloat3(z_pchar, z_pf32, z_pchar, z_inputtextflags)
-	_ = r1103
-	r1104 := C.igInputFloat4(z_pchar, z_pf32, z_pchar, z_inputtextflags)
-	_ = r1104
-	r1105 := C.igInputInt(z_pchar, z_pi32, z_i32, z_i32, z_inputtextflags)
-	_ = r1105
-	r1106 := C.igInputInt2(z_pchar, z_pi32, z_inputtextflags)
-	_ = r1106
-	r1107 := C.igInputInt3(z_pchar, z_pi32, z_inputtextflags)
-	_ = r1107
-	r1108 := C.igInputInt4(z_pchar, z_pi32, z_inputtextflags)
-	_ = r1108
-	r1109 := C.igInputScalar(z_pchar, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_inputtextflags)
-	_ = r1109
-	r1110 := C.igInputScalarN(z_pchar, z_datatype, z_voidptr, z_i32, z_voidptr, z_voidptr, z_pchar, z_inputtextflags)
+	r1110 := C.igInputDouble(z_pchar, z_pf64, z_f64, z_f64, z_pchar, z_inputtextflags)
 	_ = r1110
-	r1111 := C.igInputText(z_pchar, z_pchar, z_uint, z_inputtextflags, z_voidptr, z_voidptr)
+	r1111 := C.igInputFloat(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_inputtextflags)
 	_ = r1111
-	C.igInputTextDeactivateHook(z_u32)
-	r1113 := C.igInputTextEx(z_pchar, z_pchar, z_pchar, z_i32, z_c_imvec2_c, z_inputtextflags, z_voidptr, z_voidptr)
+	r1112 := C.igInputFloat2(z_pchar, z_pf32, z_pchar, z_inputtextflags)
+	_ = r1112
+	r1113 := C.igInputFloat3(z_pchar, z_pf32, z_pchar, z_inputtextflags)
 	_ = r1113
-	r1114 := C.igInputTextMultiline(z_pchar, z_pchar, z_uint, z_c_imvec2_c, z_inputtextflags, z_voidptr, z_voidptr)
+	r1114 := C.igInputFloat4(z_pchar, z_pf32, z_pchar, z_inputtextflags)
 	_ = r1114
-	r1115 := C.igInputTextWithHint(z_pchar, z_pchar, z_pchar, z_uint, z_inputtextflags, z_voidptr, z_voidptr)
+	r1115 := C.igInputInt(z_pchar, z_pi32, z_i32, z_i32, z_inputtextflags)
 	_ = r1115
-	r1116 := C.igInvisibleButton(z_pchar, z_c_imvec2_c, z_buttonflags)
+	r1116 := C.igInputInt2(z_pchar, z_pi32, z_inputtextflags)
 	_ = r1116
-	r1117 := C.igIsActiveIdUsingNavDir(z_dir)
+	r1117 := C.igInputInt3(z_pchar, z_pi32, z_inputtextflags)
 	_ = r1117
-	r1118 := C.igIsAliasKey(z_key)
+	r1118 := C.igInputInt4(z_pchar, z_pi32, z_inputtextflags)
 	_ = r1118
-	r1119 := C.igIsAnyItemActive()
+	r1119 := C.igInputScalar(z_pchar, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_inputtextflags)
 	_ = r1119
-	r1120 := C.igIsAnyItemFocused()
+	r1120 := C.igInputScalarN(z_pchar, z_datatype, z_voidptr, z_i32, z_voidptr, z_voidptr, z_pchar, z_inputtextflags)
 	_ = r1120
-	r1121 := C.igIsAnyItemHovered()
+	r1121 := C.igInputText(z_pchar, z_pchar, z_uint, z_inputtextflags, z_voidptr, z_voidptr)
 	_ = r1121
-	r1122 := C.igIsAnyMouseDown()
-	_ = r1122
-	r1123 := C.igIsClippedEx(z_c_imrect_c, z_u32)
+	C.igInputTextDeactivateHook(z_u32)
+	r1123 := C.igInputTextEx(z_pchar, z_pchar, z_pchar, z_i32, z_c_imvec2_c, z_inputtextflags, z_voidptr, z_voidptr)
 	_ = r1123
-	r1124 := C.igIsDragDropActive()
+	r1124 := C.igInputTextMultiline(z_pchar, z_pchar, z_uint, z_c_imvec2_c, z_inputtextflags, z_voidptr, z_voidptr)
 	_ = r1124
-	r1125 := C.igIsDragDropPayloadBeingAccepted()
+	r1125 := C.igInputTextWithHint(z_pchar, z_pchar, z_pchar, z_uint, z_inputtextflags, z_voidptr, z_voidptr)
 	_ = r1125
-	r1126 := C.igIsGamepadKey(z_key)
+	r1126 := C.igInvisibleButton(z_pchar, z_c_imvec2_c, z_buttonflags)
 	_ = r1126
-	r1127 := C.igIsInNavFocusRoute(z_u32)
+	r1127 := C.igIsActiveIdUsingNavDir(z_dir)
 	_ = r1127
-	r1128 := C.igIsItemActivated()
+	r1128 := C.igIsAliasKey(z_key)
 	_ = r1128
-	r1129 := C.igIsItemActive()
+	r1129 := C.igIsAnyItemActive()
 	_ = r1129
-	r1130 := C.igIsItemActiveAsInputText()
+	r1130 := C.igIsAnyItemFocused()
 	_ = r1130
-	r1131 := C.igIsItemClicked(z_mousebutton)
+	r1131 := C.igIsAnyItemHovered()
 	_ = r1131
-	r1132 := C.igIsItemDeactivated()
+	r1132 := C.igIsAnyMouseDown()
 	_ = r1132
-	r1133 := C.igIsItemDeactivatedAfterEdit()
+	r1133 := C.igIsClippedEx(z_c_imrect_c, z_u32)
 	_ = r1133
-	r1134 := C.igIsItemEdited()
+	r1134 := C.igIsDragDropActive()
 	_ = r1134
-	r1135 := C.igIsItemFocused()
+	r1135 := C.igIsDragDropPayloadBeingAccepted()
 	_ = r1135
-	r1136 := C.igIsItemHovered(z_hoveredflags)
+	r1136 := C.igIsGamepadKey(z_key)
 	_ = r1136
-	r1137 := C.igIsItemToggledOpen()
+	r1137 := C.igIsInNavFocusRoute(z_u32)
 	_ = r1137
-	r1138 := C.igIsItemToggledSelection()
+	r1138 := C.igIsItemActivated()
 	_ = r1138
-	r1139 := C.igIsItemVisible()
+	r1139 := C.igIsItemActive()
 	_ = r1139
-	r1140 := C.igIsKeyChordPressed_InputFlags(z_i32, z_inputflags, z_u32)
+	r1140 := C.igIsItemActiveAsInputText()
 	_ = r1140
-	r1141 := C.igIsKeyChordPressed_Nil(z_i32)
+	r1141 := C.igIsItemClicked(z_mousebutton)
 	_ = r1141
-	r1142 := C.igIsKeyDown_ID(z_key, z_u32)
+	r1142 := C.igIsItemDeactivated()
 	_ = r1142
-	r1143 := C.igIsKeyDown_Nil(z_key)
+	r1143 := C.igIsItemDeactivatedAfterEdit()
 	_ = r1143
-	r1144 := C.igIsKeyPressed_Bool(z_key, z_bool)
+	r1144 := C.igIsItemEdited()
 	_ = r1144
-	r1145 := C.igIsKeyPressed_InputFlags(z_key, z_inputflags, z_u32)
+	r1145 := C.igIsItemFocused()
 	_ = r1145
-	r1146 := C.igIsKeyReleased_ID(z_key, z_u32)
+	r1146 := C.igIsItemHovered(z_hoveredflags)
 	_ = r1146
-	r1147 := C.igIsKeyReleased_Nil(z_key)
+	r1147 := C.igIsItemToggledOpen()
 	_ = r1147
-	r1148 := C.igIsKeyboardKey(z_key)
+	r1148 := C.igIsItemToggledSelection()
 	_ = r1148
-	r1149 := C.igIsLRModKey(z_key)
+	r1149 := C.igIsItemVisible()
 	_ = r1149
-	r1150 := C.igIsLegacyKey(z_key)
+	r1150 := C.igIsKeyChordPressed_InputFlags(z_i32, z_inputflags, z_u32)
 	_ = r1150
-	r1151 := C.igIsMouseClicked_Bool(z_mousebutton, z_bool)
+	r1151 := C.igIsKeyChordPressed_Nil(z_i32)
 	_ = r1151
-	r1152 := C.igIsMouseClicked_InputFlags(z_mousebutton, z_inputflags, z_u32)
+	r1152 := C.igIsKeyDown_ID(z_key, z_u32)
 	_ = r1152
-	r1153 := C.igIsMouseDoubleClicked_ID(z_mousebutton, z_u32)
+	r1153 := C.igIsKeyDown_Nil(z_key)
 	_ = r1153
-	r1154 := C.igIsMouseDoubleClicked_Nil(z_mousebutton)
+	r1154 := C.igIsKeyPressed_Bool(z_key, z_bool)
 	_ = r1154
-	r1155 := C.igIsMouseDown_ID(z_mousebutton, z_u32)
+	r1155 := C.igIsKeyPressed_InputFlags(z_key, z_inputflags, z_u32)
 	_ = r1155
-	r1156 := C.igIsMouseDown_Nil(z_mousebutton)
+	r1156 := C.igIsKeyReleased_ID(z_key, z_u32)
 	_ = r1156
-	r1157 := C.igIsMouseDragPastThreshold(z_mousebutton, z_f32)
+	r1157 := C.igIsKeyReleased_Nil(z_key)
 	_ = r1157
-	r1158 := C.igIsMouseDragging(z_mousebutton, z_f32)
+	r1158 := C.igIsKeyboardKey(z_key)
 	_ = r1158
-	r1159 := C.igIsMouseHoveringRect(z_c_imvec2_c, z_c_imvec2_c, z_bool)
+	r1159 := C.igIsLRModKey(z_key)
 	_ = r1159
-	r1160 := C.igIsMouseKey(z_key)
+	r1160 := C.igIsLegacyKey(z_key)
 	_ = r1160
-	r1161 := C.igIsMousePosValid(z_pc_imvec2_c)
+	r1161 := C.igIsMouseClicked_Bool(z_mousebutton, z_bool)
 	_ = r1161
-	r1162 := C.igIsMouseReleasedWithDelay(z_mousebutton, z_f32)
+	r1162 := C.igIsMouseClicked_InputFlags(z_mousebutton, z_inputflags, z_u32)
 	_ = r1162
-	r1163 := C.igIsMouseReleased_ID(z_mousebutton, z_u32)
+	r1163 := C.igIsMouseDoubleClicked_ID(z_mousebutton, z_u32)
 	_ = r1163
-	r1164 := C.igIsMouseReleased_Nil(z_mousebutton)
+	r1164 := C.igIsMouseDoubleClicked_Nil(z_mousebutton)
 	_ = r1164
-	r1165 := C.igIsNamedKey(z_key)
+	r1165 := C.igIsMouseDown_ID(z_mousebutton, z_u32)
 	_ = r1165
-	r1166 := C.igIsNamedKeyOrMod(z_key)
+	r1166 := C.igIsMouseDown_Nil(z_mousebutton)
 	_ = r1166
-	r1167 := C.igIsPopupOpenRequestForItem(z_popupflags, z_u32)
+	r1167 := C.igIsMouseDragPastThreshold(z_mousebutton, z_f32)
 	_ = r1167
-	r1168 := C.igIsPopupOpenRequestForWindow(z_popupflags)
+	r1168 := C.igIsMouseDragging(z_mousebutton, z_f32)
 	_ = r1168
-	r1169 := C.igIsPopupOpen_ID(z_u32, z_popupflags)
+	r1169 := C.igIsMouseHoveringRect(z_c_imvec2_c, z_c_imvec2_c, z_bool)
 	_ = r1169
-	r1170 := C.igIsPopupOpen_Str(z_pchar, z_popupflags)
+	r1170 := C.igIsMouseKey(z_key)
 	_ = r1170
-	r1171 := C.igIsRectVisible_Nil(z_c_imvec2_c)
+	r1171 := C.igIsMousePosValid(z_pc_imvec2_c)
 	_ = r1171
-	r1172 := C.igIsRectVisible_Vec2(z_c_imvec2_c, z_c_imvec2_c)
+	r1172 := C.igIsMouseReleasedWithDelay(z_mousebutton, z_f32)
 	_ = r1172
-	r1173 := C.igIsWindowAbove(z_pc_imguiwindow, z_pc_imguiwindow)
+	r1173 := C.igIsMouseReleased_ID(z_mousebutton, z_u32)
 	_ = r1173
-	r1174 := C.igIsWindowAppearing()
+	r1174 := C.igIsMouseReleased_Nil(z_mousebutton)
 	_ = r1174
-	r1175 := C.igIsWindowChildOf(z_pc_imguiwindow, z_pc_imguiwindow, z_bool, z_bool)
+	r1175 := C.igIsNamedKey(z_key)
 	_ = r1175
-	r1176 := C.igIsWindowCollapsed()
+	r1176 := C.igIsNamedKeyOrMod(z_key)
 	_ = r1176
-	r1177 := C.igIsWindowContentHoverable(z_pc_imguiwindow, z_hoveredflags)
+	r1177 := C.igIsPopupOpenRequestForItem(z_popupflags, z_u32)
 	_ = r1177
-	r1178 := C.igIsWindowDocked()
+	r1178 := C.igIsPopupOpenRequestForWindow(z_popupflags)
 	_ = r1178
-	r1179 := C.igIsWindowFocused(z_focusedflags)
+	r1179 := C.igIsPopupOpen_ID(z_u32, z_popupflags)
 	_ = r1179
-	r1180 := C.igIsWindowHovered(z_hoveredflags)
+	r1180 := C.igIsPopupOpen_Str(z_pchar, z_popupflags)
 	_ = r1180
-	r1181 := C.igIsWindowInBeginStack(z_pc_imguiwindow)
+	r1181 := C.igIsRectVisible_Nil(z_c_imvec2_c)
 	_ = r1181
-	r1182 := C.igIsWindowNavFocusable(z_pc_imguiwindow)
+	r1182 := C.igIsRectVisible_Vec2(z_c_imvec2_c, z_c_imvec2_c)
 	_ = r1182
-	r1183 := C.igIsWindowWithinBeginStackOf(z_pc_imguiwindow, z_pc_imguiwindow)
+	r1183 := C.igIsWindowAbove(z_pc_imguiwindow, z_pc_imguiwindow)
 	_ = r1183
-	r1184 := C.igItemAdd(z_c_imrect_c, z_u32, z_pc_imrect_c, z_itemflags)
+	r1184 := C.igIsWindowAppearing()
 	_ = r1184
-	r1185 := C.igItemHoverable(z_c_imrect_c, z_u32, z_itemflags)
+	r1185 := C.igIsWindowChildOf(z_pc_imguiwindow, z_pc_imguiwindow, z_bool, z_bool)
 	_ = r1185
+	r1186 := C.igIsWindowCollapsed()
+	_ = r1186
+	r1187 := C.igIsWindowContentHoverable(z_pc_imguiwindow, z_hoveredflags)
+	_ = r1187
+	r1188 := C.igIsWindowDocked()
+	_ = r1188
+	r1189 := C.igIsWindowFocused(z_focusedflags)
+	_ = r1189
+	r1190 := C.igIsWindowHovered(z_hoveredflags)
+	_ = r1190
+	r1191 := C.igIsWindowInBeginStack(z_pc_imguiwindow)
+	_ = r1191
+	r1192 := C.igIsWindowNavFocusable(z_pc_imguiwindow)
+	_ = r1192
+	r1193 := C.igIsWindowWithinBeginStackOf(z_pc_imguiwindow, z_pc_imguiwindow)
+	_ = r1193
+	r1194 := C.igItemAdd(z_c_imrect_c, z_u32, z_pc_imrect_c, z_itemflags)
+	_ = r1194
+	r1195 := C.igItemHoverable(z_c_imrect_c, z_u32, z_itemflags)
+	_ = r1195
 	C.igItemSize_Rect(z_c_imrect_c, z_f32)
 	C.igItemSize_Vec2(z_c_imvec2_c, z_f32)
 	C.igKeepAliveID(z_u32)
 	C.igLabelText(z_pchar, z_pchar)
 	C.igLabelTextV(z_pchar, z_pchar, z_voidptr)
-	r1191 := C.igListBox_FnStrPtr(z_pchar, z_pi32, z_voidptr, z_voidptr, z_i32, z_i32)
-	_ = r1191
-	r1192 := C.igListBox_Str_arr(z_pchar, z_pi32, z_voidptr, z_i32, z_i32)
-	_ = r1192
+	r1201 := C.igListBox_FnStrPtr(z_pchar, z_pi32, z_voidptr, z_voidptr, z_i32, z_i32)
+	_ = r1201
+	r1202 := C.igListBox_Str_arr(z_pchar, z_pi32, z_voidptr, z_i32, z_i32)
+	_ = r1202
 	C.igLoadIniSettingsFromDisk(z_pchar)
 	C.igLoadIniSettingsFromMemory(z_pchar, z_uint)
-	r1195 := C.igLocalizeGetMsg(z_lockey)
-	_ = r1195
+	r1205 := C.igLocalizeGetMsg(z_lockey)
+	_ = r1205
 	C.igLocalizeRegisterEntries(z_pc_imguilocentry, z_i32)
 	C.igLogBegin(z_logflags, z_i32)
 	C.igLogButtons()
@@ -2099,17 +2112,17 @@ fn call_every_function(really bool) int {
 	C.igMarkIniSettingsDirty_Nil()
 	C.igMarkIniSettingsDirty_WindowPtr(z_pc_imguiwindow)
 	C.igMarkItemEdited(z_u32)
-	r1211 := C.igMemAlloc(z_uint)
-	_ = r1211
+	r1221 := C.igMemAlloc(z_uint)
+	_ = r1221
 	C.igMemFree(z_voidptr)
-	r1213 := C.igMenuItemEx(z_pchar, z_pchar, z_pchar, z_bool, z_bool)
-	_ = r1213
-	r1214 := C.igMenuItem_Bool(z_pchar, z_pchar, z_bool, z_bool)
-	_ = r1214
-	r1215 := C.igMenuItem_BoolPtr(z_pchar, z_pchar, z_pbool, z_bool)
-	_ = r1215
-	r1216 := C.igMouseButtonToKey(z_mousebutton)
-	_ = r1216
+	r1223 := C.igMenuItemEx(z_pchar, z_pchar, z_pchar, z_bool, z_bool)
+	_ = r1223
+	r1224 := C.igMenuItem_Bool(z_pchar, z_pchar, z_bool, z_bool)
+	_ = r1224
+	r1225 := C.igMenuItem_BoolPtr(z_pchar, z_pchar, z_pbool, z_bool)
+	_ = r1225
+	r1226 := C.igMouseButtonToKey(z_mousebutton)
+	_ = r1226
 	C.igMultiSelectAddSetAll(z_pc_imguimultiselecttempdata, z_bool)
 	C.igMultiSelectAddSetRange(z_pc_imguimultiselecttempdata, z_bool, z_i32, z_i64, z_i64)
 	C.igMultiSelectItemFooter(z_u32, z_pbool, z_pbool)
@@ -2119,8 +2132,8 @@ fn call_every_function(really bool) int {
 	C.igNavInitRequestApplyResult()
 	C.igNavInitWindow(z_pc_imguiwindow, z_bool)
 	C.igNavMoveRequestApplyResult()
-	r1226 := C.igNavMoveRequestButNoResultYet()
-	_ = r1226
+	r1236 := C.igNavMoveRequestButNoResultYet()
+	_ = r1236
 	C.igNavMoveRequestCancel()
 	C.igNavMoveRequestForward(z_dir, z_dir, z_navmoveflags, z_scrollflags)
 	C.igNavMoveRequestResolveWithLastItem(z_pc_imguinavitemdata)
@@ -2135,8 +2148,8 @@ fn call_every_function(really bool) int {
 	C.igOpenPopupOnItemClick(z_pchar, z_popupflags)
 	C.igOpenPopup_ID(z_u32, z_popupflags)
 	C.igOpenPopup_Str(z_pchar, z_popupflags)
-	r1241 := C.igPlotEx(z_plottype, z_pchar, z_voidptr, z_voidptr, z_i32, z_i32, z_pchar, z_f32, z_f32, z_c_imvec2_c)
-	_ = r1241
+	r1251 := C.igPlotEx(z_plottype, z_pchar, z_voidptr, z_voidptr, z_i32, z_i32, z_pchar, z_f32, z_f32, z_c_imvec2_c)
+	_ = r1251
 	C.igPlotHistogram_FloatPtr(z_pchar, z_pf32, z_i32, z_i32, z_pchar, z_f32, z_f32, z_c_imvec2_c, z_i32)
 	C.igPlotHistogram_FnFloatPtr(z_pchar, z_voidptr, z_voidptr, z_i32, z_i32, z_pchar, z_f32, z_f32, z_c_imvec2_c)
 	C.igPlotLines_FloatPtr(z_pchar, z_pf32, z_i32, z_i32, z_pchar, z_f32, z_f32, z_c_imvec2_c, z_i32)
@@ -2174,10 +2187,10 @@ fn call_every_function(really bool) int {
 	C.igPushStyleVar_Float(z_stylevar, z_f32)
 	C.igPushStyleVar_Vec2(z_stylevar, z_c_imvec2_c)
 	C.igPushTextWrapPos(z_f32)
-	r1279 := C.igRadioButton_Bool(z_pchar, z_bool)
-	_ = r1279
-	r1280 := C.igRadioButton_IntPtr(z_pchar, z_pi32, z_i32)
-	_ = r1280
+	r1289 := C.igRadioButton_Bool(z_pchar, z_bool)
+	_ = r1289
+	r1290 := C.igRadioButton_IntPtr(z_pchar, z_pi32, z_i32)
+	_ = r1290
 	C.igRegisterFontAtlas(z_pc_imfontatlas)
 	C.igRegisterUserTexture(z_pc_imtexturedata)
 	C.igRemoveContextHook(z_pc_imguicontext, z_u32)
@@ -2207,21 +2220,21 @@ fn call_every_function(really bool) int {
 	C.igResetMouseDragDelta(z_mousebutton)
 	C.igSameLine(z_f32, z_f32)
 	C.igSaveIniSettingsToDisk(z_pchar)
-	r1310 := C.igSaveIniSettingsToMemory(z_puint)
-	_ = r1310
+	r1320 := C.igSaveIniSettingsToMemory(z_puint)
+	_ = r1320
 	C.igScaleWindowsInViewport(z_pc_imguiviewportp, z_f32)
 	C.igScrollToBringRectIntoView(z_pc_imguiwindow, z_c_imrect_c)
 	C.igScrollToItem(z_scrollflags)
 	C.igScrollToRect(z_pc_imguiwindow, z_c_imrect_c, z_scrollflags)
-	r1315 := C.igScrollToRectEx(z_pc_imguiwindow, z_c_imrect_c, z_scrollflags)
-	_ = r1315
+	r1325 := C.igScrollToRectEx(z_pc_imguiwindow, z_c_imrect_c, z_scrollflags)
+	_ = r1325
 	C.igScrollbar(z_axis)
-	r1317 := C.igScrollbarEx(z_c_imrect_c, z_u32, z_axis, z_voidptr, z_i64, z_i64, z_drawflags)
-	_ = r1317
-	r1318 := C.igSelectable_Bool(z_pchar, z_bool, z_selectableflags, z_c_imvec2_c)
-	_ = r1318
-	r1319 := C.igSelectable_BoolPtr(z_pchar, z_pbool, z_selectableflags, z_c_imvec2_c)
-	_ = r1319
+	r1327 := C.igScrollbarEx(z_c_imrect_c, z_u32, z_axis, z_voidptr, z_i64, z_i64, z_drawflags)
+	_ = r1327
+	r1328 := C.igSelectable_Bool(z_pchar, z_bool, z_selectableflags, z_c_imvec2_c)
+	_ = r1328
+	r1329 := C.igSelectable_BoolPtr(z_pchar, z_pbool, z_selectableflags, z_c_imvec2_c)
+	_ = r1329
 	C.igSeparator()
 	C.igSeparatorEx(z_separatorflags, z_f32)
 	C.igSeparatorText(z_pchar)
@@ -2241,16 +2254,16 @@ fn call_every_function(really bool) int {
 	C.igSetCursorPosX(z_f32)
 	C.igSetCursorPosY(z_f32)
 	C.igSetCursorScreenPos(z_c_imvec2_c)
-	r1339 := C.igSetDragDropPayload(z_pchar, z_voidptr, z_uint, z_cond)
-	_ = r1339
+	r1349 := C.igSetDragDropPayload(z_pchar, z_voidptr, z_uint, z_cond)
+	_ = r1349
 	C.igSetFocusID(z_u32, z_pc_imguiwindow)
 	C.igSetFontRasterizerDensity(z_f32)
 	C.igSetHoveredID(z_u32)
 	C.igSetItemDefaultFocus()
-	r1344 := C.igSetItemKeyOwner_InputFlags(z_key, z_inputflags)
-	_ = r1344
-	r1345 := C.igSetItemKeyOwner_Nil(z_key)
-	_ = r1345
+	r1354 := C.igSetItemKeyOwner_InputFlags(z_key, z_inputflags)
+	_ = r1354
+	r1355 := C.igSetItemKeyOwner_Nil(z_key)
+	_ = r1355
 	C.igSetItemTooltip(z_pchar)
 	C.igSetItemTooltipV(z_pchar, z_voidptr)
 	C.igSetKeyOwner(z_key, z_u32, z_inputflags)
@@ -2295,8 +2308,8 @@ fn call_every_function(really bool) int {
 	C.igSetScrollX_WindowPtr(z_pc_imguiwindow, z_f32)
 	C.igSetScrollY_Float(z_f32)
 	C.igSetScrollY_WindowPtr(z_pc_imguiwindow, z_f32)
-	r1390 := C.igSetShortcutRouting(z_i32, z_inputflags, z_u32)
-	_ = r1390
+	r1400 := C.igSetShortcutRouting(z_i32, z_inputflags, z_u32)
+	_ = r1400
 	C.igSetStateStorage(z_pc_imguistorage)
 	C.igSetTabItemClosed(z_pchar)
 	C.igSetTooltip(z_pchar)
@@ -2321,10 +2334,10 @@ fn call_every_function(really bool) int {
 	C.igShadeVertsLinearColorGradientKeepAlpha(z_pc_imdrawlist, z_i32, z_i32, z_c_imvec2_c, z_c_imvec2_c, z_u32, z_u32)
 	C.igShadeVertsLinearUV(z_pc_imdrawlist, z_i32, z_i32, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_bool)
 	C.igShadeVertsTransformPos(z_pc_imdrawlist, z_i32, z_i32, z_c_imvec2_c, z_f32, z_f32, z_c_imvec2_c)
-	r1415 := C.igShortcut_ID(z_i32, z_inputflags, z_u32)
-	_ = r1415
-	r1416 := C.igShortcut_Nil(z_i32, z_inputflags)
-	_ = r1416
+	r1425 := C.igShortcut_ID(z_i32, z_inputflags, z_u32)
+	_ = r1425
+	r1426 := C.igShortcut_Nil(z_i32, z_inputflags)
+	_ = r1426
 	C.igShowAboutWindow(z_pbool)
 	C.igShowDebugLogWindow(z_pbool)
 	C.igShowDemoWindow(z_pbool)
@@ -2333,40 +2346,40 @@ fn call_every_function(really bool) int {
 	C.igShowIDStackToolWindow(z_pbool)
 	C.igShowMetricsWindow(z_pbool)
 	C.igShowStyleEditor(z_pc_imguistyle)
-	r1425 := C.igShowStyleSelector(z_pchar)
-	_ = r1425
+	r1435 := C.igShowStyleSelector(z_pchar)
+	_ = r1435
 	C.igShowUserGuide()
 	C.igShrinkWidths(z_pc_imguishrinkwidthitem, z_i32, z_f32, z_f32)
 	C.igShutdown()
-	r1429 := C.igSliderAngle(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r1429
-	r1430 := C.igSliderBehavior(z_c_imrect_c, z_u32, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_sliderflags, z_pc_imrect_c)
-	_ = r1430
-	r1431 := C.igSliderFloat(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r1431
-	r1432 := C.igSliderFloat2(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r1432
-	r1433 := C.igSliderFloat3(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r1433
-	r1434 := C.igSliderFloat4(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r1434
-	r1435 := C.igSliderInt(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
-	_ = r1435
-	r1436 := C.igSliderInt2(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
-	_ = r1436
-	r1437 := C.igSliderInt3(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
-	_ = r1437
-	r1438 := C.igSliderInt4(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
-	_ = r1438
-	r1439 := C.igSliderScalar(z_pchar, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	r1439 := C.igSliderAngle(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
 	_ = r1439
-	r1440 := C.igSliderScalarN(z_pchar, z_datatype, z_voidptr, z_i32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	r1440 := C.igSliderBehavior(z_c_imrect_c, z_u32, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_sliderflags, z_pc_imrect_c)
 	_ = r1440
-	r1441 := C.igSmallButton(z_pchar)
+	r1441 := C.igSliderFloat(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
 	_ = r1441
-	C.igSpacing()
-	r1443 := C.igSplitterBehavior(z_c_imrect_c, z_u32, z_axis, z_pf32, z_pf32, z_f32, z_f32, z_f32, z_f32, z_u32)
+	r1442 := C.igSliderFloat2(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
+	_ = r1442
+	r1443 := C.igSliderFloat3(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
 	_ = r1443
+	r1444 := C.igSliderFloat4(z_pchar, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
+	_ = r1444
+	r1445 := C.igSliderInt(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r1445
+	r1446 := C.igSliderInt2(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r1446
+	r1447 := C.igSliderInt3(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r1447
+	r1448 := C.igSliderInt4(z_pchar, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r1448
+	r1449 := C.igSliderScalar(z_pchar, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	_ = r1449
+	r1450 := C.igSliderScalarN(z_pchar, z_datatype, z_voidptr, z_i32, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	_ = r1450
+	r1451 := C.igSmallButton(z_pchar)
+	_ = r1451
+	C.igSpacing()
+	r1453 := C.igSplitterBehavior(z_c_imrect_c, z_u32, z_axis, z_pf32, z_pf32, z_f32, z_f32, z_f32, z_f32, z_u32)
+	_ = r1453
 	C.igStartMouseMovingWindow(z_pc_imguiwindow)
 	C.igStartMouseMovingWindowOrNode(z_pc_imguiwindow, z_pc_imguidocknode, z_bool)
 	C.igStopMouseMovingWindow()
@@ -2375,22 +2388,22 @@ fn call_every_function(really bool) int {
 	C.igStyleColorsLight(z_pc_imguistyle)
 	C.igTabBarAddTab(z_pc_imguitabbar, z_tabitemflags, z_pc_imguiwindow)
 	C.igTabBarCloseTab(z_pc_imguitabbar, z_pc_imguitabitem)
-	r1452 := C.igTabBarFindByID(z_u32)
-	_ = r1452
-	r1453 := C.igTabBarFindMostRecentlySelectedTabForActiveWindow(z_pc_imguitabbar)
-	_ = r1453
-	r1454 := C.igTabBarFindTabByID(z_pc_imguitabbar, z_u32)
-	_ = r1454
-	r1455 := C.igTabBarFindTabByOrder(z_pc_imguitabbar, z_i32)
-	_ = r1455
-	r1456 := C.igTabBarGetCurrentTab(z_pc_imguitabbar)
-	_ = r1456
-	r1457 := C.igTabBarGetTabName(z_pc_imguitabbar, z_pc_imguitabitem)
-	_ = r1457
-	r1458 := C.igTabBarGetTabOrder(z_pc_imguitabbar, z_pc_imguitabitem)
-	_ = r1458
-	r1459 := C.igTabBarProcessReorder(z_pc_imguitabbar)
-	_ = r1459
+	r1462 := C.igTabBarFindByID(z_u32)
+	_ = r1462
+	r1463 := C.igTabBarFindMostRecentlySelectedTabForActiveWindow(z_pc_imguitabbar)
+	_ = r1463
+	r1464 := C.igTabBarFindTabByID(z_pc_imguitabbar, z_u32)
+	_ = r1464
+	r1465 := C.igTabBarFindTabByOrder(z_pc_imguitabbar, z_i32)
+	_ = r1465
+	r1466 := C.igTabBarGetCurrentTab(z_pc_imguitabbar)
+	_ = r1466
+	r1467 := C.igTabBarGetTabName(z_pc_imguitabbar, z_pc_imguitabitem)
+	_ = r1467
+	r1468 := C.igTabBarGetTabOrder(z_pc_imguitabbar, z_pc_imguitabitem)
+	_ = r1468
+	r1469 := C.igTabBarProcessReorder(z_pc_imguitabbar)
+	_ = r1469
 	C.igTabBarQueueFocus_Str(z_pc_imguitabbar, z_pchar)
 	C.igTabBarQueueFocus_TabItemPtr(z_pc_imguitabbar, z_pc_imguitabitem)
 	C.igTabBarQueueReorder(z_pc_imguitabbar, z_pc_imguitabitem, z_i32)
@@ -2398,14 +2411,14 @@ fn call_every_function(really bool) int {
 	C.igTabBarRemove(z_pc_imguitabbar)
 	C.igTabBarRemoveTab(z_pc_imguitabbar, z_u32)
 	C.igTabItemBackground(z_pc_imdrawlist, z_c_imrect_c, z_tabitemflags, z_u32)
-	r1467 := C.igTabItemButton(z_pchar, z_tabitemflags)
-	_ = r1467
-	r1468 := C.igTabItemCalcSize_Str(z_pchar, z_bool)
-	_ = r1468
-	r1469 := C.igTabItemCalcSize_WindowPtr(z_pc_imguiwindow)
-	_ = r1469
-	r1470 := C.igTabItemEx(z_pc_imguitabbar, z_pchar, z_pbool, z_tabitemflags, z_pc_imguiwindow)
-	_ = r1470
+	r1477 := C.igTabItemButton(z_pchar, z_tabitemflags)
+	_ = r1477
+	r1478 := C.igTabItemCalcSize_Str(z_pchar, z_bool)
+	_ = r1478
+	r1479 := C.igTabItemCalcSize_WindowPtr(z_pc_imguiwindow)
+	_ = r1479
+	r1480 := C.igTabItemEx(z_pc_imguitabbar, z_pchar, z_pbool, z_tabitemflags, z_pc_imguiwindow)
+	_ = r1480
 	C.igTabItemLabelAndCloseButton(z_pc_imdrawlist, z_c_imrect_c, z_tabitemflags, z_c_imvec2_c, z_pchar, z_u32, z_u32, z_bool, z_pbool, z_pbool)
 	C.igTabItemSpacing(z_pchar, z_tabitemflags, z_f32)
 	C.igTableAngledHeadersRow()
@@ -2413,65 +2426,65 @@ fn call_every_function(really bool) int {
 	C.igTableApplyExternalUnclipRect(z_pc_imguitable, z_pc_imrect_c)
 	C.igTableBeginApplyRequests(z_pc_imguitable)
 	C.igTableBeginCell(z_pc_imguitable, z_i32)
-	r1478 := C.igTableBeginContextMenuPopup(z_pc_imguitable)
-	_ = r1478
+	r1488 := C.igTableBeginContextMenuPopup(z_pc_imguitable)
+	_ = r1488
 	C.igTableBeginInitMemory(z_pc_imguitable, z_i32)
 	C.igTableBeginRow(z_pc_imguitable)
-	r1481 := C.igTableCalcMaxColumnWidth(z_pc_imguitable, z_i32)
-	_ = r1481
+	r1491 := C.igTableCalcMaxColumnWidth(z_pc_imguitable, z_i32)
+	_ = r1491
 	C.igTableDrawBorders(z_pc_imguitable)
 	C.igTableDrawDefaultContextMenu(z_pc_imguitable, z_tableflags)
 	C.igTableEndCell(z_pc_imguitable)
 	C.igTableEndRow(z_pc_imguitable)
-	r1486 := C.igTableFindByID(z_u32)
-	_ = r1486
+	r1496 := C.igTableFindByID(z_u32)
+	_ = r1496
 	C.igTableFixColumnSortDirection(z_pc_imguitable, z_pc_imguitablecolumn)
 	C.igTableFixDisplayOrder(z_pc_imguitable)
 	C.igTableGcCompactSettings()
 	C.igTableGcCompactTransientBuffers_TablePtr(z_pc_imguitable)
 	C.igTableGcCompactTransientBuffers_TableTempDataPtr(z_pc_imguitabletempdata)
-	r1492 := C.igTableGetBoundSettings(z_pc_imguitable)
-	_ = r1492
-	r1493 := C.igTableGetCellBgRect(z_pc_imguitable, z_i32)
-	_ = r1493
-	r1494 := C.igTableGetColumnCount()
-	_ = r1494
-	r1495 := C.igTableGetColumnFlags(z_i32)
-	_ = r1495
-	r1496 := C.igTableGetColumnIndex()
-	_ = r1496
-	r1497 := C.igTableGetColumnName_Int(z_i32)
-	_ = r1497
-	r1498 := C.igTableGetColumnName_TablePtr(z_pc_imguitable, z_i32)
-	_ = r1498
-	r1499 := C.igTableGetColumnNextSortDirection(z_pc_imguitablecolumn)
-	_ = r1499
-	r1500 := C.igTableGetColumnResizeID(z_pc_imguitable, z_i32, z_i32)
-	_ = r1500
-	r1501 := C.igTableGetColumnWidthAuto(z_pc_imguitable, z_pc_imguitablecolumn)
-	_ = r1501
-	r1502 := C.igTableGetHeaderAngledMaxLabelWidth()
+	r1502 := C.igTableGetBoundSettings(z_pc_imguitable)
 	_ = r1502
-	r1503 := C.igTableGetHeaderRowHeight()
+	r1503 := C.igTableGetCellBgRect(z_pc_imguitable, z_i32)
 	_ = r1503
-	r1504 := C.igTableGetHoveredColumn()
+	r1504 := C.igTableGetColumnCount()
 	_ = r1504
-	r1505 := C.igTableGetHoveredRow()
+	r1505 := C.igTableGetColumnFlags(z_i32)
 	_ = r1505
-	r1506 := C.igTableGetInstanceData(z_pc_imguitable, z_i32)
+	r1506 := C.igTableGetColumnIndex()
 	_ = r1506
-	r1507 := C.igTableGetInstanceID(z_pc_imguitable, z_i32)
+	r1507 := C.igTableGetColumnName_Int(z_i32)
 	_ = r1507
-	r1508 := C.igTableGetRowIndex()
+	r1508 := C.igTableGetColumnName_TablePtr(z_pc_imguitable, z_i32)
 	_ = r1508
-	r1509 := C.igTableGetSortSpecs()
+	r1509 := C.igTableGetColumnNextSortDirection(z_pc_imguitablecolumn)
 	_ = r1509
+	r1510 := C.igTableGetColumnResizeID(z_pc_imguitable, z_i32, z_i32)
+	_ = r1510
+	r1511 := C.igTableGetColumnWidthAuto(z_pc_imguitable, z_pc_imguitablecolumn)
+	_ = r1511
+	r1512 := C.igTableGetHeaderAngledMaxLabelWidth()
+	_ = r1512
+	r1513 := C.igTableGetHeaderRowHeight()
+	_ = r1513
+	r1514 := C.igTableGetHoveredColumn()
+	_ = r1514
+	r1515 := C.igTableGetHoveredRow()
+	_ = r1515
+	r1516 := C.igTableGetInstanceData(z_pc_imguitable, z_i32)
+	_ = r1516
+	r1517 := C.igTableGetInstanceID(z_pc_imguitable, z_i32)
+	_ = r1517
+	r1518 := C.igTableGetRowIndex()
+	_ = r1518
+	r1519 := C.igTableGetSortSpecs()
+	_ = r1519
 	C.igTableHeader(z_pchar)
 	C.igTableHeadersRow()
 	C.igTableLoadSettings(z_pc_imguitable)
 	C.igTableMergeDrawChannels(z_pc_imguitable)
-	r1514 := C.igTableNextColumn()
-	_ = r1514
+	r1524 := C.igTableNextColumn()
+	_ = r1524
 	C.igTableNextRow(z_tablerowflags, z_f32)
 	C.igTableOpenContextMenu(z_i32)
 	C.igTablePopBackgroundChannel()
@@ -2485,17 +2498,17 @@ fn call_every_function(really bool) int {
 	C.igTableSetBgColor(z_tablebgtarget, z_u32, z_i32)
 	C.igTableSetColumnDisplayOrder(z_pc_imguitable, z_i32, z_i32)
 	C.igTableSetColumnEnabled(z_i32, z_bool)
-	r1528 := C.igTableSetColumnIndex(z_i32)
-	_ = r1528
+	r1538 := C.igTableSetColumnIndex(z_i32)
+	_ = r1538
 	C.igTableSetColumnSortDirection(z_i32, z_sortdirection, z_bool)
 	C.igTableSetColumnWidth(z_i32, z_f32)
 	C.igTableSetColumnWidthAutoAll(z_pc_imguitable)
 	C.igTableSetColumnWidthAutoSingle(z_pc_imguitable, z_i32)
 	C.igTableSettingsAddSettingsHandler()
-	r1534 := C.igTableSettingsCreate(z_u32, z_i32)
-	_ = r1534
-	r1535 := C.igTableSettingsFindByID(z_u32)
-	_ = r1535
+	r1544 := C.igTableSettingsCreate(z_u32, z_i32)
+	_ = r1544
+	r1545 := C.igTableSettingsFindByID(z_u32)
+	_ = r1545
 	C.igTableSetupColumn(z_pchar, z_tablecolumnflags, z_f32, z_u32)
 	C.igTableSetupDrawChannels(z_pc_imguitable)
 	C.igTableSetupScrollFreeze(z_i32, z_i32)
@@ -2505,16 +2518,16 @@ fn call_every_function(really bool) int {
 	C.igTableUpdateColumnsWeightFromWidth(z_pc_imguitable)
 	C.igTableUpdateLayout(z_pc_imguitable)
 	C.igTeleportMousePos(z_c_imvec2_c)
-	r1545 := C.igTempInputIsActive(z_u32)
-	_ = r1545
-	r1546 := C.igTempInputScalar(z_c_imrect_c, z_u32, z_pchar, z_datatype, z_voidptr, z_pchar, z_voidptr, z_voidptr)
-	_ = r1546
-	r1547 := C.igTempInputText(z_c_imrect_c, z_u32, z_pchar, z_pchar, z_uint, z_inputtextflags, z_voidptr, z_voidptr)
-	_ = r1547
-	r1548 := C.igTestKeyOwner(z_key, z_u32)
-	_ = r1548
-	r1549 := C.igTestShortcutRouting(z_i32, z_u32)
-	_ = r1549
+	r1555 := C.igTempInputIsActive(z_u32)
+	_ = r1555
+	r1556 := C.igTempInputScalar(z_c_imrect_c, z_u32, z_pchar, z_datatype, z_voidptr, z_pchar, z_voidptr, z_voidptr)
+	_ = r1556
+	r1557 := C.igTempInputText(z_c_imrect_c, z_u32, z_pchar, z_pchar, z_uint, z_inputtextflags, z_voidptr, z_voidptr)
+	_ = r1557
+	r1558 := C.igTestKeyOwner(z_key, z_u32)
+	_ = r1558
+	r1559 := C.igTestShortcutRouting(z_i32, z_u32)
+	_ = r1559
 	C.igText(z_pchar)
 	C.igTextAligned(z_f32, z_f32, z_pchar)
 	C.igTextAlignedV(z_f32, z_f32, z_pchar, z_voidptr)
@@ -2523,54 +2536,54 @@ fn call_every_function(really bool) int {
 	C.igTextDisabled(z_pchar)
 	C.igTextDisabledV(z_pchar, z_voidptr)
 	C.igTextEx(z_pchar, z_pchar, z_textflags)
-	r1558 := C.igTextLink(z_pchar)
-	_ = r1558
-	r1559 := C.igTextLinkOpenURL(z_pchar, z_pchar)
-	_ = r1559
+	r1568 := C.igTextLink(z_pchar)
+	_ = r1568
+	r1569 := C.igTextLinkOpenURL(z_pchar, z_pchar)
+	_ = r1569
 	C.igTextUnformatted(z_pchar, z_pchar)
 	C.igTextV(z_pchar, z_voidptr)
 	C.igTextWrapped(z_pchar)
 	C.igTextWrappedV(z_pchar, z_voidptr)
 	C.igTranslateWindowsInViewport(z_pc_imguiviewportp, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c, z_c_imvec2_c)
-	r1565 := C.igTreeNodeBehavior(z_u32, z_treenodeflags, z_pchar, z_pchar)
-	_ = r1565
+	r1575 := C.igTreeNodeBehavior(z_u32, z_treenodeflags, z_pchar, z_pchar)
+	_ = r1575
 	C.igTreeNodeDrawLineToChildNode(z_c_imvec2_c)
 	C.igTreeNodeDrawLineToTreePop(z_pc_imguitreenodestackdata)
-	r1568 := C.igTreeNodeExV_Ptr(z_voidptr, z_treenodeflags, z_pchar, z_voidptr)
-	_ = r1568
-	r1569 := C.igTreeNodeExV_Str(z_pchar, z_treenodeflags, z_pchar, z_voidptr)
-	_ = r1569
-	r1570 := C.igTreeNodeEx_Ptr(z_voidptr, z_treenodeflags, z_pchar)
-	_ = r1570
-	r1571 := C.igTreeNodeEx_Str(z_pchar, z_treenodeflags)
-	_ = r1571
-	r1572 := C.igTreeNodeEx_StrStr(z_pchar, z_treenodeflags, z_pchar)
-	_ = r1572
-	r1573 := C.igTreeNodeGetOpen(z_u32)
-	_ = r1573
-	C.igTreeNodeSetOpen(z_u32, z_bool)
-	r1575 := C.igTreeNodeUpdateNextOpen(z_u32, z_treenodeflags)
-	_ = r1575
-	r1576 := C.igTreeNodeV_Ptr(z_voidptr, z_pchar, z_voidptr)
-	_ = r1576
-	r1577 := C.igTreeNodeV_Str(z_pchar, z_pchar, z_voidptr)
-	_ = r1577
-	r1578 := C.igTreeNode_Ptr(z_voidptr, z_pchar)
+	r1578 := C.igTreeNodeExV_Ptr(z_voidptr, z_treenodeflags, z_pchar, z_voidptr)
 	_ = r1578
-	r1579 := C.igTreeNode_Str(z_pchar)
+	r1579 := C.igTreeNodeExV_Str(z_pchar, z_treenodeflags, z_pchar, z_voidptr)
 	_ = r1579
-	r1580 := C.igTreeNode_StrStr(z_pchar, z_pchar)
+	r1580 := C.igTreeNodeEx_Ptr(z_voidptr, z_treenodeflags, z_pchar)
 	_ = r1580
+	r1581 := C.igTreeNodeEx_Str(z_pchar, z_treenodeflags)
+	_ = r1581
+	r1582 := C.igTreeNodeEx_StrStr(z_pchar, z_treenodeflags, z_pchar)
+	_ = r1582
+	r1583 := C.igTreeNodeGetOpen(z_u32)
+	_ = r1583
+	C.igTreeNodeSetOpen(z_u32, z_bool)
+	r1585 := C.igTreeNodeUpdateNextOpen(z_u32, z_treenodeflags)
+	_ = r1585
+	r1586 := C.igTreeNodeV_Ptr(z_voidptr, z_pchar, z_voidptr)
+	_ = r1586
+	r1587 := C.igTreeNodeV_Str(z_pchar, z_pchar, z_voidptr)
+	_ = r1587
+	r1588 := C.igTreeNode_Ptr(z_voidptr, z_pchar)
+	_ = r1588
+	r1589 := C.igTreeNode_Str(z_pchar)
+	_ = r1589
+	r1590 := C.igTreeNode_StrStr(z_pchar, z_pchar)
+	_ = r1590
 	C.igTreePop()
 	C.igTreePushOverrideID(z_u32)
 	C.igTreePush_Ptr(z_voidptr)
 	C.igTreePush_Str(z_pchar)
-	r1585 := C.igTypingSelectFindBestLeadingMatch(z_pc_imguitypingselectrequest, z_i32, z_voidptr, z_voidptr)
-	_ = r1585
-	r1586 := C.igTypingSelectFindMatch(z_pc_imguitypingselectrequest, z_i32, z_voidptr, z_voidptr, z_i32)
-	_ = r1586
-	r1587 := C.igTypingSelectFindNextSingleCharMatch(z_pc_imguitypingselectrequest, z_i32, z_voidptr, z_voidptr, z_i32)
-	_ = r1587
+	r1595 := C.igTypingSelectFindBestLeadingMatch(z_pc_imguitypingselectrequest, z_i32, z_voidptr, z_voidptr)
+	_ = r1595
+	r1596 := C.igTypingSelectFindMatch(z_pc_imguitypingselectrequest, z_i32, z_voidptr, z_voidptr, z_i32)
+	_ = r1596
+	r1597 := C.igTypingSelectFindNextSingleCharMatch(z_pc_imguitypingselectrequest, z_i32, z_voidptr, z_voidptr, z_i32)
+	_ = r1597
 	C.igUnindent(z_f32)
 	C.igUnregisterFontAtlas(z_pc_imfontatlas)
 	C.igUnregisterUserTexture(z_pc_imtexturedata)
@@ -2582,25 +2595,25 @@ fn call_every_function(really bool) int {
 	C.igUpdatePlatformWindows()
 	C.igUpdateWindowParentAndRootLinks(z_pc_imguiwindow, z_windowflags, z_pc_imguiwindow)
 	C.igUpdateWindowSkipRefresh(z_pc_imguiwindow)
-	r1599 := C.igVSliderFloat(z_pchar, z_c_imvec2_c, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
-	_ = r1599
-	r1600 := C.igVSliderInt(z_pchar, z_c_imvec2_c, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
-	_ = r1600
-	r1601 := C.igVSliderScalar(z_pchar, z_c_imvec2_c, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
-	_ = r1601
+	r1609 := C.igVSliderFloat(z_pchar, z_c_imvec2_c, z_pf32, z_f32, z_f32, z_pchar, z_sliderflags)
+	_ = r1609
+	r1610 := C.igVSliderInt(z_pchar, z_c_imvec2_c, z_pi32, z_i32, z_i32, z_pchar, z_sliderflags)
+	_ = r1610
+	r1611 := C.igVSliderScalar(z_pchar, z_c_imvec2_c, z_datatype, z_voidptr, z_voidptr, z_voidptr, z_pchar, z_sliderflags)
+	_ = r1611
 	C.igValue_Bool(z_pchar, z_bool)
 	C.igValue_Float(z_pchar, z_f32, z_pchar)
 	C.igValue_Int(z_pchar, z_i32)
 	C.igValue_Uint(z_pchar, z_u32)
-	r1606 := C.igWindowPosAbsToRel(z_pc_imguiwindow, z_c_imvec2_c)
-	_ = r1606
-	r1607 := C.igWindowPosRelToAbs(z_pc_imguiwindow, z_c_imvec2_c)
-	_ = r1607
-	r1608 := C.igWindowRectAbsToRel(z_pc_imguiwindow, z_c_imrect_c)
-	_ = r1608
-	r1609 := C.igWindowRectRelToAbs(z_pc_imguiwindow, z_c_imrect_c)
-	_ = r1609
-	return 1610
+	r1616 := C.igWindowPosAbsToRel(z_pc_imguiwindow, z_c_imvec2_c)
+	_ = r1616
+	r1617 := C.igWindowPosRelToAbs(z_pc_imguiwindow, z_c_imvec2_c)
+	_ = r1617
+	r1618 := C.igWindowRectAbsToRel(z_pc_imguiwindow, z_c_imrect_c)
+	_ = r1618
+	r1619 := C.igWindowRectRelToAbs(z_pc_imguiwindow, z_c_imrect_c)
+	_ = r1619
+	return 1620
 }
 
 fn call_every_bitfield_accessor(really bool) int {
@@ -7606,7 +7619,7 @@ fn read_every_field(really bool) int {
 }
 
 fn test_every_function_is_declared() {
-	assert call_every_function(false) == 1610
+	assert call_every_function(false) == 1620
 }
 
 fn test_every_bitfield_accessor_is_declared() {

@@ -102,29 +102,29 @@ mut:
 
 struct Gen {
 mut:
-	root           string
-	cimgui         string
-	cimgui_rev     string
-	imgui_rev      string
-	imgui_version  string
-	defs           map[string][]FuncDef
-	impl           map[string][]FuncDef
-	se             StructsAndEnums
-	typedefs       map[string]string
-	header         string
-	typedef_lines  map[string]bool // names that cimgui.h typedefs in C mode
-	enum_vname     map[string]string // C enum name -> V enum name
-	enum_flag      map[string]bool
-	typedef_enum   map[string]string // C typedef (ImGuiWindowFlags) -> C enum (ImGuiWindowFlags_)
-	structs        map[string]VStruct // keyed by C name
-	struct_alias   map[string]string // json/C++ name -> C name (ImVec2 -> ImVec2_c)
-	bitfields      []BitField
-	funcs          []VFunc
-	errors         []string
-	used_opaque    map[string]bool
-	cpp_typedefs   map[string]bool // template typedef names available in C++ mode
-	enum_out       strings.Builder
-	composite_out  strings.Builder
+	root          string
+	cimgui        string
+	cimgui_rev    string
+	imgui_rev     string
+	imgui_version string
+	defs          map[string][]FuncDef
+	impl          map[string][]FuncDef
+	se            StructsAndEnums
+	typedefs      map[string]string
+	header        string
+	typedef_lines map[string]bool   // names that cimgui.h typedefs in C mode
+	enum_vname    map[string]string // C enum name -> V enum name
+	enum_flag     map[string]bool
+	typedef_enum  map[string]string  // C typedef (ImGuiWindowFlags) -> C enum (ImGuiWindowFlags_)
+	structs       map[string]VStruct // keyed by C name
+	struct_alias  map[string]string  // json/C++ name -> C name (ImVec2 -> ImVec2_c)
+	bitfields     []BitField
+	funcs         []VFunc
+	errors        []string
+	used_opaque   map[string]bool
+	cpp_typedefs  map[string]bool // template typedef names available in C++ mode
+	enum_out      strings.Builder
+	composite_out strings.Builder
 }
 
 const v_keywords = ['as', 'asm', 'assert', 'atomic', 'break', 'const', 'continue', 'defer', 'else',
@@ -138,10 +138,10 @@ const v_keywords = ['as', 'asm', 'assert', 'atomic', 'break', 'const', 'continue
 // Enum field names may be keywords in V; only the hard keywords are escaped there so
 // natural names like `.none` and `.string` stay.
 const v_hard_keywords = ['as', 'asm', 'assert', 'atomic', 'break', 'const', 'continue', 'defer',
-	'else', 'enum', 'false', 'fn', 'for', 'go', 'goto', 'if', 'implements', 'import', 'in',
-	'interface', 'is', 'isreftype', 'lock', 'match', 'module', 'mut', 'nil', 'or', 'pub', 'return',
-	'rlock', 'select', 'shared', 'sizeof', 'spawn', 'static', 'struct', 'true', 'type', 'typeof',
-	'union', 'unsafe', 'volatile', '__global', '__offsetof']
+	'else', 'enum', 'false', 'fn', 'for', 'go', 'goto', 'if', 'implements', 'import', 'in', 'interface',
+	'is', 'isreftype', 'lock', 'match', 'module', 'mut', 'nil', 'or', 'pub', 'return', 'rlock',
+	'select', 'shared', 'sizeof', 'spawn', 'static', 'struct', 'true', 'type', 'typeof', 'union',
+	'unsafe', 'volatile', '__global', '__offsetof']
 
 const primitives = {
 	'int':                'i32'
@@ -228,6 +228,61 @@ const manual_funcs = [
 		ptypes:    ['&C.ImGuiPlatformIO', 'voidptr']
 		signature: 'void ImGuiPlatformIO_Set_Platform_GetWindowSize(ImGuiPlatformIO* platform_io, void(*user_callback)(ImGuiViewport* vp, ImVec2* out_size))'
 		location:  'cimgui'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNull_Init'
+		ret:       'bool'
+		signature: 'bool ImGui_ImplNull_Init(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNull_Shutdown'
+		signature: 'void ImGui_ImplNull_Shutdown(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNull_NewFrame'
+		signature: 'void ImGui_ImplNull_NewFrame(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullPlatform_Init'
+		ret:       'bool'
+		signature: 'bool ImGui_ImplNullPlatform_Init(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullPlatform_Shutdown'
+		signature: 'void ImGui_ImplNullPlatform_Shutdown(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullPlatform_NewFrame'
+		signature: 'void ImGui_ImplNullPlatform_NewFrame(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullRender_Init'
+		ret:       'bool'
+		signature: 'bool ImGui_ImplNullRender_Init(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullRender_Shutdown'
+		signature: 'void ImGui_ImplNullRender_Shutdown(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullRender_NewFrame'
+		signature: 'void ImGui_ImplNullRender_NewFrame(void)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
+	},
+	VFunc{
+		c_name:    'ImGui_ImplNullRender_RenderDrawData'
+		params:    ['draw_data &C.ImDrawData']
+		ptypes:    ['&C.ImDrawData']
+		signature: 'void ImGui_ImplNullRender_RenderDrawData(ImDrawData* draw_data)'
+		location:  'imgui_impl_null (declared in c/vimgui.h)'
 	},
 ]
 
@@ -982,7 +1037,7 @@ fn (g &Gen) struct_decl_name(s VStruct) string {
 
 fn (mut g Gen) write_structs() ! {
 	mut o := strings.new_builder(256 * 1024)
-	o.write_string(g.header_comment('C declarations of every Dear ImGui struct (cimgui.h, C mode). V uses the C\n// definitions, so the layout is always the C compiler\'s. Bit-fields are left out;\n// use the accessors in gen_bitfields.c.v.'))
+	o.write_string(g.header_comment("C declarations of every Dear ImGui struct (cimgui.h, C mode). V uses the C\n// definitions, so the layout is always the C compiler's. Bit-fields are left out;\n// use the accessors in gen_bitfields.c.v."))
 	o.writeln('module imgui')
 	mut names := g.structs.keys()
 	names.sort()
@@ -1273,7 +1328,7 @@ fn (mut g Gen) write_binding_test() ! {
 
 fn (mut g Gen) write_layout_test() ! {
 	mut o := strings.new_builder(256 * 1024)
-	o.write_string(g.header_comment('Layout check: sizeof/offsetof of every struct and field as V\'s C compiler sees\n// them (cimgui.h, C mode) must equal what the C++ compiler that built Dear ImGui sees.'))
+	o.write_string(g.header_comment("Layout check: sizeof/offsetof of every struct and field as V's C compiler sees\n// them (cimgui.h, C mode) must equal what the C++ compiler that built Dear ImGui sees."))
 	o.writeln('module main')
 	o.writeln('')
 	o.writeln('import imgui')
@@ -1296,10 +1351,10 @@ fn (mut g Gen) write_layout_test() ! {
 		if s.opaque || s.cpp_name == '' {
 			continue
 		}
-		o.writeln('\t\tEntry{\'${s.c_name}\', i64(sizeof(C.${s.c_name}))},')
+		o.writeln("\t\tEntry{'${s.c_name}', i64(sizeof(C.${s.c_name}))},")
 		count++
 		for f in s.fields {
-			o.writeln('\t\tEntry{\'${s.c_name}.${f.name}\', i64(__offsetof(C.${s.c_name}, ${f.name}))},')
+			o.writeln("\t\tEntry{'${s.c_name}.${f.name}', i64(__offsetof(C.${s.c_name}, ${f.name}))},")
 			count++
 		}
 	}
@@ -1315,10 +1370,10 @@ fn (mut g Gen) write_layout_test() ! {
 	o.writeln('\tfor e in entries {')
 	o.writeln('\t\tcpp := C.vimgui_cpp_layout(&char(e.name.str))')
 	o.writeln('\t\tif cpp != e.value {')
-	o.writeln('\t\t\tbad << \'\${e.name}: C \${e.value}, C++ \${cpp}\'')
+	o.writeln("\t\t\tbad << '\${e.name}: C \${e.value}, C++ \${cpp}'")
 	o.writeln('\t\t}')
 	o.writeln('\t}')
-	o.writeln('\tassert bad.len == 0, bad.join(\'\\n\')')
+	o.writeln("\tassert bad.len == 0, bad.join('\\n')")
 	o.writeln('}')
 	g.write('tests/gen_layout_test.v', o.str())!
 }
