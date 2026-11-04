@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 204 | 14 | 195 | 52.8% |
 | struct methods | 335 | 11 | 46 | 278 | 17.0% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 173 | 60 | 518 | 31.0% |
+| **all** | 751 | 216 | 60 | 475 | 36.8% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 220, of which 220 (100.0%) are tested.
 
 ## Groups
 
@@ -43,14 +43,14 @@ than its maximum.
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
 | trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
-| values | 43 | 0 | 0 | 43 | 43 | 0 | 0 | 0 |
+| values | 43 | 43 | 0 | 0 | 0 | 43 | 0 | 0 |
 | windows_layout | 75 | 0 | 0 | 75 | 75 | 0 | 0 | 0 |
 
 ## Sections
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 204 | 14 | 195 | 52.8% |
 | `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
 | `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
 | `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
@@ -241,10 +241,10 @@ than its maximum.
 | `igInvisibleButton` | `ImGui::InvisibleButton` | imgui.h:644 | core | wrapped | `invisible_button` |
 | `igArrowButton` | `ImGui::ArrowButton` | imgui.h:645 | core | wrapped | `arrow_button` |
 | `igCheckbox` | `ImGui::Checkbox` | imgui.h:646 | core | wrapped | `checkbox` |
-| `igCheckboxFlags_IntPtr` | `ImGui::CheckboxFlags` | imgui.h:647 | values | **missing** |  |
-| `igCheckboxFlags_UintPtr` | `ImGui::CheckboxFlags` | imgui.h:648 | values | **missing** |  |
+| `igCheckboxFlags_IntPtr` | `ImGui::CheckboxFlags` | imgui.h:647 | values | wrapped | `checkbox_flags` |
+| `igCheckboxFlags_UintPtr` | `ImGui::CheckboxFlags` | imgui.h:648 | values | wrapped | `checkbox_flags_u32` |
 | `igRadioButton_Bool` | `ImGui::RadioButton` | imgui.h:649 | core | wrapped | `radio_button` |
-| `igRadioButton_IntPtr` | `ImGui::RadioButton` | imgui.h:650 | values | **missing** |  |
+| `igRadioButton_IntPtr` | `ImGui::RadioButton` | imgui.h:650 | values | wrapped | `radio_button_int` |
 | `igProgressBar` | `ImGui::ProgressBar` | imgui.h:651 | core | wrapped | `progress_bar` |
 | `igBullet` | `ImGui::Bullet` | imgui.h:652 | core | wrapped | `bullet` |
 | `igTextLink` | `ImGui::TextLink` | imgui.h:653 | core | wrapped | `text_link` |
@@ -258,45 +258,45 @@ than its maximum.
 | `igCombo_Str` | `ImGui::Combo` | imgui.h:672 | trees_lists | **missing** |  |
 | `igCombo_FnStrPtr` | `ImGui::Combo` | imgui.h:673 | trees_lists | **missing** |  |
 | `igDragFloat` | `ImGui::DragFloat` | imgui.h:687 | core | wrapped | `drag_float` |
-| `igDragFloat2` | `ImGui::DragFloat2` | imgui.h:688 | values | **missing** |  |
-| `igDragFloat3` | `ImGui::DragFloat3` | imgui.h:689 | values | **missing** |  |
-| `igDragFloat4` | `ImGui::DragFloat4` | imgui.h:690 | values | **missing** |  |
-| `igDragFloatRange2` | `ImGui::DragFloatRange2` | imgui.h:691 | values | **missing** |  |
-| `igDragInt` | `ImGui::DragInt` | imgui.h:692 | values | **missing** |  |
-| `igDragInt2` | `ImGui::DragInt2` | imgui.h:693 | values | **missing** |  |
-| `igDragInt3` | `ImGui::DragInt3` | imgui.h:694 | values | **missing** |  |
-| `igDragInt4` | `ImGui::DragInt4` | imgui.h:695 | values | **missing** |  |
-| `igDragIntRange2` | `ImGui::DragIntRange2` | imgui.h:696 | values | **missing** |  |
-| `igDragScalar` | `ImGui::DragScalar` | imgui.h:697 | values | **missing** |  |
-| `igDragScalarN` | `ImGui::DragScalarN` | imgui.h:698 | values | **missing** |  |
+| `igDragFloat2` | `ImGui::DragFloat2` | imgui.h:688 | values | wrapped | `drag_float2` |
+| `igDragFloat3` | `ImGui::DragFloat3` | imgui.h:689 | values | wrapped | `drag_float3` |
+| `igDragFloat4` | `ImGui::DragFloat4` | imgui.h:690 | values | wrapped | `drag_float4` |
+| `igDragFloatRange2` | `ImGui::DragFloatRange2` | imgui.h:691 | values | wrapped | `drag_float_range2` |
+| `igDragInt` | `ImGui::DragInt` | imgui.h:692 | values | wrapped | `drag_int` |
+| `igDragInt2` | `ImGui::DragInt2` | imgui.h:693 | values | wrapped | `drag_int2` |
+| `igDragInt3` | `ImGui::DragInt3` | imgui.h:694 | values | wrapped | `drag_int3` |
+| `igDragInt4` | `ImGui::DragInt4` | imgui.h:695 | values | wrapped | `drag_int4` |
+| `igDragIntRange2` | `ImGui::DragIntRange2` | imgui.h:696 | values | wrapped | `drag_int_range2` |
+| `igDragScalar` | `ImGui::DragScalar` | imgui.h:697 | values | wrapped | `drag_scalar` |
+| `igDragScalarN` | `ImGui::DragScalarN` | imgui.h:698 | values | wrapped | `drag_scalar_n` |
 | `igSliderFloat` | `ImGui::SliderFloat` | imgui.h:706 | core | wrapped | `slider_float` |
-| `igSliderFloat2` | `ImGui::SliderFloat2` | imgui.h:707 | values | **missing** |  |
-| `igSliderFloat3` | `ImGui::SliderFloat3` | imgui.h:708 | values | **missing** |  |
-| `igSliderFloat4` | `ImGui::SliderFloat4` | imgui.h:709 | values | **missing** |  |
-| `igSliderAngle` | `ImGui::SliderAngle` | imgui.h:710 | values | **missing** |  |
+| `igSliderFloat2` | `ImGui::SliderFloat2` | imgui.h:707 | values | wrapped | `slider_float2` |
+| `igSliderFloat3` | `ImGui::SliderFloat3` | imgui.h:708 | values | wrapped | `slider_float3` |
+| `igSliderFloat4` | `ImGui::SliderFloat4` | imgui.h:709 | values | wrapped | `slider_float4` |
+| `igSliderAngle` | `ImGui::SliderAngle` | imgui.h:710 | values | wrapped | `slider_angle` |
 | `igSliderInt` | `ImGui::SliderInt` | imgui.h:711 | core | wrapped | `slider_int` |
-| `igSliderInt2` | `ImGui::SliderInt2` | imgui.h:712 | values | **missing** |  |
-| `igSliderInt3` | `ImGui::SliderInt3` | imgui.h:713 | values | **missing** |  |
-| `igSliderInt4` | `ImGui::SliderInt4` | imgui.h:714 | values | **missing** |  |
-| `igSliderScalar` | `ImGui::SliderScalar` | imgui.h:715 | values | **missing** |  |
-| `igSliderScalarN` | `ImGui::SliderScalarN` | imgui.h:716 | values | **missing** |  |
-| `igVSliderFloat` | `ImGui::VSliderFloat` | imgui.h:717 | values | **missing** |  |
-| `igVSliderInt` | `ImGui::VSliderInt` | imgui.h:718 | values | **missing** |  |
-| `igVSliderScalar` | `ImGui::VSliderScalar` | imgui.h:719 | values | **missing** |  |
+| `igSliderInt2` | `ImGui::SliderInt2` | imgui.h:712 | values | wrapped | `slider_int2` |
+| `igSliderInt3` | `ImGui::SliderInt3` | imgui.h:713 | values | wrapped | `slider_int3` |
+| `igSliderInt4` | `ImGui::SliderInt4` | imgui.h:714 | values | wrapped | `slider_int4` |
+| `igSliderScalar` | `ImGui::SliderScalar` | imgui.h:715 | values | wrapped | `slider_scalar` |
+| `igSliderScalarN` | `ImGui::SliderScalarN` | imgui.h:716 | values | wrapped | `slider_scalar_n` |
+| `igVSliderFloat` | `ImGui::VSliderFloat` | imgui.h:717 | values | wrapped | `v_slider_float` |
+| `igVSliderInt` | `ImGui::VSliderInt` | imgui.h:718 | values | wrapped | `v_slider_int` |
+| `igVSliderScalar` | `ImGui::VSliderScalar` | imgui.h:719 | values | wrapped | `v_slider_scalar` |
 | `igInputText` | `ImGui::InputText` | imgui.h:724 | core | wrapped | `input_text` |
 | `igInputTextMultiline` | `ImGui::InputTextMultiline` | imgui.h:725 | core | wrapped | `input_text_multiline` |
 | `igInputTextWithHint` | `ImGui::InputTextWithHint` | imgui.h:726 | core | wrapped | `input_text` |
 | `igInputFloat` | `ImGui::InputFloat` | imgui.h:727 | core | wrapped | `input_float` |
-| `igInputFloat2` | `ImGui::InputFloat2` | imgui.h:728 | values | **missing** |  |
-| `igInputFloat3` | `ImGui::InputFloat3` | imgui.h:729 | values | **missing** |  |
-| `igInputFloat4` | `ImGui::InputFloat4` | imgui.h:730 | values | **missing** |  |
+| `igInputFloat2` | `ImGui::InputFloat2` | imgui.h:728 | values | wrapped | `input_float2` |
+| `igInputFloat3` | `ImGui::InputFloat3` | imgui.h:729 | values | wrapped | `input_float3` |
+| `igInputFloat4` | `ImGui::InputFloat4` | imgui.h:730 | values | wrapped | `input_float4` |
 | `igInputInt` | `ImGui::InputInt` | imgui.h:731 | core | wrapped | `input_int` |
-| `igInputInt2` | `ImGui::InputInt2` | imgui.h:732 | values | **missing** |  |
-| `igInputInt3` | `ImGui::InputInt3` | imgui.h:733 | values | **missing** |  |
-| `igInputInt4` | `ImGui::InputInt4` | imgui.h:734 | values | **missing** |  |
-| `igInputDouble` | `ImGui::InputDouble` | imgui.h:735 | values | **missing** |  |
-| `igInputScalar` | `ImGui::InputScalar` | imgui.h:736 | values | **missing** |  |
-| `igInputScalarN` | `ImGui::InputScalarN` | imgui.h:737 | values | **missing** |  |
+| `igInputInt2` | `ImGui::InputInt2` | imgui.h:732 | values | wrapped | `input_int2` |
+| `igInputInt3` | `ImGui::InputInt3` | imgui.h:733 | values | wrapped | `input_int3` |
+| `igInputInt4` | `ImGui::InputInt4` | imgui.h:734 | values | wrapped | `input_int4` |
+| `igInputDouble` | `ImGui::InputDouble` | imgui.h:735 | values | wrapped | `input_double` |
+| `igInputScalar` | `ImGui::InputScalar` | imgui.h:736 | values | wrapped | `input_scalar` |
+| `igInputScalarN` | `ImGui::InputScalarN` | imgui.h:737 | values | wrapped | `input_scalar_n` |
 | `igColorEdit3` | `ImGui::ColorEdit3` | imgui.h:742 | color_style | **missing** |  |
 | `igColorEdit4` | `ImGui::ColorEdit4` | imgui.h:743 | core | wrapped | `color_edit4` |
 | `igColorPicker3` | `ImGui::ColorPicker3` | imgui.h:744 | color_style | **missing** |  |
@@ -332,14 +332,14 @@ than its maximum.
 | `igEndListBox` | `ImGui::EndListBox` | imgui.h:797 | trees_lists | **missing** |  |
 | `igListBox_Str_arr` | `ImGui::ListBox` | imgui.h:798 | trees_lists | **missing** |  |
 | `igListBox_FnStrPtr` | `ImGui::ListBox` | imgui.h:799 | trees_lists | **missing** |  |
-| `igPlotLines_FloatPtr` | `ImGui::PlotLines` | imgui.h:803 | values | **missing** |  |
-| `igPlotLines_FnFloatPtr` | `ImGui::PlotLines` | imgui.h:804 | values | **missing** |  |
-| `igPlotHistogram_FloatPtr` | `ImGui::PlotHistogram` | imgui.h:805 | values | **missing** |  |
-| `igPlotHistogram_FnFloatPtr` | `ImGui::PlotHistogram` | imgui.h:806 | values | **missing** |  |
-| `igValue_Bool` | `ImGui::Value` | imgui.h:810 | values | **missing** |  |
-| `igValue_Int` | `ImGui::Value` | imgui.h:811 | values | **missing** |  |
-| `igValue_Uint` | `ImGui::Value` | imgui.h:812 | values | **missing** |  |
-| `igValue_Float` | `ImGui::Value` | imgui.h:813 | values | **missing** |  |
+| `igPlotLines_FloatPtr` | `ImGui::PlotLines` | imgui.h:803 | values | wrapped | `plot_lines` |
+| `igPlotLines_FnFloatPtr` | `ImGui::PlotLines` | imgui.h:804 | values | wrapped | `plot_lines_getter` |
+| `igPlotHistogram_FloatPtr` | `ImGui::PlotHistogram` | imgui.h:805 | values | wrapped | `plot_histogram` |
+| `igPlotHistogram_FnFloatPtr` | `ImGui::PlotHistogram` | imgui.h:806 | values | wrapped | `plot_histogram_getter` |
+| `igValue_Bool` | `ImGui::Value` | imgui.h:810 | values | wrapped | `value_bool` |
+| `igValue_Int` | `ImGui::Value` | imgui.h:811 | values | wrapped | `value_int` |
+| `igValue_Uint` | `ImGui::Value` | imgui.h:812 | values | wrapped | `value_u32` |
+| `igValue_Float` | `ImGui::Value` | imgui.h:813 | values | wrapped | `value_f32` |
 | `igBeginMenuBar` | `ImGui::BeginMenuBar` | imgui.h:820 | core | wrapped | `begin_menu_bar` |
 | `igEndMenuBar` | `ImGui::EndMenuBar` | imgui.h:821 | core | wrapped | `end_menu_bar` |
 | `igBeginMainMenuBar` | `ImGui::BeginMainMenuBar` | imgui.h:822 | core | wrapped | `begin_main_menu_bar` |
@@ -1219,3 +1219,46 @@ than its maximum.
 | `ListClipper.new` | widgets.v:587 | `ImGuiListClipper_Begin`, `ImGuiListClipper_ImGuiListClipper` | yes |
 | `ListClipper.step` | widgets.v:598 | `ImGuiListClipper_Step` | yes |
 | `ListClipper.free` | widgets.v:611 | `ImGuiListClipper_End`, `ImGuiListClipper_destroy` | yes |
+| `drag_float2` | widgets_drag.v:24 | `igDragFloat2` | yes |
+| `drag_float3` | widgets_drag.v:30 | `igDragFloat3` | yes |
+| `drag_float4` | widgets_drag.v:36 | `igDragFloat4` | yes |
+| `drag_float_range2` | widgets_drag.v:54 | `igDragFloatRange2` | yes |
+| `drag_int` | widgets_drag.v:73 | `igDragInt` | yes |
+| `drag_int2` | widgets_drag.v:82 | `igDragInt2` | yes |
+| `drag_int3` | widgets_drag.v:92 | `igDragInt3` | yes |
+| `drag_int4` | widgets_drag.v:102 | `igDragInt4` | yes |
+| `drag_int_range2` | widgets_drag.v:124 | `igDragIntRange2` | yes |
+| `drag_scalar` | widgets_drag.v:148 | `igDragScalar` | yes |
+| `drag_scalar_n` | widgets_drag.v:157 | `igDragScalarN` | yes |
+| `input_float2` | widgets_input.v:20 | `igInputFloat2` | yes |
+| `input_float3` | widgets_input.v:25 | `igInputFloat3` | yes |
+| `input_float4` | widgets_input.v:30 | `igInputFloat4` | yes |
+| `input_int2` | widgets_input.v:43 | `igInputInt2` | yes |
+| `input_int3` | widgets_input.v:52 | `igInputInt3` | yes |
+| `input_int4` | widgets_input.v:61 | `igInputInt4` | yes |
+| `input_double` | widgets_input.v:81 | `igInputDouble` | yes |
+| `input_scalar` | widgets_input.v:99 | `igInputScalar` | yes |
+| `input_scalar_n` | widgets_input.v:108 | `igInputScalarN` | yes |
+| `slider_float2` | widgets_slider.v:20 | `igSliderFloat2` | yes |
+| `slider_float3` | widgets_slider.v:26 | `igSliderFloat3` | yes |
+| `slider_float4` | widgets_slider.v:32 | `igSliderFloat4` | yes |
+| `slider_angle` | widgets_slider.v:48 | `igSliderAngle` | yes |
+| `slider_int2` | widgets_slider.v:63 | `igSliderInt2` | yes |
+| `slider_int3` | widgets_slider.v:73 | `igSliderInt3` | yes |
+| `slider_int4` | widgets_slider.v:83 | `igSliderInt4` | yes |
+| `slider_scalar` | widgets_slider.v:103 | `igSliderScalar` | yes |
+| `slider_scalar_n` | widgets_slider.v:112 | `igSliderScalarN` | yes |
+| `v_slider_float` | widgets_slider.v:133 | `igVSliderFloat` | yes |
+| `v_slider_int` | widgets_slider.v:146 | `igVSliderInt` | yes |
+| `v_slider_scalar` | widgets_slider.v:156 | `igVSliderScalar` | yes |
+| `checkbox_flags` | widgets_value.v:13 | `igCheckboxFlags_IntPtr` | yes |
+| `checkbox_flags_u32` | widgets_value.v:25 | `igCheckboxFlags_UintPtr` | yes |
+| `radio_button_int` | widgets_value.v:31 | `igRadioButton_IntPtr` | yes |
+| `value_bool` | widgets_value.v:41 | `igValue_Bool` | yes |
+| `value_int` | widgets_value.v:46 | `igValue_Int` | yes |
+| `value_u32` | widgets_value.v:52 | `igValue_Uint` | yes |
+| `value_f32` | widgets_value.v:63 | `igValue_Float` | yes |
+| `plot_lines` | widgets_value.v:137 | `igPlotLines_FloatPtr` | yes |
+| `plot_lines_getter` | widgets_value.v:146 | `igPlotLines_FnFloatPtr` | yes |
+| `plot_histogram` | widgets_value.v:154 | `igPlotHistogram_FloatPtr` | yes |
+| `plot_histogram_getter` | widgets_value.v:163 | `igPlotHistogram_FnFloatPtr` | yes |
