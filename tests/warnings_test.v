@@ -15,7 +15,7 @@ struct Check {
 }
 
 // check runs V's checker (no C compilation) with warnings as errors on `target`, with
-// this checkout as module `imgui` (build/vmodules, which `make` creates).
+// this checkout as module `imgui` (the module path that `make` creates, see setup).
 fn check(target string) Check {
 	res := os.exec([@VEXE, '-cc', 'gcc', '-W', '-check', target])
 	return Check{
@@ -47,10 +47,29 @@ fn targets() []string {
 	return out
 }
 
+// module_path returns the private module path that `make` made, whose `imgui` is this
+// checkout: VMODULES as make sets it, build/vmodules, or on Windows a directory of it.
+fn module_path() string {
+	mut cands := []string{}
+	if env := os.getenv_opt('VMODULES') {
+		cands << env
+	}
+	b := os.join_path(root, 'build', 'vmodules')
+	cands << b
+	for d in os.ls(b) or { []string{} } {
+		cands << os.join_path(b, d)
+	}
+	for c in cands {
+		link := os.join_path(c, 'imgui')
+		if os.exists(link) && os.real_path(link) == root {
+			return c
+		}
+	}
+	panic('no module path with this checkout as `imgui` (${b}): run `make`')
+}
+
 fn setup() {
-	vmods := os.join_path(root, 'build', 'vmodules')
-	assert os.exists(os.join_path(vmods, 'imgui')), 'no ${vmods}/imgui: run `make`'
-	os.setenv('VMODULES', vmods, true)
+	os.setenv('VMODULES', module_path(), true)
 	os.setenv('V_MACOS_V3_NO_FALLBACK', '1', true)
 }
 

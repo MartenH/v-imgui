@@ -42,13 +42,18 @@ prebuilt:
 
 # V runs with a private module path whose only entry is this checkout (as `imgui`),
 # so the tests and examples use this copy even if another one is in ~/.vmodules.
-# On Windows the link is a directory junction (MSYS2's ln -s would copy the checkout),
-# and V, a Windows program, is given Windows paths.
-VMODS    := $(BUILD)/vmodules
+# The link must never lead to another checkout (this one moved or copied): on POSIX it
+# is relative (../..), and made again when it is anything else (an older absolute one).
+# On Windows it is a directory junction (MSYS2's ln -s would copy the checkout), which
+# is always absolute: its directory is named after this checkout's path, so a moved or
+# copied checkout makes a new one. V, a Windows program, is given Windows paths. The
+# paths are quoted: the checkout's path may have spaces (C:\Users\First Last\...).
 ifeq ($(PLATFORM_OS),windows)
-VENV     := VMODULES=$(shell cygpath -m $(abspath $(VMODS))) V_MACOS_V3_NO_FALLBACK=1
+VMODS    := $(BUILD)/vmodules/$(shell printf '%s' "$(CURDIR)" | cksum | cut -d' ' -f1)
+VENV     := VMODULES="$(shell cygpath -m "$(abspath $(VMODS))")" V_MACOS_V3_NO_FALLBACK=1
 else
-VENV     := VMODULES=$(abspath $(VMODS)) V_MACOS_V3_NO_FALLBACK=1
+VMODS    := $(BUILD)/vmodules
+VENV     := VMODULES="$(abspath $(VMODS))" V_MACOS_V3_NO_FALLBACK=1
 endif
 STRICT_CFLAGS := -Werror=incompatible-pointer-types -Werror=int-conversion
 ifeq ($(PLATFORM_OS),macos)
@@ -75,12 +80,16 @@ endif
 # tests/gen_binding_test.v and tests/gen_plot_binding_test.v.
 OWN_C_FUNCS := ^(imgui__|plot__|__v3_internal_symbol_static_(696d6775692e|706c6f742e)|call_every_|read_fields_|read_every_field|v_scalar_types|test_)
 
-$(VMODS)/imgui:
-	mkdir -p $(VMODS)
 ifeq ($(PLATFORM_OS),windows)
-	cmd //c mklink //J "$$(cygpath -w $@)" "$$(cygpath -w $(CURDIR))" > /dev/null
+$(VMODS)/imgui:
+	mkdir -p "$(VMODS)"
+	cmd //c mklink //J "$$(cygpath -w "$@")" "$$(cygpath -w "$(CURDIR)")" > /dev/null
 else
-	ln -sfn $(CURDIR) $@
+# (phony: checked by every target that uses it)
+.PHONY: $(VMODS)/imgui
+$(VMODS)/imgui:
+	@mkdir -p "$(VMODS)"
+	@[ "$$(readlink "$@")" = ../.. ] || ln -sfn ../.. "$@"
 endif
 
 # Regenerate the raw bindings (gen_*.v, c/vimgui_bitfields.h, c/vimgui_narrow.{h,cpp},
