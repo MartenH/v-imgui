@@ -1,2 +1,31 @@
 # Raw-only functions of group dnd_docking: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
+
+# Dear ImGui creates and frees these: the payload of the drag in progress, the platform
+# IO of a context and the viewports. V code gets them as &C.T and calls their methods.
+ImGuiPayload_ImGuiPayload  owned
+ImGuiPayload_destroy  owned
+ImGuiPlatformIO_ImGuiPlatformIO  owned
+ImGuiPlatformIO_destroy  owned
+ImGuiViewport_ImGuiViewport  owned
+ImGuiViewport_destroy  owned
+
+# Plain values: WindowClass, PlatformImeData and PlatformMonitor are V structs with the
+# C++ constructors' defaults, converted with .c() / T.from_c().
+ImGuiWindowClass_ImGuiWindowClass  literal
+ImGuiWindowClass_destroy  literal
+ImGuiPlatformImeData_ImGuiPlatformImeData  literal
+ImGuiPlatformImeData_destroy  literal
+ImGuiPlatformMonitor_ImGuiPlatformMonitor  literal
+ImGuiPlatformMonitor_destroy  literal
+
+# Reset every Platform_*/Renderer_* handler of the platform IO: what a platform or
+# renderer backend does at its shutdown (the GLFW and OpenGL 3 backends do it for the
+# host). Called from application code, they would break the running backends.
+ImGuiPlatformIO_ClearPlatformHandlers  backend
+ImGuiPlatformIO_ClearRendererHandlers  backend
+
+# ImGuiPayload::Clear resets Dear ImGui's own drag state. The only payload V code can
+# reach is the one of the drag in progress, and clearing it zeroes its source id, so the
+# source's next set_drag_drop_payload() fails Dear ImGui's assertion and aborts.
+ImGuiPayload_Clear  other:resets the drag in progress (Dear ImGui calls it itself); clearing the only reachable payload, the live one, makes the next set_drag_drop_payload() abort
