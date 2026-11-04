@@ -1,2 +1,13 @@
 # Raw-only functions of group windows_layout: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
+
+# Format-string functions: set_tooltip draws a V string unformatted.
+igSetTooltip                printf:set_tooltip
+igSetTooltipV               va_list:set_tooltip
+
+# ImGuiTableSortSpecs is handed out by TableGetSortSpecs (table_sort_specs()); only
+# Dear ImGui creates and frees it.
+ImGuiTableSortSpecs_ImGuiTableSortSpecs             owned
+ImGuiTableSortSpecs_destroy                         owned
+ImGuiTableColumnSortSpecs_ImGuiTableColumnSortSpecs owned
+ImGuiTableColumnSortSpecs_destroy                   owned
