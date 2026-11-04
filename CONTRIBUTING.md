@@ -23,7 +23,10 @@ wrapped.
 6. `v fmt -w` your files, `make test`, commit.
 
 Only edit your own group's files under `coverage/`, your own `.v` files and your own
-tests. `COVERAGE.md` is generated: when two branches conflict in it, take either side
+tests.
+
+ImPlot (module `imgui.plot`, see [ImPlot](#implot-imguiplot)) works the same way: its
+functions belong to group `plot` unless another group lists them. `COVERAGE.md` is generated: when two branches conflict in it, take either side
 and run `make coverage`.
 
 `make test` fails when `COVERAGE.md` is stale, when a raw-only or group file is invalid
@@ -34,7 +37,7 @@ than its thresholds.
 ### What counts
 
 `tools/coverage` decides, for every overload that cimgui lists in `imgui.h` and
-`imgui_freetype.h`:
+`imgui_freetype.h` (and cimplot in `implot.h`, wrapped by module `imgui.plot`):
 
 - **wrapped**: a hand-written `pub fn` of module `imgui` (a file in the repository root
   not named `gen_*`) references `C.<cimgui name>`, directly or through private
@@ -298,6 +301,68 @@ for functions that cannot or should not be called from V code.
 - Tests must pass headless (no display). Host features (OpenGL textures, platform
   windows) also get a case in `tests/host_test.v`, which skips without a display.
 - Keep closures' state behind a reference (`mut p := &Probe{}`, `fn [mut p] (mut h testing.Harness) {...}`).
+
+## ImPlot (`imgui.plot`)
+
+The same rules apply to module `imgui.plot`, with these differences:
+
+- Code goes into `plot/*.v` (module `plot`, one file per area as above); the generated
+  raw binding is `plot/gen_*.v`. Tests go into `tests/plot_*_test.v` and call wrappers
+  as `plot.name(...)`, `plot.Type.name(...)` or `value.method(...)`.
+- Every ImPlot function (`implot.h`, as cimplot lists it) belongs to group `plot`
+  (thresholds in `coverage/groups/plot.txt`, raw-only entries in
+  `coverage/raw_only/plot.txt`) unless another group's file lists it.
+- Names drop `ImPlot` instead of `ImGui`: types (`ImPlotPoint` -> `Point`), enums
+  (`ImPlotAxisFlags_` -> `plot.AxisFlags`, `ImAxis_` -> `plot.Axis`) and functions
+  (`ImPlot::BeginPlot` -> `plot.begin_plot`).
+- The per-type instances of a template (`ImPlot_PlotLine_FloatPtrInt`, `_doublePtrInt`,
+  `_S32PtrInt`, ...) are overloads of one C++ function. A generic V function that calls
+  the instance of its element type (`$if T is f32 { C.ImPlot_PlotLine_FloatPtrInt(...) }`)
+  wraps every instance it names; instances left out are raw-only `overload:<fn>`.
+- ImPlot needs its own context (`plot.create_context()`) next to Dear ImGui's.
+- Item functions (`PlotLine`, ...) keep `plot_` (`plot.plot_line`). Overloads that take
+  `(values, ...)` get the plain name, those that take `(xs, ys, ...)` the suffix `_xy`
+  (`plot_line_xy`); other data shapes are named after what they take
+  (`plot_shaded_between`: two lines, `plot_error_bars_neg_pos`). The `G` (getter)
+  functions keep it (`plot_line_g`), and cimplot's `G_LJ` variants are raw-only
+  `overload:`. `PlotHistogram2D` is `plot_histogram_2d`. Overloads on `double` get
+  `_f64` (`plot_to_pixels_f64`), like `_Float` -> `_f32`.
+- The other overload suffixes of `imgui.plot`:
+
+  | cimplot overload | V |
+  |---|---|
+  | `Annotation_Bool`, `TagX_Bool`, `TagY_Bool` (the value, formatted like the axis) | plain name (`annotation`, `tag_x`, `tag_y`) |
+  | `Annotation_Str`, `TagX_Str`, `TagY_Str` (printf-style) | `_text` (`annotation_text`, `tag_x_text`, `tag_y_text`): called with the constant format `"%.*s"`; their `V` variants are raw-only `va_list:` |
+  | `SetupAxisTicks_doublePtr` (tick values) | plain name (`setup_axis_ticks`) |
+  | `SetupAxisTicks_double` (min, max and a count) | `_range` (`setup_axis_ticks_range`) |
+  | `SetupAxisFormat_Str`, `PlotPieChart_*Str` (a format string) | plain name (`setup_axis_format`, `plot_pie_chart`) |
+  | `SetupAxisFormat_PlotFormatter`, `PlotPieChart_*PlotFormatter` (an `ImPlotFormatter`) | `_formatter` (`setup_axis_format_formatter`, `plot_pie_chart_formatter`) |
+  | `SetupAxisScale_PlotScale` (a built-in scale) | plain name (`setup_axis_scale`) |
+  | `SetupAxisScale_PlotTransform` (two `ImPlotTransform`s) | `_transform` (`setup_axis_scale_transform`) |
+  | `PushColormap_PlotColormap` | plain name (`push_colormap`) |
+  | `PushColormap_Str` (a colormap name) | `_by_name` (`push_colormap_by_name`), as for window names |
+  | `_Vec4`, `_U32`, `_Int` (`PushStyleColor`, `ItemIcon`, `PushStyleVar`, ...) | as in the table above |
+- The option struct of an item function embeds `Spec` (`ImPlotSpec`: style, offset,
+  stride, `item_flags`) and adds the C++ function's defaulted parameters and a `flags`
+  field of the item's own flags enum (`LineFlags`, `BarsFlags`, ...), which is combined
+  with `Spec.item_flags`. Pass the spec with `cfg.item_spec(n, u32(cfg.flags))`, which
+  checks that its per-point arrays cover the `n` points; compute `n` with
+  `item_count()`, so that a stride never makes ImPlot read past a slice. Some items
+  hand their Spec on to an inner item over other data (`PlotHistogram` draws its bins
+  with `PlotBars`, `PlotBarGroups` calls `PlotBars` at `&values[i * group_count]`
+  for each item): check what that inner call reads too, or give ImPlot contiguous data
+  (`plot_histogram` gathers strided values first).
+- A NULL format string does not always mean "no labels": `PlotPieChart` passes it to
+  `snprintf`. Test the `''` of every optional format.
+- Argument checks that panic cannot be tested in a test process: add a case to
+  `tests/plot_checks/main.v` (a program run once per case) and to
+  `tests/plot_checks_test.v`, which checks its exit code and panic message.
+- Callbacks (`Getter`, `Formatter`, `Transform`) go to C through `fn_ptr(f)`: V drops a
+  `voidptr(f)` cast, and gcc rejects `plot.Point` as the return type of an
+  `ImPlotGetter`.
+- `plot/items.v` repeats one dispatch per element type in every function; keep its
+  branches in the same order (`f32`, `f64`, `i8`, `u8`, `i16`, `u16`, `i32`, `u32`,
+  `i64`, `u64`, `int`) and add a type to all of them, and to `tests/plot_items_test.v`.
 
 ## Style
 

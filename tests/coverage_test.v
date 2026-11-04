@@ -1,6 +1,6 @@
 // The coverage report (tools/coverage) of the committed tree: COVERAGE.md is current,
-// every coverage/ input is valid, and every group is within its thresholds.
-// Needs the cimgui checkout (`make fetch`); skipped without it.
+// every coverage/ input is valid, and every group is within its thresholds (Dear ImGui's
+// and ImPlot's). Needs the cimgui checkout (`make fetch`); skipped without it.
 module main
 
 import os
@@ -73,7 +73,7 @@ fn test_groups_meet_their_thresholds() {
 	assert failures == [], failures.join('\n')
 	assert run.exit_code == 0, run.report.join('\n')
 	groups := run.report.filter(it.starts_with('group '))
-	assert groups.len == 9, run.report.join('\n')
+	assert groups.len == 10, run.report.join('\n')
 	for g in groups {
 		f := g.fields()
 		v := fn [f] (key string) int {
@@ -89,7 +89,10 @@ fn test_groups_meet_their_thresholds() {
 			assert v('max_unexercised') == 0
 		}
 	}
-	// every public function is counted once
-	total := run.report.filter(it.starts_with('total '))[0].fields()
-	assert total[1].int() == total[3].int() + total[5].int() + total[7].int()
+	// every public function is counted once, Dear ImGui's and ImPlot's separately
+	for prefix in ['total ', 'plot_total '] {
+		total := run.report.filter(it.starts_with(prefix))[0].fields()
+		assert total[1].int() == total[3].int() + total[5].int() + total[7].int()
+		assert total[1].int() > 400, prefix
+	}
 }

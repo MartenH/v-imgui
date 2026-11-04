@@ -1,0 +1,41 @@
+# Raw-only functions of the plot group (the public ImPlot API, implot.h).
+# Format: `cimgui_name  reason`; the reasons are listed in CONTRIBUTING.md.
+
+# va_list variants of the printf-style tools: the *_text wrappers call the variadic
+# functions with the constant format "%.*s", so V strings are never formats.
+ImPlot_AnnotationV                va_list:annotation_text
+ImPlot_TagXV                      va_list:tag_x_text
+ImPlot_TagYV                      va_list:tag_y_text
+
+# cimplot's LuaJIT variants of the getter items: the same C++ functions with an
+# out-parameter getter, kept in a global variable (not reentrant). plot_*_g pass the
+# getter to ImPlot directly.
+ImPlot_PlotLineG_LJ               overload:plot_line_g
+ImPlot_PlotScatterG_LJ            overload:plot_scatter_g
+ImPlot_PlotStairsG_LJ             overload:plot_stairs_g
+ImPlot_PlotShadedG_LJ             overload:plot_shaded_g
+ImPlot_PlotBarsG_LJ               overload:plot_bars_g
+ImPlot_PlotDigitalG_LJ            overload:plot_digital_g
+
+# Value types that V creates as struct literals: plot.Point{}, plot.Range{},
+# plot.Rect{} and plot.Spec{} (whose field defaults are ImPlotSpec's; the tests compare
+# them with this constructor).
+ImPlotPoint_ImPlotPoint_Nil       literal
+ImPlotPoint_ImPlotPoint_double    literal
+ImPlotPoint_ImPlotPoint_Vec2      literal
+ImPlotPoint_destroy               literal
+ImPlotRange_ImPlotRange_Nil       literal
+ImPlotRange_ImPlotRange_double    literal
+ImPlotRange_destroy               literal
+ImPlotRect_ImPlotRect_Nil         literal
+ImPlotRect_ImPlotRect_double      literal
+ImPlotRect_destroy                literal
+ImPlotSpec_ImPlotSpec             literal
+ImPlotSpec_destroy                literal
+
+# Owned by the ImPlot context and handed out by plot.input_map(); a separate copy for
+# map_input_*(dst:) is a V value copy (`mut m := *plot.input_map()`), and the
+# constructor only calls MapInputDefault, which map_input_default(dst:) does. (The
+# ImPlotStyle constructor gives the default sizes, so plot.default_style() wraps it.)
+ImPlotInputMap_ImPlotInputMap     owned
+ImPlotInputMap_destroy            owned

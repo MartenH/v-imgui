@@ -1,11 +1,12 @@
-// coverage - measures how much of the public Dear ImGui API the idiomatic layer wraps
-// and how much of the idiomatic layer the tests call.
+// coverage - measures how much of the public Dear ImGui and ImPlot APIs the idiomatic
+// layer wraps and how much of the idiomatic layer the tests call.
 //
 // Usage: v run tools/coverage [repo_root] [--out DIR]
 //
-// Reads build/cimgui/generator/output/definitions.json (the public API), the
-// hand-written .v files of module imgui, tests/*.v, testing/*.v (imgui.testing) and
-// coverage/{groups,raw_only}/*.txt. Writes COVERAGE.md into DIR (default: the repo
+// Reads build/cimgui/generator/output/definitions.json and
+// build/cimplot/generator/output/definitions.json (the public APIs), the hand-written
+// .v files of module imgui and of module imgui.plot (plot/), tests/*.v, testing/*.v
+// (imgui.testing) and coverage/{groups,raw_only}/*.txt. Writes COVERAGE.md into DIR (default: the repo
 // root; only when its content changed) and prints a report (see Analysis.report).
 // Exits with 1 when an input is invalid or a group is over a threshold.
 module main
@@ -51,15 +52,24 @@ fn main() {
 
 // read_inputs collects everything analyze() needs from a checkout.
 fn read_inputs(root string) !Inputs {
-	defs := os.join_path(root, 'build', 'cimgui', 'generator', 'output', 'definitions.json')
-	if !os.exists(defs) {
-		return error('${defs} not found: run `make fetch`')
+	mut api := []ApiFn{}
+	for src, a in {
+		'cimgui':  Api.imgui
+		'cimplot': Api.plot
+	} {
+		defs := os.join_path(root, 'build', src, 'generator', 'output', 'definitions.json')
+		if !os.exists(defs) {
+			return error('${defs} not found: run `make fetch`')
+		}
+		api << load_api(defs, a)!
+	}
+	is_module_file := fn (name string, src string) bool {
+		return !name.starts_with('gen_') && !name.ends_with('_test.v')
 	}
 	return Inputs{
-		api:           load_api(defs)!
-		module_files:  read_v_files(root, '', fn (name string, src string) bool {
-			return !name.starts_with('gen_') && !name.ends_with('_test.v')
-		})!
+		api:           api
+		module_files:  read_v_files(root, '', is_module_file)!
+		plot_files:    read_v_files(root, 'plot', is_module_file)!
 		test_files:    read_v_files(root, 'tests', fn (name string, src string) bool {
 			return !src.starts_with('// Code generated')
 		})!
@@ -69,6 +79,7 @@ fn read_inputs(root string) !Inputs {
 		groups:        read_txt_files(os.join_path(root, 'coverage', 'groups'))!
 		raw_only:      read_txt_files(os.join_path(root, 'coverage', 'raw_only'))!
 		pin:           pin_text(root)
+		plot_pin:      plot_pin_text(root)
 	}
 }
 
@@ -106,19 +117,32 @@ fn read_txt_files(dir string) !map[string]string {
 
 // pin_text names the pinned cimgui and Dear ImGui, from scripts/fetch_cimgui.sh.
 fn pin_text(root string) string {
-	src := os.read_file(os.join_path(root, 'scripts', 'fetch_cimgui.sh')) or { return 'cimgui' }
-	mut cimgui := ''
-	mut imgui := ''
+	cimgui, imgui, note := read_pin(root, 'fetch_cimgui.sh', 'CIMGUI_REV=', 'IMGUI_REV=')
+	return 'Pinned: Dear ImGui `${imgui}`${note} through cimgui `${cimgui}`'
+}
+
+// plot_pin_text names the pinned cimplot and ImPlot, from scripts/fetch_cimplot.sh.
+fn plot_pin_text(root string) string {
+	cimplot, implot, _ := read_pin(root, 'fetch_cimplot.sh', 'CIMPLOT_REV=', 'IMPLOT_REV=')
+	return 'Pinned: ImPlot `${implot}` through cimplot `${cimplot}`'
+}
+
+// read_pin returns the wrapper and library revisions of a fetch script, and the
+// comment after the library's.
+fn read_pin(root string, script string, wrapper_var string, lib_var string) (string, string, string) {
+	src := os.read_file(os.join_path(root, 'scripts', script)) or { return '', '', '' }
+	mut wrapper := ''
+	mut lib := ''
 	mut note := ''
 	for line in src.split_into_lines() {
-		if line.starts_with('CIMGUI_REV=') {
-			cimgui = line.all_after('=').all_before(' ')
-		} else if line.starts_with('IMGUI_REV=') {
-			imgui = line.all_after('=').all_before(' ')
+		if line.starts_with(wrapper_var) {
+			wrapper = line.all_after('=').all_before(' ')
+		} else if line.starts_with(lib_var) {
+			lib = line.all_after('=').all_before(' ')
 			if line.contains('#') {
 				note = ' (${line.all_after('#').trim_space()})'
 			}
 		}
 	}
-	return 'Pinned: Dear ImGui `${imgui}`${note} through cimgui `${cimgui}`'
+	return wrapper, lib, note
 }

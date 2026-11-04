@@ -50,18 +50,27 @@ Done when: every `coverage/groups/*.txt` has `max_missing 0` and `max_unexercise
 `tests/coverage_test.v` requires 0 for every group (not only `core`), and `make test`
 passes. COVERAGE.md then shows no missing function and 100% of the wrappers tested.
 
-## M3: ImPlot as `imgui.plot`
+## M3: ImPlot as `imgui.plot` (done)
 
 ImPlot through cimplot as an optional submodule, with the same rigor as the core.
 
 - Build the pinned cimplot (`999ce3e173aa0d7b5a3d08d6727dda028b7e8e25`, ImPlot
-  `1351ab2c46d7a05a60f3533047bfba8a953520a1`) into the library, with the same flags and
-  Dear ImGui configuration.
+  `1351ab2c46d7a05a60f3533047bfba8a953520a1`) with the same flags and Dear ImGui
+  configuration. Done: `scripts/fetch_cimplot.sh`, `build/libvimplot.a`, linked only by
+  module `imgui.plot`.
 - Generate its raw binding from cimplot's JSON with `tools/gen` into `plot/` (module
-  `imgui.plot`), with its own binding, layout and enum tests.
-- An idiomatic layer (`plot.begin_plot(...)`, `plot.line(...)` with V slices, ...)
-  following CONTRIBUTING.md, and headless tests through `imgui.testing`.
-- Coverage of `implot.h` in COVERAGE.md (or a second report), with its own groups.
+  `imgui.plot`), with its own binding, layout and enum tests. Done:
+  `tests/gen_plot_*_test.v`, and `tests/plot_raw_test.v` renders a plot headless.
+- An idiomatic layer (`plot.begin_plot(...)`, `plot.plot_line(...)` with V slices, ...)
+  following CONTRIBUTING.md, and headless tests through `imgui.testing`. Done: `plot/*.v`
+  wraps all 435 public overloads (412 wrapped, 23 raw-only with reasons); the plot items
+  are generic over the 10 element types cimplot instantiates (and V's `int`);
+  `tests/plot_test.v` and `tests/plot_items_test.v` call every wrapper, and
+  `examples/plot` runs it in a window.
+- Coverage of `implot.h` in COVERAGE.md, with its own groups. Done: the ImPlot part of
+  COVERAGE.md, group `plot` (the default group of every ImPlot function, thresholds in
+  `coverage/groups/plot.txt`) and `coverage/raw_only/plot.txt`; more groups can split
+  it like M2's.
 
 Done when: `make` builds ImPlot, `make gen` is deterministic for it, its coverage has 0
 missing and 0 untested wrappers, and `make test` passes; a program that does not import

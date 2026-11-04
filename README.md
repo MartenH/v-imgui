@@ -19,7 +19,8 @@ GLFW + OpenGL 3 window host.
   event-driven frame loop that sleeps while idle, with a thread-safe `wake()`.
 
 Status: usable for windows built from the common widgets. Linux only, WSLg included.
-ImPlot is not included yet. See [PLAN.md](PLAN.md) for the milestones,
+[ImPlot](https://github.com/epezent/implot) is available as module `imgui.plot`, all of
+its public API wrapped ([ImPlot](#implot-imguiplot)). See [PLAN.md](PLAN.md) for the milestones,
 [COVERAGE.md](COVERAGE.md) for what is wrapped and [CONTRIBUTING.md](CONTRIBUTING.md)
 for the binding conventions.
 
@@ -46,18 +47,21 @@ You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vm
 ## Building
 
 ```sh
-make            # fetch the pinned cimgui + Dear ImGui into build/cimgui, build build/libvimgui.a
-make gen        # regenerate the raw binding from cimgui's JSON (no diff unless cimgui changed;
-                # files whose content is unchanged are not rewritten, so make rebuilds nothing)
+make            # fetch the pinned cimgui + Dear ImGui into build/cimgui and cimplot + ImPlot
+                # into build/cimplot, build build/libvimgui.a and build/libvimplot.a
+make gen        # regenerate the raw bindings from cimgui's and cimplot's JSON (no diff unless
+                # they changed; files whose content is unchanged are not rewritten, so make
+                # rebuilds nothing)
 make coverage   # classify the public API (wrapped, raw-only, missing) and write COVERAGE.md
 make test       # strict binding and scalar type check, layout check, enum values,
                 # coverage report, headless frame tests, host smoke test
-make examples   # build/hello and build/demo
+make examples   # build/hello, build/demo and build/plot
 ```
 
 - `make` runs `scripts/fetch_cimgui.sh`, which checks out cimgui at the pinned commit
-  with its Dear ImGui submodule. To fetch from a local clone instead of GitHub, set
-  `CIMGUI_SRC=/path/to/cimgui`.
+  with its Dear ImGui submodule, and `scripts/fetch_cimplot.sh`, which does the same for
+  cimplot and its ImPlot submodule. To fetch from local clones instead of GitHub, set
+  `CIMGUI_SRC=/path/to/cimgui` and `CIMPLOT_SRC=/path/to/cimplot`.
 - Everything is compiled with the same flags. The Dear ImGui configuration lives only in
   `c/vimgui_config.h`: `IMGUI_DISABLE_OBSOLETE_FUNCTIONS`, FreeType and stb_truetype,
   and C linkage for the backends. Dear ImGui aborts with "Mismatched struct layout"
@@ -65,6 +69,9 @@ make examples   # build/hello and build/demo
 - The library holds Dear ImGui (core, tables, widgets, demo), the FreeType font loader,
   cimgui, and the GLFW, OpenGL 3 and null backends. The V module links it with
   `-lglfw -lGL -lfreetype -lstdc++ -lm`.
+- ImPlot (core, items, demo) and cimplot go into a second library, `build/libvimplot.a`,
+  compiled with the same flags and `c/vimgui_config.h`. Only module `imgui.plot` links
+  it, so a program that does not import `imgui.plot` contains nothing of ImPlot.
 - `make test` and `make examples` run V with `VMODULES=build/vmodules`. That directory
   only holds this checkout, so they use it even when another copy is installed.
 - Build V programs with gcc (`-cc gcc`). With this V, set `V_MACOS_V3_NO_FALLBACK=1`
@@ -111,6 +118,12 @@ be 0 after `app.run()` returns.
 - a worker thread that wakes the UI
 - Dear ImGui's demo window
 
+`examples/plot` shows ImPlot (`imgui.plot`): lines, scatter, shaded regions, bar
+groups with tick labels, a heatmap with its colour scale, a histogram, a pie chart,
+draggable tools with annotations, and ImPlot's demo window. Its frame loop is
+`app.run()` written out, so that it can destroy the ImPlot context before
+`app.shutdown()` destroys Dear ImGui's.
+
 `VIMGUI_MAX_FRAMES=N` makes any app exit after N frames:
 
 ```sh
@@ -119,7 +132,8 @@ make examples && VIMGUI_MAX_FRAMES=60 build/demo
 
 ## Layout
 
-Everything is in the one module `imgui`.
+Everything is in the one module `imgui`, except ImPlot (`imgui.plot`, in `plot/`) and
+the test harness (`imgui.testing`).
 - The raw layer is C declarations, which V makes global: a program that imports
   `imgui` can call any of them.
 - The idiomatic functions are ordinary V functions in the same module.
@@ -132,11 +146,12 @@ Everything is in the one module `imgui`.
 | `gen_bitfields.c.v` | generated: accessors for C bit-fields and narrow-enum fields |
 | `types.v`, `context.v`, `text.v`, `widgets.v`, `containers.v`, `input_text.v`, `fonts.v` | the idiomatic layer |
 | `host.c.v` | the GLFW + OpenGL 3 host |
+| `plot/` | module `imgui.plot`: ImPlot's raw binding (`plot/gen_*.v`, generated), `plot.c.v` (what it links and includes) and the idiomatic layer (`types.v`, `context.v`, `begin.v`, `setup.v`, `items.v` and `item_cfgs.v` (the generic items and their options), `items_g.v`, `tools.v`, `utils.v`, `style.v`) |
 | `testing/` | module `imgui.testing`, the headless test harness |
-| `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimgui_host.cpp` (`wake()`, the GLFW error callback), generated helpers |
+| `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimplot.h` (what `imgui.plot` includes), `vimgui_host.cpp` (`wake()`, the GLFW error callback), generated helpers (`vimgui_*`, `vimplot_*`) |
 | `tools/gen/` | the generator |
 | `tools/coverage/`, `coverage/` | the coverage tool, and its inputs: the groups and the raw-only functions |
-| `scripts/` | `fetch_cimgui.sh`; `check_c_warnings.sh` (used by `make test`) |
+| `scripts/` | `fetch_cimgui.sh`, `fetch_cimplot.sh`; `check_c_warnings.sh` (used by `make test`) |
 | `tests/` | the tests (the `gen_*` ones except `gen_tool_test.v` are generated) |
 
 ### The raw layer
@@ -196,6 +211,83 @@ Everything is in the one module `imgui`.
     V's `i64` is `int64_t`.
 - Functions with a format string (`igText`, `igSetTooltip`, ...) are declared variadic.
   **Never pass a V string as the format.** Use the idiomatic functions, or `c'%s'`.
+
+### ImPlot (`imgui.plot`)
+
+`import imgui.plot` adds [ImPlot](https://github.com/epezent/implot): every public
+function of `implot.h` has a V function (COVERAGE.md, part ImPlot), following the same
+conventions as module imgui (option structs with ImPlot's defaults, V strings, enums
+for flags, no format strings).
+
+```v
+import imgui
+import imgui.plot
+
+// ImPlot has its own context: create it after Dear ImGui's (imgui.App.new() or
+// imgui.create_context()) and destroy it before Dear ImGui's.
+//   ctx := plot.create_context()  ...  plot.destroy_context(ctx)
+
+fn charts(xs []f64, ys []f64, counts []i32) {
+	if plot.begin_plot('Signal', size: imgui.vec2(-1, 300)) {
+		plot.setup_axes('time [s]', 'value')
+		plot.setup_axes_limits(0, 10, -1, 1)
+		plot.plot_line_xy('sin', xs, ys, line_weight: 2, marker: .circle)
+		plot.plot_shaded_xy('area', xs, ys, yref: -1, fill_alpha: 0.25)
+		plot.end_plot()
+	}
+	if plot.begin_plot('Counts') {
+		plot.setup_axis_ticks(.x1, [0.0, 1, 2], labels: ['a', 'b', 'c'])
+		plot.plot_bars('n', counts, bar_size: 0.5)
+		plot.end_plot()
+	}
+}
+```
+
+- **Plot items are generic** over the element type of their slices: `f32`, `f64`,
+  `i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64` and `int`. Each calls cimplot's
+  instance for that type (`plot_line[f32]` calls `ImPlot_PlotLine_FloatPtrInt`).
+  `plot_line(label, values)` plots values against their index (`xscale`, `xstart`),
+  `plot_line_xy(label, xs, ys)` against xs; likewise scatter, stairs, stems, bars,
+  bubbles, shaded (`plot_shaded_between` for two lines), error bars, polygons,
+  infinite lines, pie charts, heatmaps, histograms (`plot_histogram`,
+  `plot_histogram_2d`) and digital signals. `plot_*_g` take a `plot.Getter` callback,
+  `plot_image`, `plot_text` and `plot_dummy` complete the set.
+- **Style and data layout** are ImPlot's `ImPlotSpec`, the V struct `plot.Spec`, which
+  every item's option struct embeds: `line_color`, `fill_color`, `marker`,
+  `marker_size`, per-point colour and size arrays, `offset`, `stride` (bytes) and
+  `item_flags`, next to the item's own `flags` (`plot.LineFlags.shaded`, ...). The
+  number of points is the length of the shortest slice, and with a stride it is
+  limited so that ImPlot never reads past a slice.
+- **Setup and tools**: `setup_axis*`, `setup_axes*`, `setup_legend`, the `set_next_*`
+  functions, subplots and aligned plots, drag tools that update `&f64` values and
+  return what the user did (`drag_point`, `drag_line_x`/`_y`, `drag_rect`),
+  annotations and axis tags (`annotation_text`, `tag_x_text`: drawn as given),
+  conversions (`plot_to_pixels`, `pixels_to_plot`), queries (`plot_limits`,
+  `is_plot_hovered`, `plot_selection`, ...), legend popups, drag and drop, style
+  colours and variables, colormaps (built-in and `add_colormap`), and ImPlot's demo,
+  metrics, style editor and selectors.
+- **Values**: `plot.Point`, `plot.Range` and `plot.Rect` are V structs (with `.c()`
+  and `from_c()` for the raw layer). `plot.axis_auto`, `plot.colormap_auto` and
+  `plot.auto_col` are ImPlot's `IMPLOT_AUTO` and `IMPLOT_AUTO_COL`.
+- **Callbacks** (`Getter`, `Formatter`, `Transform`) must be top-level V functions,
+  not closures; `plot.format_into` writes a V string into a formatter's buffer.
+
+`examples/plot` shows several plot kinds, drag tools and the demo window. The raw
+binding is generated from [cimplot](https://github.com/cimgui/cimplot) the same way
+as module imgui's and checked by the same kind of tests (`tests/gen_plot_*_test.v`):
+
+- **Functions** keep cimplot's names, including the per-type instances of ImPlot's
+  templates: `C.ImPlot_BeginPlot`, `C.ImPlot_PlotLine_FloatPtrInt`,
+  `C.ImPlot_PlotLine_doublePtrdoublePtr`, `C.ImPlot_PlotBars_S32PtrInt`, ...
+  (`S8`..`U64`, `Float`, `double`). Pointers to `ImS64`/`ImU64` data are `voidptr`.
+- **Structs** are `C.ImPlotStyle`, `C.ImPlotContext`, ...; cimplot renames its value
+  types in C like cimgui: `C.ImPlotPoint_c`, `C.ImPlotRange_c`, `C.ImPlotRect_c`,
+  `C.ImPlotSpec_c` (`plot.Spec{}.c()`), `C.ImPlotTime_c`. The Dear ImGui types they
+  use are module imgui's (`C.ImVec2_c`).
+- **Enums** drop `ImPlot`: `ImPlotFlags_NoLegend` is `plot.Flags.no_legend`,
+  `ImPlotAxisFlags_LockMin` is `plot.AxisFlags.lock_min`, `ImAxis_Y1` is `plot.Axis.y1`,
+  `ImPlotCol_Line` is `plot.Col.line`. Parameters of a Dear ImGui enum type take
+  module imgui's enum (`imgui.MouseButton`).
 
 ### The idiomatic layer
 
@@ -348,7 +440,7 @@ clicking its items.
   - The program links, so every function exists in the library.
   - gcc must not warn about anything in this module's code or headers, here or when
     all of the module is compiled with `-cstrict -no-skip-unused` (through
-    `examples/demo`). `scripts/check_c_warnings.sh` reads the C compiler output
+    `examples/demo`, and `examples/plot` for `imgui.plot`). `scripts/check_c_warnings.sh` reads the C compiler output
     (`-show-c-output`, kept in `build/strict-*.log`) and ignores only the warnings in
     V's own runtime, which `-Werror` would otherwise turn into errors.
 - `tests/gen_layout_test.v` (generated) compares the layout of every struct with what
@@ -357,6 +449,19 @@ clicking its items.
   and the size of each field's V type.
 - `tests/gen_enum_test.v` (generated) checks that every V enum member and constant has
   the value of its C enumerator.
+- `tests/gen_plot_binding_test.v`, `tests/gen_plot_layout_test.v` and
+  `tests/gen_plot_enum_test.v` (generated) do the same for ImPlot's binding (strict
+  compile of every function and field, scalar types against `c/vimplot_typecheck.h`,
+  layout against `c/vimplot_layout.cpp`, enum values), and `tests/plot_raw_test.v` runs
+  headless frames with an ImPlot context next to the Dear ImGui one: a plot with a line,
+  its size and fitted axes.
+- `tests/plot_items_test.v` draws every generic plot item for every element type and
+  checks the axes fitted to the data (all types must agree with `f64`);
+  `tests/plot_test.v` covers the rest of `imgui.plot`: setup, subplots and aligned
+  plots, drag tools moved by injected mouse drags, the legend (hiding items, popups),
+  hovering, box selection, pixel/plot conversions, drag and drop, styles, colormaps and
+  the tool windows. `make test-strict` also compiles `examples/plot` (all of the
+  module) and `tests/plot_items_test.v` (every instance) without gcc warnings.
 - `tests/gen_tool_test.v` runs the generator into an empty directory and checks that
   its output equals the committed files, that a second run writes nothing and leaves
   every modification time alone, and that after one file is edited only that one is
@@ -394,9 +499,12 @@ clicking its items.
 |------|---------|
 | cimgui | `053280dfff63a74cc56a3e493671bee4bb6c60e4` |
 | Dear ImGui | 1.92.8 docking, `b61e56346a92cfcaf1f43a545ca37b0b32239654` |
+| cimplot | `999ce3e173aa0d7b5a3d08d6727dda028b7e8e25` |
+| ImPlot | 1.1 WIP, `1351ab2c46d7a05a60f3533047bfba8a953520a1` |
 
-Both are set in `scripts/fetch_cimgui.sh`. To upgrade:
-1. Change both.
+They are set in `scripts/fetch_cimgui.sh` and `scripts/fetch_cimplot.sh`. cimplot is
+generated against cimgui, so upgrade them together. To upgrade:
+1. Change the pins.
 2. Run `make`, `make gen` and `make test`.
 3. Fix what the strict check reports in the idiomatic layer.
 
@@ -404,7 +512,8 @@ Both are set in `scripts/fetch_cimgui.sh`. To upgrade:
 
 v-imgui is MIT licensed (see `LICENSE`).
 - The library it builds contains Dear ImGui (MIT, Omar Cornut) and cimgui (MIT, Stephan
-  Dilly). Both are downloaded at build time.
+  Dilly); the ImPlot library contains ImPlot (MIT, Evan Pezent) and cimplot (MIT,
+  Victor Bombí). All are downloaded at build time.
 - FreeType (FreeType License or GPLv2) and GLFW (zlib) are linked dynamically from the
   system.
 
@@ -412,6 +521,6 @@ See `THIRD_PARTY_NOTICES.md`.
 
 ## Next steps
 
-[PLAN.md](PLAN.md): wrappers for the whole public API (M2), ImPlot as `imgui.plot`
-(M3), CI and v0.1.0 (M4). Multi-viewport (platform windows) is available in the docking
+[PLAN.md](PLAN.md): wrappers for the whole public API (M2), CI and v0.1.0 (M4); the
+ImPlot layer (M3) is done. Multi-viewport (platform windows) is available in the docking
 branch, but the host does not enable it yet (M2, group dnd_docking).

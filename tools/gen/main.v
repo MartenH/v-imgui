@@ -1,20 +1,26 @@
-// gen - generates the raw V binding of Dear ImGui from cimgui's JSON description.
+// gen - generates the raw V bindings of Dear ImGui (module imgui) and ImPlot (module
+// imgui.plot) from cimgui's and cimplot's JSON descriptions.
 //
-// Usage: v run tools/gen [repo_root]
+// Usage: v run tools/gen [repo_root [out_root]]
 //
-// Inputs (all from the pinned checkout in build/cimgui):
-//   generator/output/definitions.json       every cimgui function
-//   generator/output/impl_definitions.json  backend functions (only GLFW + OpenGL 3 are used)
+// Inputs, for each target (from the pinned checkouts build/cimgui and build/cimplot):
+//   generator/output/definitions.json       every cimgui (cimplot) function
+//   generator/output/impl_definitions.json  backend functions (cimgui only; only GLFW + OpenGL 3 are used)
 //   generator/output/structs_and_enums.json structs, enums and their fields
 //   generator/output/typedefs_dict.json     scalar, callback and struct typedefs
-//   cimgui.h                                template instances (ImVector_*) and typedef checks
+//   cimgui.h (cimplot.h)                    template instances (ImVector_*) and typedef checks
 //
 // Outputs (committed; the output only depends on the inputs, so regenerating is a no-op
-// unless cimgui changes):
-//   gen_enums.v, gen_structs.c.v, gen_funcs.c.v, gen_bitfields.c.v
-//   c/vimgui_bitfields.h, c/vimgui_narrow.h, c/vimgui_narrow.cpp, c/vimgui_layout.cpp,
-//   c/vimgui_typecheck.h
-//   tests/gen_binding_test.v, tests/gen_layout_test.v, tests/gen_enum_test.v
+// unless cimgui or cimplot changes):
+//   imgui: gen_enums.v, gen_structs.c.v, gen_funcs.c.v, gen_bitfields.c.v
+//          c/vimgui_bitfields.h, c/vimgui_narrow.h, c/vimgui_narrow.cpp, c/vimgui_layout.cpp,
+//          c/vimgui_typecheck.h, c/vimgui_unconst.h
+//          tests/gen_binding_test.v, tests/gen_layout_test.v, tests/gen_enum_test.v
+//   plot:  the same in plot/ (V files), c/vimplot_* and tests/gen_plot_*_test.v
+//          (see plot.v)
+//
+// The ImPlot binding uses the Dear ImGui one: its declarations name the C structs that
+// module imgui declares (C.ImVec2_c) and imgui's enums (imgui.MouseButton).
 module main
 
 import json2
@@ -56,6 +62,7 @@ struct EnumVal {
 }
 
 struct StructsAndEnums {
+mut:
 	structs   map[string][]Field
 	enums     map[string][]EnumVal
 	enumtypes map[string]string
@@ -124,46 +131,108 @@ struct EnumCheck {
 	flag   bool // compare as u32 (flag enums), else as i64
 }
 
-struct Gen {
-mut:
-	root          string
-	cimgui        string
-	cimgui_rev    string
-	imgui_rev     string
-	imgui_version string
-	defs          map[string][]FuncDef
-	impl          map[string][]FuncDef
-	se            StructsAndEnums
-	typedefs      map[string]string
-	header        string
-	typedef_lines map[string]bool   // names that cimgui.h typedefs in C mode
-	enum_vname    map[string]string // C enum name -> V enum name
-	enum_flag     map[string]bool
-	typedef_enum  map[string]string  // C typedef (ImGuiWindowFlags) -> C enum (ImGuiWindowFlags_)
-	structs       map[string]VStruct // keyed by C name
-	struct_alias  map[string]string  // json/C++ name -> C name (ImVec2 -> ImVec2_c)
-	bitfields     []BitField
-	funcs         []VFunc
-	errors        []string
-	used_opaque   map[string]bool
-	cpp_typedefs  map[string]bool // template typedef names available in C++ mode
-	enum_out      strings.Builder
-	composite_out strings.Builder
-	private_of    map[string]string // public flag enum -> its *FlagsPrivate_ enum
-	venums        map[string]bool   // V enum type names
-	const_names   map[string]string // generated constant -> C name (clash check)
-	enum_checks   []EnumCheck
-	found_masks   map[string]bool
-	unconst       map[string]string // T -> V type of `const T*`, for vimgui_unconst_T()
-	out_root      string            // where the generated files go (root unless given)
+// Target is what differs between the two bindings (see imgui_target and plot_target).
+struct Target {
+	name        string // imgui, plot
+	vmod        string // module of the generated V files
+	import_path string // import path of that module: imgui, imgui.plot
+	qual        string // the module's name in the tests (module main): imgui, plot
+	src         string // the checkout under build/: cimgui, cimplot
+	sub         string // its submodule: imgui, implot
+	header      string // the C header: cimgui.h, cimplot.h
+	dir         string // directory of the generated V module files ('' for the root)
+	cprefix     string // prefix of the generated C names and files: vimgui, vimplot
+	// C enum name prefixes stripped for the V enum names, longest first
+	// (ImGuiWindowFlags_ -> WindowFlags, ImPlotAxisFlags_ -> AxisFlags).
+	enum_prefixes []string
+	// value types that the header renames in C mode (ImVec2 -> ImVec2_c)
+	c_suffixed        []string
+	value_coded_masks []string
+	// The C++-mode template typedefs of the header start after this line.
+	cpp_marker string
+	// The header's line that names the C++ library version.
+	version_line string
+	// Headers of the C++ files (layout check, narrow-enum wrappers).
+	cpp_includes []string
+	// A flag enum member whose value is 1 (keeps the tests' import used).
+	flag_sample string
+	// Typedefs that the header declares by hand (not in typedefs_dict.json).
+	extra_typedefs map[string]string
+	impl           bool // read impl_definitions.json (backends) and add manual_funcs
 }
 
-// Masks of value-coded fields in flag enums: the members inside such a mask are numbers
-// k << shift, not separate bits (`ImGuiTableFlags_SizingStretchProp = 3 << 13`). They
-// are typed constants, not enum members, so `|` cannot silently turn one value into
-// another. Groups with a `*Shift_` member (ImGuiPopupFlags_MouseButton*) are found
-// automatically; these are the others.
-const value_coded_masks = ['ImGuiTableFlags_SizingMask_']
+const imgui_target = Target{
+	name:              'imgui'
+	vmod:              'imgui'
+	import_path:       'imgui'
+	qual:              'imgui'
+	src:               'cimgui'
+	sub:               'imgui'
+	header:            'cimgui.h'
+	dir:               ''
+	cprefix:           'vimgui'
+	enum_prefixes:     ['ImGui', 'Im']
+	c_suffixed:        ['ImVec2', 'ImVec2i', 'ImVec4', 'ImColor', 'ImRect', 'ImTextureRef']
+	value_coded_masks: ['ImGuiTableFlags_SizingMask_']
+	cpp_marker:        '#ifndef CIMGUI_DEFINE_ENUMS_AND_STRUCTS\ntypedef struct ImGuiTextFilter'
+	version_line:      '//based on imgui.h file version '
+	cpp_includes:      ['imgui.h', 'imgui_internal.h', 'misc/freetype/imgui_freetype.h', 'cimgui.h']
+	flag_sample:       'imgui.WindowFlags.no_title_bar'
+	impl:              true
+}
+
+struct Gen {
+mut:
+	t          Target
+	p          string // C prefix: vimgui
+	pu         string // VIMGUI
+	pc         string // Vimgui
+	c_suffixed []string
+	// The Dear ImGui binding, when this is the ImPlot one: the names it declares.
+	ext_enum    map[string]string // C typedef of an imgui enum -> qualified V enum (imgui.MouseButton)
+	ext_venums  map[string]bool   // qualified V enums of module imgui
+	ext_structs map[string]bool   // C structs that module imgui declares
+	// imgui's typedefs, underlying enum types and C-mode typedef names (merged in load)
+	base_typedefs      map[string]string
+	base_enumtypes     map[string]string
+	base_typedef_lines map[string]bool
+	root               string
+	cimgui             string
+	cimgui_rev         string
+	imgui_rev          string
+	imgui_version      string
+	defs               map[string][]FuncDef
+	impl               map[string][]FuncDef
+	se                 StructsAndEnums
+	typedefs           map[string]string
+	header             string
+	typedef_lines      map[string]bool   // names that cimgui.h typedefs in C mode
+	enum_vname         map[string]string // C enum name -> V enum name
+	enum_flag          map[string]bool
+	typedef_enum       map[string]string  // C typedef (ImGuiWindowFlags) -> C enum (ImGuiWindowFlags_)
+	structs            map[string]VStruct // keyed by C name
+	struct_alias       map[string]string  // json/C++ name -> C name (ImVec2 -> ImVec2_c)
+	bitfields          []BitField
+	funcs              []VFunc
+	errors             []string
+	used_opaque        map[string]bool
+	cpp_typedefs       map[string]bool // template typedef names available in C++ mode
+	enum_out           strings.Builder
+	composite_out      strings.Builder
+	private_of         map[string]string // public flag enum -> its *FlagsPrivate_ enum
+	venums             map[string]bool   // V enum type names
+	const_names        map[string]string // generated constant -> C name (clash check)
+	enum_checks        []EnumCheck
+	found_masks        map[string]bool
+	unconst            map[string]string // T -> V type of `const T*`, for vimgui_unconst_T()
+	out_root           string            // where the generated files go (root unless given)
+}
+
+// Target.value_coded_masks: masks of value-coded fields in flag enums: the members
+// inside such a mask are numbers k << shift, not separate bits
+// (`ImGuiTableFlags_SizingStretchProp = 3 << 13`). They are typed constants, not enum
+// members, so `|` cannot silently turn one value into another. Groups with a `*Shift_`
+// member (ImGuiPopupFlags_MouseButton*) are found automatically; these are the others.
 
 // A member of a flag enum, with the enum it comes from (public or *FlagsPrivate_).
 struct FlagMember {
@@ -212,11 +281,11 @@ const primitives = {
 	'ImU32':              'u32'
 	'ImS64':              'i64'
 	'ImU64':              'u64'
+	'time_t':             'i64' // ImPlotTime.S; Linux (LP64) only, checked by the scalar type test
 }
 
-// cimgui renames these value types in C mode (ImVec2 -> ImVec2_c); both names exist
-// as typedefs of the same struct, and V uses the _c one everywhere.
-const c_suffixed = ['ImVec2', 'ImVec2i', 'ImVec4', 'ImColor', 'ImRect', 'ImTextureRef']
+// Target.c_suffixed: cimgui renames these value types in C mode (ImVec2 -> ImVec2_c);
+// both names exist as typedefs of the same struct, and V uses the _c one everywhere.
 
 // Functions that cimgui.h declares by hand (not in definitions.json).
 const manual_funcs = [
@@ -331,31 +400,75 @@ const manual_funcs = [
 ]
 
 fn main() {
-	// Usage: gen [root [out]]: reads root/build/cimgui, writes into out (default root).
+	// Usage: gen [root [out]]: reads root/build/{cimgui,cimplot}, writes into out (default root).
 	root := os.real_path(if os.args.len > 1 { os.args[1] } else { '.' })
 	out_root := if os.args.len > 2 { os.real_path(os.args[2]) } else { root }
-	mut g := Gen{
+	mut g := new_gen(imgui_target, root, out_root)
+	g.build()
+	mut pg := new_gen(plot_target, root, out_root)
+	pg.use_base(g)
+	pg.build()
+	stage := os.join_path(out_root, 'build', 'gen-stage')
+	os.rmdir_all(stage) or {}
+	g.write_all() or { fail(err) }
+	pg.write_all() or { fail(err) }
+	mut all := g.generated()
+	all << pg.generated()
+	sync_stage(out_root, all) or { fail(err) }
+}
+
+fn fail(err IError) {
+	eprintln('gen: ${err}')
+	exit(1)
+}
+
+fn new_gen(t Target, root string, out_root string) Gen {
+	return Gen{
+		t:             t
+		p:             t.cprefix
+		pu:            t.cprefix.to_upper()
+		pc:            t.cprefix.capitalize()
+		c_suffixed:    t.c_suffixed.clone()
 		root:          root
 		out_root:      out_root
-		cimgui:        os.join_path(root, 'build', 'cimgui')
+		cimgui:        os.join_path(root, 'build', t.src)
 		enum_out:      strings.new_builder(64 * 1024)
 		composite_out: strings.new_builder(16 * 1024)
 	}
-	g.load() or {
-		eprintln('gen: ${err}')
-		exit(1)
+}
+
+// use_base makes the declarations of the Dear ImGui binding `b` available to this one
+// (the ImPlot binding): its structs are not declared again, and its enums are named
+// through their module (imgui.MouseButton).
+fn (mut g Gen) use_base(b &Gen) {
+	for c, en in b.typedef_enum {
+		vn := '${b.t.qual}.${b.enum_vname[en]}'
+		g.ext_enum[c] = vn
+		g.ext_venums[vn] = true
 	}
+	for n, _ in b.structs {
+		g.ext_structs[n] = true
+	}
+	for n in b.c_suffixed {
+		if n !in g.c_suffixed {
+			g.c_suffixed << n
+		}
+	}
+	g.base_typedefs = b.typedefs.clone()
+	g.base_enumtypes = b.se.enumtypes.clone()
+	g.base_typedef_lines = b.typedef_lines.clone()
+}
+
+// build reads the inputs and builds every declaration; exits on errors.
+fn (mut g Gen) build() {
+	g.load() or { fail(err) }
 	g.build_enums()
 	g.build_structs()
 	g.build_funcs()
 	if g.errors.len > 0 {
 		for e in g.errors {
-			eprintln('gen: error: ${e}')
+			eprintln('gen: ${g.t.name}: error: ${e}')
 		}
-		exit(1)
-	}
-	g.write_all() or {
-		eprintln('gen: ${err}')
 		exit(1)
 	}
 }
@@ -366,15 +479,29 @@ fn (mut g Gen) load() ! {
 		return error('${out} does not exist; run `make fetch` first')
 	}
 	g.defs = json2.decode[map[string][]FuncDef](os.read_file(os.join_path(out, 'definitions.json'))!)!
-	g.impl = json2.decode[map[string][]FuncDef](os.read_file(os.join_path(out, 'impl_definitions.json'))!)!
-	g.se = json2.decode[StructsAndEnums](os.read_file(os.join_path(out, 'structs_and_enums.json'))!)!
+	if g.t.impl {
+		g.impl = json2.decode[map[string][]FuncDef](os.read_file(os.join_path(out, 'impl_definitions.json'))!)!
+	}
+	// cimplot writes `"enumtypes": []` when no enum has an explicit underlying type.
+	se_json := os.read_file(os.join_path(out, 'structs_and_enums.json'))!.replace('"enumtypes": []',
+		'"enumtypes": {}')
+	g.se = json2.decode[StructsAndEnums](se_json)!
 	g.typedefs = json2.decode[map[string]string](os.read_file(os.join_path(out, 'typedefs_dict.json'))!)!
-	g.header = os.read_file(os.join_path(g.cimgui, 'cimgui.h'))!
+	for k, v in g.t.extra_typedefs {
+		g.typedefs[k] = v
+	}
+	g.header = os.read_file(os.join_path(g.cimgui, g.t.header))!
 	g.cimgui_rev = git_rev(g.cimgui)
-	g.imgui_rev = git_rev(os.join_path(g.cimgui, 'imgui'))
+	g.imgui_rev = git_rev(os.join_path(g.cimgui, g.t.sub))
 	for line in g.header.split_into_lines() {
-		if line.starts_with('//based on imgui.h file version ') {
-			g.imgui_version = line.all_after('version ').all_before(' ').trim('"')
+		if line.starts_with(g.t.version_line) {
+			// `"1.92.8" 19280 from Dear ImGui ...`, `1.1 WIP from implot ...`
+			v := line.all_after('version ')
+			g.imgui_version = if v.starts_with('"') {
+				v.all_before(' ').trim('"')
+			} else {
+				v.all_before(' from ')
+			}
 		}
 	}
 	// Which names are typedefs in C mode, and which template typedefs exist in C++ mode.
@@ -388,7 +515,10 @@ fn (mut g Gen) load() ! {
 			}
 		}
 	}
-	for line in g.header.all_after('#ifndef CIMGUI_DEFINE_ENUMS_AND_STRUCTS\ntypedef struct ImGuiTextFilter').split_into_lines() {
+	if !g.header.contains(g.t.cpp_marker) {
+		return error('${g.t.header}: no `${g.t.cpp_marker}` (the C++-mode typedefs)')
+	}
+	for line in g.header.all_after(g.t.cpp_marker).split_into_lines() {
 		if line.starts_with('typedef ') && line.ends_with(';') {
 			g.cpp_typedefs[line.trim_right(';').all_after_last(' ')] = true
 		}
@@ -396,7 +526,22 @@ fn (mut g Gen) load() ! {
 			break
 		}
 	}
-	g.cpp_typedefs['ImGuiTextRange'] = true
+	if g.t.name == 'imgui' {
+		g.cpp_typedefs['ImGuiTextRange'] = true
+	}
+	for k, v in g.base_typedefs {
+		if k !in g.typedefs {
+			g.typedefs[k] = v
+		}
+	}
+	for k, v in g.base_enumtypes {
+		if k !in g.se.enumtypes {
+			g.se.enumtypes[k] = v
+		}
+	}
+	for k, _ in g.base_typedef_lines {
+		g.typedef_lines[k] = true
+	}
 }
 
 fn git_rev(dir string) string {
@@ -437,12 +582,12 @@ fn snake(s string) string {
 	return r.trim('_')
 }
 
-fn v_type_name(c_enum string) string {
-	mut n := c_enum.trim_right('_')
-	if n.starts_with('ImGui') {
-		n = n[5..]
-	} else if n.starts_with('Im') {
-		n = n[2..]
+fn (g &Gen) v_type_name(c_enum string) string {
+	n := c_enum.trim_right('_')
+	for pre in g.t.enum_prefixes {
+		if n.starts_with(pre) {
+			return n[pre.len..]
+		}
 	}
 	return n
 }
@@ -483,7 +628,7 @@ fn (mut g Gen) build_enums() {
 	names.sort()
 	mut vnames := map[string]string{}
 	for name in names {
-		vn := v_type_name(name)
+		vn := g.v_type_name(name)
 		if vn in vnames {
 			g.errors << 'enum name clash: ${name} and ${vnames[vn]} both map to ${vn}'
 		}
@@ -506,7 +651,7 @@ fn (mut g Gen) build_enums() {
 	for name in names {
 		g.gen_enum(name)
 	}
-	for m in value_coded_masks {
+	for m in g.t.value_coded_masks {
 		if m !in g.found_masks {
 			g.errors << 'value-coded mask ${m} not found (update value_coded_masks)'
 		}
@@ -521,14 +666,17 @@ fn (g &Gen) enum_field_name(enum_name string, c_name string) string {
 		rest = c_name[base.len + 1..]
 	} else if c_name.starts_with(alt + '_') {
 		rest = c_name[alt.len + 1..]
-	} else if c_name.starts_with('ImGui') {
-		rest = c_name[5..]
-	} else if c_name.starts_with('Im') {
-		rest = c_name[2..]
+	} else {
+		for pre in g.t.enum_prefixes {
+			if c_name.starts_with(pre) {
+				rest = c_name[pre.len..]
+				break
+			}
+		}
 	}
 	mut n := snake(rest)
 	if n.len > 0 && n[0] >= `0` && n[0] <= `9` {
-		n = snake(v_type_name(enum_name)) + '_' + n
+		n = snake(g.v_type_name(enum_name)) + '_' + n
 	}
 	if n in v_hard_keywords {
 		n += '_'
@@ -591,7 +739,7 @@ fn (mut g Gen) gen_enum(name string) {
 		}
 		seen[fname] = true
 		o.writeln('\t${fname} = ${v.calc_value} // ${v.name}')
-		g.enum_checks << EnumCheck{v.name, 'imgui.${vn}.${fname}', false}
+		g.enum_checks << EnumCheck{v.name, '${g.t.qual}.${vn}.${fname}', false}
 	}
 	o.writeln('}')
 	g.enum_out.write_string(o.str())
@@ -638,7 +786,7 @@ fn (mut g Gen) gen_flag_enum(name string) {
 			}
 			value_masks[mask] = found[0].v.calc_value
 		}
-		if m.v.name in value_coded_masks {
+		if m.v.name in g.t.value_coded_masks {
 			value_masks[m.v.name] = m.v.calc_value
 			g.found_masks[m.v.name] = true
 		}
@@ -691,7 +839,7 @@ fn (mut g Gen) gen_flag_enum(name string) {
 		}
 		seen[fname] = true
 		bit_name[bit] = fname
-		g.enum_checks << EnumCheck{m.v.name, 'imgui.${vn}.${fname}', true}
+		g.enum_checks << EnumCheck{m.v.name, '${g.t.qual}.${vn}.${fname}', true}
 		members << m.v.name
 	}
 	mut o := strings.new_builder(4096)
@@ -728,13 +876,13 @@ fn (mut g Gen) gen_flag_enum(name string) {
 		g.composite_out.writeln('// ${m.v.name} = ${m.v.value}')
 		if m.v.name.ends_with('Shift_') {
 			g.composite_out.writeln('pub const ${cname} = ${m.v.calc_value}')
-			g.enum_checks << EnumCheck{m.v.name, 'imgui.${cname}', false}
+			g.enum_checks << EnumCheck{m.v.name, '${g.t.qual}.${cname}', false}
 			continue
 		}
 		if m.v.calc_value < 0 {
 			// A mask with every bit set (beyond the named ones): a plain integer.
 			g.composite_out.writeln('pub const ${cname} = u32(${u32(m.v.calc_value)})')
-			g.enum_checks << EnumCheck{m.v.name, 'imgui.${cname}', true}
+			g.enum_checks << EnumCheck{m.v.name, '${g.t.qual}.${cname}', true}
 			continue
 		}
 		mut parts := []string{}
@@ -745,7 +893,7 @@ fn (mut g Gen) gen_flag_enum(name string) {
 			}
 		}
 		g.composite_out.writeln('pub const ${cname} = ${parts.join(' | ')}')
-		g.enum_checks << EnumCheck{m.v.name, 'imgui.${cname}', true}
+		g.enum_checks << EnumCheck{m.v.name, '${g.t.qual}.${cname}', true}
 	}
 }
 
@@ -756,7 +904,7 @@ fn (mut g Gen) gen_flag_enum(name string) {
 // C type `ct` is a pointer to const, `const T*` with one level of indirection; '' for
 // any other type. V cannot declare const, so a V `&T` is a `T*` in C, and storing a
 // `const T*` in it makes gcc warn (-Wdiscarded-qualifiers).
-fn const_pointee(ct string) string {
+fn const_pointee(ct string, c_suffixed []string) string {
 	t := ct.trim_space()
 	if !t.starts_with('const ') || !t.ends_with('*') || t.count('*') != 1 || t.contains('(')
 		|| t.contains('[') {
@@ -798,15 +946,16 @@ fn (g &Gen) narrow_ctype(ct string) string {
 
 // is_scalar reports whether V type `vt` is a by-value integer, float, bool or enum.
 fn (g &Gen) is_scalar(vt string) bool {
-	return vt in primitives.values() || vt in g.venums
+	return vt in primitives.values() || vt in g.venums || vt in g.ext_venums
 }
 
 fn (mut g Gen) struct_ref(name string) string {
 	mut n := name
-	if n in c_suffixed {
+	if n in g.c_suffixed {
 		n += '_c'
 	}
-	if n !in g.structs && n !in g.se.structs && n.trim_right('_c') !in g.se.structs {
+	if n !in g.structs && n !in g.se.structs && n.trim_right('_c') !in g.se.structs
+		&& n !in g.ext_structs {
 		g.used_opaque[n] = true
 	}
 	return 'C.${n}'
@@ -882,6 +1031,14 @@ fn (mut g Gen) vtype_base(base string, stars int, orig string) !string {
 		under := g.typedefs[base] or { g.se.enumtypes[base] or { 'int' } }
 		return amp + (primitives[under] or { 'i32' })
 	}
+	if base in g.ext_enum {
+		// An enum of module imgui (the ImPlot binding).
+		if stars == 0 {
+			return g.ext_enum[base]
+		}
+		under := g.typedefs[base] or { g.se.enumtypes[base] or { 'int' } }
+		return amp + (primitives[under] or { 'i32' })
+	}
 	if base in g.typedefs {
 		td := g.typedefs[base]
 		if td.contains('(*)') {
@@ -910,7 +1067,7 @@ fn (mut g Gen) vtype_base(base string, stars int, orig string) !string {
 	if base in g.se.structs || base in g.structs || base.trim_string_right('_c') in g.se.structs
 		|| base.starts_with('ImVector_') || base in g.typedef_lines || base.starts_with('GLFW') {
 		mut n := base
-		if n.ends_with('_c') && n.trim_string_right('_c') in c_suffixed {
+		if n.ends_with('_c') && n.trim_string_right('_c') in g.c_suffixed {
 			n = n.trim_string_right('_c')
 		}
 		return amp + g.struct_ref(n)
@@ -925,7 +1082,7 @@ fn (mut g Gen) build_structs() {
 	mut names := g.se.structs.keys()
 	names.sort()
 	for name in names {
-		cname := if name in c_suffixed { name + '_c' } else { name }
+		cname := if name in g.c_suffixed { name + '_c' } else { name }
 		g.struct_alias[name] = cname
 	}
 	for name in names {
@@ -1005,7 +1162,7 @@ fn (mut g Gen) build_structs() {
 			continue
 		}
 		if n.starts_with('ImVector_') || n.starts_with('ImPool_') {
-			g.errors << 'template instance ${n} referenced but not found in cimgui.h'
+			g.errors << 'template instance ${n} referenced but not found in ${g.t.header}'
 			continue
 		}
 		g.structs[n] = VStruct{
@@ -1025,7 +1182,7 @@ mut:
 }
 
 // parse_members parses `int a; float b[2]; void* c;` (union bodies and the one-line
-// template structs in cimgui.h).
+// template structs in cimgui.h and cimplot.h).
 fn parse_members(body string) []Member {
 	mut out := []Member{}
 	for decl0 in body.split(';') {
@@ -1070,14 +1227,14 @@ fn (mut g Gen) make_field(sname string, fname string, ctyp string, size int) !VF
 			vtyp:       '[${size}]${vt}'
 			elem:       vt
 			array:      true
-			const_elem: const_pointee(ctyp)
+			const_elem: const_pointee(ctyp, g.c_suffixed)
 		}
 	}
 	return VField{
 		name:       fname
 		vtyp:       vt
 		elem:       vt
-		const_elem: const_pointee(ctyp)
+		const_elem: const_pointee(ctyp, g.c_suffixed)
 	}
 }
 
@@ -1091,7 +1248,7 @@ fn (mut g Gen) template_instances() {
 			continue
 		}
 		name := line.all_after_last('}').trim(' ;')
-		if name in g.structs {
+		if name in g.structs || name in g.ext_structs {
 			continue
 		}
 		body := line.all_after('{').all_before_last('}')
@@ -1111,12 +1268,12 @@ fn (mut g Gen) template_instances() {
 			typedefd:  true
 			fields:    fields
 			cpp_name:  if name in g.cpp_typedefs { name } else { '' }
-			location:  'cimgui.h template instance'
+			location:  '${g.t.header} template instance'
 		}
 		found << name
 	}
 	if found.len == 0 {
-		g.errors << 'no template instances found in cimgui.h'
+		g.errors << 'no template instances found in ${g.t.header}'
 	}
 }
 
@@ -1127,11 +1284,14 @@ fn (mut g Gen) build_funcs() {
 	g.add_funcs(g.defs, fn (d FuncDef) bool {
 		return !d.templated
 	})
-	g.add_funcs(g.impl, fn (d FuncDef) bool {
-		return d.location.starts_with('imgui_impl_glfw') || d.location.starts_with('imgui_impl_opengl3')
-	})
-	for f in manual_funcs {
-		g.funcs << f
+	if g.t.impl {
+		g.add_funcs(g.impl, fn (d FuncDef) bool {
+			return d.location.starts_with('imgui_impl_glfw')
+				|| d.location.starts_with('imgui_impl_opengl3')
+		})
+		for f in manual_funcs {
+			g.funcs << f
+		}
 	}
 	g.add_unconst_funcs()
 	g.funcs.sort(a.c_name < b.c_name)
@@ -1191,13 +1351,13 @@ fn (mut g Gen) add_unconst_funcs() {
 		}
 		g.unconst[t] = vt
 		g.funcs << VFunc{
-			c_name:    'vimgui_unconst_${t}'
+			c_name:    '${g.p}_unconst_${t}'
 			params:    ['p ${vt}']
 			ptypes:    [vt]
 			cparams:   ['']
 			ret:       vt
-			signature: '${t}* vimgui_unconst_${t}(const ${t}* p)'
-			location:  'generated, c/vimgui_unconst.h'
+			signature: '${t}* ${g.p}_unconst_${t}(const ${t}* p)'
+			location:  'generated, c/${g.p}_unconst.h'
 		}
 	}
 }
@@ -1256,7 +1416,7 @@ fn (mut g Gen) add_funcs(defs map[string][]FuncDef, keep fn (FuncDef) bool) {
 				}
 				f.ret_c = rt
 				f.cret = g.scalar_ctype(rt, f.ret)
-				f.unconst = const_pointee(rt)
+				f.unconst = const_pointee(rt, g.c_suffixed)
 				if g.narrow_ctype(rt) != '' {
 					f.narrow = true
 				}
@@ -1271,9 +1431,58 @@ fn (mut g Gen) add_funcs(defs map[string][]FuncDef, keep fn (FuncDef) bool) {
 // output
 
 fn (g &Gen) header_comment(what string) string {
-	return '// Code generated by tools/gen from cimgui ${g.cimgui_rev}\n' +
-		'// (Dear ImGui ${g.imgui_version}, docking, ${g.imgui_rev}). DO NOT EDIT.\n' +
-		'// ${what}\n' + '// Regenerate with `make gen`.\n'
+	from := if g.t.name == 'imgui' {
+		'cimgui ${g.cimgui_rev}\n// (Dear ImGui ${g.imgui_version}, docking, ${g.imgui_rev})'
+	} else {
+		'cimplot ${g.cimgui_rev}\n// (ImPlot ${g.imgui_version}, ${g.imgui_rev})'
+	}
+	return '// Code generated by tools/gen from ${from}. DO NOT EDIT.\n' + '// ${what}\n' +
+		'// Regenerate with `make gen`.\n'
+}
+
+// vfile is the path of a generated file of the V module.
+fn (g &Gen) vfile(name string) string {
+	return if g.t.dir == '' { name } else { '${g.t.dir}/${name}' }
+}
+
+// test_file is the path of a generated test: tests/gen_<kind>_test.v (imgui),
+// tests/gen_plot_<kind>_test.v (plot).
+fn (g &Gen) test_file(kind string) string {
+	return if g.t.name == 'imgui' {
+		'tests/gen_${kind}_test.v'
+	} else {
+		'tests/gen_${g.t.name}_${kind}_test.v'
+	}
+}
+
+// v_files lists the generated V files (formatted with v fmt).
+fn (g &Gen) v_files() []string {
+	return [g.vfile('gen_enums.v'), g.vfile('gen_structs.c.v'), g.vfile('gen_funcs.c.v'),
+		g.vfile('gen_bitfields.c.v'), g.test_file('binding'), g.test_file('layout'),
+		g.test_file('enum')]
+}
+
+// generated lists every file the generator writes for this target, relative to the
+// output root.
+fn (g &Gen) generated() []string {
+	mut out := g.v_files()
+	for f in ['bitfields.h', 'narrow.h', 'narrow.cpp', 'unconst.h', 'typecheck.h', 'layout.cpp'] {
+		out << 'c/${g.p}_${f}'
+	}
+	return out
+}
+
+// imports is the import block of a generated file of module main (the tests) or of
+// the ImPlot module: imgui only where `body` uses it.
+fn (g &Gen) imports(body string, in_module bool) string {
+	mut out := ''
+	if g.t.name != 'imgui' && body.contains('imgui.') {
+		out += 'import imgui\n'
+	}
+	if !in_module {
+		out += 'import ${g.t.import_path}\n'
+	}
+	return if out == '' { '' } else { '\n' + out }
 }
 
 fn (mut g Gen) write_all() ! {
@@ -1289,22 +1498,14 @@ fn (mut g Gen) write_all() ! {
 	g.write_layout_test()!
 	g.write_enum_test()!
 	// Leave the V files vfmt-clean (vfmt aligns struct fields and comments).
-	vfiles := ['gen_enums.v', 'gen_structs.c.v', 'gen_funcs.c.v', 'gen_bitfields.c.v',
-		'tests/gen_binding_test.v', 'tests/gen_layout_test.v', 'tests/gen_enum_test.v'].map(os.join_path(g.stage_dir(),
-		it))
+	vfiles := g.v_files().map(os.join_path(g.stage_dir(), it))
 	res := os.exec([@VEXE, 'fmt', '-w', ...vfiles])
 	if res.exit_code != 0 {
 		return error('v fmt failed: ${res.output}')
 	}
-	g.sync_stage()!
-	println('gen: ${g.funcs.len} functions (${g.funcs.filter(it.narrow).len} through narrow-enum wrappers), ${g.structs.len} structs, ${g.se.enums.len} enums, ${g.bitfields.len} field accessors, ${g.typecheck_entries().len} scalar type checks, ${g.enum_checks.len} enum value checks')
+	what := if g.t.name == 'imgui' { '' } else { '${g.t.name}: ' }
+	println('gen: ${what}${g.funcs.len} functions (${g.funcs.filter(it.narrow).len} through narrow-enum wrappers), ${g.structs.len} structs, ${g.se.enums.len} enums, ${g.bitfields.len} field accessors, ${g.typecheck_entries().len} scalar type checks, ${g.enum_checks.len} enum value checks')
 }
-
-// generated lists every file the generator writes, relative to the output root.
-const generated = ['gen_enums.v', 'gen_structs.c.v', 'gen_funcs.c.v', 'gen_bitfields.c.v',
-	'c/vimgui_bitfields.h', 'c/vimgui_narrow.h', 'c/vimgui_narrow.cpp', 'c/vimgui_unconst.h',
-	'c/vimgui_typecheck.h', 'c/vimgui_layout.cpp', 'tests/gen_binding_test.v', 'tests/gen_layout_test.v',
-	'tests/gen_enum_test.v']
 
 // The files are written to a staging directory first (and formatted there), then
 // copied over only when their content changed, so that an unchanged file keeps its
@@ -1314,7 +1515,7 @@ fn (g &Gen) stage_dir() string {
 }
 
 fn (g &Gen) write(rel string, content string) ! {
-	if rel !in generated {
+	if rel !in g.generated() {
 		return error('${rel} is missing from the `generated` list')
 	}
 	path := os.join_path(g.stage_dir(), rel)
@@ -1322,12 +1523,14 @@ fn (g &Gen) write(rel string, content string) ! {
 	os.write_file(path, content)!
 }
 
-fn (g &Gen) sync_stage() ! {
+// sync_stage copies the staged files that changed over the ones in out_root.
+fn sync_stage(out_root string, generated []string) ! {
+	stage := os.join_path(out_root, 'build', 'gen-stage')
 	mut written := []string{}
 	for rel in generated {
-		staged := os.join_path(g.stage_dir(), rel)
+		staged := os.join_path(stage, rel)
 		content := os.read_file(staged) or { return error('${rel} was not generated') }
-		dest := os.join_path(g.out_root, rel)
+		dest := os.join_path(out_root, rel)
 		if os.exists(dest) && os.read_file(dest)! == content {
 			continue
 		}
@@ -1335,22 +1538,28 @@ fn (g &Gen) sync_stage() ! {
 		os.write_file(dest, content)!
 		written << rel
 	}
-	os.rmdir_all(g.stage_dir())!
+	os.rmdir_all(stage)!
 	for rel in written {
 		println('gen: wrote ${rel}')
 	}
 	println('gen: ${written.len} of ${generated.len} files changed')
 }
 
+// module_file assembles a generated file of the V module: header comment, module
+// clause, imports and body.
+fn (g &Gen) module_file(comment string, body string) string {
+	return g.header_comment(comment) + 'module ${g.t.vmod}\n' + g.imports(body, true) + body
+}
+
 fn (mut g Gen) write_enums() ! {
 	mut o := strings.new_builder(128 * 1024)
-	o.write_string(g.header_comment('Dear ImGui enums. Flag enums are `@[flag]` V enums (combine with `|`);\n// unnamed bits are `reserved_bit_N`, and multi-bit values are constants below.'))
-	o.writeln('module imgui')
 	o.write_string(g.enum_out.str())
 	o.writeln('')
 	o.writeln('// Multi-bit values and aliases of the flag enums.')
 	o.write_string(g.composite_out.str())
-	g.write('gen_enums.v', o.str())!
+	lib := if g.t.name == 'imgui' { 'Dear ImGui' } else { 'ImPlot' }
+	g.write(g.vfile('gen_enums.v'), g.module_file('${lib} enums. Flag enums are `@[flag]` V enums (combine with `|`);\n// unnamed bits are `reserved_bit_N`, and multi-bit values are constants below.',
+		o.str()))!
 }
 
 fn (g &Gen) struct_decl_name(s VStruct) string {
@@ -1359,8 +1568,6 @@ fn (g &Gen) struct_decl_name(s VStruct) string {
 
 fn (mut g Gen) write_structs() ! {
 	mut o := strings.new_builder(256 * 1024)
-	o.write_string(g.header_comment("C declarations of every Dear ImGui struct (cimgui.h, C mode). V uses the C\n// definitions, so the layout is always the C compiler's. Bit-fields are left out;\n// use the accessors in gen_bitfields.c.v."))
-	o.writeln('module imgui')
 	mut names := g.structs.keys()
 	names.sort()
 	for n in names {
@@ -1383,13 +1590,16 @@ fn (mut g Gen) write_structs() ! {
 		}
 		o.writeln('}')
 	}
-	g.write('gen_structs.c.v', o.str())!
+	comment := if g.t.name == 'imgui' {
+		"C declarations of every Dear ImGui struct (cimgui.h, C mode). V uses the C\n// definitions, so the layout is always the C compiler's. Bit-fields are left out;\n// use the accessors in gen_bitfields.c.v."
+	} else {
+		"C declarations of every ImPlot struct (cimplot.h, C mode). V uses the C\n// definitions, so the layout is always the C compiler's. The Dear ImGui structs they\n// use (C.ImVec2_c, ...) are declared by module imgui. Bit-fields are left out;\n// use the accessors in gen_bitfields.c.v."
+	}
+	g.write(g.vfile('gen_structs.c.v'), g.module_file(comment, o.str()))!
 }
 
 fn (mut g Gen) write_funcs() ! {
 	mut o := strings.new_builder(512 * 1024)
-	o.write_string(g.header_comment('C declarations of every cimgui function (all overloads, by their cimgui\n// name) and of the GLFW and OpenGL 3 backends. Call them as `C.igButton(...)`.\n// Format-string functions (igText, ...) are variadic: never pass a V string as the format.'))
-	o.writeln('module imgui')
 	for f in g.funcs {
 		o.writeln('')
 		o.writeln('// ${f.signature} [${f.location}]')
@@ -1400,48 +1610,52 @@ fn (mut g Gen) write_funcs() ! {
 		ret := if f.ret == '' { '' } else { ' ' + f.ret }
 		o.writeln('fn C.${f.c_name}(${params})${ret}')
 	}
-	g.write('gen_funcs.c.v', o.str())!
+	comment := if g.t.name == 'imgui' {
+		'C declarations of every cimgui function (all overloads, by their cimgui\n// name) and of the GLFW and OpenGL 3 backends. Call them as `C.igButton(...)`.\n// Format-string functions (igText, ...) are variadic: never pass a V string as the format.'
+	} else {
+		'C declarations of every cimplot function (all overloads, by their cimplot\n// name, including the per-type instances of the templates: ImPlot_PlotLine_FloatPtrInt,\n// ...). Call them as `C.ImPlot_BeginPlot(...)`. Format-string functions\n// (ImPlot_Annotation_Str, ...) are variadic: never pass a V string as the format.'
+	}
+	g.write(g.vfile('gen_funcs.c.v'), g.module_file(comment, o.str()))!
 }
 
 fn (mut g Gen) write_bitfields() ! {
 	mut h := strings.new_builder(32 * 1024)
 	h.write_string(g.header_comment("Accessors for the struct fields that V cannot declare: C bit-fields, and fields\n// of a narrow enum type (1 byte in C++, int-sized in cimgui's C mode), which are\n// read and written as their underlying type."))
-	h.writeln('#ifndef VIMGUI_BITFIELDS_H')
-	h.writeln('#define VIMGUI_BITFIELDS_H')
+	h.writeln('#ifndef ${g.pu}_BITFIELDS_H')
+	h.writeln('#define ${g.pu}_BITFIELDS_H')
 	h.writeln('')
 	h.writeln('#include <stddef.h>')
 	h.writeln('')
 	mut o := strings.new_builder(32 * 1024)
-	o.write_string(g.header_comment('Field accessors: `C.vimgui_<Struct>_get_<Field>(p)` / `_set_<Field>(p, v)`,\n// also as methods `p.get_<field>()` / `p.set_<field>(v)`, for C bit-fields and for\n// fields of a narrow enum type (ImGuiTableColumnSortSpecs.SortDirection).'))
-	o.writeln('module imgui')
 	for b in g.bitfields {
 		if b.narrow {
-			h.writeln('static inline ${b.ctyp} vimgui_${b.strct}_get_${b.name}(const ${b.strct}* self) { return *(const ${b.ctyp}*)&self->${b.name}; }')
-			h.writeln('static inline void vimgui_${b.strct}_set_${b.name}(${b.strct}* self, ${b.ctyp} v) { *(${b.ctyp}*)&self->${b.name} = v; }')
-			h.writeln('#define vimgui_offsetof_${b.strct}_${b.name} offsetof(${b.strct}, ${b.name})')
+			h.writeln('static inline ${b.ctyp} ${g.p}_${b.strct}_get_${b.name}(const ${b.strct}* self) { return *(const ${b.ctyp}*)&self->${b.name}; }')
+			h.writeln('static inline void ${g.p}_${b.strct}_set_${b.name}(${b.strct}* self, ${b.ctyp} v) { *(${b.ctyp}*)&self->${b.name} = v; }')
+			h.writeln('#define ${g.p}_offsetof_${b.strct}_${b.name} offsetof(${b.strct}, ${b.name})')
 		} else {
-			h.writeln('static inline ${b.ctyp} vimgui_${b.strct}_get_${b.name}(const ${b.strct}* self) { return self->${b.name}; }')
-			h.writeln('static inline void vimgui_${b.strct}_set_${b.name}(${b.strct}* self, ${b.ctyp} v) { self->${b.name} = v; }')
+			h.writeln('static inline ${b.ctyp} ${g.p}_${b.strct}_get_${b.name}(const ${b.strct}* self) { return self->${b.name}; }')
+			h.writeln('static inline void ${g.p}_${b.strct}_set_${b.name}(${b.strct}* self, ${b.ctyp} v) { self->${b.name} = v; }')
 		}
 		what := if b.narrow { 'narrow enum field' } else { 'bit-field' }
 		o.writeln('')
-		o.writeln('fn C.vimgui_${b.strct}_get_${b.name}(self &C.${b.strct}) ${b.vtyp}')
-		o.writeln('fn C.vimgui_${b.strct}_set_${b.name}(self &C.${b.strct}, v ${b.vtyp})')
+		o.writeln('fn C.${g.p}_${b.strct}_get_${b.name}(self &C.${b.strct}) ${b.vtyp}')
+		o.writeln('fn C.${g.p}_${b.strct}_set_${b.name}(self &C.${b.strct}, v ${b.vtyp})')
 		o.writeln('')
 		o.writeln('// get_${snake(b.name)} reads the ${what} `${b.strct}.${b.name}`.')
 		o.writeln('pub fn (self &C.${b.strct}) get_${snake(b.name)}() ${b.vtyp} {')
-		o.writeln('\treturn C.vimgui_${b.strct}_get_${b.name}(self)')
+		o.writeln('\treturn C.${g.p}_${b.strct}_get_${b.name}(self)')
 		o.writeln('}')
 		o.writeln('')
 		o.writeln('// set_${snake(b.name)} writes the ${what} `${b.strct}.${b.name}`.')
 		o.writeln('pub fn (mut self C.${b.strct}) set_${snake(b.name)}(v ${b.vtyp}) {')
-		o.writeln('\tC.vimgui_${b.strct}_set_${b.name}(self, v)')
+		o.writeln('\tC.${g.p}_${b.strct}_set_${b.name}(self, v)')
 		o.writeln('}')
 	}
 	h.writeln('')
-	h.writeln('#endif // VIMGUI_BITFIELDS_H')
-	g.write('c/vimgui_bitfields.h', h.str())!
-	g.write('gen_bitfields.c.v', o.str())!
+	h.writeln('#endif // ${g.pu}_BITFIELDS_H')
+	g.write('c/${g.p}_bitfields.h', h.str())!
+	g.write(g.vfile('gen_bitfields.c.v'), g.module_file('Field accessors: `C.${g.p}_<Struct>_get_<Field>(p)` / `_set_<Field>(p, v)`,\n// also as methods `p.get_<field>()` / `p.set_<field>(v)`, for C bit-fields and for\n// fields of a narrow enum type (ImGuiTableColumnSortSpecs.SortDirection).',
+		o.str()))!
 }
 
 // write_narrow writes C++ wrappers for the functions that take or return a narrow
@@ -1450,15 +1664,17 @@ fn (mut g Gen) write_bitfields() ! {
 // declares an int-sized enum; the wrappers use the underlying type on both sides.
 fn (mut g Gen) write_narrow() ! {
 	mut h := strings.new_builder(4096)
-	h.write_string(g.header_comment("Redirects the cimgui functions that use a narrow enum (1 byte in C++,\n// int-sized in cimgui's C mode) to the wrappers in vimgui_narrow.cpp."))
-	h.writeln('#ifndef VIMGUI_NARROW_H')
-	h.writeln('#define VIMGUI_NARROW_H')
+	h.write_string(g.header_comment("Redirects the ${g.t.src} functions that use a narrow enum (1 byte in C++,\n// int-sized in cimgui's C mode) to the wrappers in ${g.p}_narrow.cpp."))
+	h.writeln('#ifndef ${g.pu}_NARROW_H')
+	h.writeln('#define ${g.pu}_NARROW_H')
 	h.writeln('')
 	mut c := strings.new_builder(4096)
-	c.write_string(g.header_comment("C++ wrappers for the cimgui functions that use a narrow enum, with the\n// enum's underlying type in the signature (see vimgui_narrow.h)."))
-	c.writeln('#include "imgui.h"')
-	c.writeln('#include "imgui_internal.h"')
-	c.writeln('#include "cimgui.h"')
+	c.write_string(g.header_comment("C++ wrappers for the ${g.t.src} functions that use a narrow enum, with the\n// enum's underlying type in the signature (see ${g.p}_narrow.h)."))
+	for inc in g.t.cpp_includes {
+		if !inc.starts_with('misc/') {
+			c.writeln('#include "${inc}"')
+		}
+	}
 	c.writeln('')
 	c.writeln('extern "C" {')
 	for f in g.funcs {
@@ -1469,7 +1685,7 @@ fn (mut g Gen) write_narrow() ! {
 		mut args := []string{}
 		for a in f.args_t {
 			t := a.typ.trim_space()
-			if t.contains('[') || t.contains('(') || t == '...' || strip_const(t).trim_right('*') in c_suffixed {
+			if t.contains('[') || t.contains('(') || t == '...' || strip_const(t).trim_right('*') in g.c_suffixed {
 				g.errors << '${f.c_name}: narrow-enum wrapper cannot pass `${t}`'
 				continue
 			}
@@ -1484,7 +1700,7 @@ fn (mut g Gen) write_narrow() ! {
 		}
 		ret_narrow := g.narrow_ctype(f.ret_c)
 		ret := if ret_narrow != '' { ret_narrow } else { f.ret_c }
-		if strip_const(ret).trim_right('*') in c_suffixed {
+		if strip_const(ret).trim_right('*') in g.c_suffixed {
 			g.errors << '${f.c_name}: narrow-enum wrapper cannot return `${ret}`'
 		}
 		plist := if params.len == 0 { 'void' } else { params.join(', ') }
@@ -1496,35 +1712,35 @@ fn (mut g Gen) write_narrow() ! {
 		} else {
 			'return ${call};'
 		}
-		c.writeln('${ret} vimgui_${f.c_name}(${plist}) { ${body} }')
-		h.writeln('CIMGUI_API ${ret} vimgui_${f.c_name}(${plist});')
-		h.writeln('#define ${f.c_name} vimgui_${f.c_name}')
+		c.writeln('${ret} ${g.p}_${f.c_name}(${plist}) { ${body} }')
+		h.writeln('CIMGUI_API ${ret} ${g.p}_${f.c_name}(${plist});')
+		h.writeln('#define ${f.c_name} ${g.p}_${f.c_name}')
 	}
 	c.writeln('}')
 	h.writeln('')
-	h.writeln('#endif // VIMGUI_NARROW_H')
-	g.write('c/vimgui_narrow.h', h.str())!
-	g.write('c/vimgui_narrow.cpp', c.str())!
+	h.writeln('#endif // ${g.pu}_NARROW_H')
+	g.write('c/${g.p}_narrow.h', h.str())!
+	g.write('c/${g.p}_narrow.cpp', c.str())!
 }
 
-// write_unconst writes c/vimgui_unconst.h: V cannot declare a const return type, so
+// write_unconst writes c/${g.p}_unconst.h: V cannot declare a const return type, so
 // for `fn C.igGetClipboardText() &char` V stores the `const char*` result in a
 // `char*` and gcc warns (-Wdiscarded-qualifiers). The header redirects every function
-// that returns a `const T*` through vimgui_unconst_T(const T* p), which returns a `T*`.
+// that returns a `const T*` through ${g.p}_unconst_T(const T* p), which returns a `T*`.
 // The C compiler still checks the pointee type: passing a pointer to anything other
 // than T is an incompatible-pointer-types error. Struct fields cannot be redirected;
-// read them with `C.vimgui_unconst_T(p.Field)` where the warning matters.
+// read them with `C.${g.p}_unconst_T(p.Field)` where the warning matters.
 fn (mut g Gen) write_unconst() ! {
 	mut h := strings.new_builder(8192)
-	h.write_string(g.header_comment('Redirects the cimgui functions that return a `const T*` through\n// vimgui_unconst_T(), so V can store the result in its `&T` (a `T*` in C) without a\n// -Wdiscarded-qualifiers warning; the pointee type is still checked by the C compiler.\n// Included at the end of vimgui.h (C only).'))
-	h.writeln('#ifndef VIMGUI_UNCONST_H')
-	h.writeln('#define VIMGUI_UNCONST_H')
+	h.write_string(g.header_comment('Redirects the ${g.t.src} functions that return a `const T*` through\n// ${g.p}_unconst_T(), so V can store the result in its `&T` (a `T*` in C) without a\n// -Wdiscarded-qualifiers warning; the pointee type is still checked by the C compiler.\n// Included at the end of ${g.p}.h (C only).'))
+	h.writeln('#ifndef ${g.pu}_UNCONST_H')
+	h.writeln('#define ${g.pu}_UNCONST_H')
 	h.writeln('#ifndef __cplusplus')
 	h.writeln('')
 	mut types := g.unconst.keys()
 	types.sort()
 	for t in types {
-		h.writeln('static inline ${t}* vimgui_unconst_${t}(const ${t}* p) { return (${t}*)p; }')
+		h.writeln('static inline ${t}* ${g.p}_unconst_${t}(const ${t}* p) { return (${t}*)p; }')
 	}
 	h.writeln('')
 	for f in g.funcs {
@@ -1532,18 +1748,18 @@ fn (mut g Gen) write_unconst() ! {
 			continue
 		}
 		if f.unconst !in g.unconst {
-			g.errors << '${f.c_name}: no vimgui_unconst_${f.unconst}'
+			g.errors << '${f.c_name}: no ${g.p}_unconst_${f.unconst}'
 			continue
 		}
-		h.writeln('#define ${f.c_name}(...) vimgui_unconst_${f.unconst}(${f.c_name}(__VA_ARGS__))')
+		h.writeln('#define ${f.c_name}(...) ${g.p}_unconst_${f.unconst}(${f.c_name}(__VA_ARGS__))')
 	}
 	h.writeln('')
 	h.writeln('#endif // __cplusplus')
-	h.writeln('#endif // VIMGUI_UNCONST_H')
+	h.writeln('#endif // ${g.pu}_UNCONST_H')
 	if g.errors.len > 0 {
 		return error(g.errors.join('; '))
 	}
-	g.write('c/vimgui_unconst.h', h.str())!
+	g.write('c/${g.p}_unconst.h', h.str())!
 }
 
 // A scalar whose C type (as the C compiler sees the called prototype, or the field)
@@ -1559,9 +1775,14 @@ fn (g &Gen) qualified(vt string) string {
 		return vt.all_before(']') + ']' + g.qualified(vt.all_after(']'))
 	}
 	if vt in g.venums {
-		return 'imgui.' + vt
+		return '${g.t.qual}.' + vt
 	}
 	return vt
+}
+
+// test_source assembles a generated test (module main) from its header comment and body.
+fn (g &Gen) test_source(head string, body string) string {
+	return head + 'module main\n' + g.imports(body, false) + body
 }
 
 fn (g &Gen) typecheck_entries() []TypeCheck {
@@ -1589,7 +1810,7 @@ fn (g &Gen) typecheck_entries() []TypeCheck {
 		}
 	}
 	for b in g.bitfields {
-		out << TypeCheck{'vimgui_${b.strct}_get_${b.name} return value', b.ctyp, g.qualified(b.vtyp)}
+		out << TypeCheck{'${g.p}_${b.strct}_get_${b.name} return value', b.ctyp, g.qualified(b.vtyp)}
 	}
 	return out
 }
@@ -1597,27 +1818,27 @@ fn (g &Gen) typecheck_entries() []TypeCheck {
 fn (mut g Gen) write_typecheck() ! {
 	mut h := strings.new_builder(128 * 1024)
 	h.write_string(g.header_comment('For tests/gen_binding_test.v only: size, float-ness and signedness of the C type\n// of every scalar parameter, return value and struct field that V declares.'))
-	h.writeln('#ifndef VIMGUI_TYPECHECK_H')
-	h.writeln('#define VIMGUI_TYPECHECK_H')
+	h.writeln('#ifndef ${g.pu}_TYPECHECK_H')
+	h.writeln('#define ${g.pu}_TYPECHECK_H')
 	h.writeln('')
-	h.writeln('#define VIMGUI_TC(T) { (long long)sizeof(T), (T)1.5 > 1, (T)-1 < (T)1 }')
+	h.writeln('#define ${g.pu}_TC(T) { (long long)sizeof(T), (T)1.5 > 1, (T)-1 < (T)1 }')
 	h.writeln('')
 	h.writeln('#pragma GCC diagnostic push')
 	h.writeln('#pragma GCC diagnostic ignored "-Wtype-limits"')
 	h.writeln('#pragma GCC diagnostic ignored "-Wbool-compare"')
-	h.writeln('static const long long vimgui_typecheck_table[][3] = {')
+	h.writeln('static const long long ${g.p}_typecheck_table[][3] = {')
 	for e in g.typecheck_entries() {
-		h.writeln('\tVIMGUI_TC(${e.ctyp}), // ${e.what}')
+		h.writeln('\t${g.pu}_TC(${e.ctyp}), // ${e.what}')
 	}
 	h.writeln('};')
 	h.writeln('#pragma GCC diagnostic pop')
 	h.writeln('')
 	h.writeln('// k: 0 sizeof, 1 is a floating type, 2 is signed.')
-	h.writeln('static inline long long vimgui_typecheck(int i, int k) { return vimgui_typecheck_table[i][k]; }')
-	h.writeln('static inline int vimgui_typecheck_count(void) { return (int)(sizeof(vimgui_typecheck_table) / sizeof(vimgui_typecheck_table[0])); }')
+	h.writeln('static inline long long ${g.p}_typecheck(int i, int k) { return ${g.p}_typecheck_table[i][k]; }')
+	h.writeln('static inline int ${g.p}_typecheck_count(void) { return (int)(sizeof(${g.p}_typecheck_table) / sizeof(${g.p}_typecheck_table[0])); }')
 	h.writeln('')
-	h.writeln('#endif // VIMGUI_TYPECHECK_H')
-	g.write('c/vimgui_typecheck.h', h.str())!
+	h.writeln('#endif // ${g.pu}_TYPECHECK_H')
+	g.write('c/${g.p}_typecheck.h', h.str())!
 }
 
 // A layout entry: "Struct" (sizeof), "Struct.Field" (offsetof) or "Struct.Field:size"
@@ -1655,7 +1876,7 @@ fn (g &Gen) layout_entries() []LayoutEntry {
 		}
 		for b in g.bitfields {
 			if b.narrow && b.strct == cn {
-				out << LayoutEntry{'${cn}.${b.name}', 'offsetof(${s.cpp_name}, ${b.name})', 'C.vimgui_offsetof_${cn}_${b.name}'}
+				out << LayoutEntry{'${cn}.${b.name}', 'offsetof(${s.cpp_name}, ${b.name})', 'C.${g.p}_offsetof_${cn}_${b.name}'}
 				out << LayoutEntry{'${cn}.${b.name}:size', 'sizeof(((${s.cpp_name}*)0)->${b.name})', 'sizeof(${g.qualified(b.vtyp)})'}
 			}
 		}
@@ -1665,37 +1886,36 @@ fn (g &Gen) layout_entries() []LayoutEntry {
 
 fn (mut g Gen) write_layout_cpp() ! {
 	mut o := strings.new_builder(128 * 1024)
-	o.write_string(g.header_comment('The C++ side of the layout check: sizeof/offsetof of every struct and field\n// as the C++ compiler sees them (tests/gen_layout_test.v compares with the C side).'))
+	o.write_string(g.header_comment('The C++ side of the layout check: sizeof/offsetof of every struct and field\n// as the C++ compiler sees them (${g.test_file('layout')} compares with the C side).'))
 	o.writeln('#include <stddef.h>')
 	o.writeln('#include <string.h>')
-	o.writeln('#include "imgui.h"')
-	o.writeln('#include "imgui_internal.h"')
-	o.writeln('#include "misc/freetype/imgui_freetype.h"')
-	o.writeln('#include "cimgui.h"')
+	for inc in g.t.cpp_includes {
+		o.writeln('#include "${inc}"')
+	}
 	o.writeln('')
 	o.writeln('#pragma GCC diagnostic ignored "-Winvalid-offsetof"')
 	o.writeln('')
-	o.writeln('struct VimguiLayoutEntry { const char* name; long long value; };')
+	o.writeln('struct ${g.pc}LayoutEntry { const char* name; long long value; };')
 	o.writeln('')
-	o.writeln('static const VimguiLayoutEntry vimgui_layout_table[] = {')
+	o.writeln('static const ${g.pc}LayoutEntry ${g.p}_layout_table[] = {')
 	for e in g.layout_entries() {
 		o.writeln('\t{"${e.name}", (long long)${e.cpp}},')
 	}
 	o.writeln('};')
 	o.writeln('')
-	o.writeln('// vimgui_cpp_layout returns the value of "Struct", "Struct.Field" or "Struct.Field:size",')
+	o.writeln('// ${g.p}_cpp_layout returns the value of "Struct", "Struct.Field" or "Struct.Field:size",')
 	o.writeln('// or -1.')
-	o.writeln('extern "C" long long vimgui_cpp_layout(const char* name) {')
-	o.writeln('\tfor (size_t i = 0; i < sizeof(vimgui_layout_table) / sizeof(vimgui_layout_table[0]); i++)')
-	o.writeln('\t\tif (strcmp(vimgui_layout_table[i].name, name) == 0)')
-	o.writeln('\t\t\treturn vimgui_layout_table[i].value;')
+	o.writeln('extern "C" long long ${g.p}_cpp_layout(const char* name) {')
+	o.writeln('\tfor (size_t i = 0; i < sizeof(${g.p}_layout_table) / sizeof(${g.p}_layout_table[0]); i++)')
+	o.writeln('\t\tif (strcmp(${g.p}_layout_table[i].name, name) == 0)')
+	o.writeln('\t\t\treturn ${g.p}_layout_table[i].value;')
 	o.writeln('\treturn -1;')
 	o.writeln('}')
 	o.writeln('')
-	o.writeln('extern "C" int vimgui_cpp_layout_count(void) {')
-	o.writeln('\treturn (int)(sizeof(vimgui_layout_table) / sizeof(vimgui_layout_table[0]));')
+	o.writeln('extern "C" int ${g.p}_cpp_layout_count(void) {')
+	o.writeln('\treturn (int)(sizeof(${g.p}_layout_table) / sizeof(${g.p}_layout_table[0]));')
 	o.writeln('}')
-	g.write('c/vimgui_layout.cpp', o.str())!
+	g.write('c/${g.p}_layout.cpp', o.str())!
 }
 
 fn zero_var_name(vt string) string {
@@ -1738,19 +1958,16 @@ fn (g &Gen) zero_value(vt string) string {
 const signed_v_types = ['i8', 'i16', 'i32', 'i64', 'f32', 'f64', 'char']
 
 fn (mut g Gen) write_binding_test() ! {
+	head := g.header_comment('Strict binding check: calls every generated C function with typed arguments and\n// reads every struct field into a typed variable, so the C compiler checks each V\n// declaration against ${g.t.header} (pointer and struct types; the calls never run).\n// C converts scalars silently, so test_scalar_types_match_c compares the size,\n// float-ness and signedness of every scalar parameter, return value and field with\n// its C type (c/${g.p}_typecheck.h). Compile with:\n//   v -cc gcc -gc none -cstrict -cflags "-Werror=incompatible-pointer-types -Werror=int-conversion" test ${g.test_file('binding')}')
 	mut o := strings.new_builder(512 * 1024)
-	o.write_string(g.header_comment('Strict binding check: calls every generated C function with typed arguments and\n// reads every struct field into a typed variable, so the C compiler checks each V\n// declaration against cimgui.h (pointer and struct types; the calls never run).\n// C converts scalars silently, so test_scalar_types_match_c compares the size,\n// float-ness and signedness of every scalar parameter, return value and field with\n// its C type (c/vimgui_typecheck.h). Compile with:\n//   v -cc gcc -gc none -cstrict -cflags "-Werror=incompatible-pointer-types -Werror=int-conversion" test tests/gen_binding_test.v'))
-	o.writeln('module main')
 	o.writeln('')
-	o.writeln('import imgui')
+	o.writeln('#include "${g.p}_typecheck.h"')
 	o.writeln('')
-	o.writeln('#include "vimgui_typecheck.h"')
-	o.writeln('')
-	o.writeln('fn C.vimgui_typecheck(i i32, k i32) i64')
-	o.writeln('fn C.vimgui_typecheck_count() i32')
+	o.writeln('fn C.${g.p}_typecheck(i i32, k i32) i64')
+	o.writeln('fn C.${g.p}_typecheck_count() i32')
 	o.writeln('')
 	o.writeln('// Keeps the import used: the functions below only use C declarations.')
-	o.writeln('const flag_type_check = imgui.WindowFlags.no_title_bar')
+	o.writeln('const flag_type_check = ${g.t.flag_sample}')
 	o.writeln('')
 	// zero variables
 	mut types := map[string]bool{}
@@ -1789,8 +2006,8 @@ fn (mut g Gen) write_binding_test() ! {
 	o.writeln('\t\treturn ${g.bitfields.len}')
 	o.writeln('\t}')
 	for i, b in g.bitfields {
-		o.writeln('\tb${i} := C.vimgui_${b.strct}_get_${b.name}(unsafe { &C.${b.strct}(nil) })')
-		o.writeln('\tC.vimgui_${b.strct}_set_${b.name}(unsafe { &C.${b.strct}(nil) }, b${i})')
+		o.writeln('\tb${i} := C.${g.p}_${b.strct}_get_${b.name}(unsafe { &C.${b.strct}(nil) })')
+		o.writeln('\tC.${g.p}_${b.strct}_set_${b.name}(unsafe { &C.${b.strct}(nil) }, b${i})')
 	}
 	o.writeln('\treturn ${g.bitfields.len}')
 	o.writeln('}')
@@ -1810,9 +2027,9 @@ fn (mut g Gen) write_binding_test() ! {
 		for i, f in s.fields {
 			idx := if f.array { '[0]' } else { '' }
 			// The variable gets the V-declared type; C checks the assignment from the real
-			// field (a `const T*` field through vimgui_unconst_T, which checks T).
+			// field (a `const T*` field through ${g.p}_unconst_T, which checks T).
 			if f.const_elem != '' {
-				o.writeln('\tfld_${i} := C.vimgui_unconst_${f.const_elem}(p.${f.name}${idx})')
+				o.writeln('\tfld_${i} := C.${g.p}_unconst_${f.const_elem}(p.${f.name}${idx})')
 			} else {
 				o.writeln('\tfld_${i} := p.${f.name}${idx}')
 			}
@@ -1846,7 +2063,7 @@ fn (mut g Gen) write_binding_test() ! {
 	tcs := g.typecheck_entries()
 	for e in tcs {
 		float := e.vtyp in ['f32', 'f64']
-		signed := if e.vtyp.starts_with('imgui.') {
+		signed := if e.vtyp.contains('.') {
 			-1
 		} else if e.vtyp in signed_v_types {
 			1
@@ -1874,30 +2091,28 @@ fn (mut g Gen) write_binding_test() ! {
 	o.writeln('fn test_scalar_types_match_c() {')
 	o.writeln('\tchecks := v_scalar_types()')
 	o.writeln('\tassert checks.len == ${tcs.len}')
-	o.writeln('\tassert int(C.vimgui_typecheck_count()) == checks.len')
+	o.writeln('\tassert int(C.${g.p}_typecheck_count()) == checks.len')
 	o.writeln('\tmut bad := []string{}')
 	o.writeln('\tfor i, t in checks {')
-	o.writeln('\t\tsize := C.vimgui_typecheck(i32(i), 0)')
-	o.writeln('\t\tfloat := C.vimgui_typecheck(i32(i), 1) != 0')
-	o.writeln('\t\tsigned := int(C.vimgui_typecheck(i32(i), 2))')
+	o.writeln('\t\tsize := C.${g.p}_typecheck(i32(i), 0)')
+	o.writeln('\t\tfloat := C.${g.p}_typecheck(i32(i), 1) != 0')
+	o.writeln('\t\tsigned := int(C.${g.p}_typecheck(i32(i), 2))')
 	o.writeln('\t\tif size != t.size || float != t.float || (t.signed >= 0 && signed != t.signed) {')
 	o.writeln("\t\t\tbad << '\${t.what}: C size \${size} float \${float} signed \${signed}, V size \${t.size} float \${t.float} signed \${t.signed}'")
 	o.writeln('\t\t}')
 	o.writeln('\t}')
 	o.writeln("\tassert bad.len == 0, bad.join('\\n')")
 	o.writeln('}')
-	g.write('tests/gen_binding_test.v', o.str())!
+	g.write(g.test_file('binding'), g.test_source(head, o.str()))!
 }
 
 fn (mut g Gen) write_layout_test() ! {
+	lib := if g.t.name == 'imgui' { 'Dear ImGui' } else { 'ImPlot' }
+	head := g.header_comment("Layout check: sizeof/offsetof of every struct and field as V's C compiler sees\n// them (${g.t.header}, C mode), and the size of every V-declared field type, must equal\n// what the C++ compiler that built ${lib} sees.")
 	mut o := strings.new_builder(256 * 1024)
-	o.write_string(g.header_comment("Layout check: sizeof/offsetof of every struct and field as V's C compiler sees\n// them (cimgui.h, C mode), and the size of every V-declared field type, must equal\n// what the C++ compiler that built Dear ImGui sees."))
-	o.writeln('module main')
 	o.writeln('')
-	o.writeln('import imgui')
-	o.writeln('')
-	o.writeln('fn C.vimgui_cpp_layout(name &char) i64')
-	o.writeln('fn C.vimgui_cpp_layout_count() i32')
+	o.writeln('fn C.${g.p}_cpp_layout(name &char) i64')
+	o.writeln('fn C.${g.p}_cpp_layout_count() i32')
 	o.writeln('')
 	o.writeln('struct Entry {')
 	o.writeln('\tname  string')
@@ -1914,28 +2129,25 @@ fn (mut g Gen) write_layout_test() ! {
 	o.writeln('}')
 	o.writeln('')
 	o.writeln('fn test_layout_matches_cpp() {')
-	o.writeln('\t_ = imgui.WindowFlags.no_title_bar')
+	o.writeln('\t_ = ${g.t.flag_sample}')
 	o.writeln('\tentries := c_side()')
 	o.writeln('\tassert entries.len == ${entries.len}')
-	o.writeln('\tassert int(C.vimgui_cpp_layout_count()) == entries.len')
+	o.writeln('\tassert int(C.${g.p}_cpp_layout_count()) == entries.len')
 	o.writeln('\tmut bad := []string{}')
 	o.writeln('\tfor e in entries {')
-	o.writeln('\t\tcpp := C.vimgui_cpp_layout(&char(e.name.str))')
+	o.writeln('\t\tcpp := C.${g.p}_cpp_layout(&char(e.name.str))')
 	o.writeln('\t\tif cpp != e.value {')
 	o.writeln("\t\t\tbad << '\${e.name}: C \${e.value}, C++ \${cpp}'")
 	o.writeln('\t\t}')
 	o.writeln('\t}')
 	o.writeln("\tassert bad.len == 0, bad.join('\\n')")
 	o.writeln('}')
-	g.write('tests/gen_layout_test.v', o.str())!
+	g.write(g.test_file('layout'), g.test_source(head, o.str()))!
 }
 
 fn (mut g Gen) write_enum_test() ! {
+	head := g.header_comment('Enum check: every V enum member and constant generated for a C enumerator has\n// its value (flag enums compared as u32).')
 	mut o := strings.new_builder(128 * 1024)
-	o.write_string(g.header_comment('Enum check: every V enum member and constant generated for a C enumerator has\n// its value (flag enums compared as u32).'))
-	o.writeln('module main')
-	o.writeln('')
-	o.writeln('import imgui')
 	o.writeln('')
 	o.writeln('struct EnumValue {')
 	o.writeln('\tname string')
@@ -1966,5 +2178,5 @@ fn (mut g Gen) write_enum_test() ! {
 	o.writeln('\t}')
 	o.writeln("\tassert bad.len == 0, bad.join('\\n')")
 	o.writeln('}')
-	g.write('tests/gen_enum_test.v', o.str())!
+	g.write(g.test_file('enum'), g.test_source(head, o.str()))!
 }

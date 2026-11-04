@@ -4,13 +4,21 @@ module main
 //
 //   groups/<group>.txt    the functions a group owns (see CONTRIBUTING.md) and its
 //                         thresholds; core.txt holds only thresholds: core owns every
-//                         function no other group lists
+//                         Dear ImGui function no other group lists; plot.txt likewise
+//                         for the ImPlot functions
 //   raw_only/<group>.txt  public functions that deliberately have no idiomatic wrapper,
 //                         one per line: `cimgui_name  reason`
 //
 // Lines starting with # and blank lines are ignored everywhere.
 
 const core_group = 'core'
+
+// plot_group owns every ImPlot function no other group lists.
+const plot_group = 'plot'
+
+// default_groups own the functions of their API that no other group lists, so their
+// files hold only thresholds.
+const default_groups = [core_group, plot_group]
 
 // The reasons a function may be raw-only. `<fn>` is the hand-written pub fn that
 // provides what the function does (its display name: `text`, `ListClipper.new`,
@@ -84,8 +92,8 @@ fn parse_group(name string, file string, src string, mut errors []string) Group 
 			errors << '${where}: expected one cimgui function name per line, got `${line}`'
 			continue
 		}
-		if name == core_group {
-			errors << '${where}: ${core_group} owns every function no other group lists; do not list ${f[0]}'
+		if name in default_groups {
+			errors << '${where}: ${name} owns every function no other group lists; do not list ${f[0]}'
 			continue
 		}
 		g.owns << f[0]
