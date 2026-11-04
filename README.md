@@ -62,14 +62,16 @@ which is how CI installs both.
 | platform | compiler | GLFW, FreeType | OpenGL | prebuilt package | tested |
 |---|---|---|---|---|---|
 | Linux x86-64 | gcc/g++ | the system's (apt packages), linked dynamically | 3.0, GLSL 130 | `linux-x86_64` (built on Ubuntu 22.04) | CI (Ubuntu 24.04, Mesa llvmpipe under xvfb) and locally (Ubuntu 24.04, WSLg) |
-| Windows x86-64 | MinGW-w64 gcc with the UCRT runtime ([MSYS2](https://www.msys2.org) UCRT64) | bundled: built from pinned sources into static libraries | 3.0, GLSL 130 | `windows-x86_64-mingw-ucrt` | CI (`windows-2025`, Mesa llvmpipe for Windows) |
-| macOS arm64 (Apple silicon, macOS 11+) | Apple clang (Xcode command line tools) | bundled, as on Windows | 3.2 core, GLSL 150 | `macos-arm64` | CI only (`macos-14`): there is no maintainer Mac |
+| Windows x86-64 | MinGW-w64 gcc with the UCRT runtime ([MSYS2](https://www.msys2.org) UCRT64) | bundled: built from pinned sources into static libraries | 3.0, GLSL 130 | `windows-x86_64-mingw-ucrt` | CI (`windows-2025`, Mesa llvmpipe for Windows) and locally (Windows 11, MSYS2 gcc 16, a GPU) |
+| macOS arm64 (Apple silicon, macOS 11+) | Apple clang (Xcode command line tools) | bundled, as on Windows | 3.2 core, GLSL 150 | `macos-arm64` | CI only (`macos-14`): there is no maintainer Mac, and the runner has no accelerated OpenGL, so the host tests are skipped there (see [CI](#ci)) |
 
 - **Windows:** only MinGW-w64 gcc with UCRT is supported, the compiler V users on Windows
   use with `-cc gcc` (MSVC, clang and the older msvcrt MinGW are not: the static
   libraries are compiled for this C and C++ runtime). Programs link libgcc and the C++
   runtime statically (`-static-libgcc`, static `libstdc++`), so they need no MinGW DLLs,
-  only Windows' own `opengl32.dll` and friends.
+  only Windows' own `opengl32.dll` and friends. The prebuilt package is built with the
+  gcc of a current MSYS2 at release time; keep MSYS2 up to date (`pacman -Syu`) to link
+  it, or build from source with your gcc (`VIMGUI_PREBUILT=0`).
 - **macOS:** the host asks for an OpenGL 3.2 core, forward-compatible context (the only
   kind macOS has) with GLSL `#version 150`; the window size is in points and a Retina
   framebuffer has more pixels, which Dear ImGui's backends handle
@@ -264,6 +266,8 @@ make gen        # regenerate the raw bindings from cimgui's and cimplot's JSON (
 make coverage   # classify the public API (wrapped, raw-only, missing) and write COVERAGE.md
 make test       # strict binding and scalar type check, layout check, enum values,
                 # coverage report, headless frame tests, host smoke test
+make test-strict    # the first half of make test: the strict binding checks
+make test-main      # the second half: every other test
 make test-headless  # the tests that need neither a window nor the source checkouts
 make examples   # build/hello, build/demo and build/plot
 make fmt-check  # v fmt -verify on the hand-written V files
@@ -832,10 +836,17 @@ request and weekly (so that a V master change that breaks v-imgui shows up), for
 - **Windows** (`windows-2025`, MSYS2 UCRT64 with its MinGW-w64 gcc): builds V from source
   with that gcc (`scripts/install_v.sh` runs V's own makefile, which supports MSYS2),
   installs [Mesa for Windows](https://github.com/pal1000/mesa-dist-win) system-wide
-  (llvmpipe, `GALLIUM_DRIVER=llvmpipe`) for OpenGL 3+, then `make`, `make test` with
+  (its MinGW build, llvmpipe, `GALLIUM_DRIVER=llvmpipe`) for OpenGL 3+, then `make`, `make test` with
   the host tests required, `make examples` and runs the examples.
-- **macOS** (`macos-14`, arm64, Apple clang): builds V, then `make`, `make test` with the
-  host tests required (the runner's OpenGL), `make examples` and runs the examples.
+- **macOS** (`macos-14`, arm64, Apple clang): builds V, then `make`, `make test`,
+  `make examples` and runs the examples. GLFW on macOS only accepts a
+  hardware-accelerated OpenGL renderer, and the runners are virtual machines without
+  one (`NSGL: Failed to find a suitable pixel format`). `scripts/macos_gl_probe.c`
+  checks for one first: without it the job sets `VIMGUI_SKIP_HOST_TEST=1`, skips running
+  the examples and says so in a warning annotation on the run; with one (a real Mac)
+  the host tests are required as elsewhere. Everything else runs, including the
+  headless tests and building the examples. (`macos-15` was probed too, on 2026-11-04:
+  macOS 15.8, a software OpenGL 3.2 core renderer only.)
 
 [`.github/workflows/release.yml`](.github/workflows/release.yml) builds and tests the
 [prebuilt packages](#prebuilt-libraries) on every push (a dry run that uploads them as

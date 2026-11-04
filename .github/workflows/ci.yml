@@ -427,19 +427,3 @@ jobs:
           echo "== demo tour"
           VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 build/demo
 
-  # Whether a newer macOS runner image has an accelerated OpenGL renderer (see the
-  # probe in the macOS job): informational, it never fails.
-  macos-gl-probe:
-    name: macOS OpenGL probe (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      matrix:
-        os: [macos-15]
-    steps:
-      - uses: actions/checkout@v5
-      - name: Probe
-        run: |
-          sw_vers
-          cc -o "$RUNNER_TEMP/gl_probe" scripts/macos_gl_probe.c -framework OpenGL
-          "$RUNNER_TEMP/gl_probe" || echo "::notice title=OpenGL on ${{ matrix.os }}::no accelerated OpenGL 3.2 core renderer (probe exit $?)"
