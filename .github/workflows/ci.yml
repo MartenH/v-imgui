@@ -206,11 +206,17 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP 'mesa'
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           Set-Location $dir
-          $url = "https://github.com/pal1000/mesa-dist-win/releases/download/$env:MESA_VERSION/mesa3d-$env:MESA_VERSION-release-msvc.7z"
+          # The MinGW build: 26.2's MSVC build has no OpenGL software renderer (a known
+          # issue of that release).
+          $url = "https://github.com/pal1000/mesa-dist-win/releases/download/$env:MESA_VERSION/mesa3d-$env:MESA_VERSION-release-mingw.7z"
           Invoke-WebRequest -Uri $url -OutFile mesa.7z
           7z x mesa.7z | Out-Null
           # 1: the desktop OpenGL drivers (opengl32 with llvmpipe) for every program.
-          .\systemwidedeploy.cmd 1
+          $out = .\systemwidedeploy.cmd 1 | Out-String
+          Write-Output $out
+          # the script reports a missing driver without failing: check that it installed one
+          if ($out -match 'Invalid choice') { exit 1 }
+          Get-ChildItem "$env:windir\System32" -Filter '*gallium*' | Format-Table Name, Length
 
       - name: Find the V commit
         id: vref
@@ -312,12 +318,30 @@ jobs:
           - v: master
             v_ref: master
     env:
-      VIMGUI_REQUIRE_HOST_TEST: '1'
+      # The system fonts (Helvetica, Menlo) must be found. Whether the host tests must
+      # run is decided by the OpenGL probe below.
       VIMGUI_REQUIRE_FONTS: '1'
       VIMGUI_PREBUILT: '0'
       V_DIR: /Users/runner/vlang
     steps:
       - uses: actions/checkout@v5
+
+      # GLFW only accepts a hardware-accelerated OpenGL renderer, and GitHub's macOS
+      # runners (virtual machines) have none: there the host tests and the example runs
+      # are skipped, with a warning annotation, instead of failing. On a Mac with one
+      # they are required like everywhere else.
+      - name: Probe for an accelerated OpenGL renderer
+        id: gl
+        run: |
+          cc -o "$RUNNER_TEMP/gl_probe" scripts/macos_gl_probe.c -framework OpenGL
+          if "$RUNNER_TEMP/gl_probe"; then
+            echo "VIMGUI_REQUIRE_HOST_TEST=1" >> "$GITHUB_ENV"
+            echo "host=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "VIMGUI_SKIP_HOST_TEST=1" >> "$GITHUB_ENV"
+            echo "host=0" >> "$GITHUB_OUTPUT"
+            echo "::warning title=macOS host tests skipped::This runner has no hardware-accelerated OpenGL renderer, which GLFW requires: the host tests (tests/host_test.v, tests/drawing_host_test.v, tests/dnd_docking_host_test.v) and the example runs are skipped (VIMGUI_SKIP_HOST_TEST=1). Everything else, including building the examples, runs."
+          fi
 
       - name: Find the V commit
         id: vref
@@ -394,7 +418,7 @@ jobs:
         run: make examples
 
       - name: Run the examples
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.gl.outputs.host == '1' }}
         run: |
           for e in hello demo plot; do
             echo "== $e"
@@ -402,3 +426,20 @@ jobs:
           done
           echo "== demo tour"
           VIMGUI_DEMO_TOUR=1 VIMGUI_MAX_FRAMES=300 build/demo
+
+  # Whether a newer macOS runner image has an accelerated OpenGL renderer (see the
+  # probe in the macOS job): informational, it never fails.
+  macos-gl-probe:
+    name: macOS OpenGL probe (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        os: [macos-15]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe
+        run: |
+          sw_vers
+          cc -o "$RUNNER_TEMP/gl_probe" scripts/macos_gl_probe.c -framework OpenGL
+          "$RUNNER_TEMP/gl_probe" || echo "::notice title=OpenGL on ${{ matrix.os }}::no accelerated OpenGL 3.2 core renderer (probe exit $?)"
