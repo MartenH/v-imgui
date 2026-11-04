@@ -65,7 +65,7 @@ per call, defaulted parameter and pub fn.
 
 | defaulted arguments | option | rule | allow-listed | violations |
 |---:|---:|---:|---:|---:|
-| 430 | 361 | 18 | 51 | 0 |
+| 430 | 370 | 18 | 42 | 0 |
 
 The arguments that are not options:
 
@@ -99,22 +99,13 @@ The arguments that are not options:
 | `igBeginTabItem` | `p_open` | `NULL` | `begin_tab_item` | containers.v:141 | `unsafe { nil }` (the C++ default) | allow-list: no close button: begin_tab_item_closable takes `open` |
 | `igBeginTabItem` | `p_open` | `NULL` | `begin_tab_item_closable` | containers.v:146 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of begin_tab_item |
 | `igCalcTextSize` | `text_end` | `NULL` | `calc_text_size` | text.v:101 | `cend(s)`: the end of a V string (V strings carry their length) | rule |
-| `igDockSpace` | `window_class` | `NULL` | `dock_space` | docking.v:82 | `c_window_class(cfg.window_class)` | allow-list: the option window_class (none: NULL) converted by c_window_class |
-| `igDockSpaceOverViewport` | `window_class` | `NULL` | `dock_space_over_viewport` | docking.v:100 | `c_window_class(cfg.window_class)` | allow-list: the option window_class (none: NULL) converted by c_window_class |
 | `igInputText` | `callback` | `NULL` | `input_text` | input_text.v:88 | `cb` | allow-list: the resize callback, chained to the option callback when there is one |
-| `igInputText` | `flags` | `0` | `input_text` | input_text.v:88 | `cfg.flags \| .callback_resize` | allow-list: the option flags plus callback_resize, which lets the TextBuffer grow |
 | `igInputText` | `user_data` | `NULL` | `input_text` | input_text.v:88 | `ud` | allow-list: the TextBuffer, or the chain that holds it with the option user_data |
 | `igInputTextMultiline` | `callback` | `NULL` | `input_text_multiline` | input_text.v:107 | `cb` | allow-list: the resize callback, chained to the option callback when there is one |
-| `igInputTextMultiline` | `flags` | `0` | `input_text_multiline` | input_text.v:107 | `cfg.flags \| .callback_resize` | allow-list: the option flags plus callback_resize, which lets the TextBuffer grow |
 | `igInputTextMultiline` | `user_data` | `NULL` | `input_text_multiline` | input_text.v:107 | `ud` | allow-list: the TextBuffer, or the chain that holds it with the option user_data |
 | `igInputTextWithHint` | `callback` | `NULL` | `input_text` | input_text.v:85 | `cb` | allow-list: the resize callback, chained to the option callback when there is one |
-| `igInputTextWithHint` | `flags` | `0` | `input_text` | input_text.v:85 | `cfg.flags \| .callback_resize` | allow-list: the option flags plus callback_resize, which lets the TextBuffer grow |
 | `igInputTextWithHint` | `user_data` | `NULL` | `input_text` | input_text.v:85 | `ud` | allow-list: the TextBuffer, or the chain that holds it with the option user_data |
 | `igLoadIniSettingsFromMemory` | `ini_size` | `0` | `load_ini_settings_from_memory` | settings.v:18 | `uint(ini_data.len)`: parameter `ini_data` of the pub fn | allow-list: V strings carry their length: the size of ini_data (0 would make Dear ImGui call strlen) |
-| `igPlotHistogram_FloatPtr` | `values_offset` | `0` | `plot_histogram` | widgets_value.v:159 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
-| `igPlotHistogram_FnFloatPtr` | `values_offset` | `0` | `plot_histogram_getter` | widgets_value.v:168 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
-| `igPlotLines_FloatPtr` | `values_offset` | `0` | `plot_lines` | widgets_value.v:142 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
-| `igPlotLines_FnFloatPtr` | `values_offset` | `0` | `plot_lines_getter` | widgets_value.v:151 | `i32(plot_offset(cfg.values_offset, n))` | allow-list: the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values |
 | `igPopStyleColor` | `count` | `1` | `text_colored` | text.v:30 | `1` (the C++ default) | allow-list: pops the one colour text_colored pushed; pop_style_color has the option |
 | `igPopStyleColor` | `count` | `1` | `text_disabled` | text.v:37 | `1` (the C++ default) | allow-list: pops the one colour text_disabled pushed; pop_style_color has the option |
 | `igPushTextWrapPos` | `wrap_local_pos_x` | `0.0f` | `text_wrapped` | text.v:14 | `0` (the C++ default) | allow-list: text_wrapped wraps at the end of the window (0), as TextWrapped does; push_text_wrap_pos has the option |
@@ -1370,9 +1361,9 @@ The arguments that are not options:
 | `FontGlyphRangesBuilder.add_text` | font_glyphs.v:146 | `ImFontGlyphRangesBuilder_AddText` | yes |
 | `FontGlyphRangesBuilder.add_ranges` | font_glyphs.v:153 | `ImFontGlyphRangesBuilder_AddRanges`, `ImFontGlyphRangesBuilder_SetBit` | yes |
 | `FontGlyphRangesBuilder.build_ranges` | font_glyphs.v:165 | `ImFontGlyphRangesBuilder_BuildRanges` | yes |
-| `set_freetype_allocator_functions` | fonts.v:185 | `ImGuiFreeType_SetAllocatorFunctions` | yes |
-| `use_freetype` | fonts.v:191 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
-| `debug_edit_font_loader_flags` | fonts.v:205 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
+| `set_freetype_allocator_functions` | fonts.v:204 | `ImGuiFreeType_SetAllocatorFunctions` | yes |
+| `use_freetype` | fonts.v:210 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
+| `debug_edit_font_loader_flags` | fonts.v:224 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
 | `App.new` | host.c.v:149 | `ImGuiStyle_ScaleAllSizes` | yes |
 | `App.begin_frame` | host.c.v:344 | `igNewFrame` | yes |
 | `App.end_frame` | host.c.v:356 | `igGetDrawData`, `igRender` | yes |
@@ -1796,7 +1787,7 @@ Wrappers (hand-written `pub fn`s of `imgui.plot` that call the public API): 171,
 
 | defaulted arguments | option | rule | allow-listed | violations |
 |---:|---:|---:|---:|---:|
-| 815 | 759 | 13 | 43 | 0 |
+| 815 | 761 | 13 | 41 | 0 |
 
 The arguments that are not options:
 
@@ -1852,8 +1843,6 @@ The arguments that are not options:
 | `ImPlot_PlotPieChart_U64PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:732 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
 | `ImPlot_PlotPieChart_U8PtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:720 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
 | `ImPlot_PlotPieChart_doublePtrPlotFormatter` | `fmt_data` | `nullptr` | `plot_pie_chart` | plot/items.v:716 | `unsafe { nil }` (the C++ default) (through pie_chart_formatter) | allow-list: an empty label_fmt draws no labels through the formatter overload with no formatter (a NULL format would reach snprintf) |
-| `ImPlot_SetupAxisTicks_double` | `labels` | `nullptr` | `setup_axis_ticks_range` | plot/setup.v:77 | `tick_labels(cfg.labels, n_ticks)` | allow-list: the option labels ([]: nullptr) converted to a C array by tick_labels, which checks its length |
-| `ImPlot_SetupAxisTicks_doublePtr` | `labels` | `nullptr` | `setup_axis_ticks` | plot/setup.v:71 | `tick_labels(cfg.labels, values.len)` | allow-list: the option labels ([]: nullptr) converted to a C array by tick_labels, which checks its length |
 | `ImPlot_ShowDemoWindow` | `p_open` | `nullptr` | `show_demo_window` | plot/style.v:395 | `unsafe { nil }` (the C++ default) | allow-list: no close button: show_demo_window_closable takes `open` |
 | `ImPlot_ShowDemoWindow` | `p_open` | `nullptr` | `show_demo_window_closable` | plot/style.v:401 | `open`: parameter `open` of the pub fn | allow-list: `open` is the point of the _closable twin of show_demo_window |
 | `ImPlot_ShowMetricsWindow` | `p_popen` | `nullptr` | `show_metrics_window` | plot/style.v:384 | `unsafe { nil }` (the C++ default) | allow-list: no close button: show_metrics_window_closable takes `open` |

@@ -1,6 +1,8 @@
 // Unit tests of the C++-defaults check (defaults.v) on small hand-made inputs.
 module main
 
+const no_ctypes = map[string]bool{}
+
 // def_api is a public API whose functions have C++ defaults.
 fn def_api() []ApiFn {
 	return [
@@ -271,18 +273,92 @@ fn test_v_defaults_are_read() {
 }
 
 fn test_strip_conversions() {
-	core, convs := strip_conversions('i32(opt_cstr(cfg.format))')
+	core, convs := strip_conversions('i32(opt_cstr(cfg.format))', no_ctypes)
 	assert core == 'cfg.format' && convs == [Conv.cast, .opt_cstr]
-	c2, v2 := strip_conversions('voidptr(&remaining)')
+	c2, v2 := strip_conversions('voidptr(&remaining)', no_ctypes)
 	assert c2 == 'remaining' && v2 == [Conv.cast, .addr]
-	c3, v3 := strip_conversions('unsafe { &f32(cfg.v) }')
+	c3, v3 := strip_conversions('unsafe { &f32(cfg.v) }', no_ctypes)
 	assert c3 == 'cfg.v' && v3 == [Conv.cast]
-	c4, v4 := strip_conversions('opt_ptr(cfg.min, mut lo)')
+	c4, v4 := strip_conversions('opt_ptr(cfg.min, mut lo)', no_ctypes)
 	assert c4 == 'cfg.min' && v4 == [Conv.opt_ptr]
-	c5, _ := strip_conversions('cfg.size.c()')
+	c5, _ := strip_conversions('cfg.size.c()', no_ctypes)
 	assert c5 == 'cfg.size'
-	c6, v6 := strip_conversions('plot_offset(cfg.offset, n)')
-	assert c6 == 'plot_offset(cfg.offset, n)' && v6 == []
+	// the module's helpers
+	c6, v6 := strip_conversions('i32(plot_offset(cfg.offset, n))', no_ctypes)
+	assert c6 == 'cfg.offset' && v6 == [Conv.cast, .modulo]
+	c7, v7 := strip_conversions('c_window_class(cfg.window_class)', no_ctypes)
+	assert c7 == 'cfg.window_class' && v7 == [Conv.opt_ptr]
+	c8, v8 := strip_conversions('tick_labels(cfg.labels, values.len)', no_ctypes)
+	assert c8 == 'cfg.labels' && v8 == [Conv.slice_ptr]
+	c9, v9 := strip_conversions('cfg.flags | .callback_resize', no_ctypes)
+	assert c9 == 'cfg.flags' && v9 == [Conv.or_flag]
+	c10, v10 := strip_conversions('cfg.flags | .other', no_ctypes)
+	assert c10 == 'cfg.flags | .other' && v10 == []
+	c11, v11 := strip_conversions('other_helper(cfg.offset, n)', no_ctypes)
+	assert c11 == 'other_helper(cfg.offset, n)' && v11 == []
+	// a C function is not a cast, a C type is
+	c12, v12 := strip_conversions('Colormap(C.ImPlot_GetColormapSize(cfg.cmap))', no_ctypes)
+	assert c12 == 'C.ImPlot_GetColormapSize(cfg.cmap)' && v12 == [Conv.cast]
+	c13, v13 := strip_conversions('C.ImU32_t(cfg.col)', {
+		'C.ImU32_t': true
+	})
+	assert c13 == 'cfg.col' && v13 == [Conv.cast]
+}
+
+fn test_c_types() {
+	assert c_types([
+		{
+			'a.v': 'pub struct C.ImVec2_c {\n\tx f32\n}\nstruct C.ImFont {}\nfn C.igBegin(name &char) bool\n'
+		},
+	]) == {
+		'C.ImVec2_c': true
+		'C.ImFont':   true
+	}
+}
+
+fn test_numbers_and_named_literals_are_compared() {
+	mut c := DefCtx{}
+	mut structs := map[string]VStruct{}
+	parse_enums(def_enums, 'imgui', mut c.enums, mut c.cenums)
+	parse_structs(def_module, 'imgui', mut structs)
+	parse_decls(def_module, 'imgui', mut c.consts, mut c.aliases)
+	c.structs = structs.clone()
+	// integers exactly: IM_COL32_WHITE is not 0xFFFFF000
+	white := cpp_value('4294967295', c.cenums)
+	assert same(c.v_value('0xFFFFFFFF', 'u32', 'imgui', 0), white)
+	assert !same(c.v_value('0xFFFFF000', 'u32', 'imgui', 0), white)
+	assert !same(c.v_value('4294967294', 'u32', 'imgui', 0), white)
+	// floats of f32 and f64 literals still match
+	assert same(c.v_value('0.67', 'f32', 'imgui', 0), cpp_value('0.67f', c.cenums))
+	assert same(c.v_value('math.max_f32', 'f32', 'imgui', 0), cpp_value('FLT_MAX', c.cenums))
+	assert same(c.v_value('-flt_min', 'f32', 'imgui', 0), cpp_value('-FLT_MIN', c.cenums))
+	// named fields in the struct's order, the others with their defaults
+	assert c.v_value('Vec2{y: 1, x: 0}', 'Vec2', 'imgui', 0).text() == '(0, 1)'
+	assert same(c.v_value('Vec2{y: 1, x: 0}', 'Vec2', 'imgui', 0), cpp_value('ImVec2(0,1)',
+		c.cenums))
+	assert !same(c.v_value('Vec2{y: 1, x: 0}', 'Vec2', 'imgui', 0), cpp_value('ImVec2(1,0)',
+		c.cenums))
+	assert same(c.v_value('Vec2{x: -flt_min}', 'Vec2', 'imgui', 0), cpp_value('ImVec2(-FLT_MIN,0)',
+		c.cenums))
+	assert c.v_value('Vec2{x: 1, z: 2}', 'Vec2', 'imgui', 0).kind == .unknown
+	assert c.v_value('Vec2{x: 1, 2}', 'Vec2', 'imgui', 0).kind == .unknown
+	assert c.v_value('Nope{x: 1}', 'Nope', 'imgui', 0).kind == .unknown
+	// arrays
+	assert c.v_value('', '[]string', 'imgui', 0).kind == .zero
+	assert c.v_value('[]', '[]string', 'imgui', 0).kind == .zero
+	assert c.v_value("['tick']", '[]string', 'imgui', 0).kind == .unknown
+}
+
+fn test_assignments_are_found() {
+	for src in ["\nmatch cfg.id { 'x' { flags = .no_reopen } else {} }\n", 'if c { flags = .x }',
+		'flags++', 'for i in 0 .. 3 { flags += i }', 'f(mut flags)', 'flags.x |= 1', 'flags[0] = 1',
+		'flags.a[1].b << 2', 'flags--', 'flags <<= 1'] {
+		assert assigns_to(src, 'flags'), src
+	}
+	for src in ['x := flags == 1', "'flags = 1'", '// flags = 1\n', 'cfg.flags = 1', 'myflags = 1',
+		'C.f(flags)', 'flags_x = 1', 'if flags != 0 {}', 'x := flags <= 1', "'\${flags}' == 'a'"] {
+		assert !assigns_to(src, 'flags'), src
+	}
 }
 
 fn test_defaults_are_classified() {
@@ -380,4 +456,203 @@ fn test_allow_list_accepts_violations_and_rejects_stale_lines() {
 
 fn test_defaults_report_is_deterministic() {
 	assert analyze(def_inputs(allow_all)).markdown() == analyze(def_inputs(allow_all)).markdown()
+}
+
+// def_api2 adds a function whose defaults the module's helpers convert.
+fn def_api2() []ApiFn {
+	mut api := def_api()
+	api << ApiFn{
+		name:     'igPlot'
+		base:     'igPlot'
+		cpp:      'ImGui::Plot'
+		section:  'ImGui'
+		header:   'imgui.h'
+		line:     5
+		args:     [Arg{'label', 'const char*'}, Arg{'values_offset', 'int'},
+			Arg{'labels', 'const char* const[]'}, Arg{'flags', 'ImGuiSliderFlags'},
+			Arg{'window_class', 'const ImGuiWindowClass*'}, Arg{'col', 'ImU32'}]
+		defaults: {
+			'values_offset': '0'
+			'labels':        'nullptr'
+			'flags':         '0'
+			'window_class':  'NULL'
+			'col':           '4294967295'
+		}
+	}
+	return api
+}
+
+const def_module2 = "module imgui
+
+pub struct Vec2 {
+pub mut:
+	x f32
+	y f32
+}
+
+const flt_min = f32(1.17549435082228750796873653722224568e-38)
+
+@[params]
+pub struct WindowCfg {
+pub:
+	cond  Cond = .once
+	pivot Vec2 = Vec2{y: 0.5, x: -flt_min}
+}
+
+@[params]
+pub struct WindowSwappedCfg {
+pub:
+	cond  Cond = .once
+	pivot Vec2 = Vec2{y: -flt_min, x: 0.5}
+}
+
+// named fields, in the struct's order
+pub fn window(name string, cfg WindowCfg) {
+	C.igWindow(cstr(name), unsafe { nil }, cfg.cond, cfg.pivot.c())
+}
+
+pub fn window_swapped(name string, cfg WindowSwappedCfg) {
+	C.igWindow(cstr(name), unsafe { nil }, cfg.cond, cfg.pivot.c())
+}
+
+// a mut local changed in a one-line match arm
+pub fn window_match(name string, cfg WindowCfg) {
+	mut cond := cfg.cond
+	match name { 'x' { cond = .always } else {} }
+	C.igWindow(cstr(name), unsafe { nil }, cond, cfg.pivot.c())
+}
+
+@[params]
+pub struct SliderCfg {
+pub:
+	format string = '%.3f'
+	flags  SliderFlags
+	speed  f32 = 1
+}
+
+// an option passed through a C function is computed, not cast
+pub fn slider_c(label string, v &f32, cfg SliderCfg) bool {
+	return C.igSlider(cstr(label), v, cstr(cfg.format), SliderFlags(C.igFlagsOf(cfg.flags)), cfg.speed)
+}
+
+pub struct Spec {
+pub:
+	size f32 = 4
+}
+
+fn (s &Spec) item_spec(n int, flags u32) C.ImPlotSpec_c {
+	return C.ImPlotSpec_c{}
+}
+
+@[params]
+pub struct ItemCfg {
+	Spec
+pub:
+	flags SliderFlags
+}
+
+@[params]
+pub struct ItemShadedCfg {
+	Spec
+pub:
+	flags SliderFlags = .logarithmic
+}
+
+// the flags argument of item_spec: an option with default 0
+pub fn item(cfg ItemCfg) {
+	C.igItem(cfg.item_spec(3, u32(cfg.flags)))
+}
+
+pub fn item_shaded(cfg ItemShadedCfg) {
+	C.igItem(cfg.item_spec(3, u32(cfg.flags)))
+}
+
+pub fn item_literal(cfg ItemCfg) {
+	C.igItem(cfg.item_spec(3, 4))
+}
+
+pub fn item_private(cfg ItemCfg) {
+	item_impl(cfg)
+}
+
+fn item_impl(cfg ItemCfg) {
+	C.igItem(cfg.item_spec(3, u32(cfg.flags)))
+}
+
+@[params]
+pub struct PlotCfg {
+pub:
+	values_offset int
+	labels        []string
+	flags         SliderFlags
+	window_class  ?Vec2
+	col           u32 = 0xFFFFFFFF
+}
+
+@[params]
+pub struct PlotWrongCfg {
+pub:
+	values_offset int         = 2
+	labels        []string    = ['tick']
+	flags         SliderFlags = .logarithmic
+	window_class  ?Vec2       = Vec2{1, 0}
+	col           u32         = 0xFFFFF000
+}
+
+// options converted by the module's helpers
+pub fn plot(label string, cfg PlotCfg) {
+	labels := tick_labels(cfg.labels, 3)
+	c := c_window_class(cfg.window_class)
+	flags := cfg.flags | .callback_resize
+	C.igPlot(cstr(label), i32(plot_offset(cfg.values_offset, 3)), labels, flags, c, cfg.col)
+}
+
+pub fn plot_wrong(label string, cfg PlotWrongCfg) {
+	labels := tick_labels(cfg.labels, 3)
+	c := c_window_class(cfg.window_class)
+	flags := cfg.flags | .callback_resize
+	C.igPlot(cstr(label), i32(plot_offset(cfg.values_offset, 3)), labels, flags, c, cfg.col)
+}
+"
+
+fn test_defaults_through_helpers_literals_and_flags() {
+	a := analyze(Inputs{
+		...def_inputs('')
+		api:          def_api2()
+		module_files: {
+			'b.v': def_module2
+		}
+	})
+	assert a.errors == []
+	got := uses_of(a)
+	for want in [
+		'window igWindow pivot option',
+		'window_swapped igWindow pivot wrong default',
+		'window_match igWindow cond computed',
+		'window_match igWindow pivot option',
+		'slider_c igSlider format option',
+		'slider_c igSlider flags computed',
+		'slider_c igSlider speed option',
+		'item igItem spec option',
+		'item_shaded igItem spec wrong default',
+		'item_literal igItem spec constant',
+		'item_private igItem spec option',
+		'plot igPlot values_offset option',
+		'plot igPlot labels option',
+		'plot igPlot flags option',
+		'plot igPlot window_class option',
+		'plot igPlot col option',
+		'plot_wrong igPlot values_offset wrong default',
+		'plot_wrong igPlot labels wrong default',
+		'plot_wrong igPlot flags wrong default',
+		'plot_wrong igPlot window_class wrong default',
+		'plot_wrong igPlot col wrong default',
+	] {
+		assert want in got, '${want}: ${got}'
+	}
+	shaded := a.defaults.filter(it.wrapper == 'item_shaded')[0]
+	assert shaded.detail.contains('the flags argument of `cfg.item_spec(3, u32(cfg.flags))`'), shaded.detail
+	assert shaded.detail.contains('is 2, the C++ default is `ImPlotSpec().Flags = 0`'), shaded.detail
+	col := a.defaults.filter(it.wrapper == 'plot_wrong' && it.param == 'col')[0]
+	assert col.detail.contains('is 4294963200'), col.detail
 }

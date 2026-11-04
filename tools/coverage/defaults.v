@@ -10,9 +10,11 @@ import math
 //
 //   option      a field of an @[params] struct parameter (`cfg.flags`, also converted:
 //               `cstr(cfg.format)`, `cfg.size.c()`, `i32(cfg.count)`,
-//               `opt_ptr(cfg.min, mut lo)`), whose V default equals the C++ default;
-//               or a method of a struct that the option struct embeds (`cfg.item_spec(n,
-//               flags)`, Spec) for a default-constructed C++ struct (`ImPlotSpec()`)
+//               `opt_ptr(cfg.min, mut lo)`, the helpers of conv_helpers), whose V
+//               default equals the C++ default; or a method of a struct that the option
+//               struct embeds (`cfg.item_spec(n, u32(cfg.flags))`, Spec) for a
+//               default-constructed C++ struct (`ImPlotSpec()`), whose `flags` argument
+//               is itself an option with default 0
 //   rule        accepted by a documented rule: `cend(s)` for a `*_end` string end
 //               (V strings carry their length), `&x` for an `out_*` pointer whose value
 //               the wrapper returns
@@ -202,6 +204,21 @@ fn close_to(x f64, y f64) bool {
 	return math.abs(x - y) <= 1e-6 * math.max(math.abs(x), math.abs(y))
 }
 
+// is_integral reports whether `x` is an integer that an f64 holds exactly.
+fn is_integral(x f64) bool {
+	return x == math.floor(x) && math.abs(x) <= 9007199254740992.0
+}
+
+// num_eq compares a V number with a C++ one: exactly when both are integers (an ImU32
+// colour such as IM_COL32_WHITE must not match a value next to it), else with close_to
+// (f32 and f64 literals of the same value, the float limits).
+fn num_eq(x f64, y f64) bool {
+	if is_integral(x) && is_integral(y) {
+		return x == y
+	}
+	return close_to(x, y)
+}
+
 // same reports whether a V default and a C++ default are the same value.
 fn same(a Val, b Val) bool {
 	if a.kind == .unknown || b.kind == .unknown {
@@ -214,7 +231,7 @@ fn same(a Val, b Val) bool {
 		return false
 	}
 	return match a.kind {
-		.num, .boolean { close_to(a.num, b.num) }
+		.num, .boolean { num_eq(a.num, b.num) }
 		.str { a.s == b.s }
 		.null { true }
 		.vec {
@@ -230,7 +247,7 @@ fn same_nums(a []f64, b []f64) bool {
 		return false
 	}
 	for i, x in a {
-		if !close_to(x, b[i]) {
+		if !num_eq(x, b[i]) {
 			return false
 		}
 	}
@@ -500,6 +517,7 @@ mut:
 	idx     map[string]FnIndex            // module -> functions
 	callers map[string]map[int][]CallSite // module -> function -> where it is called
 	roots   map[string][]string           // 'mod:index' -> the pub fns that reach the function
+	ctypes  map[string]bool               // the C types: `C.ImVec2_c`
 }
 
 // A call of a module function: the caller, the receiver expression (methods) and the
@@ -542,6 +560,11 @@ fn (c &DefCtx) zero_of(typ string, mod string) Val {
 	if t == 'string' {
 		return Val{
 			kind: .str
+		}
+	}
+	if t.starts_with('[]') {
+		return Val{
+			kind: .zero // empty
 		}
 	}
 	key := typ_key(t, mod)
@@ -624,10 +647,13 @@ fn (c &DefCtx) v_value(expr string, typ string, mod string, depth int) Val {
 				kind: .zero
 			}
 		}
+		fields := split_top(inner2).map(it.trim_space())
+		if fields.any(is_field_init(it)) {
+			return c.named_literal(e, fields, mod, depth)
+		}
 		mut nums := []f64{}
-		for f in split_top(inner2) {
-			x := if f.contains(':') { f.all_after(':') } else { f }
-			v := c.v_value(x, 'f64', mod, depth + 1)
+		for f in fields {
+			v := c.v_value(f, 'f64', mod, depth + 1)
 			if v.kind != .num {
 				return unknown_val(e)
 			}
@@ -636,6 +662,12 @@ fn (c &DefCtx) v_value(expr string, typ string, mod string, depth int) Val {
 		return Val{
 			kind: .vec
 			nums: nums
+		}
+	}
+	// arrays: [] and []T{} are empty
+	if e == '[]' || (e.starts_with('[]') && e.ends_with('{}')) {
+		return Val{
+			kind: .zero
 		}
 	}
 	// casts: f32(1), i32(-1), u32(0xFFFFFFFF)
@@ -669,6 +701,47 @@ fn (c &DefCtx) v_value(expr string, typ string, mod string, depth int) Val {
 		}
 	}
 	return unknown_val(e)
+}
+
+// is_field_init reports whether `f` is a named field of a struct literal (`y: 1`).
+fn is_field_init(f string) bool {
+	return f.contains(':') && is_plain_name(f.all_before(':').trim_space())
+}
+
+// named_literal evaluates a struct literal with named fields (`Vec2{y: 1, x: 0}`,
+// `Vec2{x: -flt_min}`) in the order the struct declares its fields: a field that is not
+// named has its own default.
+fn (c &DefCtx) named_literal(e string, fields []string, mod string, depth int) Val {
+	s := c.structs[typ_key(e.all_before('{'), mod)] or {
+		return unknown_val('${e}: unknown struct')
+	}
+	mut given := map[string]string{}
+	for f in fields {
+		if !is_field_init(f) {
+			return unknown_val('${e}: named and unnamed fields')
+		}
+		name := f.all_before(':').trim_space()
+		if name !in s.types || name in given {
+			return unknown_val('${e}: field ${name}')
+		}
+		given[name] = f.all_after(':').trim_space()
+	}
+	mut nums := []f64{}
+	for name, typ in s.types {
+		v := if x := given[name] {
+			c.v_value(x, typ, s.mod, depth + 1)
+		} else {
+			c.v_value(s.defaults[name], typ, s.mod, depth + 1)
+		}
+		if v.kind != .num {
+			return unknown_val(e)
+		}
+		nums << v.num
+	}
+	return Val{
+		kind: .vec
+		nums: nums
+	}
 }
 
 // is_plain_name reports whether `s` is an identifier.
@@ -742,16 +815,36 @@ fn call_args(body string, r Ref) ?[]string {
 
 // Conversions between the V value of an option and the C argument.
 enum Conv {
-	cast     // i32(x), voidptr(x), x.c(): the same value
-	cstr     // cstr(s), s.str: '' is ""
-	opt_cstr // opt_cstr(s): '' is NULL
-	opt_ptr  // opt_ptr(x, mut tmp): none is NULL
-	addr     // &x: never NULL
+	cast      // i32(x), voidptr(x), x.c(): the same value
+	cstr      // cstr(s), s.str: '' is ""
+	opt_cstr  // opt_cstr(s): '' is NULL
+	opt_ptr   // opt_ptr(x, mut tmp), c_window_class(x): none is NULL
+	addr      // &x: never NULL
+	slice_ptr // tick_labels(x, n): [] is NULL
+	modulo    // plot_offset(x, n): x modulo the count, so 0 is 0
+	or_flag   // x | .callback_resize: the option x, with a flag the wrapper needs
 }
 
+// The module's own helpers that convert an option for C: helper -> conversion. Each
+// takes the option as its first argument; the defaults check compares the option's
+// default through the conversion.
+const conv_helpers = {
+	'cstr':           Conv.cstr
+	'opt_cstr':       Conv.opt_cstr
+	'opt_ptr':        Conv.opt_ptr
+	'c_window_class': Conv.opt_ptr // (docking.v) none: NULL
+	'tick_labels':    Conv.slice_ptr // (plot/setup.v) []: NULL, else a C array
+	'plot_offset':    Conv.modulo // (widgets_value.v) the offset modulo the value count
+}
+
+// The flags a wrapper adds to an option's flags: the TextBuffer of input_text* grows
+// through the resize callback.
+const or_flags = ['.callback_resize']
+
 // strip_conversions removes the conversions around an argument: `cstr(cfg.format)` ->
-// `cfg.format` [cstr].
-fn strip_conversions(arg string) (string, []Conv) {
+// `cfg.format` [cstr]. `ctypes` are the known C types (`C.ImVec2_c`): `C.Name(x)` is a
+// cast only for those, any other `C.Name(x)` is a call of a C function.
+fn strip_conversions(arg string, ctypes map[string]bool) (string, []Conv) {
 	mut e := arg.trim_space()
 	mut convs := []Conv{}
 	for {
@@ -759,11 +852,18 @@ fn strip_conversions(arg string) (string, []Conv) {
 			e = e['unsafe {'.len..e.len - 1].trim_space()
 			continue
 		}
+		parts := split_top_on(e, `|`)
+		if parts.len == 2 && parts[1] in or_flags {
+			convs << .or_flag
+			e = parts[0]
+			continue
+		}
 		if e.starts_with('&') && !e.starts_with('&&') {
 			// &T(x) is a pointer cast, &x an address
 			rest := e[1..].trim_space()
 			head := rest.all_before('(')
-			if rest.ends_with(')') && head != rest && is_type_like(head) && matching(rest, head.len) == rest.len - 1 {
+			if rest.ends_with(')') && head != rest && is_type_like(head, ctypes)
+				&& matching(rest, head.len) == rest.len - 1 {
 				e = rest[head.len + 1..rest.len - 1].trim_space()
 				convs << .cast
 				continue
@@ -788,25 +888,12 @@ fn strip_conversions(arg string) (string, []Conv) {
 				break
 			}
 			inner := e[head.len + 1..e.len - 1].trim_space()
-			match head {
-				'cstr' {
-					convs << .cstr
-					e = inner
-					continue
-				}
-				'opt_cstr' {
-					convs << .opt_cstr
-					e = inner
-					continue
-				}
-				'opt_ptr' {
-					convs << .opt_ptr
-					e = split_top_on(inner, `,`)[0]
-					continue
-				}
-				else {}
+			if conv := conv_helpers[head] {
+				convs << conv
+				e = split_top_on(inner, `,`)[0]
+				continue
 			}
-			if is_type_like(head) && !inner.contains(',') {
+			if is_type_like(head, ctypes) && split_top_on(inner, `,`).len == 1 {
 				convs << .cast
 				e = inner
 				continue
@@ -818,18 +905,42 @@ fn strip_conversions(arg string) (string, []Conv) {
 }
 
 // is_type_like reports whether `s` names a type, so that `s(x)` is a cast: a numeric
-// type, voidptr, charptr, a capitalised name (`Axis`, `imgui.Cond`, `C.ImVec2_c`).
-fn is_type_like(s string) bool {
+// type, voidptr, charptr, a capitalised V name (`Axis`, `imgui.Cond`), or a C type of
+// `ctypes` (`C.ImVec2_c`; `C.ImPlot_GetColormapSize` is a function).
+fn is_type_like(s string, ctypes map[string]bool) bool {
 	if s in numeric_types || s in ['voidptr', 'charptr', 'bool', '&char', '&u8'] {
 		return true
 	}
 	if s.starts_with('&') {
-		return is_type_like(s[1..])
+		return is_type_like(s[1..], ctypes)
 	}
 	if !is_dotted_name(s) {
 		return false
 	}
+	if s.starts_with('C.') {
+		return s in ctypes
+	}
 	return is_type_name(s.all_after_last('.'))
+}
+
+// c_types returns the C types that the generated and hand-written files declare
+// (`struct C.ImVec2_c`, `pub struct C.ImGuiIO`), as `C.Name`.
+fn c_types(files []map[string]string) map[string]bool {
+	mut out := map[string]bool{}
+	for m in files {
+		for _, src in m {
+			for line in src.split_into_lines() {
+				l := line.trim_space().trim_string_left('pub ')
+				if l.starts_with('struct C.') || l.starts_with('type C.') {
+					name := l.all_after(' ').all_before(' ').all_before('{').trim_space()
+					if is_dotted_name(name) {
+						out[name] = true
+					}
+				}
+			}
+		}
+	}
+	return out
 }
 
 // apply converts the V value of an option as the conversions do.
@@ -854,6 +965,21 @@ fn apply(v Val, convs []Conv) Val {
 			.addr {
 				x = unknown_val('an address')
 			}
+			.slice_ptr {
+				x = if x.kind == .zero {
+					Val{
+						kind: .null
+					}
+				} else {
+					unknown_val('a C array of ${x.text()}')
+				}
+			}
+			.modulo {
+				if !(x.kind == .num && x.num == 0) {
+					x = unknown_val('${x.text()} modulo the count')
+				}
+			}
+			.or_flag {}
 		}
 	}
 	return x
@@ -934,7 +1060,7 @@ struct Classifier {
 // classify classifies `arg`, passed in function `fi` at `pos` of its body.
 fn (cl &Classifier) classify(fi int, arg string, pos int, depth int, via []string) []Found {
 	f := cl.idx.fns[fi]
-	core, convs := strip_conversions(arg)
+	core, convs := strip_conversions(arg, cl.ctx.ctypes)
 	if depth > 12 {
 		return [cl.found(fi, .computed, '`${arg}` (traced too deep)', via)]
 	}
@@ -962,6 +1088,14 @@ fn (cl &Classifier) classify(fi int, arg string, pos int, depth int, via []strin
 				}
 				if s := cl.ctx.structs[typ_key(p.typ, cl.mod)] {
 					if s.is_params && cl.cpp.kind == .zero && s.embeds.any(cl.has_method(it, mname)) {
+						// its flags argument goes into the struct's flags, which are 0 in
+						// the default-constructed struct: it must be an option whose
+						// default is 0 (the enum's zero value)
+						bad := cl.method_flags(fi, s, mname, core[head.len + 1..core.len - 1],
+							arg, pos, depth, via)
+						if bad.len > 0 {
+							return bad
+						}
 						if f.is_pub {
 							return [
 								cl.found(fi, .option, '`${arg}`: a method of the struct ${s.name} embeds, whose zero value is `${cl.cpp_txt}`', via),
@@ -1022,6 +1156,57 @@ fn (cl &Classifier) classify(fi int, arg string, pos int, depth int, via []strin
 fn rewrap(arg string, core string, e string) string {
 	i := arg.last_index(core) or { return e }
 	return arg[..i] + e + arg[i + core.len..]
+}
+
+// method_flags classifies the argument for the parameter `flags` of method `mname` of a
+// struct that option struct `s` embeds (`cfg.item_spec(n, u32(cfg.flags))`), against
+// the flags of the default-constructed C++ struct (0). `inner` is the call's arguments.
+// It returns the classifications that break the rule (none when it is an option with
+// default 0).
+fn (cl &Classifier) method_flags(fi int, s VStruct, mname string, inner string, arg string, pos int, depth int, via []string) []Found {
+	mut m := VFn{}
+	for emb in s.embeds {
+		if mf := cl.method_of(emb, mname) {
+			m = mf
+			break
+		}
+	}
+	margs := if inner.trim_space() == '' { []string{} } else { split_top_on(inner, `,`) }
+	for k, mp in fn_params(m) {
+		if mp.name != 'flags' {
+			continue
+		}
+		if k >= margs.len {
+			return [cl.found(fi, .computed, '`${arg}`: cannot read its flags argument', via)]
+		}
+		sub := Classifier{
+			ctx:     cl.ctx
+			mod:     cl.mod
+			idx:     cl.idx
+			param:   cl.param
+			cpp:     num_val(0)
+			cpp_txt: '${cl.cpp_txt}.Flags = 0'
+		}
+		return sub.classify(fi, margs[k], pos, depth + 1, via).filter(!(it.kind in [
+			.option,
+			.rule,
+		])).map(Found{
+			...it
+			detail: 'the flags argument of `${arg}`: ${it.detail}'
+		})
+	}
+	return []Found{}
+}
+
+// method_of returns method `name` of type `typ` (a type key).
+fn (cl &Classifier) method_of(typ string, name string) ?VFn {
+	short := typ.all_after_last('.')
+	for i in cl.idx.methods[name] or { []int{} } {
+		if cl.idx.fns[i].typ.trim_left('&') == short {
+			return cl.idx.fns[i]
+		}
+	}
+	return none
 }
 
 // has_method reports whether type `typ` (a type key) has a method `name`.
@@ -1143,7 +1328,7 @@ fn (cl &Classifier) trace(fi int, pname string, rest string, arg string, depth i
 			continue
 		}
 		// the conversions of the argument stay around the caller's expression
-		core, _ := strip_conversions(arg)
+		core, _ := strip_conversions(arg, cl.ctx.ctypes)
 		full := if rest == '' { e } else { '${e}${rest}' }
 		out << cl.classify(s.caller, rewrap(arg, core, full), s.pos, depth + 1, v)
 	}
@@ -1186,30 +1371,108 @@ fn local_decl(body string, name string, pos int) ?LocalDecl {
 	if !ok {
 		return none
 	}
-	if is_mut {
-		// changed after its declaration: `name = `, `name.f = `, `name.f << `, a method
-		// of it called with a mutable receiver is not seen
-		rest := body[found.pos..]
-		for l in rest.split_into_lines()[1..] {
-			t := l.trim_space()
-			if t.starts_with('${name} ') || t.starts_with('${name}.') || t.starts_with('${name}[') {
-				for a in [' = ', ' |= ', ' += ', ' -= ', ' &= ', ' << '] {
-					if t.contains(a) && !t.all_before(a).contains('(') {
-						return LocalDecl{
-							...found
-							modified: true
-						}
-					}
-				}
-			}
+	if is_mut && assigns_to(body[expr_end(body, found.pos)..], name) {
+		// changed after its declaration (a method of it called with a mutable receiver
+		// is not seen)
+		return LocalDecl{
+			...found
+			modified: true
 		}
 	}
 	return found
 }
 
+const assign_ops = ['=', '|=', '&=', '^=', '+=', '-=', '*=', '/=', '%=', '<<=', '>>=', '<<', '++',
+	'--']
+
+// assigns_to reports whether `src` changes variable `name` anywhere outside strings and
+// comments, also inside a one-line `if` or match arm: `name = x`, `name.f |= x`,
+// `name[i] << x`, `name++`, or passes it as `mut name`.
+fn assigns_to(src string, name string) bool {
+	mut i := 0
+	mut quote := u8(0)
+	for i < src.len {
+		c := src[i]
+		if quote != 0 {
+			if c == `\\` {
+				i += 2
+				continue
+			}
+			if c == quote {
+				quote = 0
+			}
+			i++
+			continue
+		}
+		if c == `'` || c == `"` || c == `\`` {
+			quote = c
+			i++
+			continue
+		}
+		if c == `/` && i + 1 < src.len && src[i + 1] == `/` {
+			i = src.index_after('\n', i) or { src.len }
+			if i < 0 {
+				i = src.len
+			}
+			continue
+		}
+		if !is_ident_start(c) {
+			i++
+			continue
+		}
+		mut j := i
+		for j < src.len && is_ident(src[j]) {
+			j++
+		}
+		word := src[i..j]
+		after_dot := i > 0 && src[i - 1] == `.`
+		start := i
+		i = j
+		if word != name || after_dot {
+			continue
+		}
+		before := src[..start].trim_right(' \t')
+		if before.ends_with('mut') && (before.len == 3 || !is_ident(before[before.len - 4])) {
+			return true // `mut name`: passed to a mutable parameter
+		}
+		// the part of it that is changed: name.f.g, name[i]
+		for j < src.len {
+			if src[j] == `.` && j + 1 < src.len && is_ident_start(src[j + 1]) {
+				j++
+				for j < src.len && is_ident(src[j]) {
+					j++
+				}
+			} else if src[j] == `[` {
+				k := matching(src, j)
+				if k < 0 {
+					break
+				}
+				j = k + 1
+			} else {
+				break
+			}
+		}
+		for j < src.len && src[j] in [` `, `\t`] {
+			j++
+		}
+		rest := src[j..]
+		for op in assign_ops {
+			if rest.starts_with(op) && !(op == '=' && rest.starts_with('==')) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // expr_at returns the expression that starts at `i` and ends at the end of its line
 // (or at the end of the brackets that are open there).
 fn expr_at(s string, i int) string {
+	return s[i..expr_end(s, i)].fields().join(' ')
+}
+
+// expr_end is where the expression that starts at `i` ends (see expr_at).
+fn expr_end(s string, i int) int {
 	mut depth := 0
 	mut j := i
 	mut quote := u8(0)
@@ -1234,7 +1497,7 @@ fn expr_at(s string, i int) string {
 		}
 		j++
 	}
-	return s[i..j].fields().join(' ')
+	return j
 }
 
 // ---- the check
@@ -1255,6 +1518,7 @@ fn build_def_ctx(inp Inputs, mx FnIndex, px FnIndex) DefCtx {
 			parse_decls(files[path], mod, mut c.consts, mut c.aliases)
 		}
 	}
+	c.ctypes = c_types([inp.struct_files, inp.module_files, inp.plot_files])
 	c.idx['imgui'] = mx
 	c.idx['plot'] = px
 	for mod in ['imgui', 'plot'] {

@@ -39,16 +39,15 @@ ImPlot_BeginSubplots      row_ratios  begin_subplots_ratios           ImPlot wri
 ImPlot_BeginSubplots      col_ratios  begin_subplots_ratios           ImPlot writes the ratios back when the user resizes, so they are `mut` parameters
 
 # ---- options converted for C by a helper (the checker cannot see that the
-# helper turns the option's default into the C++ default)
+# helper turns the option's default into the C++ default; the helpers it knows,
+# such as c_window_class, tick_labels and plot_offset, are in tools/coverage/defaults.v
+# conv_helpers)
 ImFontAtlas_AddFont*      font_cfg  C.ImFontAtlas.add_font_*          the FontConfig options as an ImFontConfig (FontConfig{} gives ImFontConfig's defaults; nil for the built-in fonts)
 ImFontAtlas_AddFontFrom*  glyph_ranges  C.ImFontAtlas.add_font_from_* the FontConfig option glyph_ranges goes in font_cfg; this parameter only overrides font_cfg.GlyphRanges
-igDockSpace*              window_class  dock_space*                   the option window_class (none: NULL) converted by c_window_class
-ImPlot_SetupAxisTicks_*   labels  setup_axis_ticks*                   the option labels ([]: nullptr) converted to a C array by tick_labels, which checks its length
-igPlot*_*                 values_offset  plot_*                       the option values_offset (default 0) taken modulo the value count, so that Dear ImGui stays inside the values
 igLoadIniSettingsFromMemory  ini_size  load_ini_settings_from_memory  V strings carry their length: the size of ini_data (0 would make Dear ImGui call strlen)
 
-# ---- the input text buffer grows through Dear ImGui's resize callback
-igInputText*              flags      input_text*                      the option flags plus callback_resize, which lets the TextBuffer grow
+# ---- the input text buffer grows through Dear ImGui's resize callback (the option
+# flags, with callback_resize added, is checked like any option)
 igInputText*              callback   input_text*                      the resize callback, chained to the option callback when there is one
 igInputText*              user_data  input_text*                      the TextBuffer, or the chain that holds it with the option user_data
 

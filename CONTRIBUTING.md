@@ -325,23 +325,34 @@ every call `C.<public function>(...)` in a hand-written file of `imgui` or
 `imgui.plot`, it reads the argument of each defaulted parameter and follows it to what
 the pub fn passes: a parameter of a private helper is followed to the arguments of
 every call of the helper (up to the pub fns that call it), a local variable to its
-declaration (`x := cfg.flags`; a `mut` variable that is assigned again counts as
+declaration (`x := cfg.flags`; a `mut` variable that is changed anywhere after it,
+also in a one-line `if` or match arm, with `++` or as a `mut` argument, counts as
 computed). Then the argument is
 
 - an **option** when it is a field of an `@[params]` struct parameter, maybe converted
   (`cfg.flags`, `cstr(cfg.format)`, `opt_cstr(cfg.id)`, `cfg.size.c()`,
-  `i32(cfg.count)`, `opt_ptr(cfg.min, mut tmp)`, `voidptr(cfg.callback)`), and the
-  field's V default is the C++ default. Both are compared as values: `0`, `0.0f`,
+  `i32(cfg.count)`, `opt_ptr(cfg.min, mut tmp)`, `voidptr(cfg.callback)`, and the
+  module's helpers of `conv_helpers` in `tools/coverage/defaults.v`:
+  `c_window_class(cfg.window_class)` (none is NULL), `tick_labels(cfg.labels, n)`
+  (`[]` is NULL), `plot_offset(cfg.values_offset, n)` (0 is 0), and
+  `cfg.flags | .callback_resize`, which compares `cfg.flags`), and the field's V
+  default is the C++ default. A cast is a V type or a C type that the module declares
+  (`C.ImVec2_c(x)`); any other `C.Name(x)` is a call, so its result is computed. Both are compared as values: `0`, `0.0f`,
   `false` and the zero value of a V field; `NULL`/`nullptr` and `nil`, `none` or `''`
   passed through `opt_cstr` (but `cstr('')` is `""`, not NULL); `"%.3f"` and
   `'%.3f'`; `FLT_MAX` and `max_f32`; `ImVec2(0,0)`, `ImVec4(1,1,1,1)`,
-  `ImPlotPoint(1,1)` and `Vec2{}`, `Vec4{1, 1, 1, 1}`, `Point{1, 1}`; `-FLT_MIN` and
+  `ImPlotPoint(1,1)` and `Vec2{}`, `Vec4{1, 1, 1, 1}`, `Point{1, 1}` (named fields
+  in the struct's order, the others at their defaults: `Vec2{x: -flt_min}` is
+  `ImVec2(-FLT_MIN,0)`); integers exactly (`0xFFFFFFFF` is `IM_COL32_WHITE`,
+  `0xFFFFF000` is not), floats up to f32 rounding; `-FLT_MIN` and
   the module constant `flt_min`; enum and flag values (`ImGuiCond_Once`, `0` for a flag
   set) and the V enum value (`.once`, the enum's first value when there is no
   default); `IMPLOT_AUTO` and `axis_auto`/`colormap_auto`. A default-constructed C++
   struct (`ImPlotSpec()`) may also come from a method of the struct the option struct
-  embeds (`cfg.item_spec(n, flags)`: `Spec{}` is `ImPlotSpec()`, which
-  `tests/plot_test.v` checks);
+  embeds (`cfg.item_spec(n, u32(cfg.flags))`: `Spec{}` is `ImPlotSpec()`, which
+  `tests/plot_test.v` checks); its `flags` argument goes into `ImPlotSpec::Flags`, so
+  it must itself be an option whose default is 0 (the item kind's flags, not a
+  literal);
 - accepted by a **rule**: `cend(s)` for a `*_end` string end whose default is NULL (V
   strings carry their length), and `&x` (also `voidptr(&x)`) of a local variable for an
   `out`/`out_*` pointer whose default is NULL (the wrapper returns the value);
@@ -373,9 +384,10 @@ family: `igShow*Window p_open show_*_window`). Intended exceptions are:
 - a function that combines several calls and whose name says what it passes
   (`text_colored` pops the one colour it pushed, `set_next_window_fullscreen` places the
   window every frame); the single-call wrapper has the option;
-- an option the wrapper converts with a helper the check cannot see through
-  (`tick_labels(cfg.labels, n)`), or adjusts for safety or for a known bug, said in
-  the reason;
+- an option the wrapper converts with a helper the check cannot see through (the
+  `FontConfig` of `add_font_*`; a new helper whose conversion is simple belongs in
+  `conv_helpers` instead), or adjusts for safety or for a known bug, said in the
+  reason;
 - arguments the wrapper needs for its own work (the resize callback of `input_text`).
 
 The check fails on a line that allows nothing (stale: the wrapper was fixed, renamed or
