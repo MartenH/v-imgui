@@ -1,0 +1,116 @@
+// Tests of the imgui.testing harness itself: its input reaches Dear ImGui and its
+// layout checks report what they should.
+module main
+
+import imgui
+import imgui.testing
+
+struct Events {
+mut:
+	double_clicks int
+	shortcuts     int
+	plain_s       int
+	scroll        f32
+	dragged       f32
+	frames        int
+}
+
+fn test_double_click_chord_wheel_and_drag() {
+	mut h := testing.Harness.new()
+	defer {
+		h.free()
+	}
+	mut e := &Events{}
+	ui := fn [mut e] (mut h testing.Harness) {
+		e.frames++
+		if imgui.is_mouse_double_clicked(.left) {
+			e.double_clicks++
+		}
+		if imgui.shortcut(imgui.chord(.mod_ctrl, .s)) {
+			e.shortcuts++
+		}
+		if imgui.shortcut(imgui.chord(.s)) {
+			e.plain_s++
+		}
+		if imgui.begin_child('scroll', size: imgui.vec2(200, 100)) {
+			for i in 0 .. 50 {
+				imgui.text('line ${i}')
+			}
+			e.scroll = imgui.scroll_y()
+		}
+		imgui.end_child()
+		h.record('scroll')
+		imgui.drag_float('drag', &e.dragged, 1, 0, 1000)
+		h.record('drag')
+	}
+	h.frame(ui)
+	assert e.frames == 1
+	h.double_click(imgui.vec2(400, 400), ui)
+	assert e.double_clicks == 1
+	h.press(imgui.chord(.mod_ctrl, .s), ui)
+	assert e.shortcuts == 1
+	assert e.plain_s == 0
+	h.press(imgui.chord(.s), ui)
+	assert e.shortcuts == 1
+	assert e.plain_s == 1
+	h.wheel(h.item('scroll').center(), imgui.vec2(0, -3), ui)
+	h.frame(ui)
+	assert e.scroll > 0
+	d := h.item('drag')
+	h.drag(d.center(), d.center() + imgui.vec2(50, 0), ui)
+	assert e.dragged > 10
+	h.run(4, ui)
+	assert e.frames == 1 + 5 + 2 + 2 + 2 + 8 + 4
+}
+
+fn test_overlap_and_clipping_are_detected() {
+	mut h := testing.Harness.new(window_size: imgui.vec2(300, 200))
+	defer {
+		h.free()
+	}
+	h.frame(fn (mut h testing.Harness) {
+		imgui.button('a', size: imgui.vec2(100, 30))
+		h.record('a')
+		imgui.same_line()
+		imgui.button('b', size: imgui.vec2(100, 30))
+		h.record('b')
+		// drawn over a
+		imgui.set_cursor_pos(imgui.vec2(50, 10))
+		imgui.button('c', size: imgui.vec2(100, 30))
+		h.record('c')
+		// partly right of the 300 px window
+		imgui.set_cursor_pos(imgui.vec2(250, 100))
+		imgui.button('d', size: imgui.vec2(100, 30))
+		h.record('d')
+	})
+	assert h.item_names() == ['a', 'b', 'c', 'd']
+	assert h.overlaps('a', 'b') == []
+	assert h.overlaps() == ['a/c', 'b/c']
+	assert h.clipped() == ['d']
+	a := h.item('a')
+	assert a.id != 0
+	assert a.contains(a.center())
+	assert !a.contains(a.max)
+	assert h.has_item('d')
+	h.forget()
+	assert !h.has_item('d')
+}
+
+fn test_without_the_test_window() {
+	mut h := testing.Harness.new(window: false, display_size: imgui.vec2(640, 480))
+	defer {
+		h.free()
+	}
+	mut e := &Events{}
+	h.run(2, fn [mut e] (mut h testing.Harness) {
+		imgui.set_next_window_pos(imgui.vec2(10, 20), .always, imgui.vec2(0, 0))
+		if imgui.begin('own') {
+			e.frames++
+			e.scroll = imgui.window_pos().y
+		}
+		imgui.end()
+	})
+	assert e.frames == 2
+	assert e.scroll == 20
+	assert imgui.io().DisplaySize.x == 640
+}
