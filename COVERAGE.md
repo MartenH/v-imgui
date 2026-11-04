@@ -20,12 +20,12 @@ for the goal: nothing missing, every wrapper tested.
 
 | | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
-| struct methods | 335 | 11 | 46 | 278 | 17.0% |
+| `ImGui::` functions | 413 | 171 | 14 | 228 | 44.8% |
+| struct methods | 335 | 100 | 62 | 173 | 48.4% |
 | `ImGuiFreeType::` functions | 3 | 1 | 0 | 2 | 33.3% |
-| **all** | 751 | 173 | 60 | 518 | 31.0% |
+| **all** | 751 | 272 | 76 | 403 | 46.3% |
 
-Wrappers (hand-written `pub fn`s that call the public API): 177, of which 177 (100.0%) are tested.
+Wrappers (hand-written `pub fn`s that call the public API): 275, of which 275 (100.0%) are tested.
 
 ## Groups
 
@@ -39,7 +39,7 @@ than its maximum.
 | core | 233 | 173 | 60 | 0 | 0 | 177 | 0 | 0 |
 | color_style | 30 | 0 | 0 | 30 | 30 | 0 | 0 | 0 |
 | dnd_docking | 41 | 0 | 0 | 41 | 41 | 0 | 0 | 0 |
-| drawing | 115 | 0 | 0 | 115 | 115 | 0 | 0 | 0 |
+| drawing | 115 | 99 | 16 | 0 | 0 | 98 | 0 | 0 |
 | fonts | 56 | 0 | 0 | 56 | 56 | 0 | 0 | 0 |
 | io_input | 74 | 0 | 0 | 74 | 74 | 0 | 0 | 0 |
 | trees_lists | 84 | 0 | 0 | 84 | 84 | 0 | 0 | 0 |
@@ -50,12 +50,12 @@ than its maximum.
 
 | section | total | wrapped | raw-only | missing | covered |
 |---|---:|---:|---:|---:|---:|
-| `ImGui::` functions | 413 | 161 | 14 | 238 | 42.4% |
+| `ImGui::` functions | 413 | 171 | 14 | 228 | 44.8% |
 | `ImColor` | 8 | 0 | 0 | 8 | 0.0% |
-| `ImDrawCmd` | 3 | 0 | 0 | 3 | 0.0% |
-| `ImDrawData` | 6 | 0 | 0 | 6 | 0.0% |
-| `ImDrawList` | 73 | 0 | 0 | 73 | 0.0% |
-| `ImDrawListSplitter` | 7 | 0 | 0 | 7 | 0.0% |
+| `ImDrawCmd` | 3 | 1 | 2 | 0 | 100.0% |
+| `ImDrawData` | 6 | 4 | 2 | 0 | 100.0% |
+| `ImDrawList` | 73 | 66 | 7 | 0 | 100.0% |
+| `ImDrawListSplitter` | 7 | 7 | 0 | 0 | 100.0% |
 | `ImFont` | 13 | 0 | 0 | 13 | 0.0% |
 | `ImFontAtlas` | 21 | 3 | 0 | 18 | 14.3% |
 | `ImFontAtlasRect` | 2 | 0 | 0 | 2 | 0.0% |
@@ -83,8 +83,8 @@ than its maximum.
 | `ImGuiTextRange` | 5 | 0 | 0 | 5 | 0.0% |
 | `ImGuiViewport` | 5 | 0 | 0 | 5 | 0.0% |
 | `ImGuiWindowClass` | 2 | 0 | 0 | 2 | 0.0% |
-| `ImTextureData` | 12 | 0 | 0 | 12 | 0.0% |
-| `ImTextureRef` | 4 | 0 | 0 | 4 | 0.0% |
+| `ImTextureData` | 12 | 10 | 2 | 0 | 100.0% |
+| `ImTextureRef` | 4 | 1 | 3 | 0 | 100.0% |
 | `ImVec2` | 3 | 0 | 3 | 0 | 100.0% |
 | `ImVec4` | 3 | 0 | 3 | 0 | 100.0% |
 | `ImVector` | 40 | 0 | 40 | 0 | 100.0% |
@@ -129,7 +129,7 @@ than its maximum.
 | `igIsWindowCollapsed` | `ImGui::IsWindowCollapsed` | imgui.h:470 | windows_layout | **missing** |  |
 | `igIsWindowFocused` | `ImGui::IsWindowFocused` | imgui.h:471 | core | wrapped | `is_window_focused` |
 | `igIsWindowHovered` | `ImGui::IsWindowHovered` | imgui.h:472 | core | wrapped | `is_window_hovered` |
-| `igGetWindowDrawList` | `ImGui::GetWindowDrawList` | imgui.h:473 | drawing | **missing** |  |
+| `igGetWindowDrawList` | `ImGui::GetWindowDrawList` | imgui.h:473 | drawing | wrapped | `window_draw_list` |
 | `igGetWindowDpiScale` | `ImGui::GetWindowDpiScale` | imgui.h:474 | windows_layout | **missing** |  |
 | `igGetWindowPos` | `ImGui::GetWindowPos` | imgui.h:475 | core | wrapped | `window_pos` |
 | `igGetWindowSize` | `ImGui::GetWindowSize` | imgui.h:476 | core | wrapped | `window_size` |
@@ -184,7 +184,7 @@ than its maximum.
 | `igCalcItemWidth` | `ImGui::CalcItemWidth` | imgui.h:553 | windows_layout | **missing** |  |
 | `igPushTextWrapPos` | `ImGui::PushTextWrapPos` | imgui.h:554 | core | wrapped | `push_text_wrap_pos`, `text_wrapped`, `text_wrapped_at` |
 | `igPopTextWrapPos` | `ImGui::PopTextWrapPos` | imgui.h:555 | core | wrapped | `pop_text_wrap_pos`, `text_wrapped`, `text_wrapped_at` |
-| `igGetFontTexUvWhitePixel` | `ImGui::GetFontTexUvWhitePixel` | imgui.h:559 | drawing | **missing** |  |
+| `igGetFontTexUvWhitePixel` | `ImGui::GetFontTexUvWhitePixel` | imgui.h:559 | drawing | wrapped | `font_tex_uv_white_pixel` |
 | `igGetColorU32_Col` | `ImGui::GetColorU32` | imgui.h:560 | core | wrapped | `color_u32` |
 | `igGetColorU32_Vec4` | `ImGui::GetColorU32` | imgui.h:561 | color_style | **missing** |  |
 | `igGetColorU32_U32` | `ImGui::GetColorU32` | imgui.h:562 | color_style | **missing** |  |
@@ -249,9 +249,9 @@ than its maximum.
 | `igBullet` | `ImGui::Bullet` | imgui.h:652 | core | wrapped | `bullet` |
 | `igTextLink` | `ImGui::TextLink` | imgui.h:653 | core | wrapped | `text_link` |
 | `igTextLinkOpenURL` | `ImGui::TextLinkOpenURL` | imgui.h:654 | core | wrapped | `text_link_open_url` |
-| `igImage` | `ImGui::Image` | imgui.h:662 | drawing | **missing** |  |
-| `igImageWithBg` | `ImGui::ImageWithBg` | imgui.h:663 | drawing | **missing** |  |
-| `igImageButton` | `ImGui::ImageButton` | imgui.h:664 | drawing | **missing** |  |
+| `igImage` | `ImGui::Image` | imgui.h:662 | drawing | wrapped | `image` |
+| `igImageWithBg` | `ImGui::ImageWithBg` | imgui.h:663 | drawing | wrapped | `image_with_bg` |
+| `igImageButton` | `ImGui::ImageButton` | imgui.h:664 | drawing | wrapped | `image_button` |
 | `igBeginCombo` | `ImGui::BeginCombo` | imgui.h:669 | core | wrapped | `begin_combo`, `combo` |
 | `igEndCombo` | `ImGui::EndCombo` | imgui.h:670 | core | wrapped | `combo`, `end_combo` |
 | `igCombo_Str_arr` | `ImGui::Combo` | imgui.h:671 | trees_lists | **missing** |  |
@@ -421,8 +421,8 @@ than its maximum.
 | `igGetDragDropPayload` | `ImGui::GetDragDropPayload` | imgui.h:1017 | dnd_docking | **missing** |  |
 | `igBeginDisabled` | `ImGui::BeginDisabled` | imgui.h:1024 | core | wrapped | `begin_disabled` |
 | `igEndDisabled` | `ImGui::EndDisabled` | imgui.h:1025 | core | wrapped | `end_disabled` |
-| `igPushClipRect` | `ImGui::PushClipRect` | imgui.h:1029 | drawing | **missing** |  |
-| `igPopClipRect` | `ImGui::PopClipRect` | imgui.h:1030 | drawing | **missing** |  |
+| `igPushClipRect` | `ImGui::PushClipRect` | imgui.h:1029 | drawing | wrapped | `push_clip_rect` |
+| `igPopClipRect` | `ImGui::PopClipRect` | imgui.h:1030 | drawing | wrapped | `pop_clip_rect` |
 | `igSetItemDefaultFocus` | `ImGui::SetItemDefaultFocus` | imgui.h:1033 | core | wrapped | `combo`, `set_item_default_focus` |
 | `igSetKeyboardFocusHere` | `ImGui::SetKeyboardFocusHere` | imgui.h:1034 | core | wrapped | `set_keyboard_focus_here` |
 | `igSetNavCursorVisible` | `ImGui::SetNavCursorVisible` | imgui.h:1037 | io_input | **missing** |  |
@@ -446,13 +446,13 @@ than its maximum.
 | `igGetItemRectSize` | `ImGui::GetItemRectSize` | imgui.h:1061 | core | wrapped | `item_rect_size` |
 | `igGetItemFlags` | `ImGui::GetItemFlags` | imgui.h:1062 | windows_layout | **missing** |  |
 | `igGetMainViewport` | `ImGui::GetMainViewport` | imgui.h:1068 | core | wrapped | `set_next_window_fullscreen` |
-| `igGetBackgroundDrawList` | `ImGui::GetBackgroundDrawList` | imgui.h:1071 | drawing | **missing** |  |
-| `igGetForegroundDrawList_ViewportPtr` | `ImGui::GetForegroundDrawList` | imgui.h:1072 | drawing | **missing** |  |
+| `igGetBackgroundDrawList` | `ImGui::GetBackgroundDrawList` | imgui.h:1071 | drawing | wrapped | `background_draw_list` |
+| `igGetForegroundDrawList_ViewportPtr` | `ImGui::GetForegroundDrawList` | imgui.h:1072 | drawing | wrapped | `foreground_draw_list` |
 | `igIsRectVisible_Nil` | `ImGui::IsRectVisible` | imgui.h:1075 | windows_layout | **missing** |  |
 | `igIsRectVisible_Vec2` | `ImGui::IsRectVisible` | imgui.h:1076 | windows_layout | **missing** |  |
 | `igGetTime` | `ImGui::GetTime` | imgui.h:1077 | core | wrapped | `time` |
 | `igGetFrameCount` | `ImGui::GetFrameCount` | imgui.h:1078 | core | wrapped | `frame_count` |
-| `igGetDrawListSharedData` | `ImGui::GetDrawListSharedData` | imgui.h:1079 | drawing | **missing** |  |
+| `igGetDrawListSharedData` | `ImGui::GetDrawListSharedData` | imgui.h:1079 | drawing | wrapped | `draw_list_shared_data` |
 | `igGetStyleColorName` | `ImGui::GetStyleColorName` | imgui.h:1080 | color_style | **missing** |  |
 | `igSetStateStorage` | `ImGui::SetStateStorage` | imgui.h:1081 | trees_lists | **missing** |  |
 | `igGetStateStorage` | `ImGui::GetStateStorage` | imgui.h:1082 | trees_lists | **missing** |  |
@@ -527,110 +527,110 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImDrawCmd_ImDrawCmd` | `ImDrawCmd::ImDrawCmd` | imgui.h:3323 | drawing | **missing** |  |
-| `ImDrawCmd_destroy` | `ImDrawCmd::~ImDrawCmd` | imgui.h:3323 | drawing | **missing** |  |
-| `ImDrawCmd_GetTexID` | `ImDrawCmd::GetTexID` | imgui.h:3327 | drawing | **missing** |  |
+| `ImDrawCmd_ImDrawCmd` | `ImDrawCmd::ImDrawCmd` | imgui.h:3323 | drawing | raw-only: owned |  |
+| `ImDrawCmd_destroy` | `ImDrawCmd::~ImDrawCmd` | imgui.h:3323 | drawing | raw-only: owned |  |
+| `ImDrawCmd_GetTexID` | `ImDrawCmd::GetTexID` | imgui.h:3327 | drawing | wrapped | `C.ImDrawCmd.tex_id` |
 
 ### `ImDrawData`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImDrawData_ImDrawData` | `ImDrawData::ImDrawData` | imgui.h:3600 | drawing | **missing** |  |
-| `ImDrawData_destroy` | `ImDrawData::~ImDrawData` | imgui.h:3600 | drawing | **missing** |  |
-| `ImDrawData_Clear` | `ImDrawData::Clear` | imgui.h:3601 | drawing | **missing** |  |
-| `ImDrawData_AddDrawList` | `ImDrawData::AddDrawList` | imgui.h:3602 | drawing | **missing** |  |
-| `ImDrawData_DeIndexAllBuffers` | `ImDrawData::DeIndexAllBuffers` | imgui.h:3603 | drawing | **missing** |  |
-| `ImDrawData_ScaleClipRects` | `ImDrawData::ScaleClipRects` | imgui.h:3604 | drawing | **missing** |  |
+| `ImDrawData_ImDrawData` | `ImDrawData::ImDrawData` | imgui.h:3600 | drawing | raw-only: owned |  |
+| `ImDrawData_destroy` | `ImDrawData::~ImDrawData` | imgui.h:3600 | drawing | raw-only: owned |  |
+| `ImDrawData_Clear` | `ImDrawData::Clear` | imgui.h:3601 | drawing | wrapped | `C.ImDrawData.clear` |
+| `ImDrawData_AddDrawList` | `ImDrawData::AddDrawList` | imgui.h:3602 | drawing | wrapped | `C.ImDrawData.add_draw_list` |
+| `ImDrawData_DeIndexAllBuffers` | `ImDrawData::DeIndexAllBuffers` | imgui.h:3603 | drawing | wrapped | `C.ImDrawData.de_index_all_buffers` |
+| `ImDrawData_ScaleClipRects` | `ImDrawData::ScaleClipRects` | imgui.h:3604 | drawing | wrapped | `C.ImDrawData.scale_clip_rects` |
 
 ### `ImDrawList`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImDrawList_ImDrawList` | `ImDrawList::ImDrawList` | imgui.h:3442 | drawing | **missing** |  |
-| `ImDrawList_destroy` | `ImDrawList::~ImDrawList` | imgui.h:3443 | drawing | **missing** |  |
-| `ImDrawList_PushClipRect` | `ImDrawList::PushClipRect` | imgui.h:3445 | drawing | **missing** |  |
-| `ImDrawList_PushClipRectFullScreen` | `ImDrawList::PushClipRectFullScreen` | imgui.h:3446 | drawing | **missing** |  |
-| `ImDrawList_PopClipRect` | `ImDrawList::PopClipRect` | imgui.h:3447 | drawing | **missing** |  |
-| `ImDrawList_PushTexture` | `ImDrawList::PushTexture` | imgui.h:3448 | drawing | **missing** |  |
-| `ImDrawList_PopTexture` | `ImDrawList::PopTexture` | imgui.h:3449 | drawing | **missing** |  |
-| `ImDrawList_GetClipRectMin` | `ImDrawList::GetClipRectMin` | imgui.h:3450 | drawing | **missing** |  |
-| `ImDrawList_GetClipRectMax` | `ImDrawList::GetClipRectMax` | imgui.h:3451 | drawing | **missing** |  |
-| `ImDrawList_AddLine` | `ImDrawList::AddLine` | imgui.h:3460 | drawing | **missing** |  |
-| `ImDrawList_AddLineH` | `ImDrawList::AddLineH` | imgui.h:3461 | drawing | **missing** |  |
-| `ImDrawList_AddLineV` | `ImDrawList::AddLineV` | imgui.h:3462 | drawing | **missing** |  |
-| `ImDrawList_AddRect` | `ImDrawList::AddRect` | imgui.h:3463 | drawing | **missing** |  |
-| `ImDrawList_AddRectFilled` | `ImDrawList::AddRectFilled` | imgui.h:3464 | drawing | **missing** |  |
-| `ImDrawList_AddRectFilledMultiColor` | `ImDrawList::AddRectFilledMultiColor` | imgui.h:3465 | drawing | **missing** |  |
-| `ImDrawList_AddQuad` | `ImDrawList::AddQuad` | imgui.h:3466 | drawing | **missing** |  |
-| `ImDrawList_AddQuadFilled` | `ImDrawList::AddQuadFilled` | imgui.h:3467 | drawing | **missing** |  |
-| `ImDrawList_AddTriangle` | `ImDrawList::AddTriangle` | imgui.h:3468 | drawing | **missing** |  |
-| `ImDrawList_AddTriangleFilled` | `ImDrawList::AddTriangleFilled` | imgui.h:3469 | drawing | **missing** |  |
-| `ImDrawList_AddCircle` | `ImDrawList::AddCircle` | imgui.h:3470 | drawing | **missing** |  |
-| `ImDrawList_AddCircleFilled` | `ImDrawList::AddCircleFilled` | imgui.h:3471 | drawing | **missing** |  |
-| `ImDrawList_AddNgon` | `ImDrawList::AddNgon` | imgui.h:3472 | drawing | **missing** |  |
-| `ImDrawList_AddNgonFilled` | `ImDrawList::AddNgonFilled` | imgui.h:3473 | drawing | **missing** |  |
-| `ImDrawList_AddEllipse` | `ImDrawList::AddEllipse` | imgui.h:3474 | drawing | **missing** |  |
-| `ImDrawList_AddEllipseFilled` | `ImDrawList::AddEllipseFilled` | imgui.h:3475 | drawing | **missing** |  |
-| `ImDrawList_AddText_Vec2` | `ImDrawList::AddText` | imgui.h:3476 | drawing | **missing** |  |
-| `ImDrawList_AddText_FontPtr` | `ImDrawList::AddText` | imgui.h:3477 | drawing | **missing** |  |
-| `ImDrawList_AddBezierCubic` | `ImDrawList::AddBezierCubic` | imgui.h:3478 | drawing | **missing** |  |
-| `ImDrawList_AddBezierQuadratic` | `ImDrawList::AddBezierQuadratic` | imgui.h:3479 | drawing | **missing** |  |
-| `ImDrawList_AddPolyline` | `ImDrawList::AddPolyline` | imgui.h:3484 | drawing | **missing** |  |
-| `ImDrawList_AddConvexPolyFilled` | `ImDrawList::AddConvexPolyFilled` | imgui.h:3485 | drawing | **missing** |  |
-| `ImDrawList_AddConcavePolyFilled` | `ImDrawList::AddConcavePolyFilled` | imgui.h:3486 | drawing | **missing** |  |
-| `ImDrawList_AddImage` | `ImDrawList::AddImage` | imgui.h:3492 | drawing | **missing** |  |
-| `ImDrawList_AddImageQuad` | `ImDrawList::AddImageQuad` | imgui.h:3493 | drawing | **missing** |  |
-| `ImDrawList_AddImageRounded` | `ImDrawList::AddImageRounded` | imgui.h:3494 | drawing | **missing** |  |
-| `ImDrawList_PathClear` | `ImDrawList::PathClear` | imgui.h:3499 | drawing | **missing** |  |
-| `ImDrawList_PathLineTo` | `ImDrawList::PathLineTo` | imgui.h:3500 | drawing | **missing** |  |
-| `ImDrawList_PathLineToMergeDuplicate` | `ImDrawList::PathLineToMergeDuplicate` | imgui.h:3501 | drawing | **missing** |  |
-| `ImDrawList_PathFillConvex` | `ImDrawList::PathFillConvex` | imgui.h:3502 | drawing | **missing** |  |
-| `ImDrawList_PathFillConcave` | `ImDrawList::PathFillConcave` | imgui.h:3503 | drawing | **missing** |  |
-| `ImDrawList_PathStroke` | `ImDrawList::PathStroke` | imgui.h:3504 | drawing | **missing** |  |
-| `ImDrawList_PathArcTo` | `ImDrawList::PathArcTo` | imgui.h:3505 | drawing | **missing** |  |
-| `ImDrawList_PathArcToFast` | `ImDrawList::PathArcToFast` | imgui.h:3506 | drawing | **missing** |  |
-| `ImDrawList_PathEllipticalArcTo` | `ImDrawList::PathEllipticalArcTo` | imgui.h:3507 | drawing | **missing** |  |
-| `ImDrawList_PathBezierCubicCurveTo` | `ImDrawList::PathBezierCubicCurveTo` | imgui.h:3508 | drawing | **missing** |  |
-| `ImDrawList_PathBezierQuadraticCurveTo` | `ImDrawList::PathBezierQuadraticCurveTo` | imgui.h:3509 | drawing | **missing** |  |
-| `ImDrawList_PathRect` | `ImDrawList::PathRect` | imgui.h:3510 | drawing | **missing** |  |
-| `ImDrawList_AddCallback` | `ImDrawList::AddCallback` | imgui.h:3522 | drawing | **missing** |  |
-| `ImDrawList_AddDrawCmd` | `ImDrawList::AddDrawCmd` | imgui.h:3525 | drawing | **missing** |  |
-| `ImDrawList_CloneOutput` | `ImDrawList::CloneOutput` | imgui.h:3526 | drawing | **missing** |  |
-| `ImDrawList_ChannelsSplit` | `ImDrawList::ChannelsSplit` | imgui.h:3534 | drawing | **missing** |  |
-| `ImDrawList_ChannelsMerge` | `ImDrawList::ChannelsMerge` | imgui.h:3535 | drawing | **missing** |  |
-| `ImDrawList_ChannelsSetCurrent` | `ImDrawList::ChannelsSetCurrent` | imgui.h:3536 | drawing | **missing** |  |
-| `ImDrawList_PrimReserve` | `ImDrawList::PrimReserve` | imgui.h:3541 | drawing | **missing** |  |
-| `ImDrawList_PrimUnreserve` | `ImDrawList::PrimUnreserve` | imgui.h:3542 | drawing | **missing** |  |
-| `ImDrawList_PrimRect` | `ImDrawList::PrimRect` | imgui.h:3543 | drawing | **missing** |  |
-| `ImDrawList_PrimRectUV` | `ImDrawList::PrimRectUV` | imgui.h:3544 | drawing | **missing** |  |
-| `ImDrawList_PrimQuadUV` | `ImDrawList::PrimQuadUV` | imgui.h:3545 | drawing | **missing** |  |
-| `ImDrawList_PrimWriteVtx` | `ImDrawList::PrimWriteVtx` | imgui.h:3546 | drawing | **missing** |  |
-| `ImDrawList_PrimWriteIdx` | `ImDrawList::PrimWriteIdx` | imgui.h:3547 | drawing | **missing** |  |
-| `ImDrawList_PrimVtx` | `ImDrawList::PrimVtx` | imgui.h:3548 | drawing | **missing** |  |
-| `ImDrawList__SetDrawListSharedData` | `ImDrawList::_SetDrawListSharedData` | imgui.h:3569 | drawing | **missing** |  |
-| `ImDrawList__ResetForNewFrame` | `ImDrawList::_ResetForNewFrame` | imgui.h:3570 | drawing | **missing** |  |
-| `ImDrawList__ClearFreeMemory` | `ImDrawList::_ClearFreeMemory` | imgui.h:3571 | drawing | **missing** |  |
-| `ImDrawList__PopUnusedDrawCmd` | `ImDrawList::_PopUnusedDrawCmd` | imgui.h:3572 | drawing | **missing** |  |
-| `ImDrawList__TryMergeDrawCmds` | `ImDrawList::_TryMergeDrawCmds` | imgui.h:3573 | drawing | **missing** |  |
-| `ImDrawList__OnChangedClipRect` | `ImDrawList::_OnChangedClipRect` | imgui.h:3574 | drawing | **missing** |  |
-| `ImDrawList__OnChangedTexture` | `ImDrawList::_OnChangedTexture` | imgui.h:3575 | drawing | **missing** |  |
-| `ImDrawList__OnChangedVtxOffset` | `ImDrawList::_OnChangedVtxOffset` | imgui.h:3576 | drawing | **missing** |  |
-| `ImDrawList__SetTexture` | `ImDrawList::_SetTexture` | imgui.h:3577 | drawing | **missing** |  |
-| `ImDrawList__CalcCircleAutoSegmentCount` | `ImDrawList::_CalcCircleAutoSegmentCount` | imgui.h:3578 | drawing | **missing** |  |
-| `ImDrawList__PathArcToFastEx` | `ImDrawList::_PathArcToFastEx` | imgui.h:3579 | drawing | **missing** |  |
-| `ImDrawList__PathArcToN` | `ImDrawList::_PathArcToN` | imgui.h:3580 | drawing | **missing** |  |
+| `ImDrawList_ImDrawList` | `ImDrawList::ImDrawList` | imgui.h:3442 | drawing | wrapped | `DrawList.new` |
+| `ImDrawList_destroy` | `ImDrawList::~ImDrawList` | imgui.h:3443 | drawing | wrapped | `DrawList.free` |
+| `ImDrawList_PushClipRect` | `ImDrawList::PushClipRect` | imgui.h:3445 | drawing | wrapped | `C.ImDrawList.push_clip_rect` |
+| `ImDrawList_PushClipRectFullScreen` | `ImDrawList::PushClipRectFullScreen` | imgui.h:3446 | drawing | wrapped | `C.ImDrawList.push_clip_rect_full_screen` |
+| `ImDrawList_PopClipRect` | `ImDrawList::PopClipRect` | imgui.h:3447 | drawing | wrapped | `C.ImDrawList.pop_clip_rect` |
+| `ImDrawList_PushTexture` | `ImDrawList::PushTexture` | imgui.h:3448 | drawing | wrapped | `C.ImDrawList.push_texture` |
+| `ImDrawList_PopTexture` | `ImDrawList::PopTexture` | imgui.h:3449 | drawing | wrapped | `C.ImDrawList.pop_texture` |
+| `ImDrawList_GetClipRectMin` | `ImDrawList::GetClipRectMin` | imgui.h:3450 | drawing | wrapped | `C.ImDrawList.clip_rect_min` |
+| `ImDrawList_GetClipRectMax` | `ImDrawList::GetClipRectMax` | imgui.h:3451 | drawing | wrapped | `C.ImDrawList.clip_rect_max` |
+| `ImDrawList_AddLine` | `ImDrawList::AddLine` | imgui.h:3460 | drawing | wrapped | `C.ImDrawList.add_line` |
+| `ImDrawList_AddLineH` | `ImDrawList::AddLineH` | imgui.h:3461 | drawing | wrapped | `C.ImDrawList.add_line_h` |
+| `ImDrawList_AddLineV` | `ImDrawList::AddLineV` | imgui.h:3462 | drawing | wrapped | `C.ImDrawList.add_line_v` |
+| `ImDrawList_AddRect` | `ImDrawList::AddRect` | imgui.h:3463 | drawing | wrapped | `C.ImDrawList.add_rect` |
+| `ImDrawList_AddRectFilled` | `ImDrawList::AddRectFilled` | imgui.h:3464 | drawing | wrapped | `C.ImDrawList.add_rect_filled` |
+| `ImDrawList_AddRectFilledMultiColor` | `ImDrawList::AddRectFilledMultiColor` | imgui.h:3465 | drawing | wrapped | `C.ImDrawList.add_rect_filled_multi_color` |
+| `ImDrawList_AddQuad` | `ImDrawList::AddQuad` | imgui.h:3466 | drawing | wrapped | `C.ImDrawList.add_quad` |
+| `ImDrawList_AddQuadFilled` | `ImDrawList::AddQuadFilled` | imgui.h:3467 | drawing | wrapped | `C.ImDrawList.add_quad_filled` |
+| `ImDrawList_AddTriangle` | `ImDrawList::AddTriangle` | imgui.h:3468 | drawing | wrapped | `C.ImDrawList.add_triangle` |
+| `ImDrawList_AddTriangleFilled` | `ImDrawList::AddTriangleFilled` | imgui.h:3469 | drawing | wrapped | `C.ImDrawList.add_triangle_filled` |
+| `ImDrawList_AddCircle` | `ImDrawList::AddCircle` | imgui.h:3470 | drawing | wrapped | `C.ImDrawList.add_circle` |
+| `ImDrawList_AddCircleFilled` | `ImDrawList::AddCircleFilled` | imgui.h:3471 | drawing | wrapped | `C.ImDrawList.add_circle_filled` |
+| `ImDrawList_AddNgon` | `ImDrawList::AddNgon` | imgui.h:3472 | drawing | wrapped | `C.ImDrawList.add_ngon` |
+| `ImDrawList_AddNgonFilled` | `ImDrawList::AddNgonFilled` | imgui.h:3473 | drawing | wrapped | `C.ImDrawList.add_ngon_filled` |
+| `ImDrawList_AddEllipse` | `ImDrawList::AddEllipse` | imgui.h:3474 | drawing | wrapped | `C.ImDrawList.add_ellipse` |
+| `ImDrawList_AddEllipseFilled` | `ImDrawList::AddEllipseFilled` | imgui.h:3475 | drawing | wrapped | `C.ImDrawList.add_ellipse_filled` |
+| `ImDrawList_AddText_Vec2` | `ImDrawList::AddText` | imgui.h:3476 | drawing | wrapped | `C.ImDrawList.add_text` |
+| `ImDrawList_AddText_FontPtr` | `ImDrawList::AddText` | imgui.h:3477 | drawing | wrapped | `C.ImDrawList.add_text_font` |
+| `ImDrawList_AddBezierCubic` | `ImDrawList::AddBezierCubic` | imgui.h:3478 | drawing | wrapped | `C.ImDrawList.add_bezier_cubic` |
+| `ImDrawList_AddBezierQuadratic` | `ImDrawList::AddBezierQuadratic` | imgui.h:3479 | drawing | wrapped | `C.ImDrawList.add_bezier_quadratic` |
+| `ImDrawList_AddPolyline` | `ImDrawList::AddPolyline` | imgui.h:3484 | drawing | wrapped | `C.ImDrawList.add_polyline` |
+| `ImDrawList_AddConvexPolyFilled` | `ImDrawList::AddConvexPolyFilled` | imgui.h:3485 | drawing | wrapped | `C.ImDrawList.add_convex_poly_filled` |
+| `ImDrawList_AddConcavePolyFilled` | `ImDrawList::AddConcavePolyFilled` | imgui.h:3486 | drawing | wrapped | `C.ImDrawList.add_concave_poly_filled` |
+| `ImDrawList_AddImage` | `ImDrawList::AddImage` | imgui.h:3492 | drawing | wrapped | `C.ImDrawList.add_image` |
+| `ImDrawList_AddImageQuad` | `ImDrawList::AddImageQuad` | imgui.h:3493 | drawing | wrapped | `C.ImDrawList.add_image_quad` |
+| `ImDrawList_AddImageRounded` | `ImDrawList::AddImageRounded` | imgui.h:3494 | drawing | wrapped | `C.ImDrawList.add_image_rounded` |
+| `ImDrawList_PathClear` | `ImDrawList::PathClear` | imgui.h:3499 | drawing | wrapped | `C.ImDrawList.path_clear` |
+| `ImDrawList_PathLineTo` | `ImDrawList::PathLineTo` | imgui.h:3500 | drawing | wrapped | `C.ImDrawList.path_line_to` |
+| `ImDrawList_PathLineToMergeDuplicate` | `ImDrawList::PathLineToMergeDuplicate` | imgui.h:3501 | drawing | wrapped | `C.ImDrawList.path_line_to_merge_duplicate` |
+| `ImDrawList_PathFillConvex` | `ImDrawList::PathFillConvex` | imgui.h:3502 | drawing | wrapped | `C.ImDrawList.path_fill_convex` |
+| `ImDrawList_PathFillConcave` | `ImDrawList::PathFillConcave` | imgui.h:3503 | drawing | wrapped | `C.ImDrawList.path_fill_concave` |
+| `ImDrawList_PathStroke` | `ImDrawList::PathStroke` | imgui.h:3504 | drawing | wrapped | `C.ImDrawList.path_stroke` |
+| `ImDrawList_PathArcTo` | `ImDrawList::PathArcTo` | imgui.h:3505 | drawing | wrapped | `C.ImDrawList.path_arc_to` |
+| `ImDrawList_PathArcToFast` | `ImDrawList::PathArcToFast` | imgui.h:3506 | drawing | wrapped | `C.ImDrawList.path_arc_to_fast` |
+| `ImDrawList_PathEllipticalArcTo` | `ImDrawList::PathEllipticalArcTo` | imgui.h:3507 | drawing | wrapped | `C.ImDrawList.path_elliptical_arc_to` |
+| `ImDrawList_PathBezierCubicCurveTo` | `ImDrawList::PathBezierCubicCurveTo` | imgui.h:3508 | drawing | wrapped | `C.ImDrawList.path_bezier_cubic_curve_to` |
+| `ImDrawList_PathBezierQuadraticCurveTo` | `ImDrawList::PathBezierQuadraticCurveTo` | imgui.h:3509 | drawing | wrapped | `C.ImDrawList.path_bezier_quadratic_curve_to` |
+| `ImDrawList_PathRect` | `ImDrawList::PathRect` | imgui.h:3510 | drawing | wrapped | `C.ImDrawList.path_rect` |
+| `ImDrawList_AddCallback` | `ImDrawList::AddCallback` | imgui.h:3522 | drawing | wrapped | `C.ImDrawList.add_callback` |
+| `ImDrawList_AddDrawCmd` | `ImDrawList::AddDrawCmd` | imgui.h:3525 | drawing | wrapped | `C.ImDrawList.add_draw_cmd` |
+| `ImDrawList_CloneOutput` | `ImDrawList::CloneOutput` | imgui.h:3526 | drawing | wrapped | `C.ImDrawList.clone_output` |
+| `ImDrawList_ChannelsSplit` | `ImDrawList::ChannelsSplit` | imgui.h:3534 | drawing | wrapped | `C.ImDrawList.channels_split` |
+| `ImDrawList_ChannelsMerge` | `ImDrawList::ChannelsMerge` | imgui.h:3535 | drawing | wrapped | `C.ImDrawList.channels_merge` |
+| `ImDrawList_ChannelsSetCurrent` | `ImDrawList::ChannelsSetCurrent` | imgui.h:3536 | drawing | wrapped | `C.ImDrawList.channels_set_current` |
+| `ImDrawList_PrimReserve` | `ImDrawList::PrimReserve` | imgui.h:3541 | drawing | wrapped | `C.ImDrawList.prim_reserve` |
+| `ImDrawList_PrimUnreserve` | `ImDrawList::PrimUnreserve` | imgui.h:3542 | drawing | wrapped | `C.ImDrawList.prim_unreserve` |
+| `ImDrawList_PrimRect` | `ImDrawList::PrimRect` | imgui.h:3543 | drawing | wrapped | `C.ImDrawList.prim_rect` |
+| `ImDrawList_PrimRectUV` | `ImDrawList::PrimRectUV` | imgui.h:3544 | drawing | wrapped | `C.ImDrawList.prim_rect_uv` |
+| `ImDrawList_PrimQuadUV` | `ImDrawList::PrimQuadUV` | imgui.h:3545 | drawing | wrapped | `C.ImDrawList.prim_quad_uv` |
+| `ImDrawList_PrimWriteVtx` | `ImDrawList::PrimWriteVtx` | imgui.h:3546 | drawing | wrapped | `C.ImDrawList.prim_write_vtx` |
+| `ImDrawList_PrimWriteIdx` | `ImDrawList::PrimWriteIdx` | imgui.h:3547 | drawing | wrapped | `C.ImDrawList.prim_write_idx` |
+| `ImDrawList_PrimVtx` | `ImDrawList::PrimVtx` | imgui.h:3548 | drawing | wrapped | `C.ImDrawList.prim_vtx` |
+| `ImDrawList__SetDrawListSharedData` | `ImDrawList::_SetDrawListSharedData` | imgui.h:3569 | drawing | wrapped | `C.ImDrawList.clone_output` |
+| `ImDrawList__ResetForNewFrame` | `ImDrawList::_ResetForNewFrame` | imgui.h:3570 | drawing | wrapped | `DrawList.new`, `DrawList.reset_for_new_frame` |
+| `ImDrawList__ClearFreeMemory` | `ImDrawList::_ClearFreeMemory` | imgui.h:3571 | drawing | wrapped | `DrawList.clear_free_memory` |
+| `ImDrawList__PopUnusedDrawCmd` | `ImDrawList::_PopUnusedDrawCmd` | imgui.h:3572 | drawing | wrapped | `DrawList.pop_unused_draw_cmd` |
+| `ImDrawList__TryMergeDrawCmds` | `ImDrawList::_TryMergeDrawCmds` | imgui.h:3573 | drawing | raw-only: other:internal; called by the methods that change the clip rectangle or texture |  |
+| `ImDrawList__OnChangedClipRect` | `ImDrawList::_OnChangedClipRect` | imgui.h:3574 | drawing | raw-only: other:internal; called by push_clip_rect and pop_clip_rect |  |
+| `ImDrawList__OnChangedTexture` | `ImDrawList::_OnChangedTexture` | imgui.h:3575 | drawing | raw-only: other:internal; called by push_texture and pop_texture |  |
+| `ImDrawList__OnChangedVtxOffset` | `ImDrawList::_OnChangedVtxOffset` | imgui.h:3576 | drawing | raw-only: other:internal; called by prim_reserve when the vertex buffer passes 64K vertices |  |
+| `ImDrawList__SetTexture` | `ImDrawList::_SetTexture` | imgui.h:3577 | drawing | raw-only: other:internal; push_texture and pop_texture set the texture with a stack |  |
+| `ImDrawList__CalcCircleAutoSegmentCount` | `ImDrawList::_CalcCircleAutoSegmentCount` | imgui.h:3578 | drawing | wrapped | `C.ImDrawList.calc_circle_auto_segment_count` |
+| `ImDrawList__PathArcToFastEx` | `ImDrawList::_PathArcToFastEx` | imgui.h:3579 | drawing | raw-only: other:internal; path_arc_to_fast does the same with the 12-step angles |  |
+| `ImDrawList__PathArcToN` | `ImDrawList::_PathArcToN` | imgui.h:3580 | drawing | raw-only: other:internal; path_arc_to(num_segments: n) does the same |  |
 
 ### `ImDrawListSplitter`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImDrawListSplitter_ImDrawListSplitter` | `ImDrawListSplitter::ImDrawListSplitter` | imgui.h:3369 | drawing | **missing** |  |
-| `ImDrawListSplitter_destroy` | `ImDrawListSplitter::~ImDrawListSplitter` | imgui.h:3370 | drawing | **missing** |  |
-| `ImDrawListSplitter_Clear` | `ImDrawListSplitter::Clear` | imgui.h:3371 | drawing | **missing** |  |
-| `ImDrawListSplitter_ClearFreeMemory` | `ImDrawListSplitter::ClearFreeMemory` | imgui.h:3372 | drawing | **missing** |  |
-| `ImDrawListSplitter_Split` | `ImDrawListSplitter::Split` | imgui.h:3373 | drawing | **missing** |  |
-| `ImDrawListSplitter_Merge` | `ImDrawListSplitter::Merge` | imgui.h:3374 | drawing | **missing** |  |
-| `ImDrawListSplitter_SetCurrentChannel` | `ImDrawListSplitter::SetCurrentChannel` | imgui.h:3375 | drawing | **missing** |  |
+| `ImDrawListSplitter_ImDrawListSplitter` | `ImDrawListSplitter::ImDrawListSplitter` | imgui.h:3369 | drawing | wrapped | `DrawListSplitter.new` |
+| `ImDrawListSplitter_destroy` | `ImDrawListSplitter::~ImDrawListSplitter` | imgui.h:3370 | drawing | wrapped | `DrawListSplitter.free` |
+| `ImDrawListSplitter_Clear` | `ImDrawListSplitter::Clear` | imgui.h:3371 | drawing | wrapped | `DrawListSplitter.clear` |
+| `ImDrawListSplitter_ClearFreeMemory` | `ImDrawListSplitter::ClearFreeMemory` | imgui.h:3372 | drawing | wrapped | `DrawListSplitter.clear_free_memory` |
+| `ImDrawListSplitter_Split` | `ImDrawListSplitter::Split` | imgui.h:3373 | drawing | wrapped | `DrawListSplitter.split` |
+| `ImDrawListSplitter_Merge` | `ImDrawListSplitter::Merge` | imgui.h:3374 | drawing | wrapped | `DrawListSplitter.merge` |
+| `ImDrawListSplitter_SetCurrentChannel` | `ImDrawListSplitter::SetCurrentChannel` | imgui.h:3375 | drawing | wrapped | `DrawListSplitter.set_current_channel` |
 
 ### `ImFont`
 
@@ -947,27 +947,27 @@ than its maximum.
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImTextureData_ImTextureData` | `ImTextureData::ImTextureData` | imgui.h:3673 | drawing | **missing** |  |
-| `ImTextureData_destroy` | `ImTextureData::~ImTextureData` | imgui.h:3674 | drawing | **missing** |  |
-| `ImTextureData_Create` | `ImTextureData::Create` | imgui.h:3675 | drawing | **missing** |  |
-| `ImTextureData_DestroyPixels` | `ImTextureData::DestroyPixels` | imgui.h:3676 | drawing | **missing** |  |
-| `ImTextureData_GetPixels` | `ImTextureData::GetPixels` | imgui.h:3677 | drawing | **missing** |  |
-| `ImTextureData_GetPixelsAt` | `ImTextureData::GetPixelsAt` | imgui.h:3678 | drawing | **missing** |  |
-| `ImTextureData_GetSizeInBytes` | `ImTextureData::GetSizeInBytes` | imgui.h:3679 | drawing | **missing** |  |
-| `ImTextureData_GetPitch` | `ImTextureData::GetPitch` | imgui.h:3680 | drawing | **missing** |  |
-| `ImTextureData_GetTexRef` | `ImTextureData::GetTexRef` | imgui.h:3681 | drawing | **missing** |  |
-| `ImTextureData_GetTexID` | `ImTextureData::GetTexID` | imgui.h:3682 | drawing | **missing** |  |
-| `ImTextureData_SetTexID` | `ImTextureData::SetTexID` | imgui.h:3687 | drawing | **missing** |  |
-| `ImTextureData_SetStatus` | `ImTextureData::SetStatus` | imgui.h:3688 | drawing | **missing** |  |
+| `ImTextureData_ImTextureData` | `ImTextureData::ImTextureData` | imgui.h:3673 | drawing | raw-only: owned |  |
+| `ImTextureData_destroy` | `ImTextureData::~ImTextureData` | imgui.h:3674 | drawing | raw-only: owned |  |
+| `ImTextureData_Create` | `ImTextureData::Create` | imgui.h:3675 | drawing | wrapped | `C.ImTextureData.create` |
+| `ImTextureData_DestroyPixels` | `ImTextureData::DestroyPixels` | imgui.h:3676 | drawing | wrapped | `C.ImTextureData.destroy_pixels` |
+| `ImTextureData_GetPixels` | `ImTextureData::GetPixels` | imgui.h:3677 | drawing | wrapped | `C.ImTextureData.pixels` |
+| `ImTextureData_GetPixelsAt` | `ImTextureData::GetPixelsAt` | imgui.h:3678 | drawing | wrapped | `C.ImTextureData.pixels_at` |
+| `ImTextureData_GetSizeInBytes` | `ImTextureData::GetSizeInBytes` | imgui.h:3679 | drawing | wrapped | `C.ImTextureData.size_in_bytes` |
+| `ImTextureData_GetPitch` | `ImTextureData::GetPitch` | imgui.h:3680 | drawing | wrapped | `C.ImTextureData.pitch` |
+| `ImTextureData_GetTexRef` | `ImTextureData::GetTexRef` | imgui.h:3681 | drawing | wrapped | `C.ImTextureData.tex_ref` |
+| `ImTextureData_GetTexID` | `ImTextureData::GetTexID` | imgui.h:3682 | drawing | wrapped | `C.ImTextureData.tex_id` |
+| `ImTextureData_SetTexID` | `ImTextureData::SetTexID` | imgui.h:3687 | drawing | wrapped | `C.ImTextureData.set_tex_id` |
+| `ImTextureData_SetStatus` | `ImTextureData::SetStatus` | imgui.h:3688 | drawing | wrapped | `C.ImTextureData.set_status` |
 
 ### `ImTextureRef`
 
 | cimgui | C++ | line | group | status | wrapped by |
 |---|---|---:|---|---|---|
-| `ImTextureRef_ImTextureRef_Nil` | `ImTextureRef::ImTextureRef` | imgui.h:374 | drawing | **missing** |  |
-| `ImTextureRef_destroy` | `ImTextureRef::~ImTextureRef` | imgui.h:374 | drawing | **missing** |  |
-| `ImTextureRef_ImTextureRef_TextureID` | `ImTextureRef::ImTextureRef` | imgui.h:375 | drawing | **missing** |  |
-| `ImTextureRef_GetTexID` | `ImTextureRef::GetTexID` | imgui.h:380 | drawing | **missing** |  |
+| `ImTextureRef_ImTextureRef_Nil` | `ImTextureRef::ImTextureRef` | imgui.h:374 | drawing | raw-only: literal |  |
+| `ImTextureRef_destroy` | `ImTextureRef::~ImTextureRef` | imgui.h:374 | drawing | raw-only: literal |  |
+| `ImTextureRef_ImTextureRef_TextureID` | `ImTextureRef::ImTextureRef` | imgui.h:375 | drawing | raw-only: literal |  |
+| `ImTextureRef_GetTexID` | `ImTextureRef::GetTexID` | imgui.h:380 | drawing | wrapped | `TextureRef.tex_id` |
 
 ### `ImVec2`
 
@@ -1092,6 +1092,90 @@ than its maximum.
 | `color_u32` | context.v:96 | `igGetColorU32_Col` | yes |
 | `show_demo_window` | context.v:101 | `igShowDemoWindow` | yes |
 | `show_metrics_window` | context.v:106 | `igShowMetricsWindow` | yes |
+| `C.ImDrawData.clear` | draw_data.v:19 | `ImDrawData_Clear` | yes |
+| `C.ImDrawData.add_draw_list` | draw_data.v:25 | `ImDrawData_AddDrawList` | yes |
+| `C.ImDrawData.de_index_all_buffers` | draw_data.v:32 | `ImDrawData_DeIndexAllBuffers` | yes |
+| `C.ImDrawData.scale_clip_rects` | draw_data.v:38 | `ImDrawData_ScaleClipRects` | yes |
+| `C.ImDrawCmd.tex_id` | draw_data.v:58 | `ImDrawCmd_GetTexID` | yes |
+| `DrawListSplitter.new` | draw_data.v:82 | `ImDrawListSplitter_ImDrawListSplitter` | yes |
+| `DrawListSplitter.clear` | draw_data.v:92 | `ImDrawListSplitter_Clear` | yes |
+| `DrawListSplitter.clear_free_memory` | draw_data.v:97 | `ImDrawListSplitter_ClearFreeMemory` | yes |
+| `DrawListSplitter.split` | draw_data.v:102 | `ImDrawListSplitter_Split` | yes |
+| `DrawListSplitter.merge` | draw_data.v:107 | `ImDrawListSplitter_Merge` | yes |
+| `DrawListSplitter.set_current_channel` | draw_data.v:113 | `ImDrawListSplitter_SetCurrentChannel` | yes |
+| `DrawListSplitter.free` | draw_data.v:118 | `ImDrawListSplitter_destroy` | yes |
+| `window_draw_list` | draw_list.v:26 | `igGetWindowDrawList` | yes |
+| `background_draw_list` | draw_list.v:38 | `igGetBackgroundDrawList` | yes |
+| `foreground_draw_list` | draw_list.v:50 | `igGetForegroundDrawList_ViewportPtr` | yes |
+| `draw_list_shared_data` | draw_list.v:56 | `igGetDrawListSharedData` | yes |
+| `font_tex_uv_white_pixel` | draw_list.v:62 | `igGetFontTexUvWhitePixel` | yes |
+| `push_clip_rect` | draw_list.v:70 | `igPushClipRect` | yes |
+| `pop_clip_rect` | draw_list.v:75 | `igPopClipRect` | yes |
+| `C.ImDrawList.push_clip_rect` | draw_list.v:91 | `ImDrawList_PushClipRect` | yes |
+| `C.ImDrawList.push_clip_rect_full_screen` | draw_list.v:96 | `ImDrawList_PushClipRectFullScreen` | yes |
+| `C.ImDrawList.pop_clip_rect` | draw_list.v:101 | `ImDrawList_PopClipRect` | yes |
+| `C.ImDrawList.push_texture` | draw_list.v:107 | `ImDrawList_PushTexture` | yes |
+| `C.ImDrawList.pop_texture` | draw_list.v:112 | `ImDrawList_PopTexture` | yes |
+| `C.ImDrawList.clip_rect_min` | draw_list.v:117 | `ImDrawList_GetClipRectMin` | yes |
+| `C.ImDrawList.clip_rect_max` | draw_list.v:122 | `ImDrawList_GetClipRectMax` | yes |
+| `C.ImDrawList.add_line` | draw_list.v:135 | `ImDrawList_AddLine` | yes |
+| `C.ImDrawList.add_line_h` | draw_list.v:140 | `ImDrawList_AddLineH` | yes |
+| `C.ImDrawList.add_line_v` | draw_list.v:145 | `ImDrawList_AddLineV` | yes |
+| `C.ImDrawList.add_rect` | draw_list.v:159 | `ImDrawList_AddRect` | yes |
+| `C.ImDrawList.add_rect_filled` | draw_list.v:171 | `ImDrawList_AddRectFilled` | yes |
+| `C.ImDrawList.add_rect_filled_multi_color` | draw_list.v:177 | `ImDrawList_AddRectFilledMultiColor` | yes |
+| `C.ImDrawList.add_quad` | draw_list.v:189 | `ImDrawList_AddQuad` | yes |
+| `C.ImDrawList.add_quad_filled` | draw_list.v:194 | `ImDrawList_AddQuadFilled` | yes |
+| `C.ImDrawList.add_triangle` | draw_list.v:205 | `ImDrawList_AddTriangle` | yes |
+| `C.ImDrawList.add_triangle_filled` | draw_list.v:210 | `ImDrawList_AddTriangleFilled` | yes |
+| `C.ImDrawList.add_circle` | draw_list.v:222 | `ImDrawList_AddCircle` | yes |
+| `C.ImDrawList.add_circle_filled` | draw_list.v:233 | `ImDrawList_AddCircleFilled` | yes |
+| `C.ImDrawList.add_ngon` | draw_list.v:244 | `ImDrawList_AddNgon` | yes |
+| `C.ImDrawList.add_ngon_filled` | draw_list.v:249 | `ImDrawList_AddNgonFilled` | yes |
+| `C.ImDrawList.add_ellipse` | draw_list.v:262 | `ImDrawList_AddEllipse` | yes |
+| `C.ImDrawList.add_ellipse_filled` | draw_list.v:275 | `ImDrawList_AddEllipseFilled` | yes |
+| `C.ImDrawList.add_text` | draw_list.v:282 | `ImDrawList_AddText_Vec2` | yes |
+| `C.ImDrawList.add_text_font` | draw_list.v:296 | `ImDrawList_AddText_FontPtr` | yes |
+| `C.ImDrawList.add_bezier_cubic` | draw_list.v:315 | `ImDrawList_AddBezierCubic` | yes |
+| `C.ImDrawList.add_bezier_quadratic` | draw_list.v:327 | `ImDrawList_AddBezierQuadratic` | yes |
+| `C.ImDrawList.add_polyline` | draw_list.v:346 | `ImDrawList_AddPolyline` | yes |
+| `C.ImDrawList.add_convex_poly_filled` | draw_list.v:351 | `ImDrawList_AddConvexPolyFilled` | yes |
+| `C.ImDrawList.add_concave_poly_filled` | draw_list.v:358 | `ImDrawList_AddConcavePolyFilled` | yes |
+| `C.ImDrawList.add_image` | draw_list.v:373 | `ImDrawList_AddImage` | yes |
+| `C.ImDrawList.add_image_quad` | draw_list.v:389 | `ImDrawList_AddImageQuad` | yes |
+| `C.ImDrawList.add_image_rounded` | draw_list.v:402 | `ImDrawList_AddImageRounded` | yes |
+| `C.ImDrawList.path_clear` | draw_list.v:410 | `ImDrawList_PathClear` | yes |
+| `C.ImDrawList.path_line_to` | draw_list.v:415 | `ImDrawList_PathLineTo` | yes |
+| `C.ImDrawList.path_line_to_merge_duplicate` | draw_list.v:420 | `ImDrawList_PathLineToMergeDuplicate` | yes |
+| `C.ImDrawList.path_fill_convex` | draw_list.v:425 | `ImDrawList_PathFillConvex` | yes |
+| `C.ImDrawList.path_fill_concave` | draw_list.v:430 | `ImDrawList_PathFillConcave` | yes |
+| `C.ImDrawList.path_stroke` | draw_list.v:442 | `ImDrawList_PathStroke` | yes |
+| `C.ImDrawList.path_arc_to` | draw_list.v:454 | `ImDrawList_PathArcTo` | yes |
+| `C.ImDrawList.path_arc_to_fast` | draw_list.v:460 | `ImDrawList_PathArcToFast` | yes |
+| `C.ImDrawList.path_elliptical_arc_to` | draw_list.v:472 | `ImDrawList_PathEllipticalArcTo` | yes |
+| `C.ImDrawList.path_bezier_cubic_curve_to` | draw_list.v:484 | `ImDrawList_PathBezierCubicCurveTo` | yes |
+| `C.ImDrawList.path_bezier_quadratic_curve_to` | draw_list.v:496 | `ImDrawList_PathBezierQuadraticCurveTo` | yes |
+| `C.ImDrawList.path_rect` | draw_list.v:508 | `ImDrawList_PathRect` | yes |
+| `C.ImDrawList.add_callback` | draw_list.v:538 | `ImDrawList_AddCallback` | yes |
+| `C.ImDrawList.add_draw_cmd` | draw_list.v:546 | `ImDrawList_AddDrawCmd` | yes |
+| `C.ImDrawList.clone_output` | draw_list.v:559 | `ImDrawList_CloneOutput`, `ImDrawList__SetDrawListSharedData` | yes |
+| `C.ImDrawList.calc_circle_auto_segment_count` | draw_list.v:567 | `ImDrawList__CalcCircleAutoSegmentCount` | yes |
+| `C.ImDrawList.channels_split` | draw_list.v:575 | `ImDrawList_ChannelsSplit` | yes |
+| `C.ImDrawList.channels_merge` | draw_list.v:580 | `ImDrawList_ChannelsMerge` | yes |
+| `C.ImDrawList.channels_set_current` | draw_list.v:585 | `ImDrawList_ChannelsSetCurrent` | yes |
+| `C.ImDrawList.prim_reserve` | draw_list.v:597 | `ImDrawList_PrimReserve` | yes |
+| `C.ImDrawList.prim_unreserve` | draw_list.v:602 | `ImDrawList_PrimUnreserve` | yes |
+| `C.ImDrawList.prim_rect` | draw_list.v:608 | `ImDrawList_PrimRect` | yes |
+| `C.ImDrawList.prim_rect_uv` | draw_list.v:613 | `ImDrawList_PrimRectUV` | yes |
+| `C.ImDrawList.prim_quad_uv` | draw_list.v:618 | `ImDrawList_PrimQuadUV` | yes |
+| `C.ImDrawList.prim_write_vtx` | draw_list.v:624 | `ImDrawList_PrimWriteVtx` | yes |
+| `C.ImDrawList.prim_write_idx` | draw_list.v:630 | `ImDrawList_PrimWriteIdx` | yes |
+| `C.ImDrawList.prim_vtx` | draw_list.v:635 | `ImDrawList_PrimVtx` | yes |
+| `DrawList.new` | draw_list.v:660 | `ImDrawList_ImDrawList`, `ImDrawList__ResetForNewFrame` | yes |
+| `DrawList.reset_for_new_frame` | draw_list.v:678 | `ImDrawList__ResetForNewFrame` | yes |
+| `DrawList.clear_free_memory` | draw_list.v:687 | `ImDrawList__ClearFreeMemory` | yes |
+| `DrawList.pop_unused_draw_cmd` | draw_list.v:693 | `ImDrawList__PopUnusedDrawCmd` | yes |
+| `DrawList.free` | draw_list.v:698 | `ImDrawList_destroy` | yes |
 | `add_font_file` | fonts.v:60 | `ImFontAtlas_AddFontFromFileTTF`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `add_default_font` | fonts.v:97 | `ImFontAtlas_AddFontDefault`, `ImFontConfig_ImFontConfig`, `ImFontConfig_destroy` | yes |
 | `use_freetype` | fonts.v:110 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
@@ -1099,6 +1183,20 @@ than its maximum.
 | `App.begin_frame` | host.c.v:298 | `igNewFrame` | yes |
 | `App.end_frame` | host.c.v:310 | `igGetDrawData`, `igRender` | yes |
 | `App.shutdown` | host.c.v:334 | `igDestroyContext` | yes |
+| `TextureRef.tex_id` | images.v:42 | `ImTextureRef_GetTexID` | yes |
+| `image` | images.v:57 | `igImage` | yes |
+| `image_with_bg` | images.v:72 | `igImageWithBg` | yes |
+| `image_button` | images.v:88 | `igImageButton` | yes |
+| `C.ImTextureData.create` | images.v:97 | `ImTextureData_Create` | yes |
+| `C.ImTextureData.destroy_pixels` | images.v:102 | `ImTextureData_DestroyPixels` | yes |
+| `C.ImTextureData.pixels` | images.v:108 | `ImTextureData_GetPixels` | yes |
+| `C.ImTextureData.pixels_at` | images.v:113 | `ImTextureData_GetPixelsAt` | yes |
+| `C.ImTextureData.size_in_bytes` | images.v:118 | `ImTextureData_GetSizeInBytes` | yes |
+| `C.ImTextureData.pitch` | images.v:123 | `ImTextureData_GetPitch` | yes |
+| `C.ImTextureData.tex_ref` | images.v:128 | `ImTextureData_GetTexRef` | yes |
+| `C.ImTextureData.tex_id` | images.v:133 | `ImTextureData_GetTexID` | yes |
+| `C.ImTextureData.set_tex_id` | images.v:139 | `ImTextureData_SetTexID` | yes |
+| `C.ImTextureData.set_status` | images.v:145 | `ImTextureData_SetStatus` | yes |
 | `input_text` | input_text.v:75 | `igInputText`, `igInputTextWithHint` | yes |
 | `input_text_multiline` | input_text.v:94 | `igInputTextMultiline` | yes |
 | `text` | text.v:8 | `igTextUnformatted` | yes |

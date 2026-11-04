@@ -515,8 +515,9 @@ pub fn (dl &C.ImDrawList) path_rect(rect_min Vec2, rect_max Vec2, cfg DrawListPa
 pub struct DrawListAddCallbackCfg {
 pub:
 	// userdata_size 0: `userdata` is stored as is (ImDrawCmd.UserCallbackData is this
-	// pointer). > 0: that many bytes at `userdata` are copied into the draw list, and
-	// UserCallbackData points to the copy.
+	// pointer), so it must stay valid until the frame has been rendered (see
+	// add_callback). > 0: that many bytes at `userdata` are copied into the draw list
+	// during the call, and UserCallbackData points to the copy.
 	userdata      voidptr
 	userdata_size uint
 }
@@ -525,6 +526,15 @@ pub:
 // drawing (to change render state or draw something custom). The GLFW + OpenGL 3 host
 // calls it with the OpenGL context current. To reset the renderer's state, pass
 // `unsafe { imgui.DrawCallback(imgui.platform_io().DrawCallback_ResetRenderState) }`.
+//
+// Lifetime: with `userdata_size` 0 Dear ImGui keeps only the `userdata` pointer, in
+// its own heap, which V's garbage collector does not scan. The caller must keep the
+// object alive and referenced from V memory (a global, a field of the app state, a
+// variable that lives past rendering) until the frame has been rendered; an object
+// referenced only from the draw list, as in `add_callback(cb, userdata: &State{})`,
+// may be collected before the callback runs. Alternatively pass `userdata_size` > 0
+// to copy the bytes into the draw list; then they must not contain pointers to
+// V memory either.
 pub fn (dl &C.ImDrawList) add_callback(callback DrawCallback, cfg DrawListAddCallbackCfg) {
 	// through a voidptr variable: ImDrawCallback takes const pointers, DrawCallback does not
 	cb := voidptr(callback)
@@ -537,10 +547,19 @@ pub fn (dl &C.ImDrawList) add_draw_cmd() {
 	C.ImDrawList_AddDrawCmd(dl)
 }
 
-// clone_output returns a copy of the list's commands, indices and vertices (e.g. to
-// render them on another thread). The copy is owned by the caller: free() it.
+// clone_output returns a copy of the list's commands, indices and vertices, for reading
+// or rendering them later (e.g. on another thread, or added to an ImDrawData with
+// add_draw_list()). The copy is owned by the caller: free() it before the context is
+// destroyed. It uses the same shared data (fonts, tessellation settings) as this list
+// (ImDrawList::CloneOutput, then _SetDrawListSharedData; CloneOutput alone leaves it
+// without any). It has no clip rectangle or texture stack and its write position is
+// not set, so do not add to the copied output: to draw into the copy, call
+// reset_for_new_frame() first (which drops the copied output), then push a clip
+// rectangle and a texture as for DrawList.new().
 pub fn (dl &C.ImDrawList) clone_output() DrawList {
-	return DrawList{C.ImDrawList_CloneOutput(dl)}
+	ptr := C.ImDrawList_CloneOutput(dl)
+	C.ImDrawList__SetDrawListSharedData(ptr, dl._Data)
+	return DrawList{ptr}
 }
 
 // calc_circle_auto_segment_count returns the number of segments Dear ImGui uses for a
@@ -621,8 +640,8 @@ pub fn (dl &C.ImDrawList) prim_vtx(pos Vec2, uv Vec2, col u32) {
 
 // DrawList owns a draw list created by V code (DrawList.new(), clone_output()), e.g.
 // to build geometry outside a window and add it to an ImDrawData. Draw into it with
-// the &C.ImDrawList methods through raw(). free() it before the context it was
-// created with is destroyed.
+// the &C.ImDrawList methods through raw() (a clone only after reset_for_new_frame(),
+// see clone_output). free() it before the context it was created with is destroyed.
 //
 //	mut d := imgui.DrawList.new(imgui.draw_list_shared_data())
 //	d.raw().push_clip_rect_full_screen()
@@ -636,12 +655,14 @@ mut:
 // DrawList.new creates an empty draw list that uses `shared_data`
 // (draw_list_shared_data(): the current context's fonts and tessellation settings) and
 // prepares it for drawing (_ResetForNewFrame). Push a clip rectangle and a texture
-// before adding primitives, as Dear ImGui does for its own lists.
+// before adding primitives, as Dear ImGui does for its own lists. `shared_data` must
+// not be nil (it panics): every drawing method of a list reads it.
 pub fn DrawList.new(shared_data &C.ImDrawListSharedData) DrawList {
-	ptr := C.ImDrawList_ImDrawList(shared_data)
-	if shared_data != unsafe { nil } {
-		C.ImDrawList__ResetForNewFrame(ptr)
+	if shared_data == unsafe { nil } {
+		panic('imgui.DrawList.new: shared_data is nil; pass imgui.draw_list_shared_data()')
 	}
+	ptr := C.ImDrawList_ImDrawList(shared_data)
+	C.ImDrawList__ResetForNewFrame(ptr)
 	return DrawList{ptr}
 }
 
@@ -652,7 +673,12 @@ pub fn (d &DrawList) raw() &C.ImDrawList {
 
 // reset_for_new_frame drops every command, vertex and index and the clip and
 // texture stacks, so the list can be drawn again (ImDrawList::_ResetForNewFrame).
+// It panics for a list without shared data (only a clone of a list made in C can be
+// one).
 pub fn (d &DrawList) reset_for_new_frame() {
+	if d.ptr._Data == unsafe { nil } {
+		panic('imgui.DrawList.reset_for_new_frame: the draw list has no shared data')
+	}
 	C.ImDrawList__ResetForNewFrame(d.ptr)
 }
 

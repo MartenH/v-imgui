@@ -18,7 +18,6 @@ ImTextureRef_destroy                   literal
 
 # ImDrawList's [Internal helpers] that only keep its own state consistent. Calling them
 # from outside breaks the list's invariants; the public methods call them as needed.
-ImDrawList__SetDrawListSharedData      other:internal; DrawList.new attaches the shared data and free() detaches it
 ImDrawList__TryMergeDrawCmds           other:internal; called by the methods that change the clip rectangle or texture
 ImDrawList__OnChangedClipRect          other:internal; called by push_clip_rect and pop_clip_rect
 ImDrawList__OnChangedTexture           other:internal; called by push_texture and pop_texture
