@@ -69,6 +69,10 @@ $(LIB): $(OBJS)
 VMODS    := $(BUILD)/vmodules
 VENV     := VMODULES=$(abspath $(VMODS)) V_MACOS_V3_NO_FALLBACK=1
 STRICT_CFLAGS := -Werror=incompatible-pointer-types -Werror=int-conversion
+# C functions that come from this module or the binding test, for check_c_warnings.sh:
+# imgui__* (module functions and methods), static methods (V hex-encodes their names;
+# 696d6775692e is "imgui.") and the functions of tests/gen_binding_test.v.
+OWN_C_FUNCS := ^(imgui__|__v3_internal_symbol_static_696d6775692e|call_every_|read_fields_|read_every_field|v_scalar_types|test_)
 
 $(VMODS)/imgui:
 	mkdir -p $(VMODS)
@@ -84,8 +88,19 @@ gen: $(CIMGUI)/.fetched
 # The strict binding check: every generated declaration is used with typed arguments
 # and compiled by gcc with -Wall -Wextra and pointer/integer mismatches as errors; the
 # scalar types (which C converts silently) are compared with c/vimgui_typecheck.h.
+# Then all of the module (-no-skip-unused, through the demo) is compiled the same way.
+# gcc must not warn about anything in this module's code or headers (V's own runtime
+# has warnings of its own, so -Werror cannot be used for the rest).
 test-strict: $(LIB) $(VMODS)/imgui
-	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -cflags '$(STRICT_CFLAGS)' test tests/gen_binding_test.v
+	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -show-c-output -cflags '$(STRICT_CFLAGS)' \
+		test tests/gen_binding_test.v > $(BUILD)/strict-binding.log 2>&1 \
+		|| { cat $(BUILD)/strict-binding.log; exit 1; }
+	@tail -n 1 $(BUILD)/strict-binding.log
+	./scripts/check_c_warnings.sh $(BUILD)/strict-binding.log '$(OWN_C_FUNCS)'
+	$(VENV) $(V) $(VFLAGS) -cstrict -no-skip-unused -show-c-output \
+		-cflags '-Wincompatible-pointer-types -Wint-conversion' -o $(BUILD)/demo-strict examples/demo \
+		> $(BUILD)/strict-module.log 2>&1 || { cat $(BUILD)/strict-module.log; exit 1; }
+	./scripts/check_c_warnings.sh $(BUILD)/strict-module.log '$(OWN_C_FUNCS)'
 
 test: test-strict
 	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v,$(wildcard tests/*_test.v))
@@ -95,7 +110,7 @@ examples: $(LIB) $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/demo examples/demo
 
 clean:
-	rm -rf $(OBJ) $(LIB) $(BUILD)/hello $(BUILD)/demo
+	rm -rf $(OBJ) $(LIB) $(BUILD)/hello $(BUILD)/demo $(BUILD)/demo-strict $(BUILD)/strict-*.log
 
 distclean:
 	rm -rf $(BUILD)

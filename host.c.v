@@ -15,6 +15,7 @@ pub struct C.GLFWvidmode {}
 fn C.glfwInit() i32
 fn C.vimgui_wake()
 fn C.vimgui_set_glfw_alive(alive i32)
+fn C.vimgui_set_glfw_error_callback(cb fn (code i32, desc &char))
 fn C.glfwTerminate()
 fn C.glfwWindowHint(hint i32, value i32)
 fn C.glfwCreateWindow(width i32, height i32, title &char, monitor &C.GLFWmonitor, share &C.GLFWwindow) &C.GLFWwindow
@@ -31,7 +32,6 @@ fn C.glfwGetWindowSize(window &C.GLFWwindow, width &i32, height &i32)
 fn C.glfwSwapBuffers(window &C.GLFWwindow)
 fn C.glfwGetTime() f64
 fn C.glfwGetPrimaryMonitor() &C.GLFWmonitor
-fn C.glfwSetErrorCallback(cb voidptr) voidptr
 fn C.glfwGetWindowAttrib(window &C.GLFWwindow, attrib i32) i32
 fn C.glfwSetWindowTitle(window &C.GLFWwindow, title &char)
 fn C.glfwShowWindow(window &C.GLFWwindow)
@@ -120,7 +120,7 @@ pub fn (e NoDisplayError) msg() string {
 
 // App.new opens the window and sets up Dear ImGui, its backends and the fonts.
 pub fn App.new(cfg AppConfig) !&App {
-	C.glfwSetErrorCallback(voidptr(glfw_error))
+	C.vimgui_set_glfw_error_callback(glfw_error)
 	if C.glfwInit() == 0 {
 		return NoDisplayError{}
 	}

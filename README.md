@@ -126,8 +126,9 @@ Everything is in the one module `imgui`.
 | `gen_bitfields.c.v` | generated: accessors for C bit-fields and narrow-enum fields |
 | `types.v`, `context.v`, `text.v`, `widgets.v`, `containers.v`, `input_text.v`, `fonts.v` | the idiomatic layer |
 | `host.c.v` | the GLFW + OpenGL 3 host |
-| `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimgui_host.cpp` (`wake()`), generated helpers |
+| `c/` | `vimgui_config.h` (the one Dear ImGui configuration), `vimgui.h` (what V includes), `vimgui_host.cpp` (`wake()`, the GLFW error callback), generated helpers |
 | `tools/gen/` | the generator |
+| `scripts/` | `fetch_cimgui.sh`; `check_c_warnings.sh` (used by `make test`) |
 | `tests/` | the tests (the `gen_*` ones except `gen_tool_test.v` are generated) |
 
 ### The raw layer
@@ -276,6 +277,11 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
     (`c/vimgui_typecheck.h`). Signedness is not compared for enums: V flag enums are
     `u32`, C's flag typedefs `int`.
   - The program links, so every function exists in the library.
+  - gcc must not warn about anything in this module's code or headers, here or when
+    all of the module is compiled with `-cstrict -no-skip-unused` (through
+    `examples/demo`). `scripts/check_c_warnings.sh` reads the C compiler output
+    (`-show-c-output`, kept in `build/strict-*.log`) and ignores only the warnings in
+    V's own runtime, which `-Werror` would otherwise turn into errors.
 - `tests/gen_layout_test.v` (generated) compares the layout of every struct with what
   the C++ compiler that built Dear ImGui sees (`c/vimgui_layout.cpp`): `sizeof` of the
   struct and `offsetof` of each field as V's C compiler sees them (cimgui.h, C mode),
