@@ -123,7 +123,9 @@ coverage: $(CIMGUI)/.fetched $(CIMPLOT)/.fetched
 # and compiled by gcc with -Wall -Wextra and pointer/integer mismatches as errors; the
 # scalar types (which C converts silently) are compared with c/vimgui_typecheck.h
 # (c/vimplot_typecheck.h for ImPlot).
-# Then all of the module (-no-skip-unused, through the demo) is compiled the same way.
+# Then all of the module (-no-skip-unused, through the demo) is compiled the same way,
+# and imgui.plot through examples/plot and, for every element type of its generic plot
+# items, tests/plot_items_test.v.
 # gcc must not warn about anything in this module's code or headers (V's own runtime
 # has warnings of its own, so -Werror cannot be used for the rest).
 test-strict: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
@@ -141,17 +143,27 @@ test-strict: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
 		-cflags '-Wincompatible-pointer-types -Wint-conversion' -o $(BUILD)/demo-strict examples/demo \
 		> $(BUILD)/strict-module.log 2>&1 || { cat $(BUILD)/strict-module.log; exit 1; }
 	./scripts/check_c_warnings.sh $(BUILD)/strict-module.log '$(OWN_C_FUNCS)'
+	$(VENV) $(V) $(VFLAGS) -cstrict -no-skip-unused -show-c-output \
+		-cflags '-Wincompatible-pointer-types -Wint-conversion' -o $(BUILD)/plot-strict examples/plot \
+		> $(BUILD)/strict-plot.log 2>&1 || { cat $(BUILD)/strict-plot.log; exit 1; }
+	./scripts/check_c_warnings.sh $(BUILD)/strict-plot.log '$(OWN_C_FUNCS)'
+	$(VENV) $(V) $(VFLAGS) -gc none -cstrict -show-c-output -cflags '$(STRICT_CFLAGS)' \
+		test tests/plot_items_test.v > $(BUILD)/strict-plot-items.log 2>&1 \
+		|| { cat $(BUILD)/strict-plot-items.log; exit 1; }
+	./scripts/check_c_warnings.sh $(BUILD)/strict-plot-items.log '$(OWN_C_FUNCS)'
 
 test: test-strict
 	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v tests/gen_plot_binding_test.v,$(wildcard tests/*_test.v)) \
 		tools/coverage/coverage_test.v
 
-examples: $(LIB) $(VMODS)/imgui
+examples: $(LIB) $(PLOT_LIB) $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/hello examples/hello
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/demo examples/demo
+	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/plot examples/plot
 
 clean:
-	rm -rf $(OBJ) $(LIB) $(PLOT_LIB) $(BUILD)/hello $(BUILD)/demo $(BUILD)/demo-strict $(BUILD)/strict-*.log
+	rm -rf $(OBJ) $(LIB) $(PLOT_LIB) $(BUILD)/hello $(BUILD)/demo $(BUILD)/plot $(BUILD)/demo-strict \
+		$(BUILD)/plot-strict $(BUILD)/strict-*.log
 
 distclean:
 	rm -rf $(BUILD)
