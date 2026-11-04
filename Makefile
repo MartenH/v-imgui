@@ -2,7 +2,8 @@
 #
 #   make          fetch the pinned cimgui + Dear ImGui and build build/libvimgui.a
 #   make gen      regenerate the raw binding from cimgui's JSON (deterministic)
-#   make test     run the V tests (strict binding check, headless frames, host smoke test)
+#   make test     run the V tests (strict binding check, coverage, headless frames, host smoke test)
+#   make coverage measure the public API coverage and write COVERAGE.md (deterministic)
 #   make examples build the examples into build/
 #   make clean    remove build/ objects and the library (keeps the cimgui checkout)
 #
@@ -41,7 +42,7 @@ OBJS := $(addprefix $(OBJ)/,$(notdir $(SRC:.cpp=.o)))
 
 vpath %.cpp $(IMGUI) $(IMGUI)/misc/freetype $(IMGUI)/backends $(CIMGUI) c
 
-.PHONY: all fetch gen test test-strict examples clean distclean
+.PHONY: all fetch gen coverage test test-strict examples clean distclean
 
 all: $(LIB)
 
@@ -85,6 +86,13 @@ $(VMODS)/imgui:
 gen: $(CIMGUI)/.fetched
 	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/gen .
 
+# Which public Dear ImGui functions the idiomatic layer wraps, which are raw-only (with a
+# reason) and which are missing, and which wrappers the tests call: writes COVERAGE.md
+# (only when it changed) and fails when coverage/ is invalid or a group is over its
+# thresholds. See CONTRIBUTING.md; tests/coverage_test.v checks the committed report.
+coverage: $(CIMGUI)/.fetched
+	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/coverage .
+
 # The strict binding check: every generated declaration is used with typed arguments
 # and compiled by gcc with -Wall -Wextra and pointer/integer mismatches as errors; the
 # scalar types (which C converts silently) are compared with c/vimgui_typecheck.h.
@@ -103,7 +111,8 @@ test-strict: $(LIB) $(VMODS)/imgui
 	./scripts/check_c_warnings.sh $(BUILD)/strict-module.log '$(OWN_C_FUNCS)'
 
 test: test-strict
-	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v,$(wildcard tests/*_test.v))
+	$(VENV) $(V) $(VFLAGS) test $(filter-out tests/gen_binding_test.v,$(wildcard tests/*_test.v)) \
+		tools/coverage/coverage_test.v
 
 examples: $(LIB) $(VMODS)/imgui
 	$(VENV) $(V) $(VFLAGS) -o $(BUILD)/hello examples/hello
