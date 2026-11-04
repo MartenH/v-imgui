@@ -370,26 +370,14 @@ pub fn end_combo() {
 	C.igEndCombo()
 }
 
-// combo picks one of `items` into `current`; returns true when it changed.
-pub fn combo(label string, current &int, items []string) bool {
-	cur := *current
-	preview := if cur >= 0 && cur < items.len { items[cur] } else { '' }
-	mut changed := false
-	if C.igBeginCombo(cstr(label), cstr(preview), unsafe { ComboFlags(0) }) {
-		for i, it in items {
-			push_id_int(i)
-			if selectable(it, i == cur) {
-				unsafe {
-					*current = i
-				}
-				changed = true
-			}
-			if i == cur {
-				C.igSetItemDefaultFocus()
-			}
-			pop_id()
-		}
-		C.igEndCombo()
+// combo picks one of `items` into `current` (an index; out of range shows no
+// selection); returns true when it changed. See combo_list.v for ComboItemsCfg.
+pub fn combo(label string, current &int, items []string, cfg ComboItemsCfg) bool {
+	ptrs := item_cstrs(items)
+	mut cur := i32(*current)
+	changed := C.igCombo_Str_arr(cstr(label), &cur, ptrs.data, i32(items.len), i32(cfg.popup_max_height_in_items))
+	unsafe {
+		*current = int(cur)
 	}
 	return changed
 }

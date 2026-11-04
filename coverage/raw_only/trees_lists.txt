@@ -1,2 +1,18 @@
 # Raw-only functions of group trees_lists: `cimgui_name  reason`, one per line.
 # The reasons are listed in CONTRIBUTING.md.
+
+igTreeNodeV_Str                         va_list:tree_node_id
+igTreeNodeV_Ptr                         va_list:tree_node_ptr
+igTreeNodeExV_Str                       va_list:tree_node_ex_id
+igTreeNodeExV_Ptr                       va_list:tree_node_ex_ptr
+igCombo_Str                             overload:combo
+ImGuiTextBuffer_appendf                 printf:GuiTextBuffer.append
+ImGuiTextBuffer_appendfv                va_list:GuiTextBuffer.append
+
+ImGuiStoragePair_ImGuiStoragePair_Int   literal
+ImGuiStoragePair_ImGuiStoragePair_Float literal
+ImGuiStoragePair_ImGuiStoragePair_Ptr   literal
+ImGuiStoragePair_destroy                literal
+ImGuiTextRange_ImGuiTextRange_Nil       literal
+ImGuiTextRange_ImGuiTextRange_Str       literal
+ImGuiTextRange_destroy                  literal
