@@ -173,6 +173,14 @@ Everything is in the one module `imgui`.
     `C.igBegin(c'x', unsafe { nil }, .no_title_bar | .no_move)`.
 - **Type mapping**: C `int` is `i32` and `size_t` is `uint` (in this V, `int` is
   64-bit). `const char*` is `&char`, `T*` is `&T`, and arrays in parameters are pointers.
+  - **Pointers to const.** V cannot declare `const`, so `const T*` is `&T`, a `T*` in
+    C, and storing a `const T*` in it makes gcc warn (`-Wdiscarded-qualifiers`). The
+    functions that return a `const T*` (`igGetClipboardText`, `igGetStyleColorVec4`,
+    ...) keep their names, but `c/vimgui_unconst.h` redirects them through
+    `vimgui_unconst_T(const T* p)`, which returns the pointer as `T*` (the C compiler
+    still checks `T`). Struct fields cannot be redirected: read a `const T*` field with
+    `C.vimgui_unconst_T(p.Field)`, for example
+    `C.vimgui_unconst_ImGuiTableColumnSortSpecs(specs.Specs)`.
   - Where V cannot spell the C pointer type, the parameter is `voidptr`: callbacks,
     `va_list`, `const char**`, `const char* const[]`.
   - Pointers to `ImS64`/`ImU64` are `voidptr` too, because those are `long long` while

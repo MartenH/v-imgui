@@ -22,7 +22,7 @@ const flag_type_check = imgui.WindowFlags.no_title_bar
 
 fn call_every_function(really bool) int {
 	if !really {
-		return 1620
+		return 1629
 	}
 	z_ppc_imguiwindow := unsafe { &&C.ImGuiWindow(nil) }
 	z_pc_glfwmonitor := unsafe { &C.GLFWmonitor(nil) }
@@ -50,6 +50,7 @@ fn call_every_function(really bool) int {
 	z_pc_imguicombopreviewdata := unsafe { &C.ImGuiComboPreviewData(nil) }
 	z_pc_imguicontext := unsafe { &C.ImGuiContext(nil) }
 	z_pc_imguicontexthook := unsafe { &C.ImGuiContextHook(nil) }
+	z_pc_imguidatatypeinfo := unsafe { &C.ImGuiDataTypeInfo(nil) }
 	z_pc_imguidebugallocinfo := unsafe { &C.ImGuiDebugAllocInfo(nil) }
 	z_pc_imguidebugitempathquery := unsafe { &C.ImGuiDebugItemPathQuery(nil) }
 	z_pc_imguidockcontext := unsafe { &C.ImGuiDockContext(nil) }
@@ -2621,7 +2622,25 @@ fn call_every_function(really bool) int {
 	_ = r1618
 	r1619 := C.igWindowRectRelToAbs(z_pc_imguiwindow, z_c_imrect_c)
 	_ = r1619
-	return 1620
+	r1620 := C.vimgui_unconst_ImFontLoader(z_pc_imfontloader)
+	_ = r1620
+	r1621 := C.vimgui_unconst_ImGuiDataTypeInfo(z_pc_imguidatatypeinfo)
+	_ = r1621
+	r1622 := C.vimgui_unconst_ImGuiPayload(z_pc_imguipayload)
+	_ = r1622
+	r1623 := C.vimgui_unconst_ImGuiPlatformMonitor(z_pc_imguiplatformmonitor)
+	_ = r1623
+	r1624 := C.vimgui_unconst_ImGuiStyleVarInfo(z_pc_imguistylevarinfo)
+	_ = r1624
+	r1625 := C.vimgui_unconst_ImGuiTableColumnSortSpecs(z_pc_imguitablecolumnsortspecs)
+	_ = r1625
+	r1626 := C.vimgui_unconst_ImVec4_c(z_pc_imvec4_c)
+	_ = r1626
+	r1627 := C.vimgui_unconst_ImWchar(z_pu16)
+	_ = r1627
+	r1628 := C.vimgui_unconst_char(z_pchar)
+	_ = r1628
+	return 1629
 }
 
 fn call_every_bitfield_accessor(really bool) int {
@@ -2852,7 +2871,7 @@ fn read_fields_im_draw_list(p &C.ImDrawList) int {
 	_ = fld_13
 	fld_14 := p._FringeScale
 	_ = fld_14
-	fld_15 := p._OwnerName
+	fld_15 := C.vimgui_unconst_char(p._OwnerName)
 	_ = fld_15
 	return 16
 }
@@ -2860,7 +2879,7 @@ fn read_fields_im_draw_list(p &C.ImDrawList) int {
 fn read_fields_im_draw_list_shared_data(p &C.ImDrawListSharedData) int {
 	fld_0 := p.TexUvWhitePixel
 	_ = fld_0
-	fld_1 := p.TexUvLines
+	fld_1 := C.vimgui_unconst_ImVec4_c(p.TexUvLines)
 	_ = fld_1
 	fld_2 := p.FontAtlas
 	_ = fld_2
@@ -2992,9 +3011,9 @@ fn read_fields_im_font_atlas(p &C.ImFontAtlas) int {
 	_ = fld_22
 	fld_23 := p.Builder
 	_ = fld_23
-	fld_24 := p.FontLoader
+	fld_24 := C.vimgui_unconst_ImFontLoader(p.FontLoader)
 	_ = fld_24
-	fld_25 := p.FontLoaderName
+	fld_25 := C.vimgui_unconst_char(p.FontLoaderName)
 	_ = fld_25
 	fld_26 := p.FontLoaderData
 	_ = fld_26
@@ -3142,9 +3161,9 @@ fn read_fields_im_font_config(p &C.ImFontConfig) int {
 	_ = fld_8
 	fld_9 := p.SizePixels
 	_ = fld_9
-	fld_10 := p.GlyphRanges
+	fld_10 := C.vimgui_unconst_ImWchar(p.GlyphRanges)
 	_ = fld_10
-	fld_11 := p.GlyphExcludeRanges
+	fld_11 := C.vimgui_unconst_ImWchar(p.GlyphExcludeRanges)
 	_ = fld_11
 	fld_12 := p.GlyphOffset
 	_ = fld_12
@@ -3168,7 +3187,7 @@ fn read_fields_im_font_config(p &C.ImFontConfig) int {
 	_ = fld_21
 	fld_22 := p.DstFont
 	_ = fld_22
-	fld_23 := p.FontLoader
+	fld_23 := C.vimgui_unconst_ImFontLoader(p.FontLoader)
 	_ = fld_23
 	fld_24 := p.FontLoaderData
 	_ = fld_24
@@ -3206,7 +3225,7 @@ fn read_fields_im_font_glyph_ranges_builder(p &C.ImFontGlyphRangesBuilder) int {
 }
 
 fn read_fields_im_font_loader(p &C.ImFontLoader) int {
-	fld_0 := p.Name
+	fld_0 := C.vimgui_unconst_char(p.Name)
 	_ = fld_0
 	fld_1 := p.LoaderInit
 	_ = fld_1
@@ -3858,7 +3877,7 @@ fn read_fields_im_gui_context(p &C.ImGuiContext) int {
 	_ = fld_278
 	fld_279 := p.DemoMarkerCallback
 	_ = fld_279
-	fld_280 := p.LocalizationTable[0]
+	fld_280 := C.vimgui_unconst_char(p.LocalizationTable[0])
 	_ = fld_280
 	fld_281 := p.LogEnabled
 	_ = fld_281
@@ -3872,9 +3891,9 @@ fn read_fields_im_gui_context(p &C.ImGuiContext) int {
 	_ = fld_285
 	fld_286 := p.LogBuffer
 	_ = fld_286
-	fld_287 := p.LogNextPrefix
+	fld_287 := C.vimgui_unconst_char(p.LogNextPrefix)
 	_ = fld_287
-	fld_288 := p.LogNextSuffix
+	fld_288 := C.vimgui_unconst_char(p.LogNextSuffix)
 	_ = fld_288
 	fld_289 := p.LogLinePosY
 	_ = fld_289
@@ -3978,11 +3997,11 @@ fn read_fields_im_gui_context_hook(p &C.ImGuiContextHook) int {
 fn read_fields_im_gui_data_type_info(p &C.ImGuiDataTypeInfo) int {
 	fld_0 := p.Size
 	_ = fld_0
-	fld_1 := p.Name
+	fld_1 := C.vimgui_unconst_char(p.Name)
 	_ = fld_1
-	fld_2 := p.PrintFmt
+	fld_2 := C.vimgui_unconst_char(p.PrintFmt)
 	_ = fld_2
-	fld_3 := p.ScanFmt
+	fld_3 := C.vimgui_unconst_char(p.ScanFmt)
 	_ = fld_3
 	return 4
 }
@@ -4208,9 +4227,9 @@ fn read_fields_im_gui_io(p &C.ImGuiIO) int {
 	_ = fld_4
 	fld_5 := p.IniSavingRate
 	_ = fld_5
-	fld_6 := p.IniFilename
+	fld_6 := C.vimgui_unconst_char(p.IniFilename)
 	_ = fld_6
-	fld_7 := p.LogFilename
+	fld_7 := C.vimgui_unconst_char(p.LogFilename)
 	_ = fld_7
 	fld_8 := p.UserData
 	_ = fld_8
@@ -4312,9 +4331,9 @@ fn read_fields_im_gui_io(p &C.ImGuiIO) int {
 	_ = fld_56
 	fld_57 := p.ConfigDebugIniSettings
 	_ = fld_57
-	fld_58 := p.BackendPlatformName
+	fld_58 := C.vimgui_unconst_char(p.BackendPlatformName)
 	_ = fld_58
-	fld_59 := p.BackendRendererName
+	fld_59 := C.vimgui_unconst_char(p.BackendRendererName)
 	_ = fld_59
 	fld_60 := p.BackendPlatformUserData
 	_ = fld_60
@@ -4560,7 +4579,7 @@ fn read_fields_im_gui_input_text_state(p &C.ImGuiInputTextState) int {
 	_ = fld_3
 	fld_4 := p.TextLen
 	_ = fld_4
-	fld_5 := p.TextSrc
+	fld_5 := C.vimgui_unconst_char(p.TextSrc)
 	_ = fld_5
 	fld_6 := p.TextA
 	_ = fld_6
@@ -4724,7 +4743,7 @@ fn read_fields_im_gui_list_clipper_range(p &C.ImGuiListClipperRange) int {
 fn read_fields_im_gui_loc_entry(p &C.ImGuiLocEntry) int {
 	fld_0 := p.Key
 	_ = fld_0
-	fld_1 := p.Text
+	fld_1 := C.vimgui_unconst_char(p.Text)
 	_ = fld_1
 	return 2
 }
@@ -5214,7 +5233,7 @@ fn read_fields_im_gui_selection_request(p &C.ImGuiSelectionRequest) int {
 }
 
 fn read_fields_im_gui_settings_handler(p &C.ImGuiSettingsHandler) int {
-	fld_0 := p.TypeName
+	fld_0 := C.vimgui_unconst_char(p.TypeName)
 	_ = fld_0
 	fld_1 := p.TypeHash
 	_ = fld_1
@@ -5948,7 +5967,7 @@ fn read_fields_im_gui_table_settings(p &C.ImGuiTableSettings) int {
 }
 
 fn read_fields_im_gui_table_sort_specs(p &C.ImGuiTableSortSpecs) int {
-	fld_0 := p.Specs
+	fld_0 := C.vimgui_unconst_ImGuiTableColumnSortSpecs(p.Specs)
 	_ = fld_0
 	fld_1 := p.SpecsCount
 	_ = fld_1
@@ -6016,9 +6035,9 @@ fn read_fields_im_gui_text_index(p &C.ImGuiTextIndex) int {
 }
 
 fn read_fields_im_gui_text_range(p &C.ImGuiTextRange) int {
-	fld_0 := p.b
+	fld_0 := C.vimgui_unconst_char(p.b)
 	_ = fld_0
-	fld_1 := p.e
+	fld_1 := C.vimgui_unconst_char(p.e)
 	_ = fld_1
 	return 2
 }
@@ -6046,7 +6065,7 @@ fn read_fields_im_gui_typing_select_request(p &C.ImGuiTypingSelectRequest) int {
 	_ = fld_0
 	fld_1 := p.SearchBufferLen
 	_ = fld_1
-	fld_2 := p.SearchBuffer
+	fld_2 := C.vimgui_unconst_char(p.SearchBuffer)
 	_ = fld_2
 	fld_3 := p.SelectRequest
 	_ = fld_3
@@ -10692,7 +10711,7 @@ fn v_scalar_types() []TypeCheck {
 }
 
 fn test_every_function_is_declared() {
-	assert call_every_function(false) == 1620
+	assert call_every_function(false) == 1629
 }
 
 fn test_every_bitfield_accessor_is_declared() {

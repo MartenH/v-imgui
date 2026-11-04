@@ -75,8 +75,8 @@ $(VMODS)/imgui:
 	ln -sfn $(CURDIR) $@
 
 # Regenerate the raw binding (gen_*.v, c/vimgui_bitfields.h, c/vimgui_narrow.{h,cpp},
-# c/vimgui_layout.cpp, c/vimgui_typecheck.h, tests/gen_*_test.v) from
-# build/cimgui/generator/output/*.json. Files whose content is unchanged are not
+# c/vimgui_unconst.h, c/vimgui_layout.cpp, c/vimgui_typecheck.h, tests/gen_*_test.v)
+# from build/cimgui/generator/output/*.json. Files whose content is unchanged are not
 # rewritten (tests/gen_tool_test.v checks this).
 gen: $(CIMGUI)/.fetched
 	V_MACOS_V3_NO_FALLBACK=1 $(V) $(VFLAGS) run tools/gen .

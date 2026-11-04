@@ -69,6 +69,8 @@ mut:
 	vtyp  string // V type (`[5]bool` for arrays)
 	elem  string // V element type for arrays, else the same as vtyp
 	array bool
+	// const_elem: T when the C (element) type is `const T*` (see const_pointee).
+	const_elem string
 }
 
 struct BitField {
@@ -109,6 +111,9 @@ mut:
 	narrow bool
 	args_t []Arg
 	ret_c  string
+	// unconst: T when the function returns a `const T*`; c/vimgui_unconst.h redirects
+	// it through vimgui_unconst_T() (see write_unconst).
+	unconst string
 }
 
 // An enum value as checked by tests/gen_enum_test.v: the V expression must have the
@@ -149,7 +154,8 @@ mut:
 	const_names   map[string]string // generated constant -> C name (clash check)
 	enum_checks   []EnumCheck
 	found_masks   map[string]bool
-	out_root      string // where the generated files go (root unless given)
+	unconst       map[string]string // T -> V type of `const T*`, for vimgui_unconst_T()
+	out_root      string            // where the generated files go (root unless given)
 }
 
 // Masks of value-coded fields in flag enums: the members inside such a mask are numbers
@@ -746,6 +752,23 @@ fn (mut g Gen) gen_flag_enum(name string) {
 // ---------------------------------------------------------------------------
 // types
 
+// const_pointee returns T (with cimgui's C-mode spelling, ImVec4 -> ImVec4_c) when the
+// C type `ct` is a pointer to const, `const T*` with one level of indirection; '' for
+// any other type. V cannot declare const, so a V `&T` is a `T*` in C, and storing a
+// `const T*` in it makes gcc warn (-Wdiscarded-qualifiers).
+fn const_pointee(ct string) string {
+	t := ct.trim_space()
+	if !t.starts_with('const ') || !t.ends_with('*') || t.count('*') != 1 || t.contains('(')
+		|| t.contains('[') {
+		return ''
+	}
+	mut p := t['const '.len..t.len - 1].trim_space()
+	if p in c_suffixed {
+		p += '_c'
+	}
+	return p
+}
+
 fn strip_const(t string) string {
 	mut s := ' ' + t.trim_space() + ' '
 	s = s.replace(' const ', ' ').replace('const*', '*').replace(' const*', '*')
@@ -1043,16 +1066,18 @@ fn (mut g Gen) make_field(sname string, fname string, ctyp string, size int) !VF
 	}
 	if size > 0 {
 		return VField{
-			name:  fname
-			vtyp:  '[${size}]${vt}'
-			elem:  vt
-			array: true
+			name:       fname
+			vtyp:       '[${size}]${vt}'
+			elem:       vt
+			array:      true
+			const_elem: const_pointee(ctyp)
 		}
 	}
 	return VField{
-		name: fname
-		vtyp: vt
-		elem: vt
+		name:       fname
+		vtyp:       vt
+		elem:       vt
+		const_elem: const_pointee(ctyp)
 	}
 }
 
@@ -1108,6 +1133,7 @@ fn (mut g Gen) build_funcs() {
 	for f in manual_funcs {
 		g.funcs << f
 	}
+	g.add_unconst_funcs()
 	g.funcs.sort(a.c_name < b.c_name)
 	for i := 1; i < g.funcs.len; i++ {
 		if g.funcs[i].c_name == g.funcs[i - 1].c_name {
@@ -1125,6 +1151,53 @@ fn (mut g Gen) build_funcs() {
 				typedefd:  n in g.typedef_lines || n.starts_with('GLFW')
 				opaque:    true
 			}
+		}
+	}
+}
+
+// add_unconst_funcs declares vimgui_unconst_T(const T* p) T* (c/vimgui_unconst.h) for
+// every T that a function returns or a struct field holds as `const T*`.
+fn (mut g Gen) add_unconst_funcs() {
+	mut uses := []string{} // `T V-type what`
+	for f in g.funcs {
+		if f.unconst != '' {
+			if f.narrow {
+				g.errors << '${f.c_name}: returns a const pointer and uses a narrow enum'
+			}
+			uses << '${f.unconst}\t${f.ret}\t${f.c_name} return value'
+		}
+	}
+	mut names := g.structs.keys()
+	names.sort()
+	for n in names {
+		for fl in g.structs[n].fields {
+			if fl.const_elem != '' {
+				uses << '${fl.const_elem}\t${fl.elem}\t${n}.${fl.name}'
+			}
+		}
+	}
+	for u in uses {
+		parts := u.split('\t')
+		t, vt, what := parts[0], parts[1], parts[2]
+		if !vt.starts_with('&') && vt != 'voidptr' {
+			g.errors << '${what}: const pointer declared as `${vt}` in V'
+			continue
+		}
+		if prev := g.unconst[t] {
+			if prev != vt {
+				g.errors << '${what}: `const ${t}*` is `${vt}` in V, elsewhere `${prev}`'
+			}
+			continue
+		}
+		g.unconst[t] = vt
+		g.funcs << VFunc{
+			c_name:    'vimgui_unconst_${t}'
+			params:    ['p ${vt}']
+			ptypes:    [vt]
+			cparams:   ['']
+			ret:       vt
+			signature: '${t}* vimgui_unconst_${t}(const ${t}* p)'
+			location:  'generated, c/vimgui_unconst.h'
 		}
 	}
 }
@@ -1183,6 +1256,7 @@ fn (mut g Gen) add_funcs(defs map[string][]FuncDef, keep fn (FuncDef) bool) {
 				}
 				f.ret_c = rt
 				f.cret = g.scalar_ctype(rt, f.ret)
+				f.unconst = const_pointee(rt)
 				if g.narrow_ctype(rt) != '' {
 					f.narrow = true
 				}
@@ -1208,6 +1282,7 @@ fn (mut g Gen) write_all() ! {
 	g.write_funcs()!
 	g.write_bitfields()!
 	g.write_narrow()!
+	g.write_unconst()!
 	g.write_typecheck()!
 	g.write_layout_cpp()!
 	g.write_binding_test()!
@@ -1227,8 +1302,8 @@ fn (mut g Gen) write_all() ! {
 
 // generated lists every file the generator writes, relative to the output root.
 const generated = ['gen_enums.v', 'gen_structs.c.v', 'gen_funcs.c.v', 'gen_bitfields.c.v',
-	'c/vimgui_bitfields.h', 'c/vimgui_narrow.h', 'c/vimgui_narrow.cpp', 'c/vimgui_typecheck.h',
-	'c/vimgui_layout.cpp', 'tests/gen_binding_test.v', 'tests/gen_layout_test.v',
+	'c/vimgui_bitfields.h', 'c/vimgui_narrow.h', 'c/vimgui_narrow.cpp', 'c/vimgui_unconst.h',
+	'c/vimgui_typecheck.h', 'c/vimgui_layout.cpp', 'tests/gen_binding_test.v', 'tests/gen_layout_test.v',
 	'tests/gen_enum_test.v']
 
 // The files are written to a staging directory first (and formatted there), then
@@ -1430,6 +1505,45 @@ fn (mut g Gen) write_narrow() ! {
 	h.writeln('#endif // VIMGUI_NARROW_H')
 	g.write('c/vimgui_narrow.h', h.str())!
 	g.write('c/vimgui_narrow.cpp', c.str())!
+}
+
+// write_unconst writes c/vimgui_unconst.h: V cannot declare a const return type, so
+// for `fn C.igGetClipboardText() &char` V stores the `const char*` result in a
+// `char*` and gcc warns (-Wdiscarded-qualifiers). The header redirects every function
+// that returns a `const T*` through vimgui_unconst_T(const T* p), which returns a `T*`.
+// The C compiler still checks the pointee type: passing a pointer to anything other
+// than T is an incompatible-pointer-types error. Struct fields cannot be redirected;
+// read them with `C.vimgui_unconst_T(p.Field)` where the warning matters.
+fn (mut g Gen) write_unconst() ! {
+	mut h := strings.new_builder(8192)
+	h.write_string(g.header_comment('Redirects the cimgui functions that return a `const T*` through\n// vimgui_unconst_T(), so V can store the result in its `&T` (a `T*` in C) without a\n// -Wdiscarded-qualifiers warning; the pointee type is still checked by the C compiler.\n// Included at the end of vimgui.h (C only).'))
+	h.writeln('#ifndef VIMGUI_UNCONST_H')
+	h.writeln('#define VIMGUI_UNCONST_H')
+	h.writeln('#ifndef __cplusplus')
+	h.writeln('')
+	mut types := g.unconst.keys()
+	types.sort()
+	for t in types {
+		h.writeln('static inline ${t}* vimgui_unconst_${t}(const ${t}* p) { return (${t}*)p; }')
+	}
+	h.writeln('')
+	for f in g.funcs {
+		if f.unconst == '' {
+			continue
+		}
+		if f.unconst !in g.unconst {
+			g.errors << '${f.c_name}: no vimgui_unconst_${f.unconst}'
+			continue
+		}
+		h.writeln('#define ${f.c_name}(...) vimgui_unconst_${f.unconst}(${f.c_name}(__VA_ARGS__))')
+	}
+	h.writeln('')
+	h.writeln('#endif // __cplusplus')
+	h.writeln('#endif // VIMGUI_UNCONST_H')
+	if g.errors.len > 0 {
+		return error(g.errors.join('; '))
+	}
+	g.write('c/vimgui_unconst.h', h.str())!
 }
 
 // A scalar whose C type (as the C compiler sees the called prototype, or the field)
@@ -1695,8 +1809,13 @@ fn (mut g Gen) write_binding_test() ! {
 		o.writeln('fn ${fname}(p &C.${s.c_name}) int {')
 		for i, f in s.fields {
 			idx := if f.array { '[0]' } else { '' }
-			// The variable gets the V-declared type; C checks the assignment from the real field.
-			o.writeln('\tfld_${i} := p.${f.name}${idx}')
+			// The variable gets the V-declared type; C checks the assignment from the real
+			// field (a `const T*` field through vimgui_unconst_T, which checks T).
+			if f.const_elem != '' {
+				o.writeln('\tfld_${i} := C.vimgui_unconst_${f.const_elem}(p.${f.name}${idx})')
+			} else {
+				o.writeln('\tfld_${i} := p.${f.name}${idx}')
+			}
 			o.writeln('\t_ = fld_${i}')
 			nfields++
 		}

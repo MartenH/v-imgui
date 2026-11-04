@@ -78,8 +78,10 @@ pub fn table_sort_specs() ?[]SortSpec {
 		return none
 	}
 	mut out := []SortSpec{cap: int(specs.SpecsCount)}
+	// Specs is a `const ImGuiTableColumnSortSpecs*`; V cannot declare const.
+	all := C.vimgui_unconst_ImGuiTableColumnSortSpecs(specs.Specs)
 	for i in 0 .. int(specs.SpecsCount) {
-		s := unsafe { &specs.Specs[i] }
+		s := unsafe { &all[i] }
 		out << SortSpec{
 			column_index: int(s.ColumnIndex)
 			user_id:      s.ColumnUserID

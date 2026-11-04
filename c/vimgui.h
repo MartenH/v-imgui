@@ -1,7 +1,8 @@
 // vimgui.h - the C view of Dear ImGui that the V module compiles against.
 // It is cimgui.h (+ the GLFW/OpenGL 3 part of cimgui_impl.h) in plain C mode, with
 // the shared configuration from vimgui_config.h, plus the generated field accessors
-// and the redirects of the functions that use a narrow enum (vimgui_narrow.h).
+// and the redirects of the functions that use a narrow enum (vimgui_narrow.h) or
+// return a pointer to const (vimgui_unconst.h).
 #ifndef VIMGUI_H
 #define VIMGUI_H
 
@@ -35,5 +36,8 @@ CIMGUI_API bool ImGui_ImplNullRender_Init(void);
 CIMGUI_API void ImGui_ImplNullRender_Shutdown(void);
 CIMGUI_API void ImGui_ImplNullRender_NewFrame(void);
 CIMGUI_API void ImGui_ImplNullRender_RenderDrawData(ImDrawData* draw_data);
+
+// Last: its macros rename the const-returning functions declared above.
+#include "vimgui_unconst.h"
 
 #endif // VIMGUI_H

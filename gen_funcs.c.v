@@ -4865,3 +4865,30 @@ fn C.igWindowRectAbsToRel(window &C.ImGuiWindow, r C.ImRect_c) C.ImRect_c
 
 // ImRect_c igWindowRectRelToAbs(ImGuiWindow* window,const ImRect_c r) [imgui_internal:3436]
 fn C.igWindowRectRelToAbs(window &C.ImGuiWindow, r C.ImRect_c) C.ImRect_c
+
+// ImFontLoader* vimgui_unconst_ImFontLoader(const ImFontLoader* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImFontLoader(p &C.ImFontLoader) &C.ImFontLoader
+
+// ImGuiDataTypeInfo* vimgui_unconst_ImGuiDataTypeInfo(const ImGuiDataTypeInfo* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImGuiDataTypeInfo(p &C.ImGuiDataTypeInfo) &C.ImGuiDataTypeInfo
+
+// ImGuiPayload* vimgui_unconst_ImGuiPayload(const ImGuiPayload* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImGuiPayload(p &C.ImGuiPayload) &C.ImGuiPayload
+
+// ImGuiPlatformMonitor* vimgui_unconst_ImGuiPlatformMonitor(const ImGuiPlatformMonitor* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImGuiPlatformMonitor(p &C.ImGuiPlatformMonitor) &C.ImGuiPlatformMonitor
+
+// ImGuiStyleVarInfo* vimgui_unconst_ImGuiStyleVarInfo(const ImGuiStyleVarInfo* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImGuiStyleVarInfo(p &C.ImGuiStyleVarInfo) &C.ImGuiStyleVarInfo
+
+// ImGuiTableColumnSortSpecs* vimgui_unconst_ImGuiTableColumnSortSpecs(const ImGuiTableColumnSortSpecs* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImGuiTableColumnSortSpecs(p &C.ImGuiTableColumnSortSpecs) &C.ImGuiTableColumnSortSpecs
+
+// ImVec4_c* vimgui_unconst_ImVec4_c(const ImVec4_c* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImVec4_c(p &C.ImVec4_c) &C.ImVec4_c
+
+// ImWchar* vimgui_unconst_ImWchar(const ImWchar* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_ImWchar(p &u16) &u16
+
+// char* vimgui_unconst_char(const char* p) [generated, c/vimgui_unconst.h]
+fn C.vimgui_unconst_char(p &char) &char
