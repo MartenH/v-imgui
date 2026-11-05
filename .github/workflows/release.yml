@@ -276,6 +276,11 @@ jobs:
           if echo "$out" | grep -q 'fetching cimgui'; then echo "$out"; exit 1; fi
           # the libraries in build/ are no longer the package's: no stamp says they are
           test ! -e build/prebuilt.txt
+          # and the package went with the stamp: no library of the old sources is left
+          # for V to link against the changed c/ headers
+          test ! -e build/libvimgui.a
+          test ! -e build/libvimplot.a
+          test ! -e build/licenses
           git checkout c/vimgui_config.h
 
       - name: VIMGUI_PREBUILT=0 builds from source

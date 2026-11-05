@@ -55,6 +55,14 @@ fn (p Pkg) lib(name string) string {
 	return os.read_file(os.join_path(p.dir, 'build', name)) or { '' }
 }
 
+// installed reports whether anything of the package is in build/: a library, include/
+// or licenses/.
+fn (p Pkg) installed() bool {
+	build := os.join_path(p.dir, 'build')
+	return p.libs.any(os.exists(os.join_path(build, it)))
+		|| os.exists(os.join_path(build, 'include')) || os.exists(os.join_path(build, 'licenses'))
+}
+
 // new_pkg copies the fingerprinted files into a temporary directory and packs a fake
 // package for them; none when this platform has no packages.
 fn new_pkg(name string) ?Pkg {
@@ -133,12 +141,17 @@ fn test_the_stamp_follows_the_libraries() {
 	assert r.exit_code == 0 && r.output == '', r.output
 
 	// a source build replaced a library (it failed halfway: build/obj, the stamp kept):
-	// the stamp no longer fits, and goes
+	// the stamp no longer fits, and goes with the rest of the package; the library of
+	// the other build stays
 	os.mkdir_all(os.join_path(p.dir, 'build', 'obj')) or { panic(err) }
 	os.write_file(os.join_path(p.dir, 'build', 'libvimgui.a'), 'foreign\n') or { panic(err) }
 	r = p.install('')
 	assert r.exit_code == 1, r.output
 	assert p.stamp() == ''
+	assert p.lib('libvimgui.a') == 'foreign\n'
+	assert p.lib('libvimplot.a') == ''
+	assert !os.exists(os.join_path(p.dir, 'build', 'include'))
+	assert !os.exists(os.join_path(p.dir, 'build', 'licenses'))
 	// VIMGUI_PREBUILT=1 installs the package again
 	r = p.install('1')
 	assert r.exit_code == 0, r.output
@@ -146,21 +159,38 @@ fn test_the_stamp_follows_the_libraries() {
 
 	os.rmdir_all(os.join_path(p.dir, 'build', 'obj')) or { panic(err) }
 
-	// another checkout's sources: no stamp
+	// another checkout's sources: no stamp, and the package installed for the old
+	// sources goes, so that if the source build that follows fails (or with
+	// VIMGUI_PREBUILT=1, which fails at once) V finds no library to link against the
+	// changed c/ headers
 	cfg := os.join_path(p.dir, 'c', 'vimgui_config.h')
 	orig := os.read_file(cfg) or { panic(err) }
 	os.write_file(cfg, orig + '// a local change\n') or { panic(err) }
 	r = p.install('')
 	assert r.exit_code == 1
 	assert r.output.contains('built from other native sources than this checkout'), r.output
-	assert p.stamp() == ''
+	assert p.stamp() == '' && !p.installed()
+	os.write_file(cfg, orig) or { panic(err) }
+	r = p.install('1')
+	assert r.exit_code == 0 && p.stamp() != '' && p.installed(), r.output
+	os.write_file(cfg, orig + '// a local change\n') or { panic(err) }
+	r = p.install('1')
+	assert r.exit_code == 1, r.output
+	assert p.stamp() == '' && !p.installed()
 	os.write_file(cfg, orig) or { panic(err) }
 	r = p.install('1')
 	assert r.exit_code == 0 && p.stamp() != '', r.output
 
-	// VIMGUI_PREBUILT=0: a source build follows, so the stamp goes
+	// VIMGUI_PREBUILT=0: a source build follows, so the stamp and the package go
 	r = p.install('0')
-	assert r.exit_code == 1 && p.stamp() == '', r.output
+	assert r.exit_code == 1 && p.stamp() == '' && !p.installed(), r.output
+	// and without a stamp nothing in build/ is removed: libraries of a source build stay
+	os.write_file(os.join_path(p.dir, 'build', 'libvimgui.a'), 'source\n') or { panic(err) }
+	os.mkdir_all(os.join_path(p.dir, 'build', 'include')) or { panic(err) }
+	r = p.install('0')
+	assert r.exit_code == 1, r.output
+	assert p.lib('libvimgui.a') == 'source\n'
+	assert os.is_dir(os.join_path(p.dir, 'build', 'include'))
 }
 
 fn test_a_source_build_removes_the_stamp_first() {
@@ -207,9 +237,11 @@ fn test_make_clean_removes_the_installed_package() {
 	assert r.exit_code == 0, r.output
 	assert os.is_file(os.join_path(build, 'licenses', 'v-imgui.txt'))
 	assert os.is_file(os.join_path(build, 'include', 'cimgui.h'))
-	// and what an interrupted install leaves behind
+	// and what an interrupted install, `prebuilt.sh package` and fingerprint leave behind
 	os.mkdir_all(os.join_path(build, 'prebuilt-download')) or { panic(err) }
 	os.write_file(os.join_path(build, 'prebuilt.txt.tmp'), '') or { panic(err) }
+	os.mkdir_all(os.join_path(build, 'package', 'vimgui-0.0.0-x')) or { panic(err) }
+	os.write_file(os.join_path(build, 'fingerprint.12345'), '') or { panic(err) }
 	mut before := os.ls(build) or { panic(err) }
 	before.sort()
 	assert before != keep
