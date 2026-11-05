@@ -89,15 +89,16 @@ which is how CI installs both.
 ## Install
 
 The module is named `imgui`: clone it as `imgui` into a module path and run `make` there.
-`make` first tries the **prebuilt package** of the release named in `v.mod`
-(`vimgui-<version>-<platform>.tar.gz` from the
-[GitHub release](https://github.com/MartenH/v-imgui/releases)), and builds the native
-libraries **from source** when there is none for the platform, it cannot be downloaded,
-or it does not match the checkout (see [Prebuilt libraries](#prebuilt-libraries)).
-**No release has been published yet** (v0.1.0 is pending), so for now `make` says it
-cannot fetch the package and builds from source.
-Building from source downloads the pinned cimgui, Dear ImGui, cimplot and ImPlot (and on
-Windows and macOS GLFW and FreeType) from GitHub and compiles them: a minute or two.
+The current release is [v0.1.0](https://github.com/MartenH/v-imgui/releases/tag/v0.1.0),
+and the commands below check out its tag (`--branch v0.1.0`). At a release `make`
+downloads the **prebuilt package** of the native libraries for the platform
+(`vimgui-<version>-<platform>.tar.gz`, about 2 MB): nothing is compiled but your own
+program. It builds the native libraries **from source** instead when there is no package
+for the platform or the version in `v.mod`, it cannot be downloaded, or it does not
+match the checkout, as on a later commit of `main` that changed the native sources (see
+[Prebuilt libraries](#prebuilt-libraries)). Building from source downloads the pinned
+cimgui, Dear ImGui, cimplot and ImPlot (and on Windows and macOS GLFW and FreeType) from
+GitHub and compiles them: a minute or two.
 
 `make` (GNU make) is all it needs on every platform; there is no separate build script.
 If you do not have V yet, build it from source as
@@ -114,7 +115,7 @@ installed. On Ubuntu or Debian (tested on Ubuntu 24.04):
 ```sh
 sudo apt install build-essential git curl pkg-config libglfw3-dev libfreetype-dev libgl-dev \
 	libx11-dev libxrandr-dev libwayland-dev fontconfig fonts-dejavu-core
-git clone https://github.com/MartenH/v-imgui ~/.vmodules/imgui
+git clone --branch v0.1.0 https://github.com/MartenH/v-imgui ~/.vmodules/imgui
 make -C ~/.vmodules/imgui -j"$(nproc)"
 ```
 
@@ -128,15 +129,16 @@ Install [MSYS2](https://www.msys2.org) and, in its **UCRT64** shell:
 
 ```sh
 pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc
-git clone https://github.com/MartenH/v-imgui "$(cygpath -u "$USERPROFILE")/.vmodules/imgui"
+git clone --branch v0.1.0 https://github.com/MartenH/v-imgui "$(cygpath -u "$USERPROFILE")/.vmodules/imgui"
 make -C "$(cygpath -u "$USERPROFILE")/.vmodules/imgui" -j"$(nproc)"
 ```
 
 V's module path on Windows is `%USERPROFILE%\.vmodules` (MSYS2's `~` is another
 directory). Build V with the same gcc (in V's checkout: `make`, in the UCRT64 shell) and
 compile your programs with `v -cc gcc`. They are console programs (`println` works);
-`v -cc gcc -subsystem windows` makes one without a console window. GLFW and FreeType are compiled into
-`build/libglfw3.a` and `build/libfreetype.a`; nothing else needs to be installed.
+`v -cc gcc -subsystem windows` makes one without a console window. GLFW and FreeType
+are bundled as `build/libglfw3.a` and `build/libfreetype.a` (from the package, or
+compiled from the pinned sources); nothing else needs to be installed.
 
 ### macOS (arm64)
 
@@ -144,39 +146,45 @@ With the Xcode command line tools (`xcode-select --install`, they include git, m
 and clang):
 
 ```sh
-git clone https://github.com/MartenH/v-imgui ~/.vmodules/imgui
+git clone --branch v0.1.0 https://github.com/MartenH/v-imgui ~/.vmodules/imgui
 make -C ~/.vmodules/imgui -j"$(sysctl -n hw.ncpu)"
 ```
 
 `v -cc gcc` is Apple clang there. GLFW and FreeType are bundled as on Windows. This
 platform is tested by CI only.
 
-### Elsewhere, and vpm
+### Elsewhere, `v install`, and vpm
 
 You can also keep the checkout elsewhere and link it: `ln -s ~/src/v-imgui ~/.vmodules/imgui`
 (on Windows a directory junction: `mklink /J`).
 
-v-imgui is not on [vpm](https://vpm.vlang.io) yet: publishing it needs the owner to log
-in there and register the repository, which has not been done. Once it is, `v install`
-will do the clone step; vpm does not run `make`, so install the native libraries with
-`make -C ~/.vmodules/imgui` afterwards all the same.
+`v install` with the repository's URL does the clone step (checked with the pinned V and
+V master): `v install https://github.com/MartenH/v-imgui@v0.1.0` checks out the tag into
+the module path as `imgui` (the name in `v.mod`), `~/.vmodules/imgui`. vpm does not run
+`make`, so install the native libraries with `make -C ~/.vmodules/imgui` afterwards all
+the same. v-imgui is not registered on [vpm](https://vpm.vlang.io) (the owner has to log
+in there and register the repository, which has not been done), so install it by URL,
+not by name.
 
 ### Prebuilt libraries
 
 Each release (a tag `v<version>`, see [`release.yml`](.github/workflows/release.yml))
-publishes one package per platform, `vimgui-<version>-<platform>.tar.gz`, and
-`SHA256SUMS`, with a build provenance attestation (`gh attestation verify <file> -R
-MartenH/v-imgui`). A package holds the static libraries (`libvimgui.a`, `libvimplot.a`,
-and on Windows and macOS `libglfw3.a` and `libfreetype.a`), `include/` (every header the
-V compilation needs besides `c/`: `cimgui.h`, `cimgui_impl.h`, `cimplot.h`, and GLFW's on
-Windows and macOS), the licences, and `manifest.txt`: version, platform, compiler and its
-version, the pinned revisions, and the **source fingerprint**.
+publishes one package per platform, `vimgui-<version>-<platform>.tar.gz` for
+`linux-x86_64`, `windows-x86_64-mingw-ucrt` and `macos-arm64`, and `SHA256SUMS`, with a
+build provenance attestation (`gh attestation verify <file> -R MartenH/v-imgui`). A
+package holds the static libraries (`libvimgui.a`, `libvimplot.a`, and on Windows and
+macOS `libglfw3.a` and `libfreetype.a`), `include/` (every header the V compilation
+needs besides `c/`: `cimgui.h`, `cimgui_impl.h`, `cimplot.h`, and GLFW's on Windows and
+macOS), the licences, and `manifest.txt`: version, platform, compiler and its version,
+the pinned revisions, and the **source fingerprint**.
 
 The fingerprint is a SHA-256 over every file the libraries are built from: `native.mk`
 (the compiler flags and file lists), `scripts/fetch_*.sh` (the pinned revisions) and
 every file of `c/`. `make` (`scripts/prebuilt.sh install`) computes it for the checkout
-and uses a package only when it is the same, so a modified checkout, or a commit after
-the release whose native sources changed, builds from source instead. In order, `make`:
+and uses a package only when it is the same. A checkout of a release tag therefore uses
+that release's package, and so does a later commit as long as `v.mod` names the same
+version and those files are unchanged; a modified checkout, or a commit after the
+release whose native sources changed, builds from source instead. In order, `make`:
 
 1. does nothing more when the package already installed in `build/` still matches:
    `build/prebuilt.txt` records the package's fingerprint and the SHA-256 of each
@@ -184,9 +192,10 @@ the release whose native sources changed, builds from source instead. In order, 
    build starts, so libraries built from other sources never pass as the package;
 2. keeps building from source when it did so before (`build/obj/` exists; `make clean`
    removes it);
-3. downloads the package for this platform and version and `SHA256SUMS` with curl,
-   checks the SHA-256, unpacks it, checks the platform and the fingerprint, and puts the
-   libraries and `include/` into `build/`;
+3. downloads the package for this platform and version and `SHA256SUMS` with curl
+   (from `https://github.com/MartenH/v-imgui/releases/download/v<version>`), checks the
+   SHA-256, unpacks it, checks the platform and the fingerprint, and puts the
+   libraries, `include/` and `licenses/` into `build/`;
 4. on any failure (offline, no such release, a checksum or fingerprint mismatch) says
    why and builds from source (`make native`).
 
@@ -196,16 +205,32 @@ the release whose native sources changed, builds from source instead. In order, 
 | `VIMGUI_PREBUILT=1` | require it: `make` fails instead of building from source |
 | `VIMGUI_PREBUILT_URL` | where the packages are instead of the GitHub release: a URL (`https://`, `file://`) or a local directory holding the package and `SHA256SUMS` (a mirror, or a package built with `scripts/prebuilt.sh package <dir>`) |
 
-`make native` always builds from source, `make prebuilt` only installs the package. The
-module's `#flag` and `#include` lines are the same for both: the libraries in `build/`
-and the headers in `build/include/`.
+`make native` always builds from source, `make prebuilt` only installs the package, and
+`make clean` removes either from `build/` (keeping the source checkouts), so the next
+`make` tries the package again. The module's `#flag` and `#include` lines are the same
+for both: the libraries in `build/` and the headers in `build/include/`.
 
-### Caching in CI
+### In CI
 
-A program that depends on v-imgui at a release tag gets the prebuilt libraries (once
-releases are published: none is yet), so its CI needs no cache for them. At any other commit `make` builds from source; to do that
-once per v-imgui commit, cache `build/` and skip `make` when the cache is there, for
-example in GitHub Actions (on Windows run the steps in the MSYS2 UCRT64 shell):
+A program whose CI checks out v-imgui at a release tag gets the prebuilt package from
+`make`: no C++ is compiled, so the job spends no time on v-imgui's native build and
+needs no cache for it (on Linux it still needs the development packages listed above).
+`VIMGUI_PREBUILT=1` makes the job fail instead of building from source when the package
+cannot be used. For example in GitHub Actions (on Windows run the steps in the MSYS2
+UCRT64 shell):
+
+```yaml
+      - uses: actions/checkout@v5
+        with:
+          repository: MartenH/v-imgui
+          ref: v0.1.0
+          path: vmodules/imgui
+      - run: VIMGUI_PREBUILT=1 make -C vmodules/imgui
+      - run: VMODULES="$PWD/vmodules" v -cc gcc test .
+```
+
+At a commit whose native sources are not a release's, `make` builds from source; to do
+that once per v-imgui commit, cache `build/` and skip `make` when the cache is there:
 
 ```yaml
       - uses: actions/checkout@v5
@@ -903,7 +928,8 @@ used as a prebuilt package. To upgrade:
 v-imgui is MIT licensed (see `LICENSE`).
 - The library it builds contains Dear ImGui (MIT, Omar Cornut) and cimgui (MIT, Stephan
   Dilly); the ImPlot library contains ImPlot (MIT, Evan Pezent) and cimplot (MIT,
-  Victor Bombí). All are downloaded at build time.
+  Victor Bombí). All are downloaded at build time, or come compiled in the prebuilt
+  package, whose licences `make` installs into `build/licenses/`.
 - On Linux, FreeType (FreeType License or GPLv2) and GLFW (zlib) are linked dynamically
   from the system. On Windows and macOS they are built from source and linked
   statically: GLFW under the zlib licence (with SDL_GameControllerDB's gamepad mappings,
@@ -915,10 +941,11 @@ See `THIRD_PARTY_NOTICES.md`.
 ## Next steps
 
 [PLAN.md](PLAN.md): coverage is measured (M1), the whole public Dear ImGui API (M2) and
-ImPlot (M3) are wrapped and tested. M4, a public module: v-imgui works with V master as
-well as the pinned V, and CI on GitHub Actions is green on main (the first run:
-[41909667539](https://github.com/MartenH/v-imgui/actions/runs/41909667539)); the v0.1.0
-tag is pending, and publishing on vpm is a manual step for the owner. M5, platforms and
-prebuilt releases (in progress): Windows and macOS builds and CI, and the release
-workflow that builds and tests the prebuilt packages; the first release (v0.1.0)
-publishes them.
+ImPlot (M3) are wrapped and tested. M4, a public module, and M5, platforms and prebuilt
+releases, are done: v-imgui works with V master as well as the pinned V, CI on GitHub
+Actions is green on Linux, Windows and macOS, and the first release,
+[v0.1.0](https://github.com/MartenH/v-imgui/releases/tag/v0.1.0), publishes the
+prebuilt packages for the three platforms (release run
+[41941704494](https://github.com/MartenH/v-imgui/actions/runs/41941704494)). Still to
+do: registering the module on vpm, a manual step for the owner, and running the host on
+a real Mac.

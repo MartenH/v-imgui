@@ -6,9 +6,9 @@ them into `build/libvimgui.a` (Dear ImGui, cimgui) and `build/libvimplot.a` (ImP
 cimplot), and on Windows and macOS also `build/libglfw3.a` (GLFW) and
 `build/libfreetype.a` (FreeType). The prebuilt packages of a release
 (`vimgui-<version>-<platform>.tar.gz`) contain the same libraries, built from the same
-sources, with these licences in their `licenses/` directory. Programs that use the
-module link these libraries statically; programs that import `imgui.plot` also
-`libvimplot.a`.
+sources, with these licences in their `licenses/` directory, which `make` installs as
+`build/licenses/` with the package. Programs that use the module link these libraries
+statically; programs that import `imgui.plot` also `libvimplot.a`.
 
 | component | version | licence | copyright | in |
 |-----------|---------|---------|-----------|----|

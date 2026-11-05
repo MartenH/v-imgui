@@ -108,7 +108,7 @@ wrapped, 23 raw-only, 0 missing, and 171 of 171 wrappers tested (group `plot`, r
 by `tests/coverage_test.v`); `examples/hello` links no ImPlot code, `examples/demo`
 has a plot tab.
 
-## M4: a public module (in progress: CI added, tag pending)
+## M4: a public module (done)
 
 - Works with the pinned V `92cf0f5` and with current V master. Done: the whole suite
   (`make`, `make gen`, `make coverage`, `make test`, `make examples`, `make fmt-check`)
@@ -125,17 +125,23 @@ has a plot tab.
   display" into a failure (`imgui.testing.skip_host_test`), and on X11 the
   multi-viewport test then requires real platform windows. (The macOS jobs skip them:
   see M5.)
-- `v.mod` version 0.1.0 and the tag `v0.1.0`. Pending: `v.mod` says 0.1.0, and CI is
-  green on main; the tag also publishes the prebuilt packages (M5), so it waits for
-  them.
-- Publishing on [vpm](https://vpm.vlang.io): a manual step for the owner, who has to
-  log in there and register the repository. The registered name decides the install
-  path, and the module is imported as `imgui`, so check that `v install` puts it where
-  `import imgui` finds it.
+- `v.mod` version 0.1.0 and the tag `v0.1.0`. Done: the annotated tag `v0.1.0` is on
+  commit `7387725`, and its release is
+  <https://github.com/MartenH/v-imgui/releases/tag/v0.1.0> (M5).
+- Installing it: `git clone --branch v0.1.0` into the module path as `imgui`, or
+  `v install https://github.com/MartenH/v-imgui@v0.1.0`, which checks out the tag as
+  `imgui` (the name in `v.mod`) where `import imgui` finds it (checked with the pinned
+  V and V master). Registering it on [vpm](https://vpm.vlang.io), so that it installs
+  by name, is a manual step for the owner, who has to log in there; not done yet. The
+  registered name decides the install path, so check then that `v install` still puts
+  it where `import imgui` finds it.
 
 Done when: the CI workflow is green on both V versions on the tagged commit.
 
-## M5: Platforms and prebuilt releases (in progress)
+Evidence: CI is green for the pinned V and V master on Linux, Windows and macOS on
+`7387725`, both on main (run 41939973243) and for the tag `v0.1.0` (run 41941704573).
+
+## M5: Platforms and prebuilt releases (done)
 
 v-imgui on Linux x86-64, Windows x86-64 (MinGW-w64 gcc, UCRT: MSYS2's UCRT64) and macOS
 arm64, with prebuilt native libraries for each release.
@@ -172,6 +178,20 @@ arm64, with prebuilt native libraries for each release.
 
 Done when: all CI jobs are green on main; the release workflow publishes the 3
 packages for v0.1.0; a fresh install on each platform uses the prebuilt package.
+
+Evidence: CI run 41939973243 is green on main (`7387725`) for all six jobs. Release run
+41941704494 for the tag `v0.1.0` built the three packages, installed each in a fresh
+checkout that cannot fetch the sources (`VIMGUI_PREBUILT=1`, the same files that were
+then published), ran the headless tests and built the examples against it, checked
+the fallbacks, and published
+<https://github.com/MartenH/v-imgui/releases/tag/v0.1.0> with
+`vimgui-0.1.0-linux-x86_64.tar.gz`, `vimgui-0.1.0-macos-arm64.tar.gz`,
+`vimgui-0.1.0-windows-x86_64-mingw-ucrt.tar.gz` and `SHA256SUMS`, each with a build
+provenance attestation (`gh attestation verify` passes). On Linux, a fresh
+`v install https://github.com/MartenH/v-imgui@v0.1.0` and `make` with the source URLs
+pointing nowhere downloaded the published package, and a hello program built against
+it ran.
+The macOS host still has never opened a window (see above).
 
 ## Later
 

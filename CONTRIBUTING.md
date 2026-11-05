@@ -493,3 +493,36 @@ The same rules apply to module `imgui.plot`, with these differences:
   (the pinned one and master) without version checks; where one is unavoidable, use
   `$if` with a comment that says which V needs it.
 - Commit messages: imperative, one logical change per commit.
+
+## Releases
+
+A release is an annotated tag `v<version>` on a commit of `main` whose `v.mod` has that
+version; [`release.yml`](.github/workflows/release.yml) publishes the prebuilt packages
+for it. v0.1.0 was made this way:
+
+1. Set `version` in `v.mod` to the new version, and the tag in README.md's install
+   commands (`--branch`, `v install ...@`, the CI example's `ref:`).
+2. Push to `main` and wait until CI (`ci.yml`) and the Release dry run (`release.yml`,
+   which builds and tests the three packages on every push) are green for that commit.
+3. Tag that commit and push the tag:
+   `git tag -a vX.Y.Z <commit> -m 'v-imgui X.Y.Z'` and `git push origin vX.Y.Z`.
+4. `release.yml` runs for the tag: it fails unless the tag is `v` and the version in
+   `v.mod`, builds and tests the packages again, attests their build provenance and
+   creates the GitHub release with the three packages and `SHA256SUMS`. CI runs for the
+   tag too.
+
+Which commits use a release's packages follows from `scripts/prebuilt.sh install`: it
+downloads the packages of the version in `v.mod` (from
+`https://github.com/MartenH/v-imgui/releases/download/v<version>`) and uses one only
+when its source fingerprint, the SHA-256 of `native.mk`, `scripts/fetch_*.sh` and every
+file of `c/`, is that of the checkout.
+
+- A change that touches none of these files (V code, tests, docs) keeps using the
+  packages of the current release.
+- A change to one of them (a compiler flag, a pin, a file of `c/`, including the ones
+  `make gen` writes there) without a new version makes the packages of the version in
+  `v.mod` mismatch: `make` builds from source on that commit and every later one
+  (`VIMGUI_PREBUILT=1` fails) until a release of a new version publishes packages that
+  match. Release soon after such a change, with a version bump.
+- A new version in `v.mod` has no packages until its tag is pushed and `release.yml`
+  has published them; until then `make` cannot fetch them and builds from source.
