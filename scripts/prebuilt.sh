@@ -134,20 +134,38 @@ installed_ok() { # platform fingerprint
 	return 0
 }
 
+# drop_package removes the package that build/prebuilt.txt says is installed: the
+# libraries it installed (those still as installed; a library of another build stays),
+# include/, licenses/ and the stamp. install calls it whenever it does not use that
+# package, as a source build follows (or, with VIMGUI_PREBUILT=1, make fails): so that
+# when that build fails too, no library of other native sources is left in build/ for
+# V to link against the checkout's c/ headers.
+drop_package() {
+	[ -f "$STAMP" ] || return 0
+	for l in $LIBS_COMMON $LIBS_BUNDLED; do
+		want="$(manifest_value "$STAMP" "installed_sha256_$l")"
+		if [ -n "$want" ] && [ -f "$BUILD/$l" ] && [ "$want" = "$(sha256 "$BUILD/$l")" ]; then
+			rm -f "$BUILD/$l"
+		fi
+	done
+	rm -rf "$BUILD/include" "$BUILD/licenses"
+	rm -f "$STAMP"
+}
+
 # install installs the package, or returns 1 (and `make` builds from source). The stamp
 # build/prebuilt.txt says that the libraries in build/ are the package's: it is removed
-# whenever they are not, or may soon not be (a source build follows any failure), and
-# written only after the package is in place.
+# whenever they are not, or may soon not be (a source build follows any failure), with
+# the package (drop_package), and written only after the package is in place.
 install() {
 	case "${VIMGUI_PREBUILT:-}" in
 		0)
-			rm -f "$STAMP"
+			drop_package
 			say "VIMGUI_PREBUILT=0: building the native libraries from source"
 			return 1
 			;;
 		'' | 1) ;;
 		*)
-			rm -f "$STAMP"
+			drop_package
 			say "VIMGUI_PREBUILT must be 0, 1 or unset (it is '${VIMGUI_PREBUILT}')"
 			return 1
 			;;
@@ -158,7 +176,7 @@ install() {
 	fi
 	plat="$(platform)"
 	if [ -z "$plat" ]; then
-		rm -f "$STAMP"
+		drop_package
 		say "no prebuilt libraries for this platform ($(uname -sm)); $fb"
 		return 1
 	fi
@@ -167,8 +185,9 @@ install() {
 	if installed_ok "$plat" "$fp"; then
 		return 0 # already installed
 	fi
-	# The libraries in build/ are not (or no longer) the package that fits this checkout.
-	rm -f "$STAMP"
+	# The libraries in build/ are not (or no longer) the package that fits this checkout:
+	# what is left of an installed package goes.
+	drop_package
 	if [ -z "${VIMGUI_PREBUILT:-}" ] && [ -d "$BUILD/obj" ]; then
 		# Built from source before: keep doing so (incrementally). `make clean` undoes it.
 		return 1

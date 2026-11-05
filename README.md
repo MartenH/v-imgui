@@ -189,7 +189,11 @@ release whose native sources changed, builds from source instead. In order, `mak
 1. does nothing more when the package already installed in `build/` still matches:
    `build/prebuilt.txt` records the package's fingerprint and the SHA-256 of each
    library as installed, and is removed as soon as they no longer match or a source
-   build starts, so libraries built from other sources never pass as the package;
+   build starts, so libraries built from other sources never pass as the package.
+   When the installed package no longer matches (the native sources changed), `make`
+   removes it, its libraries, `include/` and `licenses/`, before it goes on, so that
+   if no other package or source build replaces it, V finds no library to link rather
+   than one built from other sources;
 2. keeps building from source when it did so before (`build/obj/` exists; `make clean`
    removes it);
 3. downloads the package for this platform and version and `SHA256SUMS` with curl
@@ -212,9 +216,11 @@ for both: the libraries in `build/` and the headers in `build/include/`.
 
 ### In CI
 
-A program whose CI checks out v-imgui at a release tag gets the prebuilt package from
-`make`: no C++ is compiled, so the job spends no time on v-imgui's native build and
-needs no cache for it (on Linux it still needs the development packages listed above).
+A program whose CI checks out v-imgui at a release tag (or at a later commit whose
+native sources are still the release's, see [Prebuilt libraries](#prebuilt-libraries))
+gets the prebuilt package from `make`: no C++ is compiled, so the job spends no time on
+v-imgui's native build and needs no cache for it (on Linux it still needs the
+development packages listed above).
 `VIMGUI_PREBUILT=1` makes the job fail instead of building from source when the package
 cannot be used. For example in GitHub Actions (on Windows run the steps in the MSYS2
 UCRT64 shell):
@@ -226,8 +232,13 @@ UCRT64 shell):
           ref: v0.1.0
           path: vmodules/imgui
       - run: VIMGUI_PREBUILT=1 make -C vmodules/imgui
-      - run: VMODULES="$PWD/vmodules" v -cc gcc test .
+      - run: VMODULES="$PWD/vmodules" v -cc gcc test tests/
 ```
+
+Name the directories that hold your own tests (here `tests/`) rather than running
+`v test .`: the checkout in `vmodules/imgui` is inside the workspace, and `v test .`
+would also run v-imgui's own tests, which are meant for `make test` in a source build
+(they load files of the source checkouts in `build/`, for one) and fail there.
 
 At a commit whose native sources are not a release's, `make` builds from source; to do
 that once per v-imgui commit, cache `build/` and skip `make` when the cache is there:
@@ -247,7 +258,7 @@ that once per v-imgui commit, cache `build/` and skip `make` when the cache is t
           key: vimgui-${{ runner.os }}-${{ runner.arch }}-${{ steps.vimgui.outputs.commit }}
       - if: steps.vimgui-cache.outputs.cache-hit != 'true'
         run: make -C vmodules/imgui -j4
-      - run: VMODULES="$PWD/vmodules" v -cc gcc test .
+      - run: VMODULES="$PWD/vmodules" v -cc gcc test tests/
 ```
 
 ## Quick start

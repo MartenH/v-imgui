@@ -500,8 +500,9 @@ A release is an annotated tag `v<version>` on a commit of `main` whose `v.mod` h
 version; [`release.yml`](.github/workflows/release.yml) publishes the prebuilt packages
 for it. v0.1.0 was made this way:
 
-1. Set `version` in `v.mod` to the new version, and the tag in README.md's install
-   commands (`--branch`, `v install ...@`, the CI example's `ref:`).
+1. Set `version` in `v.mod` to the new version. Leave README.md's install commands at
+   the current release for now: the new tag does not exist yet, and `git clone
+   --branch` with it would fail.
 2. Push to `main` and wait until CI (`ci.yml`) and the Release dry run (`release.yml`,
    which builds and tests the three packages on every push) are green for that commit.
 3. Tag that commit and push the tag:
@@ -510,6 +511,13 @@ for it. v0.1.0 was made this way:
    `v.mod`, builds and tests the packages again, attests their build provenance and
    creates the GitHub release with the three packages and `SHA256SUMS`. CI runs for the
    tag too.
+5. Once the release is published, point README.md at it and push that to `main`:
+   `grep -nF 'v<previous version>' README.md` finds every mention. Change the
+   "The current release is ..." sentence of Install (its link and the `--branch`
+   it names), the install commands (`git clone --branch`, `v install ...@`) and the
+   CI example's `ref:`; Next steps tells the history and may name the old release as
+   well as the new one. README.md is not part of the source fingerprint, so this
+   commit still uses the new release's packages.
 
 Which commits use a release's packages follows from `scripts/prebuilt.sh install`: it
 downloads the packages of the version in `v.mod` (from
