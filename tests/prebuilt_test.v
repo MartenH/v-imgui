@@ -183,3 +183,42 @@ fn test_a_source_build_removes_the_stamp_first() {
 	assert os.exec(['make', '-C', p.dir, '-s', 'unstamp']).exit_code == 0
 	assert p.stamp() == ''
 }
+
+// `make clean` removes everything `prebuilt.sh install` put into build/ (the libraries,
+// include/, licenses/ and the stamp), so that the next `make` starts afresh, and keeps
+// the source checkouts and build/vmodules.
+fn test_make_clean_removes_the_installed_package() {
+	$if windows {
+		return
+	}
+	p := new_pkg('clean') or { return }
+	defer {
+		os.rmdir_all(p.dir) or {}
+	}
+	build := os.join_path(p.dir, 'build')
+	keep := ['.deps-fetched', 'cimgui', 'cimplot', 'freetype', 'glfw', 'vmodules']
+	for d in ['cimgui', 'cimplot', 'freetype', 'glfw', 'vmodules'] {
+		os.mkdir_all(os.join_path(build, d)) or { panic(err) }
+	}
+	for f in ['cimgui/.fetched', 'cimplot/.fetched', '.deps-fetched'] {
+		os.write_file(os.join_path(build, f), '') or { panic(err) }
+	}
+	r := p.install('1')
+	assert r.exit_code == 0, r.output
+	assert os.is_file(os.join_path(build, 'licenses', 'v-imgui.txt'))
+	assert os.is_file(os.join_path(build, 'include', 'cimgui.h'))
+	// and what an interrupted install leaves behind
+	os.mkdir_all(os.join_path(build, 'prebuilt-download')) or { panic(err) }
+	os.write_file(os.join_path(build, 'prebuilt.txt.tmp'), '') or { panic(err) }
+	mut before := os.ls(build) or { panic(err) }
+	before.sort()
+	assert before != keep
+
+	res := os.exec(['make', '-C', p.dir, '-s', 'clean'])
+	assert res.exit_code == 0, res.output
+	mut after := os.ls(build) or { panic(err) }
+	after.sort()
+	assert after == keep, 'make clean left ${after}'
+	assert os.is_file(os.join_path(build, 'cimgui', '.fetched'))
+	assert os.is_file(os.join_path(build, 'cimplot', '.fetched'))
+}
