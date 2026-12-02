@@ -669,6 +669,10 @@ use `app.begin_frame()`, `app.end_frame()` and `app.shutdown()`.
   applications place windows, and Dear ImGui turns it off there).
 - Other options: `vsync`, `theme`, `clear_color`, `docking`, `keyboard_nav`, `ini_path`
   (`''` means the window layout is not saved), and `max_frames` (or `VIMGUI_MAX_FRAMES`).
+- **Screenshots.** With `max_frames`, `screenshot: 'x.ppm'` (or `VIMGUI_SCREENSHOT`)
+  saves the last frame as a binary PPM, read back before it is shown: a way to see a
+  window that no screen capture sees (WSLg, a CI display).
+  `VIMGUI_MAX_FRAMES=60 VIMGUI_SCREENSHOT=demo.ppm build/demo`
 
 ## Testing your UI: `imgui.testing`
 

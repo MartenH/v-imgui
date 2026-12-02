@@ -40,6 +40,8 @@ fn C.glfwShowWindow(window &C.GLFWwindow)
 fn C.glViewport(x i32, y i32, width i32, height i32)
 fn C.glClearColor(r f32, g f32, b f32, a f32)
 fn C.glClear(mask u32)
+fn C.glReadBuffer(mode u32)
+fn C.glReadPixels(x i32, y i32, width i32, height i32, format u32, typ u32, data voidptr)
 
 const glfw_context_version_major = i32(0x00022002)
 const glfw_context_version_minor = i32(0x00022003)
@@ -49,6 +51,9 @@ const glfw_opengl_core_profile = i32(0x00032001)
 const glfw_iconified = i32(0x00020002)
 const glfw_visible = i32(0x00020004)
 const gl_color_buffer_bit = u32(0x00004000)
+const gl_back = u32(0x0405)
+const gl_pack_alignment = u32(0x0D05)
+const gl_rgb = u32(0x1907)
 
 // AppConfig configures the window, the fonts and the frame loop.
 @[params]
@@ -86,6 +91,10 @@ pub:
 	// Stop after this many frames (0 = run until closed). Env VIMGUI_MAX_FRAMES sets it
 	// too, which is how the examples are smoke-tested.
 	max_frames int
+	// With max_frames: the last frame is saved to this file as a binary PPM (P6), read
+	// back before it is shown. For checking a window no screen capture sees (WSLg, a CI
+	// display). Env VIMGUI_SCREENSHOT sets it too.
+	screenshot string
 }
 
 // App is a running window.
@@ -99,6 +108,7 @@ pub mut:
 	mono_font  &C.ImFont     = unsafe { nil } // monospace font (falls back to the main font)
 	frames     u64 // frames rendered so far
 	max_frames u64
+	screenshot string // the file the last frame is saved to (see AppConfig.screenshot)
 mut:
 	ctx         &C.ImGuiContext = unsafe { nil }
 	busy_frames int
@@ -159,6 +169,10 @@ pub fn App.new(cfg AppConfig) !&App {
 	app.max_frames = u64(cfg.max_frames)
 	if env := os.getenv_opt('VIMGUI_MAX_FRAMES') {
 		app.max_frames = env.u64()
+	}
+	app.screenshot = cfg.screenshot
+	if env := os.getenv_opt('VIMGUI_SCREENSHOT') {
+		app.screenshot = env
 	}
 	app.scale = cfg.scale
 	if s := os.getenv_opt('VIMGUI_SCALE') {
@@ -363,6 +377,9 @@ pub fn (mut app App) end_frame() {
 	C.glClearColor(c.x * c.w, c.y * c.w, c.z * c.w, c.w)
 	C.glClear(gl_color_buffer_bit)
 	C.ImGui_ImplOpenGL3_RenderDrawData(C.igGetDrawData())
+	if app.screenshot != '' && app.max_frames > 0 && app.frames + 1 == app.max_frames {
+		save_ppm(app.screenshot, int(w), int(h)) or { eprintln('v-imgui: screenshot: ${err.msg()}') }
+	}
 	if io().ConfigFlags.has(.viewports_enable) {
 		// Multi-viewport: the platform windows have OpenGL contexts of their own, and
 		// rendering them changes the current one.
@@ -373,6 +390,26 @@ pub fn (mut app App) end_frame() {
 	}
 	C.glfwSwapBuffers(app.window)
 	app.frames++
+}
+
+// save_ppm writes the back buffer (w x h pixels) to path as a binary PPM, top row first.
+fn save_ppm(path string, w int, h int) ! {
+	if w <= 0 || h <= 0 {
+		return error('the framebuffer is empty')
+	}
+	mut px := []u8{len: w * h * 3}
+	C.glReadBuffer(gl_back)
+	C.glPixelStorei(gl_pack_alignment, 1)
+	C.glReadPixels(0, 0, i32(w), i32(h), gl_rgb, gl_unsigned_byte, px.data)
+	mut f := os.create(path)!
+	defer {
+		f.close()
+	}
+	f.write_string('P6\n${w} ${h}\n255\n')!
+	row := w * 3
+	for y := h - 1; y >= 0; y-- { // OpenGL's first row is the bottom one
+		f.write(px[y * row..(y + 1) * row])!
+	}
 }
 
 // run calls `frame` once per frame until the window is closed, then shuts down.

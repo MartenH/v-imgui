@@ -7,6 +7,7 @@ module main
 
 import imgui
 import imgui.testing
+import os
 import time
 
 struct WakeState {
@@ -131,4 +132,46 @@ fn test_custom_frame_loop() {
 	app.shutdown()
 	assert frames == 3
 	assert app.frames == 3
+}
+
+fn test_screenshot_saves_the_last_frame() {
+	if testing.skip_host_test('the screenshot test') {
+		return
+	}
+	path := os.join_path(os.temp_dir(), 'vimgui_screenshot_${os.getpid()}.ppm')
+	defer {
+		os.rm(path) or {}
+	}
+	mut app := imgui.App.new(
+		title:      'v-imgui screenshot'
+		width:      320
+		height:     240
+		hidden:     true
+		max_frames: 3
+		screenshot: path
+	) or {
+		if testing.skip_on_no_display(err, 'the screenshot test') {
+			return
+		}
+		assert false, 'a display is available but the host failed: ${err.msg()}'
+		return
+	}
+	for app.begin_frame() {
+		if imgui.begin('shot') {
+			imgui.text('saved on the last frame')
+		}
+		imgui.end()
+		app.end_frame()
+	}
+	app.shutdown()
+	data := os.read_bytes(path) or { panic('no screenshot: ${err}') }
+	lines := data[..32].bytestr().split_n('\n', 4)
+	assert lines[0] == 'P6' && lines[2] == '255'
+	fw, fh := lines[1].all_before(' ').int(), lines[1].all_after(' ').int()
+	assert fw > 0 && fh > 0
+	header := 'P6\n${fw} ${fh}\n255\n'
+	assert data.len == header.len + fw * fh * 3
+	// not all one colour: the window and its text were drawn
+	pixels := data[header.len..]
+	assert pixels.any(it != pixels[0])
 }

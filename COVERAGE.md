@@ -1364,9 +1364,9 @@ The arguments that are not options:
 | `set_freetype_allocator_functions` | fonts.v:204 | `ImGuiFreeType_SetAllocatorFunctions` | yes |
 | `use_freetype` | fonts.v:210 | `ImFontAtlas_SetFontLoader`, `ImGuiFreeType_GetFontLoader` | yes |
 | `debug_edit_font_loader_flags` | fonts.v:224 | `ImGuiFreeType_DebugEditFontLoaderFlags` | yes |
-| `App.new` | host.c.v:149 | `ImGuiStyle_ScaleAllSizes` | yes |
-| `App.begin_frame` | host.c.v:344 | `igNewFrame` | yes |
-| `App.end_frame` | host.c.v:356 | `igGetDrawData`, `igRender` | yes |
+| `App.new` | host.c.v:159 | `ImGuiStyle_ScaleAllSizes` | yes |
+| `App.begin_frame` | host.c.v:358 | `igNewFrame` | yes |
+| `App.end_frame` | host.c.v:370 | `igGetDrawData`, `igRender` | yes |
 | `App.load_texture` | host_textures.c.v:153 | `ImFontConfig_destroy` | yes |
 | `App.load_texture_from_memory` | host_textures.c.v:164 | `ImFontConfig_destroy` | yes |
 | `TextureRef.tex_id` | images.v:42 | `ImTextureRef_GetTexID` | yes |
