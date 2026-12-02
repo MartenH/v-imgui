@@ -110,7 +110,7 @@ has a plot tab.
 
 ## M4: a public module (done)
 
-- Works with the pinned V `92cf0f5` and with current V master. Done: the whole suite
+- Works with the pinned V (`26dcf9e` since 2026-12-02, `92cf0f5` before) and with current V master. Done: the whole suite
   (`make`, `make gen`, `make coverage`, `make test`, `make examples`, `make fmt-check`)
   passes unchanged with V master `213eb9b920b91bcbb2d24c5b98a48d3f49137a42`
   (2026-11-04); no version-specific code was needed. README.md lists the supported V
