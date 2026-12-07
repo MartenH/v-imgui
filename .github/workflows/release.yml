@@ -43,7 +43,7 @@ jobs:
             os: windows-2025
             shell: msys2 {0}
           - platform: macos-arm64
-            os: macos-14
+            os: macos-15
             shell: bash
     defaults:
       run:
@@ -137,7 +137,7 @@ jobs:
             os: windows-2025
             shell: msys2 {0}
           - platform: macos-arm64
-            os: macos-14
+            os: macos-15
             shell: bash
     defaults:
       run:

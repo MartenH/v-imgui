@@ -171,7 +171,7 @@ arm64, with prebuilt native libraries for each release.
 - CI on the three platforms (`.github/workflows/ci.yml`), for the pinned V and V
   master. Done: Linux and Windows build from source, run `make test` with the host tests
   in a real window (Windows: Mesa's llvmpipe for Windows) and build and run the
-  examples. macOS (`macos-14`) builds from source, runs the strict and headless tests
+  examples. macOS (`macos-15`) builds from source, runs the strict and headless tests
   and builds the examples; the host tests and the example runs are skipped there with
   a warning, because the runner VMs have no accelerated OpenGL, which GLFW requires on
   macOS (`scripts/macos_gl_probe.c` decides). See the README for the state of each job.
