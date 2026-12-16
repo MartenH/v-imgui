@@ -49,8 +49,8 @@ and weekly:
 
 | V | commit | |
 |---|---|---|
-| pinned | V 0.5.2 [`26dcf9e`](https://github.com/vlang/v/commit/26dcf9e474007a845354d4c428431639796864dd) (2026-12-02) | the version v-imgui is developed with |
-| master | the newest commit at the time of each CI run; last tested locally: V 0.5.2 [`26dcf9e`](https://github.com/vlang/v/commit/26dcf9e474007a845354d4c428431639796864dd) (2026-12-02) | |
+| pinned | V 0.5.3 [`a9c119a`](https://github.com/vlang/v/commit/a9c119a22676dc2a9994c3d84cba1f9eaf250754) (2026-12-16) | the version v-imgui is developed with |
+| master | the newest commit at the time of each CI run; last tested locally: V 0.5.3 [`a9c119a`](https://github.com/vlang/v/commit/a9c119a22676dc2a9994c3d84cba1f9eaf250754) (2026-12-16) | |
 
 The same code works with both: there are no version-specific branches. Other recent V
 versions probably work too; older ones may lack what the generated binding relies on.

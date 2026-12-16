@@ -42,7 +42,7 @@ jobs:
         include:
           # The pinned V: the version v-imgui is developed and tested with (README.md).
           - v: pinned
-            v_ref: 26dcf9e474007a845354d4c428431639796864dd
+            v_ref: a9c119a22676dc2a9994c3d84cba1f9eaf250754
           - v: master
             v_ref: master
     env:
@@ -171,7 +171,7 @@ jobs:
       matrix:
         include:
           - v: pinned
-            v_ref: 26dcf9e474007a845354d4c428431639796864dd
+            v_ref: a9c119a22676dc2a9994c3d84cba1f9eaf250754
           - v: master
             v_ref: master
     defaults:
@@ -327,7 +327,7 @@ jobs:
       matrix:
         include:
           - v: pinned
-            v_ref: 26dcf9e474007a845354d4c428431639796864dd
+            v_ref: a9c119a22676dc2a9994c3d84cba1f9eaf250754
           - v: master
             v_ref: master
     env:
